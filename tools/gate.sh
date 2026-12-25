@@ -12,6 +12,7 @@ python3 -I tools/gen_capi_calls.py --check
 python3 -I tools/gen_capi_uncertain.py --check
 python3 -I tools/gen_capi_batch.py --check
 python3 -I tools/gen_capi.py --check
+python3 -I tools/gen_python.py --check
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
 """crates.io package: only the crate files, the required files, and a small archive."""
