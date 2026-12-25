@@ -263,7 +263,7 @@ pub struct SettingInfo {
     pub text: &'static str,
 }
 
-static INFO: [SettingInfo; 4] = [
+static INFO: [SettingInfo; 6] = [
     SettingInfo {
         key: "constants",
         unit: "",
@@ -403,7 +403,7 @@ macro_rules! constant {
 }
 
 /// The table of numeric keys, in the order of `spec/settings.tsv`.
-pub(crate) static COEFS: [Coef; 15] = [
+pub(crate) static COEFS: [Coef; 17] = [
     constant!(gravitational_constant),
     constant!(speed_of_light),
     constant!(planck_constant),
