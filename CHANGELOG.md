@@ -8,3 +8,4 @@
 - Exact numbers stay exact (`spec/exact.md`): module `exact`, fractions `p/q` in config text, `Settings::set_fraction`, and a gate check for decimal literals in `src/`.
 - Module `stress`: stress transformation, Mohr circle, principal stresses and five static failure criteria, with `_u` and `_propagate` forms.
 - Module `fatigue`: endurance limit and size factor (NASA RP-1123), surface and Marin factors, Basquin finite life, five fatigue safety factors and Palmgren-Miner damage, with `_u` and `_propagate` forms; calibration sets `size_factor` and `endurance_limit`.
+- Modules `contact`, `bolt` and `spring`: Hertz contact of spheres and cylinders, bolt and clamped member stiffness, bolted joint load factors, bolt torque, helical spring stress, rate, ends and surge frequency, with `_u` and `_propagate` forms; the setting `cone_half_angle`.

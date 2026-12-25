@@ -1,0 +1,9 @@
+name: clamped_member_stiffness
+signature: fn clamped_member_stiffness(d: f64, d_w: f64, layers: &[(f64, f64)]) -> Result<f64, Error>
+formula: "k = tan(a) pi E d/ln(((2 t tan(a) + D - d)(D + d))/((2 t tan(a) + D + d)(D - d))), layers in series, cones from both ends meeting in the middle"
+units: "N/m (lengths in m, E in Pa, angle in rad)"
+range: "d above 0; d_w above d; 1 to 8 layers with thickness and modulus above 0"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: cone_half_angle (30 degrees, range 20 to 45 degrees); form clamped_member_stiffness_with takes the settings
+derivatives: "exact; forms clamped_member_stiffness_u and clamped_member_stiffness_propagate"
+citation: "cone method, derived again; see docs/expansion/contact-bolts-and-springs-rs.md"

@@ -22,3 +22,8 @@ The coefficients are exact (standard deviation 0). To give them a standard devia
 
 Source: equation 20 of NASA RP-1123, a rule of thumb for steel: `Se' = 0.5 Sut` up to 1400 MPa and 700 MPa above.
 Fields: `ratio`, `sut_limit` (Pa), `cap` (Pa). No scatter is given (`scatter` is 0) and no range of the fit is printed.
+
+## Contact, bolts and springs
+
+This part has no calibration set: each formula is a definition or a derivation. The cone half angle of the clamped members is a setting
+(`cone_half_angle`, see `settings.md`), a choice and not a fit.

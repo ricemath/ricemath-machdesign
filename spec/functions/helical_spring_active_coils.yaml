@@ -1,0 +1,9 @@
+name: helical_spring_active_coils
+signature: fn helical_spring_active_coils(end: EndType, nt: f64) -> Result<f64, Error>
+formula: "Nt, Nt - 1, Nt - 2, Nt - 2 for plain, plain and ground, squared, squared and ground"
+units: "1"
+range: "result above 0"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms helical_spring_active_coils_u and helical_spring_active_coils_propagate"
+citation: "derived from the end forms; see docs/expansion/contact-bolts-and-springs-rs.md"

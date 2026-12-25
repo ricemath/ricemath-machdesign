@@ -1,0 +1,9 @@
+name: bolt_stiffness
+signature: fn bolt_stiffness(ad: f64, at: f64, e: f64, l_t: f64, l_d: f64) -> Result<f64, Error>
+formula: "kb = Ad At E/(Ad l_t + At l_d)"
+units: "N/m (areas in m^2, E in Pa, lengths in m)"
+range: "ad, at, e above 0; l_t and l_d not below 0 with a sum above 0"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms bolt_stiffness_u and bolt_stiffness_propagate"
+citation: "NASA RP-1228 definitions, derived again; see docs/expansion/contact-bolts-and-springs-rs.md"

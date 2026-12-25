@@ -43,11 +43,21 @@ fn settings_info_equals_settings_lines() {
     assert_eq!(data.len() - 1, info.len());
     for (r, i) in data[1..].iter().zip(info) {
         assert_eq!(r[0], i.key);
-        assert_eq!(r[1], "set");
+        assert!(r[1] == "set" || r[1] == "numeric");
         let unit = if r[4] == "-" { "" } else { r[4].as_str() };
         assert_eq!(unit, i.unit);
         assert_eq!(r[7], i.citation);
         assert_eq!(r[9], i.text);
+        if r[1] == "numeric" {
+            let m = Settings::DEFAULT.get(&r[0]).unwrap();
+            assert_eq!(m.value(), num(&r[2]));
+            assert_eq!(m.std_dev(), num(&r[3]));
+            let mut s = Settings::DEFAULT;
+            assert!(s.set(&r[0], Measured::exact(num(&r[5]))).is_ok());
+            assert!(s.set(&r[0], Measured::exact(num(&r[6]))).is_ok());
+            assert!(s.set(&r[0], Measured::exact(num(&r[5]) * 0.99)).is_err());
+            assert!(s.set(&r[0], Measured::exact(num(&r[6]) * 1.01)).is_err());
+        }
         if r[1] == "set" {
             let text = Settings::DEFAULT.yaml().to_string();
             assert!(text.contains(&format!("set: {}", r[2])));

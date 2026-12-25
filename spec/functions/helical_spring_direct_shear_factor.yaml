@@ -1,0 +1,9 @@
+name: helical_spring_direct_shear_factor
+signature: fn helical_spring_direct_shear_factor(c: f64) -> Result<f64, Error>
+formula: "K = (2 C + 1)/(2 C)"
+units: "1"
+range: "c above 0"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms helical_spring_direct_shear_factor_u and helical_spring_direct_shear_factor_propagate"
+citation: "derived from direct shear; see docs/expansion/contact-bolts-and-springs-rs.md"

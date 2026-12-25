@@ -1,0 +1,9 @@
+name: helical_spring_surge_frequency
+signature: fn helical_spring_surge_frequency(hold: EndHold, g: f64, d: f64, d_mean: f64, na: f64, rho: f64) -> Result<f64, Error>
+formula: "f = 1/2 sqrt(k/m) both ends held, 1/4 sqrt(k/m) one end free; m = pi^2 d^2 D Na rho/4"
+units: "Hz"
+range: "all above 0"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms helical_spring_surge_frequency_u and helical_spring_surge_frequency_propagate"
+citation: "derived; see docs/expansion/contact-bolts-and-springs-rs.md"
