@@ -76,3 +76,5 @@ When not to use this: a design that can hurt a person and has no tests, a part w
 formulas, or a load that changes with time and is not in the fatigue formulas.
 
 Licence: MIT OR Apache-2.0.
+
+The Go package in `go/` has the same function names in PascalCase; see `go/README.md`.
