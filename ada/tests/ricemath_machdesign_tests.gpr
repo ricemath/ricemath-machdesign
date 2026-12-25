@@ -4,9 +4,9 @@ project Ricemath_Machdesign_Tests is
    for Source_Dirs use (".");
    for Object_Dir use "obj";
    for Exec_Dir use "bin";
-   for Main use ("test_runner.adb");
+   for Main use ("test_runner.adb", "spring_example.adb");
    package Compiler is
       for Default_Switches ("Ada") use
-        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnato", "-O1");
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnatVn", "-gnato", "-O1");
    end Compiler;
 end Ricemath_Machdesign_Tests;
