@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- JavaScript and TypeScript package `@ricemath/machdesign` in `wasm/js/` (not published): camelCase calls with named or plain arguments, `{ value, stdDev }` for an uncertain result, the class `Settings`, `MachDesignError` with kind, argument and reason, strict types, a user page with an example that the gate runs. `tools/gen_js.py` writes `calls.js`, `functions.js` and `index.d.ts` from the C header. No result changes.
 - WebAssembly build `wasm/` (not published): all calls of `capi/` as named exports, `rm_wasm_alloc` and `rm_wasm_free` for the memory of the caller, `wasm/build.sh`, and a Node replay of `spec/config_cases.tsv` in the gate (`docs/wasm.md`). No result changes.
 - C library: the `_batch` calls (`capi/src/batch.rs`, written by `tools/gen_capi_batch.py`), the feature `simd` of `capi/`, `docs/c-api.md`, the example `capi/examples/batch.c` whose output the gate compares, and a 4-thread test. `RM_MACHDESIGN_LENGTH_MISMATCH` is status 5. No result of the Rust functions changes.
 - The gate builds the library for a microcontroller (`thumbv7em-none-eabihf`, without the standard library, with and without the feature `simd`). No result changes.

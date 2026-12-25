@@ -70,15 +70,17 @@ test("an error has kind, argument and reason, and is a MachDesignError", () => {
 test("memory goes back after each call and after each error", () => {
   const s = new md.Settings();
   const long = "x".repeat(60000);
-  for (let i = 0; i < 3; i++) { try { s.get(long); } catch { /* the error is expected */ } }
-  const before = memoryBytes();
-  for (let i = 0; i < 300; i++) {
+  const list = (x) => new Array(5000).fill(x);
+  const round = () => {
     assert.throws(() => s.get(long));
     assert.throws(() => md.boltTorque(0.2, 0.01, -1));
     md.boltTorque(0.2, 0.01, 1);
     s.yaml();
-    md.boltTorqueBatch({ k: new Array(5000).fill(0.2), d: new Array(5000).fill(0.01), force: new Array(5000).fill(1) });
-  }
+    md.boltTorqueBatch({ k: list(0.2), d: list(0.01), force: list(1) });
+  };
+  round(); // the first round grows the memory to the size of the largest call
+  const before = memoryBytes();
+  for (let i = 0; i < 300; i++) round();
   assert.equal(memoryBytes(), before);
 });
 
@@ -117,10 +119,11 @@ test("Settings: get, set, setNamed, fromYaml, fromEnvText, yaml, fingerprint", (
   assert.throws(() => s.get("nope"), (e) => e instanceof md.ConfigError && e.kind === "ConfigUnknownKey");
   const back = md.Settings.fromYaml(new md.Settings().set("constants.gravitational_constant", 6.7e-11).yaml());
   assert.equal(back.get("constants.gravitational_constant").value, 6.7e-11);
-  const env = md.Settings.fromEnvText("MACHDESIGN_CONSTANTS_SPEED_OF_LIGHT=3e8\n");
+  const env = md.Settings.fromEnvText("RICEMATH_MACHDESIGN_CONSTANTS__SPEED_OF_LIGHT=3e8\n");
   assert.equal(env.get("constants.speed_of_light").value, 3e8);
   const e2 = new md.Settings();
-  assert.equal(e2.applyEnv({ PATH: "/bin", UNRELATED: undefined }), 0);
+  assert.equal(e2.applyEnv({ PATH: "/bin", UNRELATED: undefined, RICEMATH_MACHDESIGN_CONSTANTS__SPEED_OF_LIGHT: "3e8" }), 1);
+  assert.equal(e2.get("constants.speed_of_light").value, 3e8);
   assert.equal(typeof s.fingerprint(), "bigint");
   s.validate();
 });

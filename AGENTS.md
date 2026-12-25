@@ -61,3 +61,12 @@ After an error the outputs stay as they were. `capi/include/ricemath_machdesign.
 `unsafe` code is allowed in `wasm/` for the memory exports, each time with a `// SAFETY:` comment.
 `wasm/build.sh` builds the file; the file is not in git. `tools/gate.sh` builds it, replays spec/config_cases.tsv and the
 reference rows in Node (`tools/wasm_replay.mjs`) and fails when the target is missing.
+
+## JavaScript package (wasm/js/)
+
+`wasm/js/` is the npm package `@ricemath/machdesign` (version of Cargo.toml, MIT OR Apache-2.0; never published from here).
+`tools/gen_js.py` writes `calls.js`, `functions.js` and `index.d.ts` from `capi/include/ricemath_machdesign.h`; the gate fails when
+they differ. `runtime.js` is the only hand-written code that calls the wasm file, and it has no code for a single function.
+The package reads no file and no environment. Every call gives its memory back, also after an error. The gate runs
+`tsc -p wasm/js` (strict) and `node wasm/js/test/run.mjs`, which also runs the example of `wasm/js/README.md`
+(the page has the mark `<!-- user-page -->`) and compares its output with the page.
