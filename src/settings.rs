@@ -215,6 +215,8 @@ pub struct Settings {
     pub size_factor: SizeFactor,
     /// The endurance limit rule of thumb (a set field).
     pub endurance_limit: EnduranceLimit,
+    /// Half angle of the pressure cones of the clamped members of a bolted joint, rad (a numeric field).
+    pub cone_half_angle: Measured<f64>,
 }
 
 impl Settings {
@@ -223,6 +225,7 @@ impl Settings {
         constants: Constants::CODATA2022,
         size_factor: SizeFactor::NASA_RP1123,
         endurance_limit: EnduranceLimit::NASA_RP1123,
+        cone_half_angle: Measured::exact(core::f64::consts::FRAC_PI_6),
     };
 }
 
@@ -254,7 +257,7 @@ pub struct SettingInfo {
     pub text: &'static str,
 }
 
-static INFO: [SettingInfo; 3] = [
+static INFO: [SettingInfo; 4] = [
     SettingInfo {
         key: "constants",
         unit: "",
@@ -278,6 +281,14 @@ static INFO: [SettingInfo; 3] = [
         locator: "",
         exact: false,
         text: "The rule of thumb for the endurance limit of steel. Each number is finite and above 0.",
+    },
+    SettingInfo {
+        key: "cone_half_angle",
+        unit: "rad",
+        citation: "choice of the textbook method of the clamped members (30 degrees); range 20 to 45 degrees",
+        locator: "",
+        exact: true,
+        text: "The half angle of the pressure cones of the clamped members of a bolted joint, in radians. A choice, not a measurement.",
     },
 ];
 
@@ -325,6 +336,12 @@ const POSITIVE: Range = Range {
     lo_open: true,
 };
 
+const CONE_ANGLE: Range = Range {
+    lo: 20.0 * core::f64::consts::PI / 180.0,
+    hi: 45.0 * core::f64::consts::PI / 180.0,
+    lo_open: false,
+};
+
 const NEGATIVE: Range = Range {
     lo: f64::NEG_INFINITY,
     hi: 0.0,
@@ -358,7 +375,7 @@ macro_rules! constant {
 }
 
 /// The table of numeric keys, in the order of `spec/settings.tsv`.
-pub(crate) static COEFS: [Coef; 14] = [
+pub(crate) static COEFS: [Coef; 15] = [
     constant!(gravitational_constant),
     constant!(speed_of_light),
     constant!(planck_constant),
@@ -373,6 +390,14 @@ pub(crate) static COEFS: [Coef; 14] = [
     coef!(endurance_limit, ratio, POSITIVE),
     coef!(endurance_limit, sut_limit, POSITIVE),
     coef!(endurance_limit, cap, POSITIVE),
+    Coef {
+        field: "",
+        name: "cone_half_angle",
+        cite: "choice of the textbook method of the clamped members",
+        get: |s| s.cone_half_angle,
+        set: |s, v| s.cone_half_angle = v,
+        range: CONE_ANGLE,
+    },
 ];
 
 /// The table of set fields.
@@ -456,7 +481,7 @@ impl Settings {
     ///
     /// ```
     /// use ricemath_machdesign::Settings;
-    /// assert_eq!(Settings::info().len(), 3);
+    /// assert_eq!(Settings::info().len(), 4);
     /// ```
     #[must_use]
     pub fn info() -> &'static [SettingInfo] {
