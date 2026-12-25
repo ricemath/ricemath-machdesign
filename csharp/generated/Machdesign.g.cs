@@ -697,11 +697,11 @@ public static partial class Machdesign
             Native.rm_machdesign_power_screw_raise_torque_u, Native.rm_machdesign_power_screw_raise_torque_propagate);
 
     /// <summary>`out_is_self_locking` is 1 when the screw is self locking. Arguments (units): dM: m; leadM: m; mu: 1; alphaRad: rad.</summary>
-    public static double PowerScrewSelfLocking(double dM, double leadM, double mu, double alphaRad)
+    public static bool PowerScrewSelfLocking(double dM, double leadM, double mu, double alphaRad)
     {
-        int status = Native.rm_machdesign_power_screw_self_locking(dM, leadM, mu, alphaRad, out _, out Detail detail);
+        int status = Native.rm_machdesign_power_screw_self_locking(dM, leadM, mu, alphaRad, out int r0, out Detail detail);
         Check(status, in detail, null);
-        return r0;
+        return r0 != 0;
     }
 
     /// <summary>Results of <see cref="PrincipalStresses3d()" />.</summary>

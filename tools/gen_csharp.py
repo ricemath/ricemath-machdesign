@@ -188,7 +188,7 @@ def function_lines(func):
     name, cname, lead, ins, outs, has_u, comment, flags = func
     pn = pascal(name)
     out = []
-    ret = "double"
+    ret = "bool" if not outs else "double"
     if len(outs) > 1:
         ret = pn + "Result"
         fields = ", ".join(f"double {pascal(o[4:])}" for o in outs)
@@ -216,6 +216,8 @@ def function_lines(func):
         call.insert(0, "used.Address")
     call.extend(camel(a) for a in ins)
     out_vars = [f"out double r{i}" for i in range(len(outs))] + ["out _"] * flags
+    if not outs:
+        out_vars = ["out int r0"] + ["out _"] * (flags - 1)
     call.extend(out_vars + ["out Detail detail"])
     summary = esc(comment or name) + (" Arguments (units): " + "; ".join(doc) + "." if doc else "")
     out.extend([f"    /// <summary>{summary}</summary>",
@@ -227,6 +229,8 @@ def function_lines(func):
     out.append("        Check(status, in detail, null);")
     if len(outs) > 1:
         out.append(f"        return new {ret}({', '.join(f'r{i}' for i in range(len(outs)))});")
+    elif not outs:
+        out.append("        return r0 != 0;")
     else:
         out.append("        return r0;")
     out.extend(["    }", ""])
