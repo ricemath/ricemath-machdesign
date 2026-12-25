@@ -222,7 +222,11 @@ const NO_DETAIL: rm_machdesign_detail = rm_machdesign_detail {
 };
 
 fn text_parts(t: &'static str) -> (*const u8, usize) {
-    if t.is_empty() { (core::ptr::null(), 0) } else { (t.as_ptr(), t.len()) }
+    if t.is_empty() {
+        (core::ptr::null(), 0)
+    } else {
+        (t.as_ptr(), t.len())
+    }
 }
 
 /// The status of a plain error, with its detail.
@@ -234,25 +238,48 @@ fn plain_status(e: Error) -> rm_machdesign_detail {
         _ => (RM_MACHDESIGN_UNKNOWN_ERROR, ""),
     };
     let (argument, argument_len) = text_parts(name);
-    rm_machdesign_detail { kind, argument, argument_len, ..NO_DETAIL }
+    rm_machdesign_detail {
+        kind,
+        argument,
+        argument_len,
+        ..NO_DETAIL
+    }
 }
 
 fn uncertain_status(e: UncertainError) -> rm_machdesign_detail {
     match e {
         UncertainError::BadStdDev { input } => {
             let (argument, argument_len) = text_parts(input);
-            rm_machdesign_detail { kind: RM_MACHDESIGN_BAD_STD_DEV, argument, argument_len, ..NO_DETAIL }
+            rm_machdesign_detail {
+                kind: RM_MACHDESIGN_BAD_STD_DEV,
+                argument,
+                argument_len,
+                ..NO_DETAIL
+            }
         }
         UncertainError::BadCorrelation { reason } => {
             let (reason, reason_len) = text_parts(reason);
-            rm_machdesign_detail { kind: RM_MACHDESIGN_BAD_CORRELATION, reason, reason_len, ..NO_DETAIL }
+            rm_machdesign_detail {
+                kind: RM_MACHDESIGN_BAD_CORRELATION,
+                reason,
+                reason_len,
+                ..NO_DETAIL
+            }
         }
         UncertainError::Unavailable(u) => {
             let (reason, reason_len) = text_parts(u.reason);
-            rm_machdesign_detail { kind: RM_MACHDESIGN_UNAVAILABLE, reason, reason_len, ..NO_DETAIL }
+            rm_machdesign_detail {
+                kind: RM_MACHDESIGN_UNAVAILABLE,
+                reason,
+                reason_len,
+                ..NO_DETAIL
+            }
         }
         UncertainError::Plain(p) => plain_status(p),
-        _ => rm_machdesign_detail { kind: RM_MACHDESIGN_UNKNOWN_ERROR, ..NO_DETAIL },
+        _ => rm_machdesign_detail {
+            kind: RM_MACHDESIGN_UNKNOWN_ERROR,
+            ..NO_DETAIL
+        },
     }
 }
 
@@ -270,7 +297,13 @@ fn config_status(e: ConfigError) -> rm_machdesign_detail {
         ConfigErrorKind::NotSupported => RM_MACHDESIGN_CONFIG_NOT_SUPPORTED,
         _ => RM_MACHDESIGN_UNKNOWN_ERROR,
     };
-    rm_machdesign_detail { kind, line: e.line, start: e.start, end: e.end, ..NO_DETAIL }
+    rm_machdesign_detail {
+        kind,
+        line: e.line,
+        start: e.start,
+        end: e.end,
+        ..NO_DETAIL
+    }
 }
 
 /// Give the status of a detail, and store the detail when the caller gave a pointer.
@@ -287,7 +320,10 @@ fn simple(kind: i32, detail: *mut rm_machdesign_detail) -> i32 {
 }
 
 /// Run `f` so that a panic gives `RM_MACHDESIGN_INTERNAL`.
-fn guard(detail: *mut rm_machdesign_detail, f: impl FnOnce() -> Result<(), rm_machdesign_detail>) -> i32 {
+fn guard(
+    detail: *mut rm_machdesign_detail,
+    f: impl FnOnce() -> Result<(), rm_machdesign_detail>,
+) -> i32 {
     match catch_unwind(AssertUnwindSafe(f)) {
         Ok(Ok(())) => RM_MACHDESIGN_OK,
         Ok(Err(d)) => fail(d, detail),
@@ -304,7 +340,7 @@ unsafe fn settings_ref<'a>(p: *const u8) -> Result<&'a Settings, rm_machdesign_d
     if p.is_null() {
         return Err(err(RM_MACHDESIGN_NULL_POINTER));
     }
-    if !(p as usize).is_multiple_of(align_of::<Settings>()) {
+    if (p as usize) % align_of::<Settings>() != 0 {
         return Err(err(RM_MACHDESIGN_BAD_ARGUMENT));
     }
     // SAFETY: not null and aligned; the caller promises the block holds a settings record
@@ -316,7 +352,7 @@ unsafe fn settings_mut<'a>(p: *mut u8) -> Result<&'a mut Settings, rm_machdesign
     if p.is_null() {
         return Err(err(RM_MACHDESIGN_NULL_POINTER));
     }
-    if !(p as usize).is_multiple_of(align_of::<Settings>()) {
+    if (p as usize) % align_of::<Settings>() != 0 {
         return Err(err(RM_MACHDESIGN_BAD_ARGUMENT));
     }
     // SAFETY: as `settings_ref`, and the caller has the only access during the call.
@@ -339,7 +375,7 @@ unsafe fn out_ref<'a, T>(p: *mut T) -> Result<&'a mut T, rm_machdesign_detail> {
     if p.is_null() {
         return Err(err(RM_MACHDESIGN_NULL_POINTER));
     }
-    if !(p as usize).is_multiple_of(align_of::<T>()) {
+    if (p as usize) % align_of::<T>() != 0 {
         return Err(err(RM_MACHDESIGN_BAD_ARGUMENT));
     }
     // SAFETY: not null, aligned; the caller promises it is writable.
@@ -363,12 +399,15 @@ pub extern "C" fn rm_machdesign_settings_align() -> usize {
 /// # Safety
 /// `out` is null or points to `rm_machdesign_settings_size()` writable bytes; `detail` is null or writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_machdesign_settings_default(out: *mut u8, detail: *mut rm_machdesign_detail) -> i32 {
+pub unsafe extern "C" fn rm_machdesign_settings_default(
+    out: *mut u8,
+    detail: *mut rm_machdesign_detail,
+) -> i32 {
     guard(detail, || {
         if out.is_null() {
             return Err(err(RM_MACHDESIGN_NULL_POINTER));
         }
-        if !(out as usize).is_multiple_of(align_of::<Settings>()) {
+        if (out as usize) % align_of::<Settings>() != 0 {
             return Err(err(RM_MACHDESIGN_BAD_ARGUMENT));
         }
         // SAFETY: not null and aligned; the caller promises the block has the size of a settings record.
@@ -398,7 +437,10 @@ pub unsafe extern "C" fn rm_machdesign_settings_get(
             start: 0,
             end: u32::try_from(key_len).unwrap_or(u32::MAX),
         }))?;
-        *o = rm_machdesign_measured { value: m.value(), std_dev: m.std_dev() };
+        *o = rm_machdesign_measured {
+            value: m.value(),
+            std_dev: m.std_dev(),
+        };
         Ok(())
     })
 }
@@ -464,7 +506,13 @@ pub unsafe extern "C" fn rm_machdesign_settings_set_named(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
-        let (s, k, n) = unsafe { (settings_mut(settings)?, text(key, key_len)?, text(set_key, set_key_len)?) };
+        let (s, k, n) = unsafe {
+            (
+                settings_mut(settings)?,
+                text(key, key_len)?,
+                text(set_key, set_key_len)?,
+            )
+        };
         s.set_named(k, n).map_err(config_status)
     })
 }
@@ -483,7 +531,13 @@ pub unsafe extern "C" fn rm_machdesign_settings_apply_yaml(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
-        let (s, t, a) = unsafe { (settings_mut(settings)?, text(text_ptr, text_len)?, out_ref(applied)?) };
+        let (s, t, a) = unsafe {
+            (
+                settings_mut(settings)?,
+                text(text_ptr, text_len)?,
+                out_ref(applied)?,
+            )
+        };
         *a = s.apply_yaml(t).map_err(config_status)?;
         Ok(())
     })
@@ -503,7 +557,13 @@ pub unsafe extern "C" fn rm_machdesign_settings_apply_env_text(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
-        let (s, t, a) = unsafe { (settings_mut(settings)?, text(text_ptr, text_len)?, out_ref(applied)?) };
+        let (s, t, a) = unsafe {
+            (
+                settings_mut(settings)?,
+                text(text_ptr, text_len)?,
+                out_ref(applied)?,
+            )
+        };
         *a = s.apply_env_text(t).map_err(config_status)?;
         Ok(())
     })
@@ -526,7 +586,12 @@ pub unsafe extern "C" fn rm_machdesign_settings_apply_env_var(
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
         let (s, n, v, u) = unsafe {
-            (settings_mut(settings)?, text(name, name_len)?, text(value, value_len)?, out_ref(used)?)
+            (
+                settings_mut(settings)?,
+                text(name, name_len)?,
+                text(value, value_len)?,
+                out_ref(used)?,
+            )
         };
         *u = i32::from(s.apply_env_var(n, v).map_err(config_status)?);
         Ok(())
@@ -572,7 +637,11 @@ pub unsafe extern "C" fn rm_machdesign_settings_yaml(
         if buffer.is_null() && capacity != 0 {
             return Err(err(RM_MACHDESIGN_NULL_POINTER));
         }
-        let mut sink = Sink { buf: buffer, cap: capacity, needed: 0 };
+        let mut sink = Sink {
+            buf: buffer,
+            cap: capacity,
+            needed: 0,
+        };
         let _ = core::fmt::write(&mut sink, format_args!("{}", s.yaml()));
         *n = sink.needed;
         Ok(())
@@ -602,7 +671,10 @@ pub unsafe extern "C" fn rm_machdesign_settings_fingerprint(
 /// # Safety
 /// Pointers are null or valid for their use.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_machdesign_settings_validate(settings: *const u8, detail: *mut rm_machdesign_detail) -> i32 {
+pub unsafe extern "C" fn rm_machdesign_settings_validate(
+    settings: *const u8,
+    detail: *mut rm_machdesign_detail,
+) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
         let s = unsafe { settings_ref(settings)? };
@@ -629,7 +701,9 @@ pub unsafe extern "C" fn rm_machdesign_settings_info(
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
         let o = unsafe { out_ref(out)? };
-        let i = Settings::info().get(index).ok_or(err(RM_MACHDESIGN_BAD_ARGUMENT))?;
+        let i = Settings::info()
+            .get(index)
+            .ok_or(err(RM_MACHDESIGN_BAD_ARGUMENT))?;
         *o = rm_machdesign_setting_info {
             key: i.key.as_ptr(),
             key_len: i.key.len(),
