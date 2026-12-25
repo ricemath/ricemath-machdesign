@@ -1,0 +1,33 @@
+# WebAssembly build
+
+`wasm/` builds `ricemath_machdesign_wasm.wasm` for `wasm32-unknown-unknown` with named exports and no
+wasm-bindgen. The file is not in git. Build it with `wasm/build.sh` (offline; a missing target is an error); the
+last line it prints is the path of the file.
+
+## Exports
+
+Every call of `capi/` is an export with the same name and arguments (`rm_machdesign_<name>`): the plain calls,
+the `_with` calls, the `_u` and `_propagate` calls, the batch calls and the settings calls. The list is
+`capi/include/ricemath_machdesign.h`. The results have the same bits as the Rust functions. A pointer is an
+offset in the exported `memory`; a text is a pointer and a byte length. The settings calls take config text
+(`rm_machdesign_settings_apply_yaml`, `_apply_env_text`) and write text (`rm_machdesign_settings_yaml`, with the
+needed length first). The module has no import.
+
+## Memory of the caller
+
+- `rm_wasm_alloc(len)` gives a block of `len` bytes, aligned to 16, or 0 when no memory is left.
+- `rm_wasm_free(ptr, len)` takes it back. It returns 0, 1 (null pointer) or 4 (not a live block, or a length that
+  is not the length of the block). A wrong length is an error and not a trap; the block stays valid.
+
+Read `memory.buffer` again after each call: it can move when the memory grows.
+
+## Tests
+
+`cargo test -p ricemath-machdesign-wasm` runs the memory tests on the host. `tools/gate.sh` builds the file and runs
+`node tools/wasm_replay.mjs`, which replays `spec/config_cases.tsv` and the von Mises rows of
+`tests/data/stress.tsv`, and compares the bits with the Rust call (`wasm/examples/rust_bits.rs`).
+
+## Open
+
+- `_budget` calls: the Rust crate has no such function yet, so `capi/` and `wasm/` export none.
+- The Node replay covers the settings cases and one reference function; the other reference files are not replayed.

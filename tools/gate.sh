@@ -76,5 +76,10 @@ if ! rustup target list --installed | grep -qx thumbv7em-none-eabihf; then
 fi
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-machdesign --no-default-features --target thumbv7em-none-eabihf
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-machdesign --no-default-features --features simd --target thumbv7em-none-eabihf
+echo "== WebAssembly: build the file, replay config cases and reference rows with the bits of the Rust call"
+wasm_file=$(sh wasm/build.sh | tail -n 1)
+wasm_bits="${CARGO_TARGET_DIR:-target}/wasm_rust_bits.tsv"
+nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-machdesign-wasm --example rust_bits > "$wasm_bits"
+node tools/wasm_replay.mjs "$wasm_file" "$wasm_bits"
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'
