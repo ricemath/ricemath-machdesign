@@ -53,3 +53,11 @@ Owner decision of 2026-12-25. Use only public academic papers, government public
 `unsafe` code is allowed only in `capi/` at the C boundary, each time with a `// SAFETY:` comment. The root crate keeps `#![forbid(unsafe_code)]`.
 Each export is `rm_machdesign_<name>`, returns an `i32` status and never allocates, keeps state, or lets a panic cross the boundary.
 After an error the outputs stay as they were. `capi/include/ricemath_machdesign.h` is written by `tools/gen_capi.py`; the gate fails when it differs.
+
+## WebAssembly (wasm/)
+
+`wasm/` is a workspace member (`ricemath-machdesign-wasm`, `publish = false`) for `wasm32-unknown-unknown`. It re-exports the
+`rm_machdesign_<name>` calls of `capi/` as named exports (no wasm-bindgen) and adds `rm_wasm_alloc` and `rm_wasm_free`.
+`unsafe` code is allowed in `wasm/` for the memory exports, each time with a `// SAFETY:` comment.
+`wasm/build.sh` builds the file; the file is not in git. `tools/gate.sh` builds it, replays spec/config_cases.tsv and the
+reference rows in Node (`tools/wasm_replay.mjs`) and fails when the target is missing.
