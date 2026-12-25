@@ -268,7 +268,7 @@ function gather(fn, args) {
     const known = new Set(list.flatMap((p) => p.names));
     for (const k of Object.keys(object)) if (!known.has(k)) throw bad(k, "unknown argument");
     return list.map((p) => {
-      const found = p.names.find((n) => n in object);
+      const found = p.names.find((n) => object[n] !== undefined);
       if (found === undefined && p.kind !== "o") throw bad(p.key, "missing argument");
       return object[found] ?? null;
     });

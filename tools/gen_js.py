@@ -193,6 +193,7 @@ export class ConfigError extends MachDesignError {
   readonly line: number;
   readonly start: number;
   readonly end: number;
+  constructor(code: number, argument: string | null, reason: string | null, line: number, start: number, end: number);
 }
 
 /** The settings of the library: a value and a standard deviation for each key. */
