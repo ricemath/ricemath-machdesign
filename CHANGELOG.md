@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The gate builds the library for a microcontroller (`thumbv7em-none-eabihf`, without the standard library, with and without the feature `simd`). No result changes.
 - C library `capi/` (not published): status codes, detail struct, measured/uncertain/budget structs and the settings calls (`rm_machdesign_settings_*`); header `capi/include/ricemath_machdesign.h` from `tools/gen_capi.py`; a C99 smoke test in the gate.
 - C library: the plain calls of the modules `stress`, `fatigue`, `contact`, `bolt` and `spring`, and the `_with` calls that take a settings block (`endurance_limit_estimate_with`, `clamped_member_stiffness_with`); `capi/src/calls.rs` is written by `tools/gen_capi_calls.py`. Enums are `int32_t` constants (`RM_MACHDESIGN_END_*`, `RM_MACHDESIGN_HOLD_*`); a calibration set goes in by its key. The `_u` and `_propagate` forms are not in C yet.
 - C library: the plain calls of the modules `drive`, `fracture` and `joint`, and the `_with` calls of the bearing life (`bearing_l10_life_with`, `bearing_l10_hours_with`); `capi/src/calls_more.rs` is written by `tools/gen_capi_calls.py`. `RM_MACHDESIGN_BEARING_*` are `int32_t` constants; welds go in as an array of `rm_machdesign_weld`; `paris_cycles_with_geometry` takes a C function for the factor `Y(a)`. The `_u` and `_propagate` forms are not in C yet.
