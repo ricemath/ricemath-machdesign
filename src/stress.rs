@@ -343,13 +343,11 @@ pub fn mohr_circle_2d_u(
     let (dr, dth) = if r == 0.0 {
         ([0.0; 3], [0.0; 3])
     } else {
-        let den = 4.0 * a * a + 4.0 * t * t; // (sx - sy)^2 + 4 t^2
-        ([a / (2.0 * r), -a / (2.0 * r), t / r], [-2.0 * t / den * 1.0 + 0.0, 2.0 * t / den, 2.0 * a / den])
+        let den = 4.0 * a * a + 4.0 * t * t; // (sx - sy)^2 + 4 t^2, with a = (sx - sy)/2
+        ([a / (2.0 * r), -a / (2.0 * r), t / r], [-t / den, t / den, 2.0 * a / den])
     };
     let plus = [0.5 + dr[0], 0.5 + dr[1], dr[2]];
     let minus = [0.5 - dr[0], 0.5 - dr[1], -dr[2]];
-    // theta_p = atan2(2t, sx - sy)/2: d/dsx = -t/(a'^2 + 4t^2) with a' = sx - sy; written with den above.
-    let dth = [dth[0] * 1.0, dth[1] * 1.0, dth[2]];
     Ok(MohrCircle2D {
         centre: field(m.centre, [0.5, 0.5, 0.0], false),
         radius: field(m.radius, dr, true),
