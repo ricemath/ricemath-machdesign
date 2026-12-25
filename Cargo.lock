@@ -21,3 +21,11 @@ version = "0.1.0"
 dependencies = [
  "ricemath-machdesign",
 ]
+
+[[package]]
+name = "ricemath-machdesign-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-machdesign",
+ "ricemath-machdesign-capi",
+]
