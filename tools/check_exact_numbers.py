@@ -166,10 +166,7 @@ def self_test():
         "wrong mark": ("let a = 0.1; // exact-ok:\n", "0.1"),
         "after block": ("// exact-ok-begin: g\nlet a = 0.1;\n// exact-ok-end\nlet b = 0.2;", "0.2"),
     }
-    errors = []
-    for name, src in passing.items():
-        if check_source(src, "t.rs", cells):
-            errors.append("must pass: " + name)
+    errors = ["must pass: " + name for name, src in passing.items() if check_source(src, "t.rs", cells)]
     for name, (src, lit) in failing.items():
         found = [l for _, l in check_source(src, "t.rs", cells)]
         if lit not in found:
