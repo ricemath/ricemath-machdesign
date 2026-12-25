@@ -133,3 +133,31 @@ let h = hertz_sphere_contact_u(m(1000.0), e, nu, Some(m(0.02)), e, nu, Some(m(0.
 ```
 
 When not to use this: a joint with a soft gasket or a joint that slips, plastic contact, and springs that buckle or work hot.
+
+## Shafts, gears and bearings
+
+The module `drive` computes the diameter of a solid round shaft under bending and torsion, the stresses of a spur gear tooth and the
+rating life of a rolling bearing. It is for a designer who needs a first size before a detailed design. Units are SI, angles are
+in radians and a speed is in 1/s. Each function has the plain call, then `_u` (standard deviations) and `_propagate` (correlated
+inputs and the gradient).
+
+- `shaft_diameter_de_goodman(ma, mm, ta, tm, se, sut, kf, kfs, n)` and `shaft_diameter_de_elliptic(ma, mm, ta, tm, se, sy, kf, kfs, n)`: the diameter in m (distortion energy; Goodman line or elliptic line).
+- `shaft_safety_factor_de_goodman(d, ...)` and `shaft_safety_factor_de_elliptic(d, ...)`: the safety factor of a given diameter.
+- `gear_tooth_bending_stress(wt, b, m, y, k)`: `k Wt/(b m Y)`; `y` and `k` are arguments.
+- `gear_tooth_contact_stress(wt, b, d1, d2, pressure_angle, ze, k)` and `elastic_coefficient(e1, nu1, e2, nu2)`; an internal gear has a negative `d2`.
+- `bearing_equivalent_radial_load(fr, fa, x, y, v)`: `X V Fr + Y Fa`, not below `V Fr`; the result has the flag `floored`.
+- `bearing_l10_life(c10, p, exponent)` (10^6 revolutions), `bearing_l10_hours(c10, p, exponent, speed)`, and the `_with(&settings, BearingKind, ...)` forms that read `bearing_exponent_ball` (3) and `bearing_exponent_roller` (10/3).
+
+Worked example (see `examples/mach_drive.rs`; each input has 1 % standard deviation): a shaft with `Ma` = 100 N m, `Tm` = 150 N m,
+`Se` = 200 MPa, `Sut` = 600 MPa, `Kf` = 1.8, `Kfs` = 1.4 and `n` = 2.
+
+```rust
+use ricemath_machdesign::drive::shaft_diameter_de_goodman_u;
+use ricemath_machdesign::Measured;
+let m = |v: f64| Measured::new(v, 0.01 * v).unwrap();
+let z = Measured::exact(0.0);
+let d = shaft_diameter_de_goodman_u(m(100.0), z, z, m(150.0), m(200e6), m(600e6), m(1.8), m(1.4), Measured::exact(2.0)).unwrap();
+// d = 29.05 mm with a standard deviation of 0.13 mm
+```
+
+When not to use this: a gear or bearing choice for a product: use the full standard and the data of the maker; critical speeds are in ricemath-dynamics.

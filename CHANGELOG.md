@@ -9,3 +9,4 @@
 - Module `stress`: stress transformation, Mohr circle, principal stresses and five static failure criteria, with `_u` and `_propagate` forms.
 - Module `fatigue`: endurance limit and size factor (NASA RP-1123), surface and Marin factors, Basquin finite life, five fatigue safety factors and Palmgren-Miner damage, with `_u` and `_propagate` forms; calibration sets `size_factor` and `endurance_limit`.
 - Modules `contact`, `bolt` and `spring`: Hertz contact of spheres and cylinders, bolt and clamped member stiffness, bolted joint load factors, bolt torque, helical spring stress, rate, ends and surge frequency, with `_u` and `_propagate` forms; the setting `cone_half_angle`.
+- Module `drive`: shaft diameter and safety factor (distortion energy, Goodman and elliptic), spur gear bending and contact stress, elastic coefficient, bearing equivalent load and L10 life, with `_u` and `_propagate` forms; the settings `bearing_exponent_ball` and `bearing_exponent_roller`.

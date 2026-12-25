@@ -51,6 +51,25 @@ impl<const N: usize> Dual<N> {
         self.chain(libm::pow(self.v, p), p * libm::pow(self.v, p - 1.0))
     }
 
+    pub(crate) fn sin(self) -> Self {
+        self.chain(libm::sin(self.v), libm::cos(self.v))
+    }
+
+    pub(crate) fn cos(self) -> Self {
+        self.chain(libm::cos(self.v), -libm::sin(self.v))
+    }
+
+    /// `self` to the power `e` (both with derivatives); `self` above 0.
+    pub(crate) fn powd(self, e: Self) -> Self {
+        let value = libm::pow(self.v, e.v);
+        let dv = e.v * libm::pow(self.v, e.v - 1.0);
+        let de = value * libm::log(self.v);
+        Dual {
+            v: value,
+            g: core::array::from_fn(|i| dv * self.g[i] + de * e.g[i]),
+        }
+    }
+
     pub(crate) fn tan(self) -> Self {
         let c = libm::cos(self.v);
         self.chain(libm::tan(self.v), 1.0 / (c * c))

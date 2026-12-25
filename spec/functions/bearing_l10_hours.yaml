@@ -1,0 +1,9 @@
+name: bearing_l10_hours
+signature: fn bearing_l10_hours(c10: f64, p: f64, exponent: f64, speed: f64) -> Result<f64, Error>
+formula: "L10h = 10^6 (C/P)^a/(3600 n)"
+units: "h"
+range: "all above 0 (speed in 1/s)"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input not above 0"
+settings: bearing_exponent_ball, bearing_exponent_roller (in the _with forms)
+derivatives: "exact; forms bearing_l10_hours_u and bearing_l10_hours_propagate"
+citation: "NASA TP-2013-215305 REV1 eq. 8 (p. 4); unit conversion only; see docs/expansion/shafts-gears-and-bearings-rs.md"

@@ -27,3 +27,5 @@ Fields: `ratio`, `sut_limit` (Pa), `cap` (Pa). No scatter is given (`scatter` is
 
 This part has no calibration set: each formula is a definition or a derivation. The cone half angle of the clamped members is a setting
 (`cone_half_angle`, see `settings.md`), a choice and not a fit.
+
+The module `drive` ships no calibration set. Its two bearing exponents are settings (see `settings.md`).

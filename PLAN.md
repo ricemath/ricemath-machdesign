@@ -39,7 +39,7 @@ SI everywhere: m, kg, s, N, Pa, rad, K. Another unit is in the name of the argum
 | `MACH-STRESS-STATES-AND-STATIC-FAILURE-RS` (done) | stress transformation, principal stresses and static failure criteria |
 | `MACH-FATIGUE-LIFE-AND-SAFETY-FACTORS-RS` (done) | endurance limit, finite life and fatigue safety factors |
 | `MACH-CONTACT-BOLTS-AND-SPRINGS-RS` (done) | Hertz contact, bolted joints and helical springs |
-| `MACH-SHAFTS-GEARS-AND-BEARINGS-RS` | shaft diameter, spur gear stresses and rolling bearing life |
+| `MACH-SHAFTS-GEARS-AND-BEARINGS-RS` (done) | shaft diameter, spur gear stresses and rolling bearing life |
 | `MACH-NOTCHES-CRACKS-AND-MULTIAXIAL-FATIGUE-RS` | notch factors, crack growth and multiaxial fatigue |
 | `MACH-CURVED-BEAMS-FITS-WELDS-AND-SCREWS-RS` | curved beams, press fits, fillet welds, power screws and clutches |
 

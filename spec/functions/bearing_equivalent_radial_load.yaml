@@ -1,0 +1,9 @@
+name: bearing_equivalent_radial_load
+signature: fn bearing_equivalent_radial_load(fr: f64, fa: f64, x: f64, y: f64, v: f64) -> Result<EquivalentLoad, Error>
+formula: "P = max(X V Fr + Y Fa, V Fr); floored is true when V Fr is the larger"
+units: "N"
+range: "fr, fa, x, y at least 0; v above 0"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms bearing_equivalent_radial_load_u and bearing_equivalent_radial_load_propagate"
+citation: "NASA TP-2013-215305 REV1 eq. 3 (p. 3) for the form; V Fr lower bound as the task states; see docs/expansion/shafts-gears-and-bearings-rs.md"
