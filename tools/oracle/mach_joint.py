@@ -6,19 +6,23 @@ the weld group by integration along the lines. Derivatives are central differenc
 argument. Line: name+index, inputs (comma list), value, derivatives (comma list; empty for the weld group).
 Run: python3 -I tools/oracle/mach_joint.py
 """
+import sys
 from pathlib import Path
 
 import mpmath as mp
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fatigue import grad
 
 mp.mp.dps = 60
 PI = mp.pi
 q = mp.mpf
 
 
-def rn_numeric(width, r1, r2, area_pts):
-    """r_n = A / integral(dA/r) with width(r) over [r1, r2] (pieces given as list of (a, b, width fn))."""
-    area = sum(mp.quad(w, [a, b]) for a, b, w in area_pts)
-    integral = sum(mp.quad(lambda r, w=w: w(r) / r, [a, b]) for a, b, w in area_pts)
+def rn_numeric(area_pts):
+    """r_n = A / integral(dA/r); pieces are a list of (a, b, width fn)."""
+    area = mp.fsum([mp.quad(w, [a, b]) for a, b, w in area_pts])
+    integral = mp.fsum([mp.quad(lambda r, w=w: w(r) / r, [a, b]) for a, b, w in area_pts])
     return area / integral
 
 
@@ -32,7 +36,7 @@ def curved(i):
 
 
 def rect_rn_int(ri, h):
-    return rn_numeric(None, ri, ri + h, [(ri, ri + h, lambda r: q(1))])
+    return rn_numeric([(ri, ri + h, lambda r: q(1))])
 
 
 def circle_rn(rc, R):
@@ -42,12 +46,11 @@ def circle_rn(rc, R):
 
 
 def trap_rn(ri, h, bi, bo):
-    return rn_numeric(None, ri, ri + h, [(ri, ri + h, lambda r: bi + (bo - bi) * (r - ri) / h)])
+    return rn_numeric([(ri, ri + h, lambda r: bi + (bo - bi) * (r - ri) / h)])
 
 
 def t_rn(ri, bf, tf, tw, hw):
-    return rn_numeric(None, ri, ri + tf + hw,
-                      [(ri, ri + tf, lambda r: bf), (ri + tf, ri + tf + hw, lambda r: tw)])
+    return rn_numeric([(ri, ri + tf, lambda r: bf), (ri + tf, ri + tf + hw, lambda r: tw)])
 
 
 rect_e = lambda ri, h: ri + h / 2 - rect_rn_int(ri, h)
@@ -89,18 +92,6 @@ def press(n, mu, F, ri, ro):
     return q(2) / 3 * n * mu * F * (ro**3 - ri**3) / (ro**2 - ri**2)
 
 
-def grad(f, xs):
-    out = []
-    for i, x in enumerate(xs):
-        h = abs(x) * mp.mpf(10) ** -20 if x != 0 else mp.mpf(10) ** -20
-        def g(t, i=i):
-            ys = list(xs)
-            ys[i] = t
-            return f(*ys)
-        out.append((g(x + h) - g(x - h)) / (2 * h))
-    return out
-
-
 AL = q("14.5") * PI / 180
 E = q("200e9")
 FIT = [[q("20e-6"), q("0.025"), 0, q("0.05"), E, q("0.3"), E, q("0.3")],
@@ -138,19 +129,18 @@ def weld_max(*a):
         x1, y1, x2, y2, h = w
         L = mp.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)
         return mp.quad(lambda s: g(x1 + (x2 - x1) * s, y1 + (y2 - y1) * s) * h * K * L, [0, 1])
-    A = sum(line(w, lambda x, y: 1) for w in ws)
-    cx = sum(line(w, lambda x, y: x) for w in ws) / A
-    cy = sum(line(w, lambda x, y: y) for w in ws) / A
-    Ixx = sum(line(w, lambda x, y: (y - cy) ** 2) for w in ws)
-    Iyy = sum(line(w, lambda x, y: (x - cx) ** 2) for w in ws)
-    Ixy = sum(line(w, lambda x, y: (x - cx) * (y - cy)) for w in ws)
+    A = mp.fsum([line(w, lambda x, y: 1) for w in ws])
+    cx = mp.fsum([line(w, lambda x, y: x) for w in ws]) / A
+    cy = mp.fsum([line(w, lambda x, y: y) for w in ws]) / A
+    Ixx = mp.fsum([line(w, lambda x, y: (y - cy) ** 2) for w in ws])
+    Iyy = mp.fsum([line(w, lambda x, y: (x - cx) ** 2) for w in ws])
+    Ixy = mp.fsum([line(w, lambda x, y: (x - cx) * (y - cy)) for w in ws])
     J = Ixx + Iyy
-    det = Ixx * Iyy - Ixy**2
     # Solve for the bending stress a x + b y from Mx = int s y dA, My = -int s x dA.
-    sol = [0, 0] if mx == 0 and my == 0 else mp.lu_solve(mp.matrix([[Ixy, Ixx], [-Iyy, -Ixy]]), mp.matrix([mx, my]))
+    sol = [0, 0] if mx == my == 0 else mp.lu_solve(mp.matrix([[Ixy, Ixx], [-Iyy, -Ixy]]), mp.matrix([mx, my]))
     best = 0
     for w in ws:
-        for (x, y) in [(w[0], w[1]), (w[2], w[3])]:
+        for (x, y) in ((w[0], w[1]), (w[2], w[3])):
             dx, dy = x - cx, y - cy
             tx, ty = fx / A - T * dy / J, fy / A + T * dx / J
             tz = fz / A + sol[0] * dx + sol[1] * dy
