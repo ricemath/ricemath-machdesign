@@ -110,7 +110,7 @@ int main(void)
             CHECK(rm_machdesign_shaft_diameter_de_elliptic(100, 0, 0, 150, 200e6, 450e6, 1.8, 1.4, 2, &a, &d) == 0);
             CHECK(rm_machdesign_shaft_safety_factor_de_goodman(0.03, 100, 40, 60, 150, 200e6, 600e6, 1.8, 1.4, &a, &d) == 0);
             CHECK(rm_machdesign_shaft_safety_factor_de_elliptic(0.03, 100, 40, 60, 150, 200e6, 450e6, 1.8, 1.4, &a, &d) == 0);
-            CHECK(rm_machdesign_shaft_diameter_de_goodman(-1, 0, 0, 150, 200e6, 600e6, 1.8, 1.4, 2, &b, &d) != 0);
+            CHECK(rm_machdesign_shaft_diameter_de_goodman(100, 0, 0, 150, 200e6, 600e6, 1.8, 1.4, -2, &b, &d) != 0);
             CHECK(rm_machdesign_gear_tooth_bending_stress(1000, 0.02, 0.004, 0.3, 1.2, &a, &d) == 0);
             CHECK(rm_machdesign_gear_tooth_contact_stress(1000, 0.02, 0.05, 0.1, 0.3491, 187027, 1.2, &a, &d) == 0);
             CHECK(rm_machdesign_elastic_coefficient(200e9, 0.3, 200e9, 0.3, &a, &d) == 0);
