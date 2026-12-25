@@ -1,3 +1,6 @@
+[workspace]
+members = ["capi"]
+
 [package]
 name = "ricemath-machdesign"
 version = "0.1.0"
@@ -12,6 +15,7 @@ include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
+    "!/capi/**",
     # Tests of the repository (they read spec/ or tools/); not in the package.
     "!/tests/settings_data.rs",
 ]
