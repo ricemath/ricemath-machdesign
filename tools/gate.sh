@@ -12,6 +12,7 @@ python3 -I tools/gen_capi_calls.py --check
 python3 -I tools/gen_capi_uncertain.py --check
 python3 -I tools/gen_capi_batch.py --check
 python3 -I tools/gen_capi.py --check
+python3 -I tools/gen_js.py --check
 python3 -I tools/gen_python.py --check
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
@@ -86,5 +87,12 @@ wasm_file=$(sh wasm/build.sh | tail -n 1)
 wasm_bits="${CARGO_TARGET_DIR:-target}/wasm_rust_bits.tsv"
 nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-machdesign-wasm --example rust_bits > "$wasm_bits"
 node tools/wasm_replay.mjs "$wasm_file" "$wasm_bits"
+echo "== JavaScript package: types in strict mode, Node tests, user page example"
+if ! command -v tsc >/dev/null 2>&1; then
+    echo "gate: missing tool: tsc" >&2
+    exit 1
+fi
+tsc -p wasm/js
+node wasm/js/test/run.mjs "$wasm_file" "$wasm_bits"
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'
