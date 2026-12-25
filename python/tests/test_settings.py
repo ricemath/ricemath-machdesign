@@ -88,7 +88,7 @@ class BehaviourTest(unittest.TestCase):
         with self.assertRaises(pm.UnknownSetError):
             s.constants = "codata1900"
         with self.assertRaises(AttributeError):
-            getattr(s, "nope")
+            _ = s.nope
         with self.assertRaises(pm.SettingsError) as ctx:
             s.apply_yaml("machdesign:\n  cone_half_angle: 0.5\n  nope: 1\n")
         self.assertEqual((ctx.exception.line, ctx.exception.key), (3, "nope"))
