@@ -59,8 +59,9 @@ def raw_call(name, values):
 
 def _flags(name):
     header = (ROOT / "capi" / "include" / "ricemath_machdesign.h").read_text()
-    sig = re.search(r"int32_t rm_machdesign_" + name + r"\(([^)]*)\);", header).group(1)
-    return len(re.findall(r"int32_t\* out_", sig))
+    found = re.search(r"int32_t rm_machdesign_" + name + r"\(([^)]*)\);", header)
+    assert found is not None
+    return len(re.findall(r"int32_t\* out_", found.group(1)))
 
 
 def replay_rows():
