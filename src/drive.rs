@@ -292,7 +292,11 @@ fn contact_eval(v: &[f64; 7]) -> Result<Eval<7>, Error> {
     all_positive(&v[..3], &["wt", "b", "d1"])?;
     all_positive(&v[5..], &["ze", "k"])?;
     if v[3] == 0.0 || !(v[4] > 0.0 && v[4] < FRAC_PI_2) || 1.0 / v[2] + 1.0 / v[3] <= 0.0 {
-        let argument = if v[4] > 0.0 && v[4] < FRAC_PI_2 { "d2" } else { "pressure_angle" };
+        let argument = if v[4] > 0.0 && v[4] < FRAC_PI_2 {
+            "d2"
+        } else {
+            "pressure_angle"
+        };
         return Err(Error::OutOfRange { argument });
     }
     let x = Dual::<7>::vars(v);
@@ -404,13 +408,7 @@ fn load_eval(v: &[f64; 5]) -> Result<(Eval<5>, bool), Error> {
     if fr > 0.0 {
         seams[0] = (
             formula - floor,
-            [
-                (x - 1.0) * rot,
-                y,
-                rot * fr,
-                fa,
-                (x - 1.0) * fr,
-            ],
+            [(x - 1.0) * rot, y, rot * fr, fa, (x - 1.0) * fr],
             "X V Fr + Y Fa equals V Fr (lower bound)",
         );
     }
