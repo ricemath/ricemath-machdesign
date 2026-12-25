@@ -1,4 +1,4 @@
-"""Write capi/src/calls.rs: the C calls of the modules stress, fatigue, contact, bolt and spring.
+"""Write capi/src/calls.rs (stress, fatigue, contact, bolt, spring) and capi/src/calls_more.rs (drive, fracture, joint).
 
 Usage: gen_capi_calls.py [--check]   (--check fails when the committed file differs)
 The table below is the only hand-written part. Run tools/gen_capi.py after this tool.
@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "capi" / "src" / "calls.rs"
+OUT2 = ROOT / "capi" / "src" / "calls_more.rs"
 
 # (rust type of the C parameter, name list) helpers
 def f(*names):
@@ -215,7 +216,7 @@ fn life_parts(l: Life) -> (f64, i32) {
     }
 }
 
-unsafe fn opt_f64(p: *const f64) -> Result<Option<f64>, rm_machdesign_detail> {
+pub(crate) unsafe fn opt_f64(p: *const f64) -> Result<Option<f64>, rm_machdesign_detail> {
     if p.is_null() {
         return Ok(None);
     }
@@ -226,7 +227,7 @@ unsafe fn opt_f64(p: *const f64) -> Result<Option<f64>, rm_machdesign_detail> {
     Ok(Some(unsafe { *p }))
 }
 
-unsafe fn slice_f64<'a>(p: *const f64, len: usize) -> Result<&'a [f64], rm_machdesign_detail> {
+pub(crate) unsafe fn slice_f64<'a>(p: *const f64, len: usize) -> Result<&'a [f64], rm_machdesign_detail> {
     if p.is_null() {
         return if len == 0 { Ok(&[]) } else { Err(err(RM_MACHDESIGN_NULL_POINTER)) };
     }
@@ -310,7 +311,21 @@ def _arg_marin(_name):
     return [f"{n}: *const f64" for n in names], pre
 
 
+def _arg_bearing(name):
+    return [f"{name}: i32"], [f"let {name} = to_bearing_kind({name})?;"]
+
+
+def _arg_welds(_name):
+    return (["welds: *const rm_machdesign_weld", "n_welds: usize"],
+            ["let welds = unsafe { weld_list(welds, n_welds)? };"])
+
+
+def _arg_geom(name):
+    return [f"{name}: rm_machdesign_geometry_fn"], [f"let {name} = {name}.ok_or(err(RM_MACHDESIGN_NULL_POINTER))?;"]
+
+
 ARG_KINDS = {
+    "bearing": _arg_bearing, "welds": _arg_welds, "geom": _arg_geom,
     "f": _arg_f, "u32": _arg_u32, "opt": _arg_opt, "slice": _arg_slice, "settings": _arg_settings,
     "setkey": _arg_setkey, "end": _arg_end, "hold": _arg_hold, "layers": _arg_layers,
     "tensor": _arg_tensor, "marin": _arg_marin,
@@ -353,8 +368,8 @@ def gen(fn):
     return "\n".join(lines) + "\n"
 
 
-def build():
-    raw = HEAD + "\n".join(gen(fn) for fn in FNS)
+def build(head=HEAD, fns=FNS):
+    raw = head + "\n".join(gen(fn) for fn in fns)
     run = subprocess.run(["rustfmt", "--edition", "2024", "--emit", "stdout"], input=raw,
                          capture_output=True, text=True, check=False)
     if run.returncode != 0:
@@ -365,13 +380,13 @@ def build():
 
 
 def main():
-    new = build()
-    if "--check" not in sys.argv:
-        OUT.write_text(new)
-    elif OUT.exists() and OUT.read_text() == new:
+    for path, new in ((OUT, build()), (OUT2, build(HEAD2, FNS2))):
+        if "--check" not in sys.argv:
+            path.write_text(new)
+        elif not (path.exists() and path.read_text() == new):
+            sys.exit(f"capi calls: {path.name} differs; run tools/gen_capi_calls.py")
+    if "--check" in sys.argv:
         print("capi calls: up to date")
-    else:
-        sys.exit("capi calls: capi/src/calls.rs differs; run tools/gen_capi_calls.py")
 
 
 main()
