@@ -71,6 +71,13 @@ extern "C" {
 #define RM_MACHDESIGN_HOLD_BOTH_HELD 0
 /* Spring end hold: one end free. */
 #define RM_MACHDESIGN_HOLD_ONE_FREE 1
+/* Bearing kind: ball bearing. */
+#define RM_MACHDESIGN_BEARING_BALL 0
+/* Bearing kind: roller bearing. */
+#define RM_MACHDESIGN_BEARING_ROLLER 1
+
+/* Function of the crack length `a` in m that gives the geometry factor `Y` (a null pointer is refused). */
+typedef double (*rm_machdesign_geometry_fn)(double);
 
 /* Detail of an error. Text fields point to static text (not NUL-terminated). */
 typedef struct rm_machdesign_detail {
@@ -125,6 +132,15 @@ typedef struct rm_machdesign_setting_info {
     size_t text_len; /* Byte length of `text`. */
     int32_t exact; /* 1 when the default is exact, else 0. */
 } rm_machdesign_setting_info;
+
+/* One fillet weld: end points in m and the leg in m. */
+typedef struct rm_machdesign_weld {
+    double x1_m; /* First end, x in m. */
+    double y1_m; /* First end, y in m. */
+    double x2_m; /* Second end, x in m. */
+    double y2_m; /* Second end, y in m. */
+    double leg_m; /* Leg of the weld in m. */
+} rm_machdesign_weld;
 
 /* Size in bytes of the settings block that the caller gives. */
 size_t rm_machdesign_settings_size(void);
@@ -287,6 +303,129 @@ int32_t rm_machdesign_helical_spring_solid_length(int32_t end_type, double d_m, 
 
 /* Surge frequency in Hz (`hold`: RM_MACHDESIGN_HOLD_*). */
 int32_t rm_machdesign_helical_spring_surge_frequency(int32_t hold, double g_pa, double d_m, double d_mean_m, double na, double rho_kg_per_m3, double* out_frequency_hz, rm_machdesign_detail* detail);
+
+/* Diameter of a solid round shaft in m, distortion energy and Goodman line (plain call). */
+int32_t rm_machdesign_shaft_diameter_de_goodman(double ma_n_m, double mm_n_m, double ta_n_m, double tm_n_m, double se_pa, double sut_pa, double kf, double kfs, double n, double* out_diameter_m, rm_machdesign_detail* detail);
+
+/* Diameter of a solid round shaft in m, distortion energy and elliptic line (plain call). */
+int32_t rm_machdesign_shaft_diameter_de_elliptic(double ma_n_m, double mm_n_m, double ta_n_m, double tm_n_m, double se_pa, double sy_pa, double kf, double kfs, double n, double* out_diameter_m, rm_machdesign_detail* detail);
+
+/* Safety factor of a given shaft diameter, Goodman line (plain call). */
+int32_t rm_machdesign_shaft_safety_factor_de_goodman(double d_m, double ma_n_m, double mm_n_m, double ta_n_m, double tm_n_m, double se_pa, double sut_pa, double kf, double kfs, double* out_safety_factor, rm_machdesign_detail* detail);
+
+/* Safety factor of a given shaft diameter, elliptic line (plain call). */
+int32_t rm_machdesign_shaft_safety_factor_de_elliptic(double d_m, double ma_n_m, double mm_n_m, double ta_n_m, double tm_n_m, double se_pa, double sy_pa, double kf, double kfs, double* out_safety_factor, rm_machdesign_detail* detail);
+
+/* Bending stress of a gear tooth in Pa (plain call). */
+int32_t rm_machdesign_gear_tooth_bending_stress(double wt_n, double b_m, double m_m, double y, double k, double* out_sigma_pa, rm_machdesign_detail* detail);
+
+/* Contact stress of a gear tooth in Pa; an internal gear has a negative `d2_m` (plain call). */
+int32_t rm_machdesign_gear_tooth_contact_stress(double wt_n, double b_m, double d1_m, double d2_m, double pressure_angle_rad, double ze_sqrt_pa, double k, double* out_sigma_pa, rm_machdesign_detail* detail);
+
+/* Elastic coefficient of a gear pair in sqrt(Pa) (plain call). */
+int32_t rm_machdesign_elastic_coefficient(double e1_pa, double nu1, double e2_pa, double nu2, double* out_ze_sqrt_pa, rm_machdesign_detail* detail);
+
+/* Equivalent radial load in N; `out_is_floored` is 1 when the load is raised to `v fr_n` (plain call). */
+int32_t rm_machdesign_bearing_equivalent_radial_load(double fr_n, double fa_n, double x, double y, double v, double* out_load_n, int32_t* out_is_floored, rm_machdesign_detail* detail);
+
+/* Rating life in 10^6 revolutions (plain call). */
+int32_t rm_machdesign_bearing_l10_life(double c10_n, double p_n, double exponent, double* out_life_mrev, rm_machdesign_detail* detail);
+
+/* Rating life in 10^6 revolutions, with a settings block (`kind`: RM_MACHDESIGN_BEARING_*). */
+int32_t rm_machdesign_bearing_l10_life_with(const uint8_t* settings, int32_t kind, double c10_n, double p_n, double* out_life_mrev, rm_machdesign_detail* detail);
+
+/* Rating life in hours (plain call). */
+int32_t rm_machdesign_bearing_l10_hours(double c10_n, double p_n, double exponent, double speed_rev_per_s, double* out_hours, rm_machdesign_detail* detail);
+
+/* Rating life in hours, with a settings block (`kind`: RM_MACHDESIGN_BEARING_*). */
+int32_t rm_machdesign_bearing_l10_hours_with(const uint8_t* settings, int32_t kind, double c10_n, double p_n, double speed_rev_per_s, double* out_hours, rm_machdesign_detail* detail);
+
+/* Fatigue notch factor (plain call). */
+int32_t rm_machdesign_fatigue_notch_factor(double kt, double q, double* out_kf, rm_machdesign_detail* detail);
+
+/* Notch sensitivity of Peterson (plain call). */
+int32_t rm_machdesign_notch_sensitivity_peterson(double r_m, double a_m, double* out_q, rm_machdesign_detail* detail);
+
+/* Notch sensitivity of Neuber (plain call). */
+int32_t rm_machdesign_notch_sensitivity_neuber(double r_m, double rho_m, double* out_q, rm_machdesign_detail* detail);
+
+/* Mode I stress intensity in Pa sqrt(m) (plain call). */
+int32_t rm_machdesign_mode_i_stress_intensity(double sigma_pa, double a_m, double y, double* out_k_pa_sqrt_m, rm_machdesign_detail* detail);
+
+/* Critical crack length in m (plain call). */
+int32_t rm_machdesign_critical_crack_length(double kic_pa_sqrt_m, double sigma_pa, double y, double* out_a_m, rm_machdesign_detail* detail);
+
+/* Paris coefficient in SI units from mm per cycle and MPa sqrt(m). */
+int32_t rm_machdesign_paris_c_to_si(double c, double m, double* out_c_si, rm_machdesign_detail* detail);
+
+/* Cycles of crack growth from `a0_m` to `af_m` with a constant `y` (plain call). */
+int32_t rm_machdesign_paris_cycles(double a0_m, double af_m, double delta_sigma_pa, double y, double c, double m, double* out_cycles, rm_machdesign_detail* detail);
+
+/* Cycles of crack growth with a geometry factor `y(a_m)` from a C function; a null `kic_pa_sqrt_m` has no limit. */
+int32_t rm_machdesign_paris_cycles_with_geometry(double a0_m, double af_m, double delta_sigma_pa, double c, double m, const double* kic_pa_sqrt_m, size_t intervals, rm_machdesign_geometry_fn y, double* out_cycles, rm_machdesign_detail* detail);
+
+/* Safety factor of the Sines criterion (plain call). */
+int32_t rm_machdesign_sines_criterion(double tau_oct_a_pa, double sigma_h_mean_pa, double alpha, double beta_pa, double* out_n, rm_machdesign_detail* detail);
+
+/* Safety factor of the Crossland criterion (plain call). */
+int32_t rm_machdesign_crossland_criterion(double sqrt_j2_a_pa, double sigma_h_max_pa, double alpha, double beta_pa, double* out_n, rm_machdesign_detail* detail);
+
+/* Coefficient `beta` of the Sines criterion from the bending limit. */
+int32_t rm_machdesign_sines_beta(double f_pa, double* out_beta_pa, rm_machdesign_detail* detail);
+
+/* Coefficient `alpha` of the Crossland criterion from the torsion and bending limits. */
+int32_t rm_machdesign_crossland_alpha(double t_pa, double f_pa, double* out_alpha, rm_machdesign_detail* detail);
+
+/* Stresses at the inner and outer fibre of a curved beam in Pa (plain call). */
+int32_t rm_machdesign_curved_beam_stress(double moment_n_m, double force_n, double area_m2, double r_c_m, double e_m, double r_i_m, double r_o_m, double* out_inner_pa, double* out_outer_pa, rm_machdesign_detail* detail);
+
+/* Neutral radius of a rectangle in m. */
+int32_t rm_machdesign_neutral_radius_rectangle(double r_i_m, double h_m, double* out_r_n_m, rm_machdesign_detail* detail);
+
+/* Neutral radius of a circle in m. */
+int32_t rm_machdesign_neutral_radius_circle(double r_c_m, double radius_m, double* out_r_n_m, rm_machdesign_detail* detail);
+
+/* Neutral radius of a trapezoid in m. */
+int32_t rm_machdesign_neutral_radius_trapezoid(double r_i_m, double h_m, double b_i_m, double b_o_m, double* out_r_n_m, rm_machdesign_detail* detail);
+
+/* Neutral radius of a T section in m. */
+int32_t rm_machdesign_neutral_radius_t_section(double r_i_m, double flange_width_m, double flange_thickness_m, double web_thickness_m, double web_height_m, double* out_r_n_m, rm_machdesign_detail* detail);
+
+/* Eccentricity of a rectangle in m. */
+int32_t rm_machdesign_curved_beam_eccentricity_rectangle(double r_i_m, double h_m, double* out_e_m, rm_machdesign_detail* detail);
+
+/* Eccentricity of a circle in m. */
+int32_t rm_machdesign_curved_beam_eccentricity_circle(double r_c_m, double radius_m, double* out_e_m, rm_machdesign_detail* detail);
+
+/* Pressure of a press fit in Pa (plain call). */
+int32_t rm_machdesign_interference_fit_pressure(double delta_m, double r_m, double r_i_m, double r_o_m, double e_i_pa, double nu_i, double e_o_pa, double nu_o, double* out_pressure_pa, rm_machdesign_detail* detail);
+
+/* Pressure and hoop stresses of a press fit in Pa (plain call). */
+int32_t rm_machdesign_interference_fit_stresses(double delta_m, double r_m, double r_i_m, double r_o_m, double e_i_pa, double nu_i, double e_o_pa, double nu_o, double* out_pressure_pa, double* out_hub_contact_hoop_pa, double* out_hub_outer_hoop_pa, double* out_shaft_contact_hoop_pa, double* out_shaft_bore_hoop_pa, rm_machdesign_detail* detail);
+
+/* Axial force in N and torque in N m that a press fit holds (plain call). */
+int32_t rm_machdesign_interference_fit_capacity(double pressure_pa, double mu, double r_m, double length_m, double* out_axial_force_n, double* out_torque_n_m, rm_machdesign_detail* detail);
+
+/* Largest stress of a group of fillet welds; `out_weld` is the index of the weld that holds the point. */
+int32_t rm_machdesign_fillet_weld_group_stress(const rm_machdesign_weld* welds, size_t n_welds, double fx_n, double fy_n, double fz_n, double mx_n_m, double my_n_m, double torsion_n_m, double* out_centroid_x_m, double* out_centroid_y_m, double* out_area_m2, double* out_i_xx_m4, double* out_i_yy_m4, double* out_i_xy_m4, double* out_max_stress_pa, double* out_point_x_m, double* out_point_y_m, int32_t* out_weld, rm_machdesign_detail* detail);
+
+/* Torque to raise the load in N m (plain call). */
+int32_t rm_machdesign_power_screw_raise_torque(double force_n, double d_m, double lead_m, double mu, double alpha_rad, double collar_mu, double collar_d_m, double* out_torque_n_m, rm_machdesign_detail* detail);
+
+/* Torque to lower the load in N m (plain call). */
+int32_t rm_machdesign_power_screw_lower_torque(double force_n, double d_m, double lead_m, double mu, double alpha_rad, double collar_mu, double collar_d_m, double* out_torque_n_m, rm_machdesign_detail* detail);
+
+/* Efficiency of a power screw. */
+int32_t rm_machdesign_power_screw_efficiency(double force_n, double lead_m, double torque_n_m, double* out_efficiency, rm_machdesign_detail* detail);
+
+/* `out_is_self_locking` is 1 when the screw is self locking. */
+int32_t rm_machdesign_power_screw_self_locking(double d_m, double lead_m, double mu, double alpha_rad, int32_t* out_is_self_locking, rm_machdesign_detail* detail);
+
+/* Torque of a clutch in N m, uniform wear (plain call). */
+int32_t rm_machdesign_clutch_torque_uniform_wear(double faces, double mu, double force_n, double r_i_m, double r_o_m, double* out_torque_n_m, rm_machdesign_detail* detail);
+
+/* Torque of a clutch in N m, uniform pressure (plain call). */
+int32_t rm_machdesign_clutch_torque_uniform_pressure(double faces, double mu, double force_n, double r_i_m, double r_o_m, double* out_torque_n_m, rm_machdesign_detail* detail);
 
 #ifdef __cplusplus
 }
