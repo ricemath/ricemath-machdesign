@@ -111,7 +111,7 @@ def main():
         rows.append(row(f"tresca_stress{k}", tresca, s))
         rows.append(row(f"tresca_safety_factor{k}", tresca_sf, s + [mp.mpf(300) * M]))
     sut, suc = mp.mpf(200) * M, mp.mpf(800) * M
-    cases = [(100, -100), (150, -60), (60, -150), (100, 30), (-30, -100), (100, -400)]
+    cases = [(100, -90), (150, -60), (60, -150), (100, 30), (-30, -100), (100, -400)]
     for k, (a, b) in enumerate(cases):
         x = [mp.mpf(a) * M, mp.mpf(b) * M, sut, suc]
         for name, f in (("max_normal_stress_safety_factor", max_normal), ("coulomb_mohr_safety_factor", coulomb),
