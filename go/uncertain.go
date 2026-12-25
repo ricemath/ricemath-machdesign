@@ -61,9 +61,9 @@ type UncertainKind string
 
 // The kinds of uncertain error. A plain Error comes back as it is, not as an UncertainError.
 const (
-	UncBadStdDev     UncertainKind = "bad_std_dev"
+	UncBadStdDev      UncertainKind = "bad_std_dev"
 	UncBadCorrelation UncertainKind = "bad_correlation"
-	UncUnavailable   UncertainKind = "unavailable"
+	UncUnavailable    UncertainKind = "unavailable"
 )
 
 // UncertainError is the error of the uncertain forms. Detail is the input name or the reason.
@@ -74,9 +74,9 @@ type UncertainError struct {
 
 // Sentinels for errors.Is.
 var (
-	ErrBadStdDev     = &UncertainError{Kind: UncBadStdDev}
+	ErrBadStdDev      = &UncertainError{Kind: UncBadStdDev}
 	ErrBadCorrelation = &UncertainError{Kind: UncBadCorrelation}
-	ErrUnavailable   = &UncertainError{Kind: UncUnavailable}
+	ErrUnavailable    = &UncertainError{Kind: UncUnavailable}
 )
 
 func (e *UncertainError) Error() string {
