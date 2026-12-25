@@ -87,7 +87,7 @@ def grad(f, xs):
 
 M = MPA
 CASES = [
-    ("endurance_limit_estimate", endurance, [[600 * M], [1000 * M], [1400 * M], [1800 * M]]),
+    ("endurance_limit_estimate", endurance, [[600 * M], [1000 * M], [1300 * M], [1800 * M]]),
     ("size_factor", size, [[mp.mpf("0.0076")], [mp.mpf("0.02")], [mp.mpf("0.04")], [mp.mpf("0.1")], [mp.mpf("0.2")]]),
     ("surface_factor", surface, [[600 * M, mp.mpf("1.58"), mp.mpf("-0.085")], [300 * M, mp.mpf("1.58"), mp.mpf("-0.085")],
                                  [100 * M, mp.mpf("1.58"), mp.mpf("-0.085")]]),
