@@ -126,3 +126,10 @@ with `q` of at most 100000 gives the same `f64`. Other values are written as dec
 - `cone_half_angle` (numeric field, default 30 degrees = pi/6 rad, exact; range 20 to 45 degrees): the half angle of the pressure
   cones of the clamped members. It is a choice of the cone method, not a measurement. `clamped_member_stiffness_with(&settings, ...)`
   and the `_u` and `_propagate` forms use it; `cone_half_angle_sd` adds its standard deviation to the result.
+
+## Bearing settings
+
+- `bearing_exponent_ball` (numeric field, default 3, exact; range 3 to 4): the load-life exponent of a ball bearing in `L10 = (C/P)^a`.
+  Source: NASA TP-2013-215305 REV1 equation 8. `bearing_l10_life_with(&settings, BearingKind::Ball, ...)` uses it.
+- `bearing_exponent_roller` (numeric field, default 10/3, exact; range 3 to 4): the exponent for a roller bearing. The source reports
+  10/3 (Lundberg and Palmgren, 1952) and says that computer codes use 4. It is a choice, not a measurement. `_sd` adds its standard deviation.
