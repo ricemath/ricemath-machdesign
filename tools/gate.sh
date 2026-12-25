@@ -10,6 +10,7 @@ python3 -I tools/check_exact_numbers.py --self-test
 python3 -I tools/check_exact_numbers.py
 python3 -I tools/gen_capi_calls.py --check
 python3 -I tools/gen_capi_uncertain.py --check
+python3 -I tools/gen_capi_batch.py --check
 python3 -I tools/gen_capi.py --check
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
@@ -62,6 +63,10 @@ nice -n 10 cargo build --offline --locked -j 2 -p ricemath-machdesign-capi
 smoke_dir="${CARGO_TARGET_DIR:-target}"
 cc -std=c99 -Wall -Wextra -Werror -Icapi/include capi/tests/smoke.c \
     "$smoke_dir/debug/libricemath_machdesign_capi.a" -lpthread -ldl -lm -o "$smoke_dir/capi_smoke"
+echo "== C example: output compared with capi/examples/batch.expected"
+cc -std=c99 -Wall -Wextra -Werror -Icapi/include capi/examples/batch.c \
+    "$smoke_dir/debug/libricemath_machdesign_capi.a" -lpthread -ldl -lm -o "$smoke_dir/capi_example"
+"$smoke_dir/capi_example" | diff - capi/examples/batch.expected
 "$smoke_dir/capi_smoke"
 nice -n 10 cargo build --offline --locked -j 2 --no-default-features
 echo "== microcontroller: the library builds without the standard library"
