@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyrmathmachdesign"
+version = "0.1.0"
+description = "Python package of ricemath-machdesign: formulas for machine design, with settings from ricemath.yml, .env and the environment."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT OR Apache-2.0"
+authors = [{ name = "Kevin J. Rice" }]
+dependencies = []
+
+[tool.setuptools]
+packages = ["pyrmathmachdesign"]
+
+[tool.setuptools.package-data]
+pyrmathmachdesign = ["py.typed", "_lib/*"]

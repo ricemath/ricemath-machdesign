@@ -1,0 +1,6 @@
+# Built libraries are package data and are never tracked.
+/pyrmathmachdesign/_lib/*
+!/pyrmathmachdesign/_lib/README.md
+*.egg-info/
+build/
+dist/
