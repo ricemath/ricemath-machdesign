@@ -1,0 +1,9 @@
+name: bolt_torque_batch
+signature: fn bolt_torque_batch(k: &[f64], d: &[f64], force: &[f64], out: &mut [f64]) -> Result<Option<(usize, Error)>, BatchError>
+formula: "element i is bolt_torque of the elements i of the input slices"
+units: "N m"
+range: "the range of bolt_torque"
+errors: "BatchError::LengthMismatch for slices of different lengths; an invalid element gets NaN and its first index is returned with the error of bolt_torque"
+settings: none
+derivatives: none
+citation: "the plain function bolt_torque; see docs/expansion/batch-calls-rs.md"
