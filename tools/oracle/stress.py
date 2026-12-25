@@ -8,7 +8,6 @@ from pathlib import Path
 
 import mpmath as mp
 
-mp.mp.dps = 50
 M = mp.mpf(10) ** 6
 
 
@@ -72,13 +71,17 @@ def grad(f, x):
 
 
 def fmt(v):
-    return mp.nstr(v, 30)
+    return str(mp.nstr(v, 30))
+
+
+def fl(vals):
+    return ",".join(fmt(v) for v in vals)
 
 
 def row(name, f, x, extra=None):
     g = grad(f, x)
     outs = [f(*x)] if extra is None else extra
-    return "\t".join([name, ",".join(fmt(v) for v in x), ",".join(fmt(v) for v in outs), ",".join(fmt(v) for v in g)])
+    return "\t".join([name, fl(x), fl(outs), fl(g)])
 
 
 def eig(t):
@@ -101,10 +104,10 @@ def main():
     close = [mp.mpf(v) for v in ("100000000", "100000001", "99999999.5", "3", "-2", "1")]
     for k, t in enumerate((tens, tens2, close)):
         rows.append(row(f"von_mises_stress{k}", vm, t))
-        rows.append("\t".join([f"principal_stresses_3d{k}", ",".join(fmt(v) for v in t),
-                               ",".join(fmt(v) for v in eig(t)), "-"]))
-        rows.append("\t".join([f"stress_invariants_3d{k}", ",".join(fmt(v) for v in t),
-                               ",".join(fmt(v) for v in inv(t)), "-"]))
+        rows.append("\t".join([f"principal_stresses_3d{k}", fl(t),
+                               fl(eig(t)), "-"]))
+        rows.append("\t".join([f"stress_invariants_3d{k}", fl(t),
+                               fl(inv(t)), "-"]))
         rows.append(row(f"von_mises_safety_factor{k}", vm_sf, t + [mp.mpf(350) * M]))
     for k, s in enumerate(([mp.mpf(v) * M for v in (120, 40, -60)], [mp.mpf(v) * M for v in (-10, 90, 25)])):
         rows.append(row(f"octahedral_shear_stress{k}", octa, s))
@@ -120,15 +123,16 @@ def main():
     for k, x in enumerate(([mp.mpf(v) * M for v in (80, -20, 25)] + [mp.pi / 6],
                            [mp.mpf(v) * M for v in (-40, 70, -35)] + [mp.mpf("-0.7")])):
         outs = [transform(*x), x[0] + x[1] - transform(*x), tau_t(*x)]
-        rows.append(row(f"stress_transform_2d{k}", lambda a, b, c, d: transform(a, b, c, d), x, outs))
+        rows.append(row(f"stress_transform_2d{k}", transform, x, outs))
         sx, sy, txy = x[:3]
         r = mp.hypot((sx - sy) / 2, txy)
         c = (sx + sy) / 2
         th = mp.atan2(2 * txy, sx - sy) / 2
-        rows.append("\t".join([f"mohr_circle_2d{k}", ",".join(fmt(v) for v in x[:3]),
-                               ",".join(fmt(v) for v in (c, r, c + r, c - r, r, th)), "-"]))
+        rows.append("\t".join([f"mohr_circle_2d{k}", fl(x[:3]),
+                               fl((c, r, c + r, c - r, r, th)), "-"]))
     Path("tests/data").mkdir(exist_ok=True)
     Path("tests/data/stress.tsv").write_text("\n".join(rows) + "\n")
 
 
-main()
+with mp.workdps(50):
+    main()
