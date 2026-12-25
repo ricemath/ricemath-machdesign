@@ -57,6 +57,20 @@ pub(crate) fn parse_fraction(text: &str) -> Option<Option<f64>> {
 mod tests {
     use super::*;
 
+    const FIXTURE: &str = include_str!("../tests/fixtures/exact_numbers.tsv");
+
+    #[test]
+    fn ratio_in_a_const_has_the_bits_of_the_fixture() {
+        const A: f64 = ratio(4, 405);
+        const B: f64 = ratio(743, 336);
+        const C: f64 = ratio(-1, 5);
+        for (id, v) in [("4/405", A), ("743/336", B), ("-1/5", C)] {
+            let line = FIXTURE.lines().find(|l| l.starts_with(id)).unwrap();
+            let bits = u64::from_str_radix(line.rsplit('\t').next().unwrap(), 16).unwrap();
+            assert_eq!(v.to_bits(), bits, "{id}");
+        }
+    }
+
     #[test]
     fn limits() {
         assert_eq!(fraction(1 << 53, 1), Some(9_007_199_254_740_992.0));
