@@ -1,0 +1,9 @@
+name: helical_spring_stress_batch
+signature: fn helical_spring_stress_batch(force: &[f64], d_mean: &[f64], d: &[f64], out: &mut [f64]) -> Result<Option<(usize, Error)>, BatchError>
+formula: "element i is helical_spring_stress of the elements i of the input slices"
+units: "Pa"
+range: "the range of helical_spring_stress"
+errors: "BatchError::LengthMismatch for slices of different lengths; an invalid element gets NaN and its first index is returned with the error of helical_spring_stress"
+settings: none
+derivatives: none
+citation: "the plain function helical_spring_stress; see docs/expansion/batch-calls-rs.md"

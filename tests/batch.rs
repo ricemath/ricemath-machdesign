@@ -11,8 +11,21 @@ const FATIGUE: &str = include_str!("data/fatigue.tsv");
 fn rows(data: &str, name: &str) -> Vec<Vec<f64>> {
     let r: Vec<Vec<f64>> = data
         .lines()
-        .filter(|l| l.split('\t').next().unwrap().trim_end_matches(|c: char| c.is_ascii_digit()) == name)
-        .map(|l| l.split('\t').nth(1).unwrap().split(',').map(|x| x.parse().unwrap()).collect())
+        .filter(|l| {
+            l.split('\t')
+                .next()
+                .unwrap()
+                .trim_end_matches(|c: char| c.is_ascii_digit())
+                == name
+        })
+        .map(|l| {
+            l.split('\t')
+                .nth(1)
+                .unwrap()
+                .split(',')
+                .map(|x| x.parse().unwrap())
+                .collect()
+        })
         .collect();
     assert!(!r.is_empty(), "no fixture rows for {name}");
     r
@@ -31,33 +44,63 @@ struct Case {
 
 fn cases() -> Vec<Case> {
     vec![
-        Case { name: "octahedral_shear_stress", data: STRESS, fixture: "octahedral_shear_stress",
+        Case {
+            name: "octahedral_shear_stress",
+            data: STRESS,
+            fixture: "octahedral_shear_stress",
             plain: |x| stress::octahedral_shear_stress(x[0], x[1], x[2]),
-            batch: |c, o| octahedral_shear_stress_batch(c[0], c[1], c[2], o) },
-        Case { name: "tresca_stress", data: STRESS, fixture: "tresca_stress",
+            batch: |c, o| octahedral_shear_stress_batch(c[0], c[1], c[2], o),
+        },
+        Case {
+            name: "tresca_stress",
+            data: STRESS,
+            fixture: "tresca_stress",
             plain: |x| stress::tresca_stress(x[0], x[1], x[2]),
-            batch: |c, o| tresca_stress_batch(c[0], c[1], c[2], o) },
-        Case { name: "helical_spring_stress", data: CBS, fixture: "spring_stress",
+            batch: |c, o| tresca_stress_batch(c[0], c[1], c[2], o),
+        },
+        Case {
+            name: "helical_spring_stress",
+            data: CBS,
+            fixture: "spring_stress",
             plain: |x| spring::helical_spring_stress(x[0], x[1], x[2]),
-            batch: |c, o| helical_spring_stress_batch(c[0], c[1], c[2], o) },
-        Case { name: "helical_spring_rate", data: CBS, fixture: "spring_rate",
+            batch: |c, o| helical_spring_stress_batch(c[0], c[1], c[2], o),
+        },
+        Case {
+            name: "helical_spring_rate",
+            data: CBS,
+            fixture: "spring_rate",
             plain: |x| spring::helical_spring_rate(x[0], x[1], x[2], x[3]),
-            batch: |c, o| helical_spring_rate_batch(c[0], c[1], c[2], c[3], o) },
-        Case { name: "bolt_torque", data: CBS, fixture: "bolt_torque",
+            batch: |c, o| helical_spring_rate_batch(c[0], c[1], c[2], c[3], o),
+        },
+        Case {
+            name: "bolt_torque",
+            data: CBS,
+            fixture: "bolt_torque",
             plain: |x| bolt::bolt_torque(x[0], x[1], x[2]),
-            batch: |c, o| bolt_torque_batch(c[0], c[1], c[2], o) },
-        Case { name: "gear_tooth_bending_stress", data: DRIVE, fixture: "gear_bending",
+            batch: |c, o| bolt_torque_batch(c[0], c[1], c[2], o),
+        },
+        Case {
+            name: "gear_tooth_bending_stress",
+            data: DRIVE,
+            fixture: "gear_bending",
             plain: |x| drive::gear_tooth_bending_stress(x[0], x[1], x[2], x[3], x[4]),
-            batch: |c, o| gear_tooth_bending_stress_batch(c[0], c[1], c[2], c[3], c[4], o) },
-        Case { name: "endurance_limit_estimate", data: FATIGUE, fixture: "endurance_limit_estimate",
+            batch: |c, o| gear_tooth_bending_stress_batch(c[0], c[1], c[2], c[3], c[4], o),
+        },
+        Case {
+            name: "endurance_limit_estimate",
+            data: FATIGUE,
+            fixture: "endurance_limit_estimate",
             plain: |x| fatigue::endurance_limit_estimate_with(&Settings::DEFAULT, x[0]),
-            batch: |c, o| endurance_limit_estimate_batch(&Settings::DEFAULT, c[0], o) },
+            batch: |c, o| endurance_limit_estimate_batch(&Settings::DEFAULT, c[0], o),
+        },
     ]
 }
 
 /// Columns of length `n`: the fixture rows repeat.
 fn columns(fix: &[Vec<f64>], n: usize) -> Vec<Vec<f64>> {
-    (0..fix[0].len()).map(|k| (0..n).map(|i| fix[i % fix.len()][k]).collect()).collect()
+    (0..fix[0].len())
+        .map(|k| (0..n).map(|i| fix[i % fix.len()][k]).collect())
+        .collect()
 }
 
 fn run(c: &Case, cols: &[Vec<f64>], n: usize) -> (Vec<f64>, Option<(usize, Error)>) {
@@ -86,19 +129,24 @@ fn each_element_has_the_bits_of_the_plain_function() {
 
 #[test]
 fn a_bad_element_gets_nan_and_the_others_stay() {
-    for c in cases() {
-        let fix = rows(c.data, c.fixture);
+    for case in cases() {
+        let fix = rows(case.data, case.fixture);
         for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0e300] {
-            let n = 130;
-            let mut cols = columns(&fix, n);
-            let k = cols.len() - 1;
-            cols[k][70] = bad;
-            let x: Vec<f64> = cols.iter().map(|col| col[70]).collect();
-            let want = (c.plain)(&x);
-            let (out, r) = run(&c, &cols, n);
-            for i in (0..n).filter(|&i| i != 70) {
-                let x: Vec<f64> = cols.iter().map(|col| col[i]).collect();
-                assert_eq!(out[i].to_bits(), (c.plain)(&x).unwrap().to_bits(), "{} i={i}", c.name);
+            let count = 130;
+            let mut cols = columns(&fix, count);
+            let last = cols.len() - 1;
+            cols[last][70] = bad;
+            let args: Vec<f64> = cols.iter().map(|col| col[70]).collect();
+            let want = (case.plain)(&args);
+            let (out, r) = run(&case, &cols, count);
+            for i in (0..count).filter(|&i| i != 70) {
+                let args: Vec<f64> = cols.iter().map(|col| col[i]).collect();
+                assert_eq!(
+                    out[i].to_bits(),
+                    (case.plain)(&args).unwrap().to_bits(),
+                    "{} i={i}",
+                    case.name
+                );
             }
             match want {
                 Ok(v) => {
@@ -106,7 +154,7 @@ fn a_bad_element_gets_nan_and_the_others_stay() {
                     assert_eq!(out[70].to_bits(), v.to_bits());
                 }
                 Err(e) => {
-                    assert_eq!(r, Some((70, e)), "{}", c.name);
+                    assert_eq!(r, Some((70, e)), "{}", case.name);
                     assert!(out[70].is_nan());
                 }
             }
@@ -115,8 +163,8 @@ fn a_bad_element_gets_nan_and_the_others_stay() {
         let mut cols = columns(&fix, 10);
         cols[0][3] = f64::NAN;
         cols[0][5] = f64::NAN;
-        let (out, r) = run(&c, &cols, 10);
-        assert_eq!(r.map(|e| e.0), Some(3), "{}", c.name);
+        let (out, r) = run(&case, &cols, 10);
+        assert_eq!(r.map(|e| e.0), Some(3), "{}", case.name);
         assert!(out[3].is_nan() && out[5].is_nan());
     }
 }
@@ -131,9 +179,20 @@ fn a_wrong_length_is_a_typed_error() {
         let refs: Vec<&[f64]> = cols.iter().map(Vec::as_slice).collect();
         let mut out = [7.0; 5];
         let e = (c.batch)(&refs, &mut out).unwrap_err();
-        assert!(matches!(e, BatchError::LengthMismatch { expected: 5, found: 4, .. }), "{}", c.name);
+        assert!(
+            matches!(
+                e,
+                BatchError::LengthMismatch {
+                    expected: 5,
+                    found: 4,
+                    ..
+                }
+            ),
+            "{}",
+            c.name
+        );
         assert_eq!(out, [7.0; 5], "nothing is written");
-        assert!(!e.to_string().is_empty());
+        assert_ne!(e.to_string(), "");
     }
 }
 
@@ -141,7 +200,14 @@ fn a_wrong_length_is_a_typed_error() {
 fn a_short_result_slice_is_a_length_error() {
     let mut out = [0.0; 1];
     let e = tresca_stress_batch(&[1.0, 2.0], &[1.0, 2.0], &[1.0, 2.0], &mut out).unwrap_err();
-    assert!(matches!(e, BatchError::LengthMismatch { argument: "s1", expected: 1, found: 2 }));
+    assert!(matches!(
+        e,
+        BatchError::LengthMismatch {
+            argument: "s1",
+            expected: 1,
+            found: 2
+        }
+    ));
 }
 
 #[test]

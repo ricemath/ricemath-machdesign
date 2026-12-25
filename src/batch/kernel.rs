@@ -29,7 +29,11 @@ pub(super) fn run<const N: usize>(
     let mut first: Elements = None;
     let mut start = 0;
     while start < len {
-        let end = if len - start > CHUNK { start + CHUNK } else { len };
+        let end = if len - start > CHUNK {
+            start + CHUNK
+        } else {
+            len
+        };
         let mut cols = [[0.0_f64; CHUNK]; N];
         for (col, input) in cols.iter_mut().zip(inputs.iter()) {
             col[..end - start].copy_from_slice(&input[start..end]);
