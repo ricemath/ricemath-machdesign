@@ -59,6 +59,18 @@ extern "C" {
 #define RM_MACHDESIGN_WARNING_NEAR_LIMIT 1
 /* Warning kind: `WarningKind::OutsideCalibration`. */
 #define RM_MACHDESIGN_WARNING_OUTSIDE_CALIBRATION 2
+/* Spring end type: plain. */
+#define RM_MACHDESIGN_END_PLAIN 0
+/* Spring end type: plain and ground. */
+#define RM_MACHDESIGN_END_PLAIN_GROUND 1
+/* Spring end type: squared. */
+#define RM_MACHDESIGN_END_SQUARED 2
+/* Spring end type: squared and ground. */
+#define RM_MACHDESIGN_END_SQUARED_GROUND 3
+/* Spring end hold: both ends held. */
+#define RM_MACHDESIGN_HOLD_BOTH_HELD 0
+/* Spring end hold: one end free. */
+#define RM_MACHDESIGN_HOLD_ONE_FREE 1
 
 /* Detail of an error. Text fields point to static text (not NUL-terminated). */
 typedef struct rm_machdesign_detail {
@@ -158,6 +170,123 @@ size_t rm_machdesign_settings_info_count(void);
 
 /* Describe the setting at `index` (key, unit, citation, locator and text). */
 int32_t rm_machdesign_settings_info(size_t index, rm_machdesign_setting_info* out, rm_machdesign_detail* detail);
+
+/* Stresses on axes turned by `theta_rad` (plain call). */
+int32_t rm_machdesign_stress_transform_2d(double sigma_x_pa, double sigma_y_pa, double tau_xy_pa, double theta_rad, double* out_sigma_x_pa, double* out_sigma_y_pa, double* out_tau_pa, rm_machdesign_detail* detail);
+
+/* Mohr circle of a plane stress state (plain call). */
+int32_t rm_machdesign_mohr_circle_2d(double sigma_x_pa, double sigma_y_pa, double tau_xy_pa, double* out_centre_pa, double* out_radius_pa, double* out_sigma_1_pa, double* out_sigma_2_pa, double* out_tau_max_pa, double* out_theta_p_rad, rm_machdesign_detail* detail);
+
+/* The three invariants of a stress tensor (plain call). */
+int32_t rm_machdesign_stress_invariants_3d(double sigma_xx_pa, double sigma_yy_pa, double sigma_zz_pa, double sigma_xy_pa, double sigma_yz_pa, double sigma_zx_pa, double* out_i1_pa, double* out_i2_pa2, double* out_i3_pa3, rm_machdesign_detail* detail);
+
+/* Principal stresses, largest first (plain call). */
+int32_t rm_machdesign_principal_stresses_3d(double sigma_xx_pa, double sigma_yy_pa, double sigma_zz_pa, double sigma_xy_pa, double sigma_yz_pa, double sigma_zx_pa, double* out_sigma_1_pa, double* out_sigma_2_pa, double* out_sigma_3_pa, rm_machdesign_detail* detail);
+
+/* Octahedral shear stress (plain call). */
+int32_t rm_machdesign_octahedral_shear_stress(double s1_pa, double s2_pa, double s3_pa, double* out_tau_pa, rm_machdesign_detail* detail);
+
+/* Von Mises stress (plain call). */
+int32_t rm_machdesign_von_mises_stress(double sigma_xx_pa, double sigma_yy_pa, double sigma_zz_pa, double sigma_xy_pa, double sigma_yz_pa, double sigma_zx_pa, double* out_sigma_pa, rm_machdesign_detail* detail);
+
+/* Tresca stress (plain call). */
+int32_t rm_machdesign_tresca_stress(double s1_pa, double s2_pa, double s3_pa, double* out_sigma_pa, rm_machdesign_detail* detail);
+
+/* Von Mises safety factor; `out_no_load` is 1 when the stress is 0 (the factor is then infinity). */
+int32_t rm_machdesign_von_mises_safety_factor(double sigma_xx_pa, double sigma_yy_pa, double sigma_zz_pa, double sigma_xy_pa, double sigma_yz_pa, double sigma_zx_pa, double sy_pa, double* out_safety_factor, int32_t* out_no_load, rm_machdesign_detail* detail);
+
+/* Tresca safety factor; `out_no_load` is 1 when the stress is 0. */
+int32_t rm_machdesign_tresca_safety_factor(double s1_pa, double s2_pa, double s3_pa, double sy_pa, double* out_safety_factor, int32_t* out_no_load, rm_machdesign_detail* detail);
+
+/* Safety factor of the maximum normal stress theory; `out_no_load` is 1 when the stress is 0. */
+int32_t rm_machdesign_max_normal_stress_safety_factor(double s1_pa, double s3_pa, double sut_pa, double suc_pa, double* out_safety_factor, int32_t* out_no_load, rm_machdesign_detail* detail);
+
+/* Safety factor of the Coulomb-Mohr theory; `out_no_load` is 1 when the stress is 0. */
+int32_t rm_machdesign_coulomb_mohr_safety_factor(double s1_pa, double s3_pa, double sut_pa, double suc_pa, double* out_safety_factor, int32_t* out_no_load, rm_machdesign_detail* detail);
+
+/* Safety factor of the modified Mohr theory; `out_no_load` is 1 when the stress is 0. */
+int32_t rm_machdesign_modified_mohr_safety_factor(double s1_pa, double s3_pa, double sut_pa, double suc_pa, double* out_safety_factor, int32_t* out_no_load, rm_machdesign_detail* detail);
+
+/* Estimate of the endurance limit of a test bar (plain call). */
+int32_t rm_machdesign_endurance_limit_estimate(double sut_pa, double* out_se_prime_pa, rm_machdesign_detail* detail);
+
+/* Estimate of the endurance limit of a test bar, with a settings block. */
+int32_t rm_machdesign_endurance_limit_estimate_with(const uint8_t* settings, double sut_pa, double* out_se_prime_pa, rm_machdesign_detail* detail);
+
+/* Size factor of a named set (`nasa_rp1123`); an unknown key gives RM_MACHDESIGN_CONFIG_UNKNOWN_SET. */
+int32_t rm_machdesign_size_factor(const uint8_t* set_key, size_t set_key_len, double diameter_m, double* out_kb, rm_machdesign_detail* detail);
+
+/* Surface factor with the coefficients `a` and `b` (plain call). */
+int32_t rm_machdesign_surface_factor(double sut_pa, double a, double b, double* out_ka, rm_machdesign_detail* detail);
+
+/* Endurance limit with the Marin factors; a null factor is not used. `out_used` has 6 entries. */
+int32_t rm_machdesign_marin_endurance_limit(double se_prime_pa, const double* surface, const double* size, const double* load, const double* temperature, const double* reliability, const double* miscellaneous, double* out_se_pa, int32_t* out_used, rm_machdesign_detail* detail);
+
+/* Fatigue strength at `cycles` (plain call). */
+int32_t rm_machdesign_basquin_strength(double cycles, double sut_pa, double se_pa, double f, double* out_strength_pa, rm_machdesign_detail* detail);
+
+/* Cycles to failure; `out_no_failure` is 1 when no failure is expected (cycles are then infinity). */
+int32_t rm_machdesign_basquin_cycles(double sa_reversed_pa, double sut_pa, double se_pa, double f, double* out_cycles, int32_t* out_no_failure, rm_machdesign_detail* detail);
+
+/* Safety factor of the modified Goodman line; `out_no_load` is 1 when the stress is 0. */
+int32_t rm_machdesign_modified_goodman(double sa_pa, double sm_pa, double se_pa, double sut_pa, double* out_safety_factor, int32_t* out_no_load, rm_machdesign_detail* detail);
+
+/* Safety factor of the Soderberg line; `out_no_load` is 1 when the stress is 0. */
+int32_t rm_machdesign_soderberg(double sa_pa, double sm_pa, double se_pa, double sy_pa, double* out_safety_factor, int32_t* out_no_load, rm_machdesign_detail* detail);
+
+/* Safety factor of the Gerber line; `out_no_load` is 1 when the stress is 0. */
+int32_t rm_machdesign_gerber(double sa_pa, double sm_pa, double se_pa, double sut_pa, double* out_safety_factor, int32_t* out_no_load, rm_machdesign_detail* detail);
+
+/* Safety factor of the elliptic line; `out_no_load` is 1 when the stress is 0. */
+int32_t rm_machdesign_elliptic(double sa_pa, double sm_pa, double se_pa, double sy_pa, double* out_safety_factor, int32_t* out_no_load, rm_machdesign_detail* detail);
+
+/* Safety factor against first-cycle yield; `out_no_load` is 1 when the stress is 0. */
+int32_t rm_machdesign_langer_first_cycle(double sa_pa, double sm_pa, double sy_pa, double* out_safety_factor, int32_t* out_no_load, rm_machdesign_detail* detail);
+
+/* Palmgren-Miner damage sum of the cycles `applied` and `to_failure` (plain call). */
+int32_t rm_machdesign_palmgren_miner_damage(const double* applied, size_t applied_len, const double* to_failure, size_t to_failure_len, double* out_damage, rm_machdesign_detail* detail);
+
+/* Hertz contact of two spheres; a null diameter is a flat plane. */
+int32_t rm_machdesign_hertz_sphere_contact(double force_n, double e1_pa, double nu1, const double* d1_m, double e2_pa, double nu2, const double* d2_m, double* out_a_m, double* out_p_max_pa, double* out_approach_m, rm_machdesign_detail* detail);
+
+/* Hertz contact of two parallel cylinders; a null diameter is a flat plane. */
+int32_t rm_machdesign_hertz_cylinder_contact(double force_n, double e1_pa, double nu1, const double* d1_m, double e2_pa, double nu2, const double* d2_m, double length_m, double* out_b_m, double* out_p_max_pa, rm_machdesign_detail* detail);
+
+/* Stiffness of the bolt in N/m (plain call). */
+int32_t rm_machdesign_bolt_stiffness(double ad_m2, double at_m2, double e_pa, double l_t_m, double l_d_m, double* out_kb_n_per_m, rm_machdesign_detail* detail);
+
+/* Stiffness of the clamped members in N/m (plain call). Layers: 1 to 8, as thickness and modulus arrays. */
+int32_t rm_machdesign_clamped_member_stiffness(double d_m, double d_w_m, const double* layer_thickness_m, const double* layer_modulus_pa, size_t n_layers, double* out_km_n_per_m, rm_machdesign_detail* detail);
+
+/* Stiffness of the clamped members in N/m, with a settings block (cone half angle). */
+int32_t rm_machdesign_clamped_member_stiffness_with(const uint8_t* settings, double d_m, double d_w_m, const double* layer_thickness_m, const double* layer_modulus_pa, size_t n_layers, double* out_km_n_per_m, rm_machdesign_detail* detail);
+
+/* Factors of a preloaded bolted joint (plain call). */
+int32_t rm_machdesign_bolted_joint(double kb_n_per_m, double km_n_per_m, double fi_n, double p_n, double at_m2, double sp_pa, uint32_t n_bolts, double* out_c, double* out_separation_factor, double* out_bolt_stress_pa, double* out_proof_factor, double* out_load_factor, rm_machdesign_detail* detail);
+
+/* Tightening torque in N m (plain call). */
+int32_t rm_machdesign_bolt_torque(double k, double d_m, double force_n, double* out_torque_n_m, rm_machdesign_detail* detail);
+
+/* Direct shear factor of a helical spring (plain call). */
+int32_t rm_machdesign_helical_spring_direct_shear_factor(double c, double* out_ks, rm_machdesign_detail* detail);
+
+/* Shear stress of a helical spring (plain call). */
+int32_t rm_machdesign_helical_spring_stress(double force_n, double d_mean_m, double d_m, double* out_tau_pa, rm_machdesign_detail* detail);
+
+/* Shear stress of a helical spring with the factor `k` (plain call). */
+int32_t rm_machdesign_helical_spring_stress_k(double force_n, double d_mean_m, double d_m, double k, double* out_tau_pa, rm_machdesign_detail* detail);
+
+/* Spring rate in N/m (plain call). */
+int32_t rm_machdesign_helical_spring_rate(double g_pa, double d_m, double d_mean_m, double na, double* out_rate_n_per_m, rm_machdesign_detail* detail);
+
+/* Active coils from the total coils (`end_type`: RM_MACHDESIGN_END_*). */
+int32_t rm_machdesign_helical_spring_active_coils(int32_t end_type, double nt, double* out_na, rm_machdesign_detail* detail);
+
+/* Solid length in m (`end_type`: RM_MACHDESIGN_END_*). */
+int32_t rm_machdesign_helical_spring_solid_length(int32_t end_type, double d_m, double nt, double* out_length_m, rm_machdesign_detail* detail);
+
+/* Surge frequency in Hz (`hold`: RM_MACHDESIGN_HOLD_*). */
+int32_t rm_machdesign_helical_spring_surge_frequency(int32_t hold, double g_pa, double d_m, double d_mean_m, double na, double rho_kg_per_m3, double* out_frequency_hz, rm_machdesign_detail* detail);
 
 #ifdef __cplusplus
 }

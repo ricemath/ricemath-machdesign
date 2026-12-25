@@ -13,6 +13,9 @@ use ricemath_machdesign::{
 };
 use std::panic::catch_unwind;
 
+mod calls;
+pub use calls::*;
+
 /// Success.
 pub const RM_MACHDESIGN_OK: i32 = 0;
 /// A required pointer is null.
