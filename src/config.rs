@@ -70,7 +70,7 @@ impl ConfigErrorKind {
 /// ```
 /// use ricemath_machdesign::Settings;
 /// let e = Settings::from_yaml("machdesign:\n  nope: 1\n").unwrap_err();
-/// assert_eq!((e.line, e.start, e.end), (2, 13, 17));
+/// assert_eq!((e.line, e.start, e.end), (2, 14, 18));
 /// assert_eq!(e.to_string(), "line 2: unknown key");
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
