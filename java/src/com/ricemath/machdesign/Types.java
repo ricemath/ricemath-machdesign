@@ -1,7 +1,5 @@
 package com.ricemath.machdesign;
 
-import java.util.List;
-
 /** The small data types of the package. */
 public final class Types {
     private Types() {
@@ -97,13 +95,5 @@ public final class Types {
      * @param exact true when the default is an exact number
      */
     public record SettingInfo(String key, String unit, String citation, String locator, String text, boolean exact) {
-    }
-
-    /**
-     * Names used in a list result.
-     *
-     * @param names the names
-     */
-    record Names(List<String> names) {
     }
 }
