@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import gen_python as gp  # noqa: E402
+import gen_python as gp
 
 ROOT = gp.ROOT
 R = ROOT / "r"
@@ -22,7 +22,7 @@ ENUM_OBJECT = {"end_type": "spring_end", "hold": "spring_hold", "kind": "bearing
 
 
 def c_wrapper(func):
-    name, cname, lead, ins, outs, has_u, _comment, flags = func
+    name, cname, lead, ins, outs, _u, _c, flags = func
     args = []
     for kind, a in lead:
         args += {"settings": ["st"], "enum": ["lead"], "key": ["key", "keylen"]}[kind]
@@ -50,7 +50,7 @@ def r_quote(text):
 
 
 def gen_r_function(func):
-    name, _cname, lead, ins, outs, has_u, comment, _flags = func
+    name, _cname, lead, ins, outs, has_u, _c, _flags = func
     params, call_lead = [], ["NULL", "NULL"]
     for kind, a in lead:
         if kind == "enum":
