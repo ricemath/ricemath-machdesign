@@ -1,0 +1,9 @@
+name: bolted_joint
+signature: fn bolted_joint(kb: f64, km: f64, fi: f64, p: f64, at: f64, sp: f64, n_bolts: u32) -> Result<BoltedJoint, Error>
+formula: "C = kb/(kb+km); separation Fi/(P(1-C)); stress (C P + Fi)/At; proof Sp At/(C P + Fi); load (Sp At - Fi)/(C P); P = p/n_bolts"
+units: "1 (stress in Pa)"
+range: "kb, km, at, sp above 0; fi and p not below 0; n_bolts at least 1"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms bolted_joint_u and bolted_joint_propagate"
+citation: "NASA RP-1228 definitions, derived again; see docs/expansion/contact-bolts-and-springs-rs.md"

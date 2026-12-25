@@ -2,3 +2,4 @@ key	kind	default	sd	unit	min	max	citation	locator	text
 constants	set	codata2022	-	-	-	-	spec/constants.tsv	-	The physical constants. Each constant is finite and above 0.
 size_factor	set	nasa_rp1123	-	-	-	-	spec/calibrations/shipped.tsv	-	The size factor relations of a shaft. Each number is finite; the diameters are above 0.
 endurance_limit	set	nasa_rp1123_endurance	-	-	-	-	spec/calibrations/shipped.tsv	-	The rule of thumb for the endurance limit of steel. Each number is finite and above 0.
+cone_half_angle	numeric	0.5235987755982989	0	rad	0.3490658503988659	0.7853981633974483	choice of the textbook method of the clamped members (30 degrees); range 20 to 45 degrees	-	The half angle of the pressure cones of the clamped members of a bolted joint, in radians. A choice, not a measurement.

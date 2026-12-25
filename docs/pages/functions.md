@@ -99,3 +99,37 @@ println!("Gerber n = {n}");
 The Gerber safety factor is about 2.06 and its standard deviation is about 0.017 (the endurance limit is treated as exact in the last step).
 
 When not to use this: aluminium and other metals with no endurance limit, corrosion, or a part whose failure can hurt a person and that has no tests.
+
+## Contact, bolts and springs
+
+These modules compute the contact pressure of two curved bodies (Hertz), the stiffness and the loads of a bolted joint, and the
+stress, rate, solid length and surge frequency of a helical spring. They are for a designer who needs a first check before a
+finite element model. Units are SI and angles are in radians. Each function has the plain call, then `_u` (standard deviations) and
+`_propagate` (correlated inputs and the gradient).
+
+Module `contact`:
+- `hertz_sphere_contact(force, e1, nu1, d1, e2, nu2, d2)`: `a`, `p_max` and `approach`. A diameter is `Some(d)`, `None` (flat) or negative (socket).
+- `hertz_cylinder_contact(force, e1, nu1, d1, e2, nu2, d2, length)`: `b` and `p_max`.
+
+Module `bolt`:
+- `bolt_stiffness(ad, at, e, l_t, l_d)`: `Ad At E / (Ad l_t + At l_d)`.
+- `clamped_member_stiffness(d, d_w, &[(t, e)])` and `_with(&settings, ...)`: cones that start at both ends and meet in the middle; set `cone_half_angle`. 1 to 8 layers.
+- `bolted_joint(kb, km, fi, p, at, sp, n_bolts)`: joint constant, separation factor, bolt stress, proof factor and load factor. `p` is the total outside load; each bolt takes `p / n_bolts`.
+- `bolt_torque(k, d, force)`: `T = K d F`; `k` has no default.
+
+Module `spring`:
+- `helical_spring_direct_shear_factor(c)`, `helical_spring_stress(force, d_mean, d)` (direct shear) and `helical_spring_stress_k(force, d_mean, d, k)` (a factor of the caller; the fitted curvature factors are a gap, see the expansion note).
+- `helical_spring_rate(g, d, d_mean, na)`; `helical_spring_active_coils(end, nt)` and `helical_spring_solid_length(end, d, nt)` for `EndType`; `helical_spring_surge_frequency(hold, g, d, d_mean, na, rho)` for `EndHold`.
+
+Worked example (steel balls of 20 mm, F = 1000 N with 1 % standard deviation; see `examples/mach_cbs.rs`):
+
+```rust
+use ricemath_machdesign::contact::hertz_sphere_contact_u;
+use ricemath_machdesign::Measured;
+let m = |v: f64| Measured::new(v, 0.01 * v).unwrap();
+let (e, nu) = (Measured::exact(200e9), Measured::exact(0.3));
+let h = hertz_sphere_contact_u(m(1000.0), e, nu, Some(m(0.02)), e, nu, Some(m(0.02))).unwrap();
+// p_max = 4538 MPa with a standard deviation of 26 MPa
+```
+
+When not to use this: a joint with a soft gasket or a joint that slips, plastic contact, and springs that buckle or work hot.

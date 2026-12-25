@@ -120,3 +120,9 @@ with `q` of at most 100000 gives the same `f64`. Other values are written as dec
   Source: NASA RP-1123 equations 21 and 22. `size_factor(&settings.size_factor, d)` uses the field.
 - `endurance_limit` (set field, default `nasa_rp1123_endurance`): the rule of thumb for the endurance limit of steel.
   Keys: `endurance_limit.ratio`, `endurance_limit.sut_limit` (Pa), `endurance_limit.cap` (Pa). Source: NASA RP-1123 equation 20.
+
+## Bolted joint settings
+
+- `cone_half_angle` (numeric field, default 30 degrees = pi/6 rad, exact; range 20 to 45 degrees): the half angle of the pressure
+  cones of the clamped members. It is a choice of the cone method, not a measurement. `clamped_member_stiffness_with(&settings, ...)`
+  and the `_u` and `_propagate` forms use it; `cone_half_angle_sd` adds its standard deviation to the result.

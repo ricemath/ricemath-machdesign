@@ -1,0 +1,9 @@
+name: hertz_cylinder_contact
+signature: fn hertz_cylinder_contact(force: f64, e1: f64, nu1: f64, d1: Option<f64>, e2: f64, nu2: f64, d2: Option<f64>, length: f64) -> Result<HertzCylinder, Error>
+formula: "b = sqrt(2 F d/(pi L E*)); p_max = 2 F/(pi b L)"
+units: "N, Pa, m (b in m, p_max in Pa)"
+range: "as the sphere; length above 0"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms hertz_cylinder_contact_u and hertz_cylinder_contact_propagate"
+citation: "Hertz contact theory, derived again; see docs/expansion/contact-bolts-and-springs-rs.md"
