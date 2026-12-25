@@ -9,7 +9,10 @@ namespace Ricemath.Machdesign;
 /// <summary>Finds the C library: RICEMATH_MACHDESIGN_LIB, the folder of the assembly, then a build tree (target/).</summary>
 internal static class Loader
 {
+    // The resolver must be set before the first call of the C library; a module initializer does it.
+#pragma warning disable CA2255
     [ModuleInitializer]
+#pragma warning restore CA2255
     internal static void Init() => NativeLibrary.SetDllImportResolver(typeof(Loader).Assembly, Resolve);
 
     private static string FileName() =>
