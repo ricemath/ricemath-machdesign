@@ -5,3 +5,4 @@
 - The rules of the library: settings with cited constants (`spec/settings.md`), uncertainty and exact numbers (`spec/uncertainty.md`), the first set of constants and the planner records of the calibrations.
 - Settings, cited constants (CODATA 2022) and the config text forms (`apply_yaml`, `apply_env_text`, `apply_env_var`, `yaml`, `fingerprint`); uncertainty types.
 - Exact numbers stay exact (`spec/exact.md`): module `exact`, fractions `p/q` in config text, `Settings::set_fraction`, and a gate check for decimal literals in `src/`.
+- Module `stress`: stress transformation, Mohr circle, principal stresses and five static failure criteria, with `_u` and `_propagate` forms.

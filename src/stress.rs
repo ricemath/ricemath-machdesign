@@ -13,6 +13,14 @@
 //! When not to use this module: a part with a notch or a crack, a material that creeps, or a load that changes
 //! with time (see the modules `fatigue` and `fracture`).
 
+#![allow(
+    clippy::many_single_char_names,
+    clippy::similar_names,
+    clippy::doc_markdown,
+    clippy::manual_midpoint,
+    clippy::needless_range_loop
+)]
+
 use crate::error::Error;
 use crate::uncertain::{
     Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
@@ -103,6 +111,11 @@ pub struct Invariants<T = f64> {
 
 // ---------------------------------------------------------------- engine
 
+// Numerical tolerances of checks; they are not physical values and no paper gave them.
+const TOL_CORR: f64 = 1e-12; // exact-ok: tolerance of the correlation checks
+const TOL_REL: f64 = 1e-9; // exact-ok: relative tolerance of the checks
+const TOL_JACOBI: f64 = 1e-34; // exact-ok: stop of the Jacobi sweeps (squared relative size)
+
 struct Eval<const N: usize> {
     value: f64,
     grad: [f64; N],
@@ -141,11 +154,14 @@ fn variance<const N: usize>(g: &[f64; N], u: &[f64; N], r: Option<&[[f64; N]; N]
 fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     let bad = |reason| Err(UncertainError::BadCorrelation { reason });
     for i in 0..N {
-        if (r[i][i] - 1.0).abs() > 1e-12 {
+        if (r[i][i] - 1.0).abs() > TOL_CORR {
             return bad("has a diagonal other than 1");
         }
         for j in 0..N {
-            if !r[i][j].is_finite() || (r[i][j] - r[j][i]).abs() > 1e-12 || r[i][j].abs() > 1.0 + 1e-12 {
+            if !r[i][j].is_finite()
+                || (r[i][j] - r[j][i]).abs() > TOL_CORR
+                || r[i][j].abs() > 1.0 + TOL_CORR
+            {
                 return bad("is not symmetric or has an entry outside -1 to 1");
             }
         }
@@ -159,13 +175,13 @@ fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainE
                 s -= l[i][k] * l[j][k];
             }
             if i == j {
-                if s < -1e-9 {
+                if s < -TOL_REL {
                     return bad("is not positive semidefinite");
                 }
                 l[i][i] = s.max(0.0).sqrt();
-            } else if l[j][j] > 1e-9 {
+            } else if l[j][j] > TOL_REL {
                 l[i][j] = s / l[j][j];
-            } else if s.abs() > 1e-9 {
+            } else if s.abs() > TOL_REL {
                 return bad("is not positive semidefinite");
             }
         }
@@ -187,7 +203,9 @@ fn finish<const N: usize>(
         check_correlation(r)?;
     }
     if ev.value.is_infinite() {
-        return Err(UncertainError::Unavailable(Unavailable { reason: "no load" }));
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "no load",
+        }));
     }
     if !ev.value.is_finite() {
         return Err(Error::NotFinite { argument: "result" }.into());
@@ -201,11 +219,18 @@ fn finish<const N: usize>(
     let mut warning = None;
     for (g, gg, name) in &ev.seams {
         if g.is_finite() && g.abs() <= 2.0 * variance(gg, std_devs, correlation).sqrt() {
-            warning = Some(Warning { kind: WarningKind::NearLimit, input: name });
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: name,
+            });
         }
     }
     Ok(Propagated {
-        output: Uncertain { value: ev.value, std_dev: sd, warning },
+        output: Uncertain {
+            value: ev.value,
+            std_dev: sd,
+            warning,
+        },
         gradient: ev.grad,
     })
 }
@@ -239,7 +264,10 @@ macro_rules! forms {
 // ------------------------------------------------------- 2D transformation
 
 fn transform_parts(sx: f64, sy: f64, txy: f64, theta: f64) -> Result<[(f64, [f64; 4]); 3], Error> {
-    check_finite(&[sx, sy, txy, theta], &["sigma_x", "sigma_y", "tau_xy", "theta"])?;
+    check_finite(
+        &[sx, sy, txy, theta],
+        &["sigma_x", "sigma_y", "tau_xy", "theta"],
+    )?;
     let (s, c) = (libm::sin(2.0 * theta), libm::cos(2.0 * theta));
     let d = (sx - sy) / 2.0;
     let x = (sx + sy) / 2.0 + d * c + txy * s;
@@ -264,9 +292,18 @@ fn transform_parts(sx: f64, sy: f64, txy: f64, theta: f64) -> Result<[(f64, [f64
 /// let r = stress_transform_2d(100e6, 0.0, 0.0, core::f64::consts::FRAC_PI_2).unwrap();
 /// assert!((r.sigma_x).abs() < 1e-6 && (r.sigma_y - 100e6).abs() < 1e-6);
 /// ```
-pub fn stress_transform_2d(sigma_x: f64, sigma_y: f64, tau_xy: f64, theta: f64) -> Result<Transform2D, Error> {
+pub fn stress_transform_2d(
+    sigma_x: f64,
+    sigma_y: f64,
+    tau_xy: f64,
+    theta: f64,
+) -> Result<Transform2D, Error> {
     let p = transform_parts(sigma_x, sigma_y, tau_xy, theta)?;
-    Ok(Transform2D { sigma_x: p[0].0, sigma_y: p[1].0, tau: p[2].0 })
+    Ok(Transform2D {
+        sigma_x: p[0].0,
+        sigma_y: p[1].0,
+        tau: p[2].0,
+    })
 }
 
 /// The form of `stress_transform_2d` with standard deviations (inputs independent, exact derivatives).
@@ -279,14 +316,28 @@ pub fn stress_transform_2d_u(
     tau_xy: Measured<f64>,
     theta: Measured<f64>,
 ) -> Result<Transform2D<Uncertain<f64>>, UncertainError> {
-    let p = transform_parts(sigma_x.value(), sigma_y.value(), tau_xy.value(), theta.value())?;
-    let u = [sigma_x.std_dev(), sigma_y.std_dev(), tau_xy.std_dev(), theta.std_dev()];
+    let p = transform_parts(
+        sigma_x.value(),
+        sigma_y.value(),
+        tau_xy.value(),
+        theta.value(),
+    )?;
+    let u = [
+        sigma_x.std_dev(),
+        sigma_y.std_dev(),
+        tau_xy.std_dev(),
+        theta.std_dev(),
+    ];
     let one = |(value, g): (f64, [f64; 4])| Uncertain {
         value,
         std_dev: variance(&g, &u, None).sqrt(),
         warning: None,
     };
-    Ok(Transform2D { sigma_x: one(p[0]), sigma_y: one(p[1]), tau: one(p[2]) })
+    Ok(Transform2D {
+        sigma_x: one(p[0]),
+        sigma_y: one(p[1]),
+        tau: one(p[2]),
+    })
 }
 
 // ------------------------------------------------------------- Mohr circle
@@ -304,10 +355,17 @@ pub fn stress_transform_2d_u(
 /// assert!((m.radius - 50e6).abs() < 1e-6 && (m.sigma_1 - 80e6).abs() < 1e-6);
 /// ```
 pub fn mohr_circle_2d(sigma_x: f64, sigma_y: f64, tau_xy: f64) -> Result<MohrCircle2D, Error> {
-    check_finite(&[sigma_x, sigma_y, tau_xy], &["sigma_x", "sigma_y", "tau_xy"])?;
+    check_finite(
+        &[sigma_x, sigma_y, tau_xy],
+        &["sigma_x", "sigma_y", "tau_xy"],
+    )?;
     let centre = (sigma_x + sigma_y) / 2.0;
     let radius = libm::hypot((sigma_x - sigma_y) / 2.0, tau_xy);
-    let theta_p = if radius == 0.0 { 0.0 } else { libm::atan2(2.0 * tau_xy, sigma_x - sigma_y) / 2.0 };
+    let theta_p = if radius == 0.0 {
+        0.0
+    } else {
+        libm::atan2(2.0 * tau_xy, sigma_x - sigma_y) / 2.0
+    };
     Ok(MohrCircle2D {
         centre,
         radius,
@@ -332,19 +390,32 @@ pub fn mohr_circle_2d_u(
     let m = mohr_circle_2d(sigma_x.value(), sigma_y.value(), tau_xy.value())?;
     let u = [sigma_x.std_dev(), sigma_y.std_dev(), tau_xy.std_dev()];
     let any_sd = u.iter().any(|&s| s > 0.0);
-    let (a, t, r) = ((sigma_x.value() - sigma_y.value()) / 2.0, tau_xy.value(), m.radius);
+    let (a, t, r) = (
+        (sigma_x.value() - sigma_y.value()) / 2.0,
+        tau_xy.value(),
+        m.radius,
+    );
     let field = |value: f64, g: [f64; 3], needs_r: bool| -> Field<f64> {
         if needs_r && r == 0.0 && any_sd {
-            return Err(Unavailable { reason: "the derivative is not finite at radius 0" });
+            return Err(Unavailable {
+                reason: "the derivative is not finite at radius 0",
+            });
         }
         let g = if needs_r && r == 0.0 { [0.0; 3] } else { g };
-        Ok(Uncertain { value, std_dev: variance(&g, &u, None).sqrt(), warning: None })
+        Ok(Uncertain {
+            value,
+            std_dev: variance(&g, &u, None).sqrt(),
+            warning: None,
+        })
     };
     let (dr, dth) = if r == 0.0 {
         ([0.0; 3], [0.0; 3])
     } else {
         let den = 4.0 * a * a + 4.0 * t * t; // (sx - sy)^2 + 4 t^2, with a = (sx - sy)/2
-        ([a / (2.0 * r), -a / (2.0 * r), t / r], [-t / den, t / den, 2.0 * a / den])
+        (
+            [a / (2.0 * r), -a / (2.0 * r), t / r],
+            [-t / den, t / den, 2.0 * a / den],
+        )
     };
     let plus = [0.5 + dr[0], 0.5 + dr[1], dr[2]];
     let minus = [0.5 - dr[0], 0.5 - dr[1], -dr[2]];
@@ -401,7 +472,11 @@ pub fn stress_invariants_3d(tensor: &StressTensor3D) -> Result<Invariants, Error
     let a = tensor.to_array();
     check_finite(&a, &TENSOR_NAMES)?;
     let p = invariants_parts(&a);
-    Ok(Invariants { i1: p[0].0, i2: p[1].0, i3: p[2].0 })
+    Ok(Invariants {
+        i1: p[0].0,
+        i2: p[1].0,
+        i3: p[2].0,
+    })
 }
 
 /// The form of `stress_invariants_3d` with standard deviations (components independent).
@@ -421,7 +496,11 @@ pub fn stress_invariants_3d_u(
         std_dev: variance(&g, &u, None).sqrt(),
         warning: None,
     };
-    Ok(Invariants { i1: one(p[0]), i2: one(p[1]), i3: one(p[2]) })
+    Ok(Invariants {
+        i1: one(p[0]),
+        i2: one(p[1]),
+        i3: one(p[2]),
+    })
 }
 
 /// Eigen-decomposition of a symmetric 3x3 matrix by cyclic Jacobi rotations.
@@ -432,7 +511,7 @@ fn jacobi3(t: &[f64; 6]) -> ([f64; 3], [[f64; 3]; 3]) {
     for _ in 0..60 {
         let off = a[0][1] * a[0][1] + a[1][2] * a[1][2] + a[0][2] * a[0][2];
         let diag = a[0][0] * a[0][0] + a[1][1] * a[1][1] + a[2][2] * a[2][2];
-        if off <= 1e-34 * diag || off == 0.0 {
+        if off <= TOL_JACOBI * diag || off == 0.0 {
             break;
         }
         for (p, q) in [(0, 1), (1, 2), (0, 2)] {
@@ -512,14 +591,27 @@ pub fn principal_stresses_3d_u(
     let scale = w[0].abs().max(w[2].abs());
     let any_sd = u.iter().any(|&s| s > 0.0);
     let out = |k: usize| -> Field<f64> {
-        let near = |j: usize| (w[k] - w[j]).abs() <= 1e-9 * scale;
+        let near = |j: usize| (w[k] - w[j]).abs() <= TOL_REL * scale;
         let degenerate = (k > 0 && near(k - 1)) || (k < 2 && near(k + 1));
         if degenerate && any_sd {
-            return Err(Unavailable { reason: "two principal stresses are equal" });
+            return Err(Unavailable {
+                reason: "two principal stresses are equal",
+            });
         }
         let x = e[k];
-        let g = [x[0] * x[0], x[1] * x[1], x[2] * x[2], 2.0 * x[0] * x[1], 2.0 * x[1] * x[2], 2.0 * x[2] * x[0]];
-        Ok(Uncertain { value: w[k], std_dev: variance(&g, &u, None).sqrt(), warning: None })
+        let g = [
+            x[0] * x[0],
+            x[1] * x[1],
+            x[2] * x[2],
+            2.0 * x[0] * x[1],
+            2.0 * x[1] * x[2],
+            2.0 * x[2] * x[0],
+        ];
+        Ok(Uncertain {
+            value: w[k],
+            std_dev: variance(&g, &u, None).sqrt(),
+            warning: None,
+        })
     };
     Ok([out(0), out(1), out(2)])
 }
@@ -555,13 +647,19 @@ fn octahedral_eval(v: &[f64; 3]) -> Result<Eval<3>, Error> {
 /// ```
 /// use ricemath_machdesign::stress::octahedral_shear_stress;
 /// let t = octahedral_shear_stress(3.0, 0.0, 0.0).unwrap();
-/// assert!((t - 6.0_f64.sqrt()).abs() < 1e-12);
+/// assert!((t - 6.0_f64.sqrt()).abs() < TOL_CORR);
 /// ```
 pub fn octahedral_shear_stress(s1: f64, s2: f64, s3: f64) -> Result<f64, Error> {
     Ok(octahedral_eval(&[s1, s2, s3])?.value)
 }
-forms!(octahedral_eval, octahedral_shear_stress_u, octahedral_shear_stress_propagate, 3,
-    [s1, s2, s3], "`octahedral_shear_stress`");
+forms!(
+    octahedral_eval,
+    octahedral_shear_stress_u,
+    octahedral_shear_stress_propagate,
+    3,
+    [s1, s2, s3],
+    "`octahedral_shear_stress`"
+);
 
 fn von_mises_eval(v: &[f64; 6]) -> Result<Eval<6>, Error> {
     check_finite(v, &TENSOR_NAMES)?;
@@ -599,15 +697,23 @@ fn von_mises_eval(v: &[f64; 6]) -> Result<Eval<6>, Error> {
 pub fn von_mises_stress(tensor: &StressTensor3D) -> Result<f64, Error> {
     Ok(von_mises_eval(&tensor.to_array())?.value)
 }
-forms!(von_mises_eval, von_mises_stress_u_raw, von_mises_stress_propagate, 6, [a, b, c, d, e, f],
-    "`von_mises_stress`");
+forms!(
+    von_mises_eval,
+    von_mises_stress_u_raw,
+    von_mises_stress_propagate,
+    6,
+    [a, b, c, d, e, f],
+    "`von_mises_stress`"
+);
 
 /// The form of `von_mises_stress` with standard deviations (components independent). At a tensor of 0 the
 /// derivative is not finite: the result is `Unavailable`.
 ///
 /// # Errors
 /// As `von_mises_stress_propagate`.
-pub fn von_mises_stress_u(tensor: &StressTensor3D<Measured<f64>>) -> Result<Uncertain<f64>, UncertainError> {
+pub fn von_mises_stress_u(
+    tensor: &StressTensor3D<Measured<f64>>,
+) -> Result<Uncertain<f64>, UncertainError> {
     let [a, b, c, d, e, f] = tensor.to_array();
     von_mises_stress_u_raw(a, b, c, d, e, f)
 }
@@ -628,7 +734,11 @@ fn tresca_eval(v: &[f64; 3]) -> Result<Eval<3>, Error> {
         grad[hi] = 1.0;
         grad[lo] = -1.0;
     }
-    Ok(Eval { value: v[hi] - v[lo], grad, seams: no_seam() })
+    Ok(Eval {
+        value: v[hi] - v[lo],
+        grad,
+        seams: no_seam(),
+    })
 }
 
 /// Tresca stress (Pa): the largest principal stress minus the smallest. The three stresses may be in any order.
@@ -643,7 +753,14 @@ fn tresca_eval(v: &[f64; 3]) -> Result<Eval<3>, Error> {
 pub fn tresca_stress(s1: f64, s2: f64, s3: f64) -> Result<f64, Error> {
     Ok(tresca_eval(&[s1, s2, s3])?.value)
 }
-forms!(tresca_eval, tresca_stress_u, tresca_stress_propagate, 3, [s1, s2, s3], "`tresca_stress`");
+forms!(
+    tresca_eval,
+    tresca_stress_u,
+    tresca_stress_propagate,
+    3,
+    [s1, s2, s3],
+    "`tresca_stress`"
+);
 
 // ---------------------------------------------------------- safety factors
 
@@ -658,7 +775,12 @@ fn positive(v: f64, name: &'static str) -> Result<(), Error> {
 }
 
 /// n = num / d with d >= 0 linear-ish: value and gradient from the gradient of d. d = 0 gives no load.
-fn ratio_eval<const N: usize>(num: f64, dnum: [f64; N], den: f64, dden: [f64; N]) -> (f64, [f64; N]) {
+fn ratio_eval<const N: usize>(
+    num: f64,
+    dnum: [f64; N],
+    den: f64,
+    dden: [f64; N],
+) -> (f64, [f64; N]) {
     if den <= 0.0 {
         return (f64::INFINITY, [f64::NAN; N]);
     }
@@ -671,7 +793,11 @@ fn ratio_eval<const N: usize>(num: f64, dnum: [f64; N], den: f64, dden: [f64; N]
 }
 
 fn into_factor(x: f64) -> SafetyFactor {
-    if x.is_infinite() { SafetyFactor::NoLoad } else { SafetyFactor::Finite(x) }
+    if x.is_infinite() {
+        SafetyFactor::NoLoad
+    } else {
+        SafetyFactor::Finite(x)
+    }
 }
 
 fn von_mises_sf_eval(v: &[f64; 7]) -> Result<Eval<7>, Error> {
@@ -683,7 +809,11 @@ fn von_mises_sf_eval(v: &[f64; 7]) -> Result<Eval<7>, Error> {
     let mut dnum = [0.0; 7];
     dnum[6] = 1.0;
     let (value, grad) = ratio_eval(v[6], dnum, vm.value, dden);
-    Ok(Eval { value, grad, seams: no_seam() })
+    Ok(Eval {
+        value,
+        grad,
+        seams: no_seam(),
+    })
 }
 
 /// Safety factor Sy / (von Mises stress) against yielding.
@@ -703,8 +833,14 @@ pub fn von_mises_safety_factor(tensor: &StressTensor3D, sy: f64) -> Result<Safet
     let v = [a[0], a[1], a[2], a[3], a[4], a[5], sy];
     Ok(into_factor(von_mises_sf_eval(&v)?.value))
 }
-forms!(von_mises_sf_eval, von_mises_sf_u_raw, von_mises_safety_factor_propagate, 7,
-    [a, b, c, d, e, f, g], "`von_mises_safety_factor` (inputs: xx, yy, zz, xy, yz, zx, sy)");
+forms!(
+    von_mises_sf_eval,
+    von_mises_sf_u_raw,
+    von_mises_safety_factor_propagate,
+    7,
+    [a, b, c, d, e, f, g],
+    "`von_mises_safety_factor` (inputs: xx, yy, zz, xy, yz, zx, sy)"
+);
 
 /// The form of `von_mises_safety_factor` with standard deviations. A tensor of 0 gives `Unavailable` ("no load").
 ///
@@ -727,7 +863,11 @@ fn tresca_sf_eval(v: &[f64; 4]) -> Result<Eval<4>, Error> {
         t.value,
         [t.grad[0], t.grad[1], t.grad[2], 0.0],
     );
-    Ok(Eval { value, grad, seams: no_seam() })
+    Ok(Eval {
+        value,
+        grad,
+        seams: no_seam(),
+    })
 }
 
 /// Safety factor Sy / (largest principal stress - smallest) against yielding (maximum shear stress).
@@ -744,8 +884,14 @@ fn tresca_sf_eval(v: &[f64; 4]) -> Result<Eval<4>, Error> {
 pub fn tresca_safety_factor(s1: f64, s2: f64, s3: f64, sy: f64) -> Result<SafetyFactor, Error> {
     Ok(into_factor(tresca_sf_eval(&[s1, s2, s3, sy])?.value))
 }
-forms!(tresca_sf_eval, tresca_safety_factor_u, tresca_safety_factor_propagate, 4, [s1, s2, s3, sy],
-    "`tresca_safety_factor`");
+forms!(
+    tresca_sf_eval,
+    tresca_safety_factor_u,
+    tresca_safety_factor_propagate,
+    4,
+    [s1, s2, s3, sy],
+    "`tresca_safety_factor`"
+);
 
 /// Checks s1 >= s3 and the strengths; returns Err for a bad input.
 fn check_pair(v: &[f64; 4]) -> Result<(), Error> {
@@ -774,7 +920,11 @@ fn max_normal_eval(v: &[f64; 4]) -> Result<Eval<4>, Error> {
     };
     let mut seams = no_seam();
     if s1 > 0.0 && s3 < 0.0 {
-        seams[0] = (t.0 - c.0, core::array::from_fn(|i| t.1[i] - c.1[i]), "s1 and s3 (tension or compression governs)");
+        seams[0] = (
+            t.0 - c.0,
+            core::array::from_fn(|i| t.1[i] - c.1[i]),
+            "s1 and s3 (tension or compression governs)",
+        );
     }
     Ok(Eval { value, grad, seams })
 }
@@ -791,11 +941,22 @@ fn max_normal_eval(v: &[f64; 4]) -> Result<Eval<4>, Error> {
 /// let n = max_normal_stress_safety_factor(100.0, -100.0, 200.0, 800.0).unwrap();
 /// assert_eq!(n, SafetyFactor::Finite(2.0));
 /// ```
-pub fn max_normal_stress_safety_factor(s1: f64, s3: f64, sut: f64, suc: f64) -> Result<SafetyFactor, Error> {
+pub fn max_normal_stress_safety_factor(
+    s1: f64,
+    s3: f64,
+    sut: f64,
+    suc: f64,
+) -> Result<SafetyFactor, Error> {
     Ok(into_factor(max_normal_eval(&[s1, s3, sut, suc])?.value))
 }
-forms!(max_normal_eval, max_normal_stress_safety_factor_u, max_normal_stress_safety_factor_propagate, 4,
-    [s1, s3, sut, suc], "`max_normal_stress_safety_factor`");
+forms!(
+    max_normal_eval,
+    max_normal_stress_safety_factor_u,
+    max_normal_stress_safety_factor_propagate,
+    4,
+    [s1, s3, sut, suc],
+    "`max_normal_stress_safety_factor`"
+);
 
 fn coulomb_mohr_eval(v: &[f64; 4]) -> Result<Eval<4>, Error> {
     check_pair(v)?;
@@ -826,13 +987,24 @@ fn coulomb_mohr_eval(v: &[f64; 4]) -> Result<Eval<4>, Error> {
 /// ```
 /// use ricemath_machdesign::stress::{coulomb_mohr_safety_factor, SafetyFactor};
 /// let n = coulomb_mohr_safety_factor(100e6, -100e6, 200e6, 800e6).unwrap();
-/// assert!(matches!(n, SafetyFactor::Finite(x) if (x - 1.6).abs() < 1e-12));
+/// assert!(matches!(n, SafetyFactor::Finite(x) if (x - 1.6).abs() < TOL_CORR));
 /// ```
-pub fn coulomb_mohr_safety_factor(s1: f64, s3: f64, sut: f64, suc: f64) -> Result<SafetyFactor, Error> {
+pub fn coulomb_mohr_safety_factor(
+    s1: f64,
+    s3: f64,
+    sut: f64,
+    suc: f64,
+) -> Result<SafetyFactor, Error> {
     Ok(into_factor(coulomb_mohr_eval(&[s1, s3, sut, suc])?.value))
 }
-forms!(coulomb_mohr_eval, coulomb_mohr_safety_factor_u, coulomb_mohr_safety_factor_propagate, 4,
-    [s1, s3, sut, suc], "`coulomb_mohr_safety_factor`");
+forms!(
+    coulomb_mohr_eval,
+    coulomb_mohr_safety_factor_u,
+    coulomb_mohr_safety_factor_propagate,
+    4,
+    [s1, s3, sut, suc],
+    "`coulomb_mohr_safety_factor`"
+);
 
 fn modified_mohr_eval(v: &[f64; 4]) -> Result<Eval<4>, Error> {
     check_pair(v)?;
@@ -847,7 +1019,12 @@ fn modified_mohr_eval(v: &[f64; 4]) -> Result<Eval<4>, Error> {
     } else {
         // 1/n = (Suc - Sut) s1 / (Suc Sut) - s3/Suc = s1/Sut - s1/Suc - s3/Suc
         let d = s1 / sut - (s1 + s3) / suc;
-        let dd = [1.0 / sut - 1.0 / suc, -1.0 / suc, -s1 / (sut * sut), (s1 + s3) / (suc * suc)];
+        let dd = [
+            1.0 / sut - 1.0 / suc,
+            -1.0 / suc,
+            -s1 / (sut * sut),
+            (s1 + s3) / (suc * suc),
+        ];
         let n = 1.0 / d;
         (n, dd.map(|x| -n * n * x))
     };
@@ -869,8 +1046,19 @@ fn modified_mohr_eval(v: &[f64; 4]) -> Result<Eval<4>, Error> {
 /// let n = modified_mohr_safety_factor(100e6, -100e6, 200e6, 800e6).unwrap();
 /// assert_eq!(n, SafetyFactor::Finite(2.0));
 /// ```
-pub fn modified_mohr_safety_factor(s1: f64, s3: f64, sut: f64, suc: f64) -> Result<SafetyFactor, Error> {
+pub fn modified_mohr_safety_factor(
+    s1: f64,
+    s3: f64,
+    sut: f64,
+    suc: f64,
+) -> Result<SafetyFactor, Error> {
     Ok(into_factor(modified_mohr_eval(&[s1, s3, sut, suc])?.value))
 }
-forms!(modified_mohr_eval, modified_mohr_safety_factor_u, modified_mohr_safety_factor_propagate, 4,
-    [s1, s3, sut, suc], "`modified_mohr_safety_factor`");
+forms!(
+    modified_mohr_eval,
+    modified_mohr_safety_factor_u,
+    modified_mohr_safety_factor_propagate,
+    4,
+    [s1, s3, sut, suc],
+    "`modified_mohr_safety_factor`"
+);

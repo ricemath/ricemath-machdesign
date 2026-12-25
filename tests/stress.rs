@@ -1,17 +1,34 @@
 //! Tests of the module `stress` against the fixtures of tools/oracle/stress.py.
 
+#![allow(
+    clippy::many_single_char_names,
+    clippy::cast_precision_loss,
+    clippy::needless_range_loop,
+    clippy::inconsistent_digit_grouping
+)]
+
 use ricemath_machdesign::stress::*;
 use ricemath_machdesign::{Error, Measured, UncertainError};
 
 const DATA: &str = include_str!("data/stress.tsv");
 
 fn list(s: &str) -> Vec<f64> {
-    if s == "-" { vec![] } else { s.split(',').map(|x| x.parse().unwrap()).collect() }
+    if s == "-" {
+        vec![]
+    } else {
+        s.split(',').map(|x| x.parse().unwrap()).collect()
+    }
 }
 
 fn rows(prefix: &str) -> Vec<(Vec<f64>, Vec<f64>, Vec<f64>)> {
     DATA.lines()
-        .filter(|l| l.split('\t').next().unwrap().trim_end_matches(|c: char| c.is_ascii_digit()) == prefix)
+        .filter(|l| {
+            l.split('\t')
+                .next()
+                .unwrap()
+                .trim_end_matches(|c: char| c.is_ascii_digit())
+                == prefix
+        })
         .map(|l| {
             let c: Vec<&str> = l.split('\t').collect();
             (list(c[1]), list(c[2]), list(c[3]))
@@ -24,12 +41,26 @@ fn close(a: f64, b: f64, tol: f64) {
 }
 
 fn tensor(v: &[f64]) -> StressTensor3D {
-    StressTensor3D { xx: v[0], yy: v[1], zz: v[2], xy: v[3], yz: v[4], zx: v[5] }
+    StressTensor3D {
+        xx: v[0],
+        yy: v[1],
+        zz: v[2],
+        xy: v[3],
+        yz: v[4],
+        zx: v[5],
+    }
 }
 
 fn mtensor(v: &[f64], s: f64) -> StressTensor3D<Measured<f64>> {
     let m = |x: f64| Measured::new(x, s * x.abs()).unwrap();
-    StressTensor3D { xx: m(v[0]), yy: m(v[1]), zz: m(v[2]), xy: m(v[3]), yz: m(v[4]), zx: m(v[5]) }
+    StressTensor3D {
+        xx: m(v[0]),
+        yy: m(v[1]),
+        zz: m(v[2]),
+        xy: m(v[3]),
+        yz: m(v[4]),
+        zx: m(v[5]),
+    }
 }
 
 fn fin(f: SafetyFactor) -> f64 {
@@ -43,7 +74,12 @@ fn check_grad<const N: usize>(g: &[f64; N], expect: &[f64]) {
     assert_eq!(expect.len(), N);
     let scale = expect.iter().fold(0.0_f64, |m, x| m.max(x.abs()));
     for i in 0..N {
-        assert!((g[i] - expect[i]).abs() <= 1e-9 * scale, "grad {i}: {:e} vs {:e} (all {g:?} {expect:?})", g[i], expect[i]);
+        assert!(
+            (g[i] - expect[i]).abs() <= 1e-9 * scale,
+            "grad {i}: {:e} vs {:e} (all {g:?} {expect:?})",
+            g[i],
+            expect[i]
+        );
     }
 }
 
@@ -82,15 +118,38 @@ fn principal_stresses_u_gradient_matches_von_mises_identity() {
     let w = principal_stresses_3d(&t).unwrap();
     close(u[0].as_ref().unwrap().value, w[0], 1e-15);
     // The same stress as principal values gives the same von Mises stress.
-    let d = StressTensor3D { xx: w[0], yy: w[1], zz: w[2], xy: 0.0, yz: 0.0, zx: 0.0 };
-    close(von_mises_stress(&d).unwrap(), von_mises_stress(&t).unwrap(), 1e-12);
+    let d = StressTensor3D {
+        xx: w[0],
+        yy: w[1],
+        zz: w[2],
+        xy: 0.0,
+        yz: 0.0,
+        zx: 0.0,
+    };
+    close(
+        von_mises_stress(&d).unwrap(),
+        von_mises_stress(&t).unwrap(),
+        1e-12,
+    );
 }
 
 #[test]
 fn principal_stresses_u_equal_roots_unavailable() {
     let m = |x: f64| Measured::new(x, 1.0).unwrap();
-    let t = StressTensor3D { xx: m(5.0), yy: m(5.0), zz: m(5.0), xy: m(0.0), yz: m(0.0), zx: m(0.0) };
-    assert!(principal_stresses_3d_u(&t).unwrap().iter().all(Result::is_err));
+    let t = StressTensor3D {
+        xx: m(5.0),
+        yy: m(5.0),
+        zz: m(5.0),
+        xy: m(0.0),
+        yz: m(0.0),
+        zx: m(0.0),
+    };
+    assert!(
+        principal_stresses_3d_u(&t)
+            .unwrap()
+            .iter()
+            .all(Result::is_err)
+    );
 }
 
 #[test]
@@ -109,7 +168,11 @@ fn invariants_match_oracle() {
 #[test]
 fn octahedral_tresca_and_factors() {
     for (x, y, g) in rows("octahedral_shear_stress") {
-        close(octahedral_shear_stress(x[0], x[1], x[2]).unwrap(), y[0], 1e-12);
+        close(
+            octahedral_shear_stress(x[0], x[1], x[2]).unwrap(),
+            y[0],
+            1e-12,
+        );
         let p = octahedral_shear_stress_propagate(&[x[0], x[1], x[2]], &[0.0; 3], None).unwrap();
         check_grad(&p.gradient, &g);
     }
@@ -121,26 +184,56 @@ fn octahedral_tresca_and_factors() {
         close(tresca_stress(x[2], x[0], x[1]).unwrap(), y[0], 1e-12);
     }
     for (x, y, g) in rows("tresca_safety_factor") {
-        close(fin(tresca_safety_factor(x[0], x[1], x[2], x[3]).unwrap()), y[0], 1e-12);
+        close(
+            fin(tresca_safety_factor(x[0], x[1], x[2], x[3]).unwrap()),
+            y[0],
+            1e-12,
+        );
         let a: [f64; 4] = x.clone().try_into().unwrap();
-        check_grad(&tresca_safety_factor_propagate(&a, &[0.0; 4], None).unwrap().gradient, &g);
+        check_grad(
+            &tresca_safety_factor_propagate(&a, &[0.0; 4], None)
+                .unwrap()
+                .gradient,
+            &g,
+        );
     }
     for (x, y, g) in rows("von_mises_safety_factor") {
         let n = von_mises_safety_factor(&tensor(&x), x[6]).unwrap();
         close(fin(n), y[0], 1e-12);
         let a: [f64; 7] = x.clone().try_into().unwrap();
-        check_grad(&von_mises_safety_factor_propagate(&a, &[0.0; 7], None).unwrap().gradient, &g);
+        check_grad(
+            &von_mises_safety_factor_propagate(&a, &[0.0; 7], None)
+                .unwrap()
+                .gradient,
+            &g,
+        );
     }
 }
 
 #[test]
 fn static_criteria_match_oracle_with_gradients() {
     type F = fn(f64, f64, f64, f64) -> Result<SafetyFactor, Error>;
-    type P = fn(&[f64; 4], &[f64; 4], Option<&[[f64; 4]; 4]>) -> Result<ricemath_machdesign::Propagated<f64, 4>, UncertainError>;
+    type P = fn(
+        &[f64; 4],
+        &[f64; 4],
+        Option<&[[f64; 4]; 4]>,
+    ) -> Result<ricemath_machdesign::Propagated<f64, 4>, UncertainError>;
     let sets: [(&str, F, P); 3] = [
-        ("max_normal_stress_safety_factor", max_normal_stress_safety_factor, max_normal_stress_safety_factor_propagate),
-        ("coulomb_mohr_safety_factor", coulomb_mohr_safety_factor, coulomb_mohr_safety_factor_propagate),
-        ("modified_mohr_safety_factor", modified_mohr_safety_factor, modified_mohr_safety_factor_propagate),
+        (
+            "max_normal_stress_safety_factor",
+            max_normal_stress_safety_factor,
+            max_normal_stress_safety_factor_propagate,
+        ),
+        (
+            "coulomb_mohr_safety_factor",
+            coulomb_mohr_safety_factor,
+            coulomb_mohr_safety_factor_propagate,
+        ),
+        (
+            "modified_mohr_safety_factor",
+            modified_mohr_safety_factor,
+            modified_mohr_safety_factor_propagate,
+        ),
     ];
     for (name, f, p) in sets {
         let r = rows(name);
@@ -156,17 +249,35 @@ fn static_criteria_match_oracle_with_gradients() {
 #[test]
 fn stated_numbers_and_continuity_of_the_modified_mohr_parts() {
     let (sut, suc) = (200e6, 800e6);
-    close(fin(modified_mohr_safety_factor(100e6, -100e6, sut, suc).unwrap()), 2.0, 1e-14);
-    close(fin(coulomb_mohr_safety_factor(100e6, -100e6, sut, suc).unwrap()), 1.6, 1e-14);
+    close(
+        fin(modified_mohr_safety_factor(100e6, -100e6, sut, suc).unwrap()),
+        2.0,
+        1e-14,
+    );
+    close(
+        fin(coulomb_mohr_safety_factor(100e6, -100e6, sut, suc).unwrap()),
+        1.6,
+        1e-14,
+    );
     let a = fin(modified_mohr_safety_factor(100e6, -100e6 * (1.0 - 1e-12), sut, suc).unwrap());
     let b = fin(modified_mohr_safety_factor(100e6, -100e6 * (1.0 + 1e-12), sut, suc).unwrap());
     close(a, b, 1e-10);
-    assert_eq!(modified_mohr_safety_factor(1.0, -1.0, 800.0, 200.0), Err(Error::OutOfRange { argument: "suc" }));
+    assert_eq!(
+        modified_mohr_safety_factor(1.0, -1.0, 800.0, 200.0),
+        Err(Error::OutOfRange { argument: "suc" })
+    );
 }
 
 #[test]
 fn principal_example_of_the_task() {
-    let t = StressTensor3D { xx: 80e6, yy: -20e6, zz: 30e6, xy: 25e6, yz: -10e6, zx: 15e6 };
+    let t = StressTensor3D {
+        xx: 80e6,
+        yy: -20e6,
+        zz: 30e6,
+        xy: 25e6,
+        yz: -10e6,
+        zx: 15e6,
+    };
     let w = principal_stresses_3d(&t).unwrap();
     close(w[0], 88_554_696.1234, 1e-10);
     close(w[2], -28_917_028.752, 1e-10);
@@ -175,19 +286,49 @@ fn principal_example_of_the_task() {
 
 #[test]
 fn no_load_and_errors() {
-    assert_eq!(tresca_safety_factor(5.0, 5.0, 5.0, 1.0).unwrap(), SafetyFactor::NoLoad);
-    assert_eq!(coulomb_mohr_safety_factor(0.0, 0.0, 1.0, 1.0).unwrap(), SafetyFactor::NoLoad);
-    assert_eq!(max_normal_stress_safety_factor(0.0, 0.0, 1.0, 1.0).unwrap(), SafetyFactor::NoLoad);
-    let z = StressTensor3D { xx: 0.0, yy: 0.0, zz: 0.0, xy: 0.0, yz: 0.0, zx: 0.0 };
-    assert_eq!(von_mises_safety_factor(&z, 1.0).unwrap(), SafetyFactor::NoLoad);
+    assert_eq!(
+        tresca_safety_factor(5.0, 5.0, 5.0, 1.0).unwrap(),
+        SafetyFactor::NoLoad
+    );
+    assert_eq!(
+        coulomb_mohr_safety_factor(0.0, 0.0, 1.0, 1.0).unwrap(),
+        SafetyFactor::NoLoad
+    );
+    assert_eq!(
+        max_normal_stress_safety_factor(0.0, 0.0, 1.0, 1.0).unwrap(),
+        SafetyFactor::NoLoad
+    );
+    let z = StressTensor3D {
+        xx: 0.0,
+        yy: 0.0,
+        zz: 0.0,
+        xy: 0.0,
+        yz: 0.0,
+        zx: 0.0,
+    };
+    assert_eq!(
+        von_mises_safety_factor(&z, 1.0).unwrap(),
+        SafetyFactor::NoLoad
+    );
     let m = Measured::new(1.0, 0.1).unwrap();
     assert!(matches!(
-        tresca_safety_factor_u(Measured::exact(5.0), Measured::exact(5.0), Measured::exact(5.0), m),
+        tresca_safety_factor_u(
+            Measured::exact(5.0),
+            Measured::exact(5.0),
+            Measured::exact(5.0),
+            m
+        ),
         Err(UncertainError::Unavailable(_))
     ));
-    assert!(matches!(von_mises_stress_u(&mtensor(&[0.0; 6], 0.1)), Err(UncertainError::Unavailable(_))));
+    assert!(matches!(
+        von_mises_stress_u(&mtensor(&[0.0; 6], 0.1)),
+        Err(UncertainError::Unavailable(_))
+    ));
     assert!(von_mises_safety_factor(&z, 0.0).is_err());
-    assert_eq!(coulomb_mohr_safety_factor(-1.0, 1.0, 1.0, 1.0), Err(Error::OutOfRange { argument: "s1" }));
+    assert_eq!(
+        coulomb_mohr_safety_factor(-1.0, 1.0, 1.0, 1.0),
+        Err(Error::OutOfRange { argument: "s1" })
+    );
     assert!(tresca_stress(f64::NAN, 0.0, 0.0).is_err());
 }
 
@@ -201,8 +342,14 @@ fn seam_gives_near_limit_and_bad_correlation_is_refused() {
     )
     .unwrap();
     assert!(u.warning.is_some());
-    let bad = [[1.0, 0.5, 0.0, 0.0], [0.4, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]];
-    let e = modified_mohr_safety_factor_propagate(&[100.0, -90.0, 200.0, 800.0], &[1.0; 4], Some(&bad));
+    let bad = [
+        [1.0, 0.5, 0.0, 0.0],
+        [0.4, 1.0, 0.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0],
+    ];
+    let e =
+        modified_mohr_safety_factor_propagate(&[100.0, -90.0, 200.0, 800.0], &[1.0; 4], Some(&bad));
     assert!(matches!(e, Err(UncertainError::BadCorrelation { .. })));
 }
 
@@ -219,19 +366,35 @@ fn transform_and_mohr_circle() {
         close(b.sigma_y, x[1], 1e-12);
         close(b.tau, x[2], 1e-12);
         let m = |v: f64| Measured::new(v, 1e5).unwrap();
-        let u = stress_transform_2d_u(m(x[0]), m(x[1]), m(x[2]), Measured::new(x[3], 0.01).unwrap()).unwrap();
+        let u = stress_transform_2d_u(
+            m(x[0]),
+            m(x[1]),
+            m(x[2]),
+            Measured::new(x[3], 0.01).unwrap(),
+        )
+        .unwrap();
         assert_eq!(u.sigma_x.value, r.sigma_x);
         assert!(u.tau.std_dev > 0.0);
     }
     for (x, y, _) in rows("mohr_circle_2d") {
         let m = mohr_circle_2d(x[0], x[1], x[2]).unwrap();
-        for (a, b) in [m.centre, m.radius, m.sigma_1, m.sigma_2, m.tau_max, m.theta_p].iter().zip(&y) {
+        for (a, b) in [
+            m.centre, m.radius, m.sigma_1, m.sigma_2, m.tau_max, m.theta_p,
+        ]
+        .iter()
+        .zip(&y)
+        {
             close(*a, *b, 1e-12);
         }
     }
     assert_eq!(mohr_circle_2d(5.0, 5.0, 0.0).unwrap().theta_p, 0.0);
     let z = Measured::new(5.0, 1.0).unwrap();
-    assert!(mohr_circle_2d_u(z, z, Measured::exact(0.0)).unwrap().radius.is_err());
+    assert!(
+        mohr_circle_2d_u(z, z, Measured::exact(0.0))
+            .unwrap()
+            .radius
+            .is_err()
+    );
 }
 
 #[test]
@@ -240,11 +403,17 @@ fn mohr_theta_derivative_is_exact() {
     let (sx, sy, t) = (80e6, -20e6, 25e6);
     let h = 1.0;
     let th = |a: f64, b: f64, c: f64| mohr_circle_2d(a, b, c).unwrap().theta_p;
-    let g = [(th(sx + h, sy, t) - th(sx - h, sy, t)) / (2.0 * h), (th(sx, sy + h, t) - th(sx, sy - h, t)) / (2.0 * h),
-             (th(sx, sy, t + h) - th(sx, sy, t - h)) / (2.0 * h)];
+    let g = [
+        (th(sx + h, sy, t) - th(sx - h, sy, t)) / (2.0 * h),
+        (th(sx, sy + h, t) - th(sx, sy - h, t)) / (2.0 * h),
+        (th(sx, sy, t + h) - th(sx, sy, t - h)) / (2.0 * h),
+    ];
     let sd = 1e6;
     let m = |v: f64| Measured::new(v, sd).unwrap();
-    let u = mohr_circle_2d_u(m(sx), m(sy), m(t)).unwrap().theta_p.unwrap();
+    let u = mohr_circle_2d_u(m(sx), m(sy), m(t))
+        .unwrap()
+        .theta_p
+        .unwrap();
     let expect = sd * (g[0] * g[0] + g[1] * g[1] + g[2] * g[2]).sqrt();
     close(u.std_dev, expect, 1e-6);
 }
@@ -290,5 +459,9 @@ fn monte_carlo_von_mises_with_correlation() {
     }
     let mean = sum / f64::from(n);
     let sample = (sum2 / f64::from(n) - mean * mean).sqrt();
-    assert!((sample - p.output.std_dev).abs() < 0.02 * p.output.std_dev, "{sample} vs {}", p.output.std_dev);
+    assert!(
+        (sample - p.output.std_dev).abs() < 0.02 * p.output.std_dev,
+        "{sample} vs {}",
+        p.output.std_dev
+    );
 }
