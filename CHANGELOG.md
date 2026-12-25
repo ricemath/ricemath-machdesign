@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The gate builds the library for a microcontroller (`thumbv7em-none-eabihf`, without the standard library, with and without the feature `simd`). No result changes.
 - C library `capi/` (not published): status codes, detail struct, measured/uncertain/budget structs and the settings calls (`rm_machdesign_settings_*`); header `capi/include/ricemath_machdesign.h` from `tools/gen_capi.py`; a C99 smoke test in the gate.
 - Batch calls (`batch` module): seven `<name>_batch` functions with scalar kernels, bit-identical to the plain functions, and `BatchError` for wrong lengths.
 - Documentation: the source rule of the owner (2026-12-25) is in AGENTS.md; a paper gives the formula, not the right to copy its text, tables or figures. No result changes.
