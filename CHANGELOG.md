@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The gate builds the library for a microcontroller (`thumbv7em-none-eabihf`, without the standard library, with and without the feature `simd`). No result changes.
 - Batch calls (`batch` module): seven `<name>_batch` functions with scalar kernels, bit-identical to the plain functions, and `BatchError` for wrong lengths.
 - Documentation: the source rule of the owner (2026-12-25) is in AGENTS.md; a paper gives the formula, not the right to copy its text, tables or figures. No result changes.
 - The rules of the library: settings with cited constants (`spec/settings.md`), uncertainty and exact numbers (`spec/uncertainty.md`), the first set of constants and the planner records of the calibrations.
