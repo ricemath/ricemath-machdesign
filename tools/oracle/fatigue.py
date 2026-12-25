@@ -9,7 +9,7 @@ from pathlib import Path
 
 import mpmath as mp
 
-mp.mp.dps = 60
+mp.mp.prec = 200  # about 60 digits
 MPA = mp.mpf(10) ** 6
 
 
@@ -109,7 +109,8 @@ lines = []
 for name, f, inputs in CASES:
     for k, xs in enumerate(inputs):
         xs = [mp.mpf(x) for x in xs]
-        d = grad(f, xs) if name != "gerber" or xs[1] != 0 else grad(f, xs)
-        lines.append("\t".join([f"{name}{k}", ",".join(mp.nstr(x, 30, strip_zeros=False) for x in xs),
-                                mp.nstr(f(*xs), 30), ",".join(mp.nstr(x, 30) for x in d)]))
+        d = grad(f, xs)
+        ins = ",".join(str(mp.nstr(x, 30, strip_zeros=False)) for x in xs)
+        ders = ",".join(str(mp.nstr(x, 30)) for x in d)
+        lines.append("\t".join([f"{name}{k}", ins, str(mp.nstr(f(*xs), 30)), ders]))
 Path(__file__).resolve().parents[2].joinpath("tests/data/fatigue.tsv").write_text("\n".join(lines) + "\n")
