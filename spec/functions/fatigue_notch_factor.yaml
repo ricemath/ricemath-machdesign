@@ -1,0 +1,9 @@
+name: fatigue_notch_factor
+signature: fn fatigue_notch_factor(kt: f64, q: f64) -> Result<f64, Error>
+formula: "Kf = 1 + q (Kt - 1)"
+units: "1"
+range: "kt at least 1; q from 0 to 1"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms fatigue_notch_factor_u and fatigue_notch_factor_propagate"
+citation: "NASA RP-1123 eq. 24 (read on the page image; the report calls the result Ke); see docs/expansion/notches-cracks-and-multiaxial-fatigue-rs.md"

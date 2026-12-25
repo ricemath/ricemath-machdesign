@@ -1,0 +1,9 @@
+name: critical_crack_length
+signature: fn critical_crack_length(kic: f64, sigma: f64, y: f64) -> Result<f64, Error>
+formula: "ac = (KIc/(Y sigma))^2 / pi"
+units: "m"
+range: "all above 0"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input not above 0"
+settings: none
+derivatives: "exact; forms critical_crack_length_u and critical_crack_length_propagate"
+citation: "derived by solving K = KIc for a with constant Y; see docs/expansion/notches-cracks-and-multiaxial-fatigue-rs.md"

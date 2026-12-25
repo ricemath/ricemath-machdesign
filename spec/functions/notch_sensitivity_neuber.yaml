@@ -1,0 +1,9 @@
+name: notch_sensitivity_neuber
+signature: fn notch_sensitivity_neuber(r: f64, rho: f64) -> Result<f64, Error>
+formula: "q = 1/(1 + sqrt(rho/r))"
+units: "1 (r and rho in m)"
+range: "r above 0; rho at least 0 (a length of the material, given by the caller)"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms notch_sensitivity_neuber_u and notch_sensitivity_neuber_propagate; at rho = 0 the derivative with respect to rho is given as 0"
+citation: "derived from the definition; no fit of rho is stored; see docs/expansion/notches-cracks-and-multiaxial-fatigue-rs.md"

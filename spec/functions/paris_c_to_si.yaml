@@ -1,0 +1,9 @@
+name: paris_c_to_si
+signature: fn paris_c_to_si(c: f64, m: f64) -> Result<f64, Error>
+formula: "C_SI = C 1e-3 (1e-6)^m (C for da/dN in mm per cycle and dK in MPa sqrt(m))"
+units: "m per cycle for dK in Pa sqrt(m)"
+range: "c above 0; m finite"
+errors: "NotFinite for an input that is not finite; OutOfRange for c not above 0"
+settings: none
+derivatives: "exact; forms paris_c_to_si_u and paris_c_to_si_propagate"
+citation: "derived from the change of units; see docs/expansion/notches-cracks-and-multiaxial-fatigue-rs.md"
