@@ -1,5 +1,7 @@
 //! Forward-mode derivatives: a value and its exact partial derivatives for each input.
 
+#![allow(clippy::suspicious_arithmetic_impl, clippy::trivially_copy_pass_by_ref)]
+
 use crate::error::Error;
 use crate::stress::{Eval, no_seam};
 use core::ops::{Add, Div, Mul, Sub};

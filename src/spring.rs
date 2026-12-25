@@ -11,7 +11,8 @@
 #![allow(
     clippy::many_single_char_names,
     clippy::similar_names,
-    clippy::too_many_arguments
+    clippy::too_many_arguments,
+    clippy::trivially_copy_pass_by_ref
 )]
 
 use crate::dual::{Dual, all_positive, forms1};
