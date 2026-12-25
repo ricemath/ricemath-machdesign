@@ -27,7 +27,7 @@ from ._errors import (
     UnknownKeyError,
     UnknownSetError,
 )
-from ._functions import *  # noqa: F403
+from ._functions import *
 from ._settings import Measured, Settings, load_env_file
 
 __version__ = "0.1.0"
@@ -63,9 +63,9 @@ __all__ = [
     "SettingsError",
     "SettingsFileError",
     "TooDeepError",
+    "Uncertain",
     "UnknownKeyError",
     "UnknownSetError",
-    "Uncertain",
     "Warning",
     "__version__",
     "load_env_file",
