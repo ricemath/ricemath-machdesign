@@ -15,8 +15,8 @@ Number = Union[float, int, Measured, "Uncertain"]
 Matrix = Sequence[Sequence[float]]
 
 
+# A warning of an uncertain result: `kind` is `near_limit` or `outside_calibration`; `input` names the input.
 Warning = NamedTuple("Warning", [("kind", str), ("input", str)])
-Warning.__doc__ = "A warning of an uncertain result: `kind` is `near_limit` or `outside_calibration`; `input` names the input."
 
 
 class Uncertain(NamedTuple):

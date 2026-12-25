@@ -131,7 +131,7 @@ def header_lines():
            "from . import _core", "from ._core import Matrix, Number, Uncertain", "from ._settings import Settings", "", ""]
     for cls, prefix, text in ENUMS.values():
         members = ", ".join(f"{n!r}: {v}" for n, v in enum_values(prefix))
-        out.extend([f"{cls} = enum.IntEnum({cls!r}, {{{members}}})", f"{cls}.__doc__ = {'The ' + text + '.'!r}", "", ""])
+        out.extend([f"# The {text}.", f"{cls} = enum.IntEnum({cls!r}, {{{members}}})", "", ""])
     out.append("_CALIBRATIONS = {")
     out.extend(f"    {k!r}: {v!r}," for k, v in calibrations().items())
     out.extend(["}", "", "",
@@ -172,7 +172,7 @@ def function_lines(func):
     if len(outs) > 1:
         ret = "".join(p.title() for p in pyname.split("_")) + "Result"
         fields = ", ".join(f"({o[4:]!r}, float)" for o in outs)
-        out.extend([f"{ret} = NamedTuple({ret!r}, [{fields}])", f"{ret}.__doc__ = {'Results of `' + pyname + '`.'!r}", "", ""])
+        out.extend([f"# Results of `{pyname}`.", f"{ret} = NamedTuple({ret!r}, [{fields}])", "", ""])
     params, doc_args, call_lead = params_of(lead, ins)
     kw = []
     if SETTINGS in lead:
@@ -202,7 +202,7 @@ def generate() -> str:
     out = header_lines()
     for func in funcs:
         out.extend(function_lines(func))
-    names = sorted(["BearingKind", "SpringEnd", "SpringHold", "calibrations"] + [f[0] for f in funcs])
+    names = sorted(["BearingKind", "OPEN_FORMS", "SpringEnd", "SpringHold", "calibrations"] + [f[0] for f in funcs])
     out.append("__all__ = [")
     out.extend(f'    "{n}",' for n in names)
     out.extend(["]", "", f"#: Forms of the C library that this file does not wrap (arrays, callbacks, structs): {', '.join(OPEN_FORMS)}.",

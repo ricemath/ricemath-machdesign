@@ -13,16 +13,16 @@ from ._core import Matrix, Number, Uncertain
 from ._settings import Settings
 
 
+# The end type of a helical spring.
 SpringEnd = enum.IntEnum('SpringEnd', {'PLAIN': 0, 'PLAIN_GROUND': 1, 'SQUARED': 2, 'SQUARED_GROUND': 3})
-SpringEnd.__doc__ = 'The end type of a helical spring.'
 
 
+# The how the ends of a spring are held.
 SpringHold = enum.IntEnum('SpringHold', {'BOTH_HELD': 0, 'ONE_FREE': 1})
-SpringHold.__doc__ = 'The how the ends of a spring are held.'
 
 
+# The kind of rolling bearing.
 BearingKind = enum.IntEnum('BearingKind', {'BALL': 0, 'ROLLER': 1})
-BearingKind.__doc__ = 'The kind of rolling bearing.'
 
 
 _CALIBRATIONS = {
@@ -270,8 +270,8 @@ def curved_beam_eccentricity_rectangle(r_i_m: Number, h_m: Number, *, correlatio
     return _core.invoke(('curved_beam_eccentricity_rectangle', (), ('out_e_m',), True, 0), (r_i_m, h_m, ), None, correlation)
 
 
+# Results of `curved_beam_stress`.
 CurvedBeamStressResult = NamedTuple('CurvedBeamStressResult', [('inner_pa', float), ('outer_pa', float)])
-CurvedBeamStressResult.__doc__ = 'Results of `curved_beam_stress`.'
 
 
 def curved_beam_stress(moment_n_m: Number, force_n: Number, area_m2: Number, r_c_m: Number, e_m: Number, r_i_m: Number, r_o_m: Number) -> CurvedBeamStressResult:
@@ -474,8 +474,8 @@ def helical_spring_surge_frequency(hold: SpringHold, g_pa: Number, d_m: Number, 
     return _core.invoke(('helical_spring_surge_frequency', ('enum',), ('out_frequency_hz',), False, 0), (hold, g_pa, d_m, d_mean_m, na, rho_kg_per_m3, ), None, None)
 
 
+# Results of `interference_fit_capacity`.
 InterferenceFitCapacityResult = NamedTuple('InterferenceFitCapacityResult', [('axial_force_n', float), ('torque_n_m', float)])
-InterferenceFitCapacityResult.__doc__ = 'Results of `interference_fit_capacity`.'
 
 
 def interference_fit_capacity(pressure_pa: Number, mu: Number, r_m: Number, length_m: Number) -> InterferenceFitCapacityResult:
@@ -504,8 +504,8 @@ def interference_fit_pressure(delta_m: Number, r_m: Number, r_i_m: Number, r_o_m
     return _core.invoke(('interference_fit_pressure', (), ('out_pressure_pa',), True, 0), (delta_m, r_m, r_i_m, r_o_m, e_i_pa, nu_i, e_o_pa, nu_o, ), None, correlation)
 
 
+# Results of `interference_fit_stresses`.
 InterferenceFitStressesResult = NamedTuple('InterferenceFitStressesResult', [('pressure_pa', float), ('hub_contact_hoop_pa', float), ('hub_outer_hoop_pa', float), ('shaft_contact_hoop_pa', float), ('shaft_bore_hoop_pa', float)])
-InterferenceFitStressesResult.__doc__ = 'Results of `interference_fit_stresses`.'
 
 
 def interference_fit_stresses(delta_m: Number, r_m: Number, r_i_m: Number, r_o_m: Number, e_i_pa: Number, nu_i: Number, e_o_pa: Number, nu_o: Number) -> InterferenceFitStressesResult:
@@ -590,8 +590,8 @@ def modified_mohr_safety_factor(s1_pa: Number, s3_pa: Number, sut_pa: Number, su
     return _core.invoke(('modified_mohr_safety_factor', (), ('out_safety_factor',), True, 1), (s1_pa, s3_pa, sut_pa, suc_pa, ), None, correlation)
 
 
+# Results of `mohr_circle_2d`.
 MohrCircle2DResult = NamedTuple('MohrCircle2DResult', [('centre_pa', float), ('radius_pa', float), ('sigma_1_pa', float), ('sigma_2_pa', float), ('tau_max_pa', float), ('theta_p_rad', float)])
-MohrCircle2DResult.__doc__ = 'Results of `mohr_circle_2d`.'
 
 
 def mohr_circle_2d(sigma_x_pa: Number, sigma_y_pa: Number, tau_xy_pa: Number) -> MohrCircle2DResult:
@@ -786,8 +786,8 @@ def power_screw_self_locking(d_m: Number, lead_m: Number, mu: Number, alpha_rad:
     return _core.invoke(('power_screw_self_locking', (), (), False, 1), (d_m, lead_m, mu, alpha_rad, ), None, None)
 
 
+# Results of `principal_stresses_3d`.
 PrincipalStresses3DResult = NamedTuple('PrincipalStresses3DResult', [('sigma_1_pa', float), ('sigma_2_pa', float), ('sigma_3_pa', float)])
-PrincipalStresses3DResult.__doc__ = 'Results of `principal_stresses_3d`.'
 
 
 def principal_stresses_3d(sigma_xx_pa: Number, sigma_yy_pa: Number, sigma_zz_pa: Number, sigma_xy_pa: Number, sigma_yz_pa: Number, sigma_zx_pa: Number) -> PrincipalStresses3DResult:
@@ -912,8 +912,8 @@ def soderberg(sa_pa: Number, sm_pa: Number, se_pa: Number, sy_pa: Number, *, cor
     return _core.invoke(('soderberg', (), ('out_safety_factor',), True, 1), (sa_pa, sm_pa, se_pa, sy_pa, ), None, correlation)
 
 
+# Results of `stress_invariants_3d`.
 StressInvariants3DResult = NamedTuple('StressInvariants3DResult', [('i1_pa', float), ('i2_pa2', float), ('i3_pa3', float)])
-StressInvariants3DResult.__doc__ = 'Results of `stress_invariants_3d`.'
 
 
 def stress_invariants_3d(sigma_xx_pa: Number, sigma_yy_pa: Number, sigma_zz_pa: Number, sigma_xy_pa: Number, sigma_yz_pa: Number, sigma_zx_pa: Number) -> StressInvariants3DResult:
@@ -928,8 +928,8 @@ def stress_invariants_3d(sigma_xx_pa: Number, sigma_yy_pa: Number, sigma_zz_pa: 
     return _core.invoke(('stress_invariants_3d', (), ('out_i1_pa', 'out_i2_pa2', 'out_i3_pa3'), False, 0), (sigma_xx_pa, sigma_yy_pa, sigma_zz_pa, sigma_xy_pa, sigma_yz_pa, sigma_zx_pa, ), None, None, StressInvariants3DResult)
 
 
+# Results of `stress_transform_2d`.
 StressTransform2DResult = NamedTuple('StressTransform2DResult', [('sigma_x_pa', float), ('sigma_y_pa', float), ('tau_pa', float)])
-StressTransform2DResult.__doc__ = 'Results of `stress_transform_2d`.'
 
 
 def stress_transform_2d(sigma_x_pa: Number, sigma_y_pa: Number, tau_xy_pa: Number, theta_rad: Number) -> StressTransform2DResult:
@@ -1016,6 +1016,7 @@ def von_mises_stress(sigma_xx_pa: Number, sigma_yy_pa: Number, sigma_zz_pa: Numb
 
 __all__ = [
     "BearingKind",
+    "OPEN_FORMS",
     "SpringEnd",
     "SpringHold",
     "basquin_cycles",
