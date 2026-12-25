@@ -34,7 +34,7 @@ SI everywhere: m, kg, s, N, Pa, rad, K. Another unit is in the name of the argum
 
 | Task | Work |
 |---|---|
-| `MACH-SETTINGS-AND-CONFIG-TEXT-RS` | settings, cited constants and the config text forms |
+| `MACH-SETTINGS-AND-CONFIG-TEXT-RS` (done) | settings, cited constants and the config text forms |
 | `MACH-STRESS-STATES-AND-STATIC-FAILURE-RS` | stress transformation, principal stresses and static failure criteria |
 | `MACH-FATIGUE-LIFE-AND-SAFETY-FACTORS-RS` | endurance limit, finite life and fatigue safety factors |
 | `MACH-CONTACT-BOLTS-AND-SPRINGS-RS` | Hertz contact, bolted joints and helical springs |

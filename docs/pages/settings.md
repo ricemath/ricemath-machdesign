@@ -1,0 +1,83 @@
+# Settings
+
+A function of this library holds only the form of a formula. A number that a paper measured, fitted or chose is a
+setting with a citation. You can change each setting in three ways. The built-in defaults are in `Settings::DEFAULT`.
+
+## 1. In code
+
+```rust
+use ricemath_machdesign::{Measured, Settings};
+
+let mut settings = Settings::DEFAULT;
+// Replace one number (it becomes exact unless you give a standard deviation):
+settings.set("constants.speed_of_light", Measured::exact(3.0e8)).unwrap();
+// Select a named set (it replaces the whole set):
+settings.set_named("constants", "codata2022").unwrap();
+// Or change the public field:
+settings.constants.planck_constant = Measured::exact(6.626e-34);
+settings.validate().unwrap();
+```
+
+`Settings::get(key)` reads a setting. The key of a number is `field.coefficient` (for example
+`constants.gravitational_constant`). The key with `_sd` at the end is its standard deviation.
+
+## 2. In a `.yml` file
+
+The library reads text; the program reads the file (see `examples/read_config.rs`) and calls `apply_yaml`.
+
+```yaml
+machdesign:
+  constants: codata2022                  # a named set
+  constants.gravitational_constant: 6.7e-11
+  constants.gravitational_constant_sd: 1e-14   # without this line the number is exact
+  constants:                             # the same with a block (at most two levels)
+    set: codata2022
+    speed_of_light: 3e8
+```
+
+Rules: a `#` after a space starts a comment; indentation is spaces only; one optional `---` line at the top;
+sections of other libraries are ignored; a value is a finite number or a word, in quotes or not. Lists, `{}`,
+anchors, tags and multi-line strings are not accepted. A named set is applied first, then the single numbers, in any
+order of the lines. A number without `_sd` gets the standard deviation 0.
+
+## 3. In a `.env` file or the environment
+
+```sh
+RICEMATH_MACHDESIGN_CONSTANTS=codata2022
+RICEMATH_MACHDESIGN_CONSTANTS__SPEED_OF_LIGHT=3e8
+RICEMATH_MACHDESIGN_CONSTANTS__SPEED_OF_LIGHT_SD=1
+```
+
+A `.` of a key is written as two underscores. `export ` before a name, quotes around a value and spaces around it
+are accepted. Lines of other programs are ignored. `apply_env_text` reads the text of a file; `apply_env_var` takes
+one name and value and gives `false` for a name that is not for this library.
+
+## Written text and fingerprint
+
+`settings.yaml()` writes all settings as the text of section 2, each line with its citation key.
+`Settings::from_yaml(text)` reads it back to equal settings. `settings.fingerprint()` is FNV-1a (64 bit) of that
+text; it names a set of settings in a paper or a log. It is not a security hash.
+
+## Errors
+
+An `apply` call that gives an error changes nothing. The `ConfigError` has the kind, the line (first line 1; 0 for
+`set`) and the byte range `start..end` of the key or value that is wrong.
+
+| Kind | Meaning |
+|---|---|
+| `UnknownKey` | The key is not a setting (a spelling mistake never changes a result silently). |
+| `UnknownSet` | The set name is not a named set of that field. |
+| `BadNumber` | The value is not a finite number (`nan`, `inf` and words are refused). |
+| `OutOfRange` | The value is outside its range (the constants are above 0). |
+| `NegativeStdDev` | A standard deviation is negative. |
+| `BadSyntax` | The text is not in the accepted form (tab in the indentation, bad quote, no value). |
+| `TooDeep` | A block is deeper than two levels below the section name. |
+| `DuplicateKey` | A key occurs two times in the `.yml` text. |
+| `DuplicateSection` | The section `machdesign` occurs two times. |
+| `NotSupported` | Correct YAML outside the accepted subset (a list, an anchor). |
+
+## The constants
+
+The default set is `codata2022`: the CODATA 2022 recommended values (Mohr, Newell, Taylor, Tiesinga 2024,
+arXiv:2409.03787, Table XXXII). It is a choice of this library; you can select another named set when the library
+has one. Only the gravitational constant has a standard deviation; the other five are exact.
