@@ -111,3 +111,8 @@ se[2] = invalid
 se[3] = 700.0 MPa
 length error status 5 (argument out), output unchanged: yes
 ```
+
+## Go
+
+The Go package in `go/` does not call this library. It is a port of the Rust crate with the same function names in
+PascalCase; the test `go/spring_test.go` reads this header and lists the names that the port does not have yet.

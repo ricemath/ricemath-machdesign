@@ -94,5 +94,33 @@ if ! command -v tsc >/dev/null 2>&1; then
 fi
 tsc -p wasm/js
 node wasm/js/test/run.mjs "$wasm_file" "$wasm_bits"
+echo "== Go library: gofmt, go vet, golangci-lint, go test -race, user page example"
+for tool in go gofmt golangci-lint; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool" >&2
+        exit 1
+    fi
+done
+(
+    cd go
+    unformatted=$(gofmt -l .)
+    if [ -n "$unformatted" ]; then
+        echo "gate: gofmt differs: $unformatted" >&2
+        exit 1
+    fi
+    go vet ./...
+    golangci-lint run -c .golangci.yml ./...
+    go test -race ./...
+    go run ./examples/spring > "${TMPDIR:-/tmp}/go_example.txt"
+    python3 -I - "${TMPDIR:-/tmp}/go_example.txt" <<'PY'
+import sys
+page = open("README.md", encoding="utf-8").read()
+if "<!-- user-page -->" not in page:
+    sys.exit("go/README.md has no user-page mark")
+out = open(sys.argv[1], encoding="utf-8").read().strip()
+if out not in page:
+    sys.exit("go/README.md does not show the output of the example")
+PY
+)
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'

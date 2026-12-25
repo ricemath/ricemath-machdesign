@@ -227,3 +227,8 @@ assert_eq!(out, [40.0, 4.0]);
 ```
 
 Functions: `octahedral_shear_stress_batch`, `tresca_stress_batch`, `helical_spring_stress_batch`, `helical_spring_rate_batch`, `bolt_torque_batch`, `gear_tooth_bending_stress_batch`, `endurance_limit_estimate_batch` (takes `&Settings`).
+
+## In Go
+
+The helical spring functions of this page are in the Go package under the names `HelicalSpring...`, with the same
+inputs, units and results. See `go/README.md`. The other functions are not in the Go package yet.
