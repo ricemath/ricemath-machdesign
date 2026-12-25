@@ -71,12 +71,12 @@ class BehaviourTest(unittest.TestCase):
 
     def test_fraction_stays_exact(self):
         s = Settings()
-        s.bearing_exponent_roller = Fraction(10, 3)
+        s.set("bearing_exponent_roller", Fraction(10, 3))
         self.assertEqual(s.get("bearing_exponent_roller").value, 10 / 3)
         s.constants.speed_of_light = Fraction(600000000, 2)
         self.assertEqual(s.get("constants.speed_of_light").value, 3e8)
         with self.assertRaises(pm.BadNumberError):
-            s.bearing_exponent_roller = Fraction(1, 2**70)
+            s.set("bearing_exponent_roller", Fraction(1, 2**70))
 
     def test_wrong_key(self):
         s = Settings()

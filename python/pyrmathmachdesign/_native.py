@@ -91,7 +91,6 @@ settings_apply_env_text = _sig("settings_apply_env_text", [_vp, _vp, _sz, ctypes
 settings_apply_env_var = _sig("settings_apply_env_var", [_vp, _vp, _sz, _vp, _sz, ctypes.POINTER(_i32), _dp])
 settings_yaml = _sig("settings_yaml", [_vp, _vp, _sz, ctypes.POINTER(_sz), _dp])
 settings_fingerprint = _sig("settings_fingerprint", [_vp, ctypes.POINTER(ctypes.c_uint64), _dp])
-settings_validate = _sig("settings_validate", [_vp, _dp])
 settings_info_count = _sig("settings_info_count", [], _sz)
 
 
