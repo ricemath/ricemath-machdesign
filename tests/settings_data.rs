@@ -43,7 +43,7 @@ fn settings_info_equals_settings_lines() {
     assert_eq!(data.len() - 1, info.len());
     for (r, i) in data[1..].iter().zip(info) {
         assert_eq!(r[0], i.key);
-        assert_eq!(r[1] == "set", i.key == "constants");
+        assert_eq!(r[1], "set");
         let unit = if r[4] == "-" { "" } else { r[4].as_str() };
         assert_eq!(unit, i.unit);
         assert_eq!(r[7], i.citation);
