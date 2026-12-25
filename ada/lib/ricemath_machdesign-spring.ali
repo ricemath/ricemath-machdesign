@@ -1,0 +1,159 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnatVa
+A -gnato
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+
+U ricemath_machdesign.spring%b  ricemath_machdesign-spring.adb  cbda7461 NE OO PK
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+W ricemath_machdesign%s	ricemath_machdesign.adb	ricemath_machdesign.ali
+Z system.fat_lflt%s	s-fatlfl.ads		s-fatlfl.ali
+
+U ricemath_machdesign.spring%s  ricemath_machdesign-spring.ads  309e21f2 EE NE OO PK
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+W ricemath_machdesign%s	ricemath_machdesign.adb	ricemath_machdesign.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-charac.ads		20250523110204 2d3ec45b ada.characters%s
+D a-chlat1.ads		20250523110204 e0d72e76 ada.characters.latin_1%s
+D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-string.ads		20250523110204 90ac6797 ada.strings%s
+D a-strbou.ads		20250523110204 7064424e ada.strings.bounded%s
+D a-strmap.ads		20250523110204 1f91ebb6 ada.strings.maps%s
+D a-strsea.ads		20250523110204 2b7aab86 ada.strings.search%s
+D a-strsup.ads		20250523110204 d12711a1 ada.strings.superbounded%s
+D a-sttebu.ads		20250523110204 f1ad67a2 ada.strings.text_buffers%s
+D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D ricemath_machdesign.ads  20261225235607 e9e91fd2 ricemath_machdesign%s
+D ricemath_machdesign-spring.ads  20261225235607 d9773e20 ricemath_machdesign.spring%s
+D ricemath_machdesign-spring.adb  20261225235642 9613ede2 ricemath_machdesign.spring%b
+D system.ads		20250523110204 14286b0f system%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-fatgen.ads		20250523110204 d28c6cfe system.fat_gen%s
+D s-fatlfl.ads		20250523110204 378cba9f system.fat_lflt%s
+D s-parame.ads		20260226150716 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-soflin.ads		20250523110204 df77073e system.soft_links%s
+D s-stache.ads		20250523110204 0b81c1fe system.stack_checking%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+G a e
+G c Z s b [helical_spring_direct_shear_factor ricemath_machdesign__spring 4 13 none]
+G c Z s b [helical_spring_stress ricemath_machdesign__spring 7 13 none]
+G c Z s b [helical_spring_stress_k ricemath_machdesign__spring 11 13 none]
+G c Z s b [helical_spring_rate ricemath_machdesign__spring 15 13 none]
+G c Z b b [valuesIP ricemath_machdesign__spring 7 9 none]
+G c Z b b [name_listIP ricemath_machdesign__spring 8 9 none]
+G c Z b b [first_not_finite ricemath_machdesign__spring 18 13 none]
+G c Z b b [first_not_positive ricemath_machdesign__spring 28 13 none]
+G c Z b b [check ricemath_machdesign__spring 40 13 none]
+G c Z b b [finish ricemath_machdesign__spring 55 13 none]
+G r c none [helical_spring_direct_shear_factor ricemath_machdesign__spring 4 13 none] [is_finite ricemath_machdesign 25 13 none]
+G r c none [helical_spring_direct_shear_factor ricemath_machdesign__spring 4 13 none] [make_error ricemath_machdesign 22 13 none]
+G r c none [helical_spring_direct_shear_factor ricemath_machdesign__spring 4 13 none] [make_ok ricemath_machdesign 21 13 none]
+G r c none [helical_spring_stress ricemath_machdesign__spring 7 13 none] [is_finite ricemath_machdesign 25 13 none]
+G r c none [helical_spring_stress ricemath_machdesign__spring 7 13 none] [make_error ricemath_machdesign 22 13 none]
+G r c none [helical_spring_stress ricemath_machdesign__spring 7 13 none] [make_ok ricemath_machdesign 21 13 none]
+G r c none [helical_spring_stress_k ricemath_machdesign__spring 11 13 none] [is_finite ricemath_machdesign 25 13 none]
+G r c none [helical_spring_stress_k ricemath_machdesign__spring 11 13 none] [make_error ricemath_machdesign 22 13 none]
+G r c none [helical_spring_stress_k ricemath_machdesign__spring 11 13 none] [make_ok ricemath_machdesign 21 13 none]
+G r c none [helical_spring_rate ricemath_machdesign__spring 15 13 none] [is_finite ricemath_machdesign 25 13 none]
+G r c none [helical_spring_rate ricemath_machdesign__spring 15 13 none] [make_error ricemath_machdesign 22 13 none]
+G r c none [helical_spring_rate ricemath_machdesign__spring 15 13 none] [make_ok ricemath_machdesign 21 13 none]
+G r c none [first_not_finite ricemath_machdesign__spring 18 13 none] [is_finite ricemath_machdesign 25 13 none]
+G r c none [check ricemath_machdesign__spring 40 13 none] [is_finite ricemath_machdesign 25 13 none]
+G r c none [check ricemath_machdesign__spring 40 13 none] [make_error ricemath_machdesign 22 13 none]
+G r c none [check ricemath_machdesign__spring 40 13 none] [make_ok ricemath_machdesign 21 13 none]
+G r c none [finish ricemath_machdesign__spring 55 13 none] [is_finite ricemath_machdesign 25 13 none]
+G r c none [finish ricemath_machdesign__spring 55 13 none] [make_ok ricemath_machdesign 21 13 none]
+G r c none [finish ricemath_machdesign__spring 55 13 none] [make_error ricemath_machdesign 22 13 none]
+X 1 ada.ads
+16K9*Ada 20e8 18|1r6 5r44
+X 5 a-numeri.ads
+16K13*Numerics 35e17 18|1w10 5r48
+21N4*Pi 18|5r57
+X 16 ricemath_machdesign.ads
+5K9*Ricemath_Machdesign 31e24 17|2r9 19r5 18|3r14 117r5
+9n25*Ok{9E9} 18|66r24 79r24 97r24 110r24
+9n29*Out_Of_Range{9E9} 18|50r29
+9n43*Not_Finite{9E9} 18|46r29 60r26
+12R9*Result 17e14 17|4r72 8r45 12r48 16r45 18|41r58 55r58 63r72 64r22 73r45
+. 75r22 91r48 93r22 104r45 106r22
+13e7*Status{9E9} 18|66r14 79r14 97r14 110r14
+21V13*Make_Ok{12R9} 18|52s14 58s17
+22V13*Make_Error{12R9} 18|46s17 50s17 60s14
+25V13*Is_Finite{boolean} 18|21s17 57s10
+X 17 ricemath_machdesign-spring.ads
+2K29*Spring 16|5k9 17|19l25 19e31 18|3b34 117l25 117t31
+4V13*Helical_Spring_Direct_Shear_Factor{16|12R9} 4>49 18|63b13 70l8 70t42
+4f49 C{long_float} 18|63b49 64r40 69r29 69r47
+7V13*Helical_Spring_Stress{16|12R9} 8>7 8>14 8>22 18|72b13 88l8 88t29
+8f7 Force{long_float} 18|73b7 76r17 86r36
+8f14 D_Mean{long_float} 18|73b14 76r24 83r38 86r44
+8f22 D{long_float} 18|73b22 76r32 83r47 86r59 86r63 86r67
+11V13*Helical_Spring_Stress_K{16|12R9} 12>7 12>14 12>22 12>25 18|90b13 101l8
+. 101t31
+12f7 Force{long_float} 18|91b7 94r17 100r32
+12f14 D_Mean{long_float} 18|91b14 94r24 100r40
+12f22 D{long_float} 18|91b22 94r32 100r55 100r59 100r63
+12f25 K{long_float} 18|91b25 94r35 100r22
+15V13*Helical_Spring_Rate{16|12R9} 16>7 16>10 16>13 16>21 18|103b13 115l8
+. 115t27
+16f7 G{long_float} 18|104b7 107r17 114r26
+16f10 D{long_float} 18|104b10 107r20 114r10 114r14 114r18 114r22
+16f13 D_Mean{long_float} 18|104b13 107r23 114r37 114r46 114r55
+16f21 Na{long_float} 18|104b21 107r31 114r64
+X 18 ricemath_machdesign-spring.adb
+5f4 Pi{long_float} 86r54 100r50
+7A9 Values(long_float)<integer> 18r35 29r11 41r11
+8A9 Name_List(string)<integer> 41r23
+10a4 N_Force{string} 77r17 95r17
+11a4 N_D_Mean{string} 77r33 95r33 108r41
+12a4 N_D{string} 77r50 95r50 108r29
+13a4 N_K{string} 95r62
+14a4 N_C{string} 64r45
+15a4 N_G{string} 108r17
+16a4 N_Na{string} 108r58
+18V13 First_Not_Finite{natural} 18b13 18>31 26l8 26t24 43s24
+18a31 V{7A9} 20r16 21r28
+20i11 I{integer} 21r31 22r20
+28V13 First_Not_Positive{natural} 28b13 29>7 29>19 37l8 37t26 48s14
+29a7 V{7A9} 31r24 32r18
+29i19 From{positive} 31r16
+31i11 I{integer} 32r21 33r20
+40V13 Check{16|12R9} 40b13 41>7 41>19 41>34 53l8 53t13 64s32 76s9 94s9 107s9
+41a7 V{7A9} 43r42 48r34
+41a19 N{8A9} 46r41 50r43
+41i34 From{positive} 48r37
+43i7 Bad{natural} 45r10 46r44 48m7 49r10 50r46
+55V13 Finish{16|12R9} 55b13 55>21 55>37 61l8 61t14 69s14 86s17 100s14 113s14
+55f21 X{long_float} 57r21 58r26
+55a37 Arg{string} 60r38
+64r7 Chk{16|12R9} 66r10 67r17
+75r7 Chk{16|12R9} 79r10 80r17
+83f10 Cc{long_float} 84r45 84r64
+84f10 Ks{long_float} 86r25
+93r7 Chk{16|12R9} 97r10 98r17
+106r7 Chk{16|12R9} 110r10 111r17
+

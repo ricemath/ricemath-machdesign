@@ -15,8 +15,7 @@ package body Ricemath_Machdesign.Spring is
    N_G      : aliased constant String := "g";
    N_Na     : aliased constant String := "na";
 
-   function First_Not_Finite
-     (V : Values; N : Name_List) return Natural is
+   function First_Not_Finite (V : Values) return Natural is
    begin
       for I in V'Range loop
          if not Is_Finite (V (I)) then
@@ -27,8 +26,7 @@ package body Ricemath_Machdesign.Spring is
    end First_Not_Finite;
 
    function First_Not_Positive
-     (V : Values; N : Name_List; From : Positive) return Natural is
-      pragma Unreferenced (N);
+     (V : Values; From : Positive) return Natural is
    begin
       for I in From .. V'Last loop
          if not (V (I) > 0.0) then
@@ -42,12 +40,12 @@ package body Ricemath_Machdesign.Spring is
    function Check
      (V : Values; N : Name_List; From : Positive) return Result
    is
-      Bad : Natural := First_Not_Finite (V, N);
+      Bad : Natural := First_Not_Finite (V);
    begin
       if Bad /= 0 then
          return Make_Error (Not_Finite, N (Bad).all);
       end if;
-      Bad := First_Not_Positive (V, N, From);
+      Bad := First_Not_Positive (V, From);
       if Bad /= 0 then
          return Make_Error (Out_Of_Range, N (Bad).all);
       end if;
@@ -63,7 +61,7 @@ package body Ricemath_Machdesign.Spring is
    end Finish;
 
    function Helical_Spring_Direct_Shear_Factor (C : Long_Float) return Result is
-      Chk : constant Result := Check ((1 => C), (1 => N_C'Access), 1);
+      Chk : constant Result := Check ([C], [N_C'Access], 1);
    begin
       if Chk.Status /= Ok then
          return Chk;
@@ -75,8 +73,8 @@ package body Ricemath_Machdesign.Spring is
      (Force, D_Mean, D : Long_Float) return Result
    is
       Chk : constant Result :=
-        Check ((Force, D_Mean, D),
-               (N_Force'Access, N_D_Mean'Access, N_D'Access), 2);
+        Check ([Force, D_Mean, D],
+               [N_Force'Access, N_D_Mean'Access, N_D'Access], 2);
    begin
       if Chk.Status /= Ok then
          return Chk;
@@ -93,8 +91,8 @@ package body Ricemath_Machdesign.Spring is
      (Force, D_Mean, D, K : Long_Float) return Result
    is
       Chk : constant Result :=
-        Check ((Force, D_Mean, D, K),
-               (N_Force'Access, N_D_Mean'Access, N_D'Access, N_K'Access), 2);
+        Check ([Force, D_Mean, D, K],
+               [N_Force'Access, N_D_Mean'Access, N_D'Access, N_K'Access], 2);
    begin
       if Chk.Status /= Ok then
          return Chk;
@@ -106,8 +104,8 @@ package body Ricemath_Machdesign.Spring is
      (G, D, D_Mean, Na : Long_Float) return Result
    is
       Chk : constant Result :=
-        Check ((G, D, D_Mean, Na),
-               (N_G'Access, N_D'Access, N_D_Mean'Access, N_Na'Access), 1);
+        Check ([G, D, D_Mean, Na],
+               [N_G'Access, N_D'Access, N_D_Mean'Access, N_Na'Access], 1);
    begin
       if Chk.Status /= Ok then
          return Chk;
