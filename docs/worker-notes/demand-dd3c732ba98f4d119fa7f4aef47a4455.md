@@ -1,1 +1,0 @@
-- lint fix: dict literals, gen split into ARG_KINDS handlers, check=False, main rewritten; --check passes
