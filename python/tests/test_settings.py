@@ -14,8 +14,8 @@ PYDIR = HERE.parent
 ROOT = PYDIR.parent
 sys.path.insert(0, str(PYDIR))
 
-import pyrmathmachdesign as pm  # noqa: E402
-from pyrmathmachdesign import Settings  # noqa: E402
+import pyrmathmachdesign as pm
+from pyrmathmachdesign import Settings
 
 
 def unescape(text):
@@ -31,7 +31,7 @@ def cases():
         yield cols[:5]
 
 
-class ConfigCases(unittest.TestCase):
+class ConfigCasesTest(unittest.TestCase):
     def test_each_case_of_config_cases_tsv(self):
         seen = 0
         for cid, form, text, expect, checks in cases():
@@ -57,7 +57,7 @@ class ConfigCases(unittest.TestCase):
         self.assertGreaterEqual(seen, 40)
 
 
-class Behaviour(unittest.TestCase):
+class BehaviourTest(unittest.TestCase):
     def test_defaults_and_attributes(self):
         s = Settings()
         self.assertEqual(s.cone_half_angle.std_dev, 0.0)
@@ -66,15 +66,15 @@ class Behaviour(unittest.TestCase):
         s.constants = "codata2022"
         s.cone_half_angle = (0.5, 0.01)
         self.assertEqual(tuple(s.cone_half_angle), (0.5, 0.01))
-        s.size_factor.exponent = -0.07
+        s.set("size_factor.exponent", -0.07)
         self.assertEqual(s.get("size_factor.exponent").value, -0.07)
 
     def test_fraction_stays_exact(self):
         s = Settings()
         s.bearing_exponent_roller = Fraction(10, 3)
-        self.assertEqual(s.bearing_exponent_roller.value, 10 / 3)
+        self.assertEqual(s.get("bearing_exponent_roller").value, 10 / 3)
         s.constants.speed_of_light = Fraction(600000000, 2)
-        self.assertEqual(s.constants.speed_of_light.value, 3e8)
+        self.assertEqual(s.get("constants.speed_of_light").value, 3e8)
         with self.assertRaises(pm.BadNumberError):
             s.bearing_exponent_roller = Fraction(1, 2**70)
 
@@ -88,7 +88,7 @@ class Behaviour(unittest.TestCase):
         with self.assertRaises(pm.UnknownSetError):
             s.constants = "codata1900"
         with self.assertRaises(AttributeError):
-            s.nope
+            getattr(s, "nope")
         with self.assertRaises(pm.SettingsError) as ctx:
             s.apply_yaml("machdesign:\n  cone_half_angle: 0.5\n  nope: 1\n")
         self.assertEqual((ctx.exception.line, ctx.exception.key), (3, "nope"))
@@ -116,19 +116,19 @@ class Behaviour(unittest.TestCase):
             self.assertEqual((s.cone_half_angle.value, s.bearing_exponent_ball.value), (0.45, 4.0))
             env = Path(tmp) / ".env"
             env.write_text("RICEMATH_MACHDESIGN_CONE_HALF_ANGLE=0.5\nHOME=/x\n")
-            before = dict(os.environ)
+            before = os.environ.copy()
             s2 = pm.load_env_file(env, base=s)
-            self.assertEqual(dict(os.environ), before)
+            self.assertEqual(os.environ.copy(), before)
             self.assertEqual(s2.cone_half_angle.value, 0.5)
             s2.cone_half_angle = 0.35  # the program
-            self.assertEqual(s2.cone_half_angle.value, 0.35)
+            self.assertEqual(s2.get("cone_half_angle").value, 0.35)
             self.assertEqual(pm.endurance_limit_estimate(8e8, settings=s2), 4e8)
             with self.assertRaises(pm.SettingsFileError):
                 Settings.from_file(Path(tmp) / "missing.yml")
 
     def test_call_argument_beats_module_settings(self):
         own = Settings()
-        own.endurance_limit.ratio = 0.4
+        own.set("endurance_limit.ratio", 0.4)
         self.assertEqual(pm.endurance_limit_estimate(8e8, settings=own), 3.2e8)
         self.assertEqual(pm.endurance_limit_estimate(8e8), 4e8)
         with self.assertRaises(pm.CalculationError):
@@ -139,7 +139,7 @@ class Behaviour(unittest.TestCase):
 
         def work(i):
             s = Settings()
-            s.endurance_limit.ratio = 0.1 * (i + 1)
+            s.set("endurance_limit.ratio", 0.1 * (i + 1))
             results[i] = [pm.endurance_limit_estimate(1e8, settings=s) for _ in range(200)]
 
         threads = [threading.Thread(target=work, args=(i,)) for i in range(4)]
@@ -162,10 +162,10 @@ def run_new_process(env_extra, code="import pyrmathmachdesign as p; print(p.sett
     env = {k: v for k, v in os.environ.items() if not k.startswith(("RICEMATH_", "PYRMATH"))}
     env.update(env_extra)
     prog = f"import sys; sys.path.insert(0, {str(PYDIR)!r}); {code}"
-    return subprocess.run([sys.executable, "-c", prog], env=env, capture_output=True, text=True, cwd=tempfile.gettempdir())
+    return subprocess.run([sys.executable, "-c", prog], env=env, capture_output=True, text=True, check=False, cwd=tempfile.gettempdir())
 
 
-class NewProcess(unittest.TestCase):
+class NewProcessTest(unittest.TestCase):
     def test_config_variable_then_environment(self):
         with tempfile.TemporaryDirectory() as tmp:
             yml = Path(tmp) / "c.yml"
@@ -180,7 +180,7 @@ class NewProcess(unittest.TestCase):
             (Path(tmp) / "ricemath.yml").write_text("machdesign:\n  cone_half_angle: 0.4\n")
             env = {k: v for k, v in os.environ.items() if not k.startswith(("RICEMATH_", "PYRMATH"))}
             prog = f"import sys; sys.path.insert(0, {str(PYDIR)!r}); import pyrmathmachdesign as p; print(p.settings.cone_half_angle.value)"
-            run = subprocess.run([sys.executable, "-c", prog], env=env, capture_output=True, text=True, cwd=tmp)
+            run = subprocess.run([sys.executable, "-c", prog], env=env, capture_output=True, text=True, check=False, cwd=tmp)
             self.assertEqual(float(run.stdout), Settings().cone_half_angle.value, run.stderr)
 
     def test_wrong_file_at_import_names_file_and_line(self):

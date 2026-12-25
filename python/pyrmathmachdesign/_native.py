@@ -6,6 +6,7 @@ import ctypes
 import os
 import sys
 from pathlib import Path
+from typing import Any
 
 from ._errors import RicemathError, make_error
 
@@ -71,7 +72,7 @@ _vp, _sz, _i32, _dbl = ctypes.c_void_p, ctypes.c_size_t, ctypes.c_int32, ctypes.
 _dp = ctypes.POINTER(Detail)
 
 
-def _sig(name: str, args: list, res=_i32):
+def _sig(name: str, args: list, res: Any = _i32) -> Any:
     fn = getattr(lib, "rm_machdesign_" + name)
     fn.argtypes = args
     fn.restype = res
@@ -118,4 +119,4 @@ def check(status: int, detail: Detail, key: str = "", text: bytes | None = None,
     raise make_error(status, detail.line, fault, reason, file)
 
 
-__all__ = ["lib", "check", "Detail", "Measured", "RicemathError", "candidate_paths"]
+__all__ = ["Detail", "Measured", "RicemathError", "candidate_paths", "check", "lib"]

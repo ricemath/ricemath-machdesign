@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import ctypes
 import os
+from collections.abc import Mapping
 from fractions import Fraction
-from typing import Any, Mapping, NamedTuple
+from typing import Any, NamedTuple
 
 from . import _native as n
 from ._errors import RicemathError, SettingsFileError, make_error
@@ -36,7 +37,8 @@ def _read(path: str | os.PathLike[str]) -> bytes:
 class _SetView:
     """One set field (a calibration set or the constants): attributes are the coefficients."""
 
-    def __init__(self, owner: "Settings", field: str):
+    def __init__(self, owner: Settings, field: str):
+        self._owner: Settings
         object.__setattr__(self, "_owner", owner)
         object.__setattr__(self, "_field", field)
 
@@ -90,20 +92,20 @@ class Settings:
     # -- construction -------------------------------------------------------------------------
 
     @classmethod
-    def from_file(cls, path: str | os.PathLike[str], base: "Settings | None" = None) -> "Settings":
+    def from_file(cls, path: str | os.PathLike[str], base: Settings | None = None) -> Settings:
         """Defaults (or a copy of `base`), then the `machdesign` section of the file."""
         result = base.copy() if base is not None else cls()
         result.apply_yaml(_read(path), file=os.fspath(path))
         return result
 
     @classmethod
-    def from_env(cls, environ: Mapping[str, str] | None = None, base: "Settings | None" = None) -> "Settings":
+    def from_env(cls, environ: Mapping[str, str] | None = None, base: Settings | None = None) -> Settings:
         """Defaults (or a copy of `base`), then the variables `RICEMATH_MACHDESIGN_*`."""
         result = base.copy() if base is not None else cls()
         result.apply_environ(os.environ if environ is None else environ)
         return result
 
-    def copy(self) -> "Settings":
+    def copy(self) -> Settings:
         """An independent copy."""
         other = Settings()
         ctypes.memmove(other._addr, self._addr, self._size)
@@ -231,11 +233,6 @@ class Settings:
         out, detail = ctypes.c_uint64(0), n.Detail()
         n.check(n.settings_fingerprint(self._addr, ctypes.byref(out), ctypes.byref(detail)), detail)
         return out.value
-
-    def validate(self) -> None:
-        """Raise when a value is not finite or is out of range."""
-        detail = n.Detail()
-        n.check(n.settings_validate(self._addr, ctypes.byref(detail)), detail)
 
     def __eq__(self, other: object) -> bool:
         return isinstance(other, Settings) and self.yaml() == other.yaml()
