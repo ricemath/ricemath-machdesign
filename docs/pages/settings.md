@@ -81,3 +81,34 @@ An `apply` call that gives an error changes nothing. The `ConfigError` has the k
 The default set is `codata2022`: the CODATA 2022 recommended values (Mohr, Newell, Taylor, Tiesinga 2024,
 arXiv:2409.03787, Table XXXII). It is a choice of this library; you can select another named set when the library
 has one. Only the gravitational constant has a standard deviation; the other five are exact.
+
+## Fractions
+
+A number in config text can be a fraction `p/q`: an optional sign, digits, `/`, digits. There is no space, no
+decimal point and no exponent. `q` is 1 or more, and `p` and `q` are at most 2^53 in size. The value is the
+`f64` nearest to the fraction, rounded one time. Each other text with a `/` is `BadNumber`. A `_sd` line can be
+a fraction too.
+
+In the `.yml` form:
+
+```yaml
+machdesign:
+  constants.gravitational_constant: 1/3
+```
+
+In the `.env` form:
+
+```
+RICEMATH_MACHDESIGN_CONSTANTS__GRAVITATIONAL_CONSTANT=1/3
+```
+
+In code, `Settings::set_fraction` sets an exact value (standard deviation 0):
+
+```rust
+use ricemath_machdesign::Settings;
+let mut s = Settings::DEFAULT;
+s.set_fraction("constants.gravitational_constant", 1, 3).unwrap();
+```
+
+`yaml()` writes an exact value as `p/q` when its decimal text has more than 15 significant digits and a fraction
+with `q` of at most 100000 gives the same `f64`. Other values are written as decimals.
