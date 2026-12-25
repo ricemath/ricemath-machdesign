@@ -25,6 +25,7 @@ pub mod error;
 pub mod exact;
 pub mod fatigue;
 pub mod fracture;
+pub mod joint;
 pub mod settings;
 pub mod spring;
 pub mod stress;
