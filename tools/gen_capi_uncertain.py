@@ -233,6 +233,7 @@ def main():
             sys.exit("capi/src/calls_u.rs differs from tools/gen_capi_uncertain.py")
         return
     OUT.write_text(text)
+    print(f"{OUT}: written; {len(OPEN)} forms are open")
 
 
 if __name__ == "__main__":
