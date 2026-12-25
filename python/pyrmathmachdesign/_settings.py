@@ -6,7 +6,7 @@ import ctypes
 import os
 from collections.abc import Mapping
 from fractions import Fraction
-from typing import Any, NamedTuple
+from typing import Any, Literal, NamedTuple, overload
 
 from . import _native as n
 from ._errors import RicemathError, SettingsFileError, make_error
@@ -261,7 +261,7 @@ class Settings:
         for key, value in self._flat().items():
             if before.get(key) == value:
                 continue
-            base = key[:-3] if key.endswith("_sd") else key
+            base = key.removesuffix("_sd")
             leaf = base.rsplit(".", 1)[-1]
             if form == "program":
                 origin = "program"
@@ -276,12 +276,18 @@ class Settings:
                         head = head.removeprefix(_ENV_PREFIX.lower()).replace("__", ".")
                         if head == base:
                             number = index
-                    elif head == leaf or head == key:
+                    elif head in (leaf, key):
                         number = index
                 where = file if file is not None else "text"
                 kind = ".env file" if form == "env_text" else "file"
                 origin = f"{kind} {where}, line {number}" if number else f"{kind} {where}"
             self._origins[base] = origin
+
+    @overload
+    def describe(self, as_dict: Literal[True]) -> dict[str, dict[str, Any]]: ...
+
+    @overload
+    def describe(self, as_dict: Literal[False] = False) -> str: ...
 
     def describe(self, as_dict: bool = False) -> str | dict[str, dict[str, Any]]:
         """Say which numbers are in use: for each key the value, standard deviation, unit, citation and origin.
@@ -310,10 +316,8 @@ class Settings:
                          "citation": comment.strip() or citation, "origin": self._origins.get(key, "default")}
         if as_dict:
             return rows
-        lines = []
-        for key, row in rows.items():
-            lines.append(f"{key} = {row['value']!r} +- {row['std_dev']!r} {row['unit']}\n"
-                         f"    source: {row['citation']}\n    origin: {row['origin']}")
+        lines = [f"{key} = {row['value']!r} +- {row['std_dev']!r} {row['unit']}\n"
+                 f"    source: {row['citation']}\n    origin: {row['origin']}" for key, row in rows.items()]
         return "\n".join(lines) + "\n"
 
     @staticmethod

@@ -60,7 +60,7 @@ class Batch(unittest.TestCase):
             import numpy
         except ImportError:
             self.skipTest("NumPy is not installed")
-        out = pm.tresca_stress_batch(numpy.array([3e8]), numpy.array([1e8]), numpy.array([0.0], dtype=numpy.float32))
+        out = pm.tresca_stress_batch(numpy.array([3e8]), numpy.array([1e8]), numpy.array([0.0], dtype=numpy.float32))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
         self.assertEqual(list(out), [pm.tresca_stress(3e8, 1e8, 0.0)])
 
     def test_empty_and_length_mismatch(self):

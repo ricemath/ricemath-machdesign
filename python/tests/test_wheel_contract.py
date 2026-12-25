@@ -41,7 +41,7 @@ class WheelContract(unittest.TestCase):
                 if old.suffix in LIB_SUFFIXES:
                     old.unlink()
             library = built_library()
-            self.assertIsNotNone(library, "the C library is not built: run cargo build -p ricemath-machdesign-capi")
+            assert library is not None, ("the C library is not built: run cargo build -p ricemath-machdesign-capi")
             shutil.copy2(library, lib_dir / library.name)
 
             wheel_dir = tmp / "wheels"
@@ -49,10 +49,10 @@ class WheelContract(unittest.TestCase):
             if missing:
                 skipped.append("build wheel: missing " + ", ".join(missing))
             else:
-                env = dict(os.environ, PIP_NO_INDEX="1", PIP_DISABLE_PIP_VERSION_CHECK="1")
+                env = os.environ | {"PIP_NO_INDEX": "1", "PIP_DISABLE_PIP_VERSION_CHECK": "1"}
                 run = subprocess.run([sys.executable, "-m", "pip", "wheel", "--no-deps", "--no-build-isolation",
                                       "--no-index", "-w", str(wheel_dir), str(copy)],
-                                     capture_output=True, text=True, env=env, cwd=tmp)
+                                     capture_output=True, text=True, env=env, cwd=tmp, check=False)
                 if run.returncode != 0 and "No module named pip" in run.stderr:
                     skipped.append("build wheel: pip is missing")
                 else:
@@ -75,7 +75,7 @@ class WheelContract(unittest.TestCase):
                            if k not in ("CARGO_TARGET_DIR", "PYRMATHMACHDESIGN_LIB", "PYTHONPATH")
                            and not k.startswith("RICEMATH")}
                     run = subprocess.run([sys.executable, "-c", code, str(target)], capture_output=True, text=True,
-                                         env=env, cwd=elsewhere)
+                                         env=env, cwd=elsewhere, check=False)
                     self.assertEqual(run.returncode, 0, run.stderr)
                     self.assertEqual(run.stdout.strip(), "400000000.0")
         for reason in skipped:

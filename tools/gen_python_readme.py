@@ -167,7 +167,7 @@ def generate() -> str:
 
 
 def examples(text: str):
-    blocks = re.findall(r"```(\w+)\n(.*?)```\n", text, re.S)
+    blocks = re.findall(r"```(\w+)\n(.*?)```\n", text, re.DOTALL)
     index = 0
     while index < len(blocks):
         kind, body = blocks[index]
@@ -180,9 +180,9 @@ def examples(text: str):
 def run_examples(text: str) -> int:
     sys.path.insert(0, str(ROOT / "python"))
     failures = 0
-    yaml = re.search(r"```yaml\n(.*?)```", text, re.S)
+    yaml = re.search(r"```yaml\n(.*?)```", text, re.DOTALL)
     with tempfile.TemporaryDirectory() as tmp:
-        old = os.getcwd()
+        old = Path.cwd()
         os.chdir(tmp)
         try:
             if yaml:
@@ -190,7 +190,7 @@ def run_examples(text: str) -> int:
             for code, want in examples(text):
                 out = io.StringIO()
                 with contextlib.redirect_stdout(out):
-                    exec(compile(code, "python/README.md", "exec"), {"__name__": "__readme__"})
+                    exec(compile(code, "python/README.md", "exec"), {"__name__": "__readme__"})  # noqa: S102 - runs the repo own README examples
                 if want is None or out.getvalue() != want:
                     print("python/README.md: example output differs\n--- code\n" + code + "--- got\n" + out.getvalue()
                           + "--- want\n" + str(want), file=sys.stderr)
