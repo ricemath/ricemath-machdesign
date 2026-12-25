@@ -86,7 +86,7 @@ fn kind_of(name: &str) -> ConfigErrorKind {
 #[test]
 fn config_cases_give_the_stated_result() {
     let cases = rows("spec/config_cases.tsv");
-    assert_eq!(cases.len(), 28);
+    assert_eq!(cases.len(), 41);
     for c in cases {
         let (id, form, text, expect) = (&c[0], &c[1], unescape(&c[2]), &c[3]);
         let checks = c.get(4).map_or("", String::as_str);
