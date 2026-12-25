@@ -148,7 +148,7 @@ fn variance<const N: usize>(g: &[f64; N], u: &[f64; N], r: Option<&[[f64; N]; N]
             s += g[i] * g[j] * u[i] * u[j] * rij;
         }
     }
-    s.max(0.0)
+    libm::sqrt(s.max(0.0))
 }
 
 fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
@@ -178,7 +178,7 @@ fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainE
                 if s < -TOL_REL {
                     return bad("is not positive semidefinite");
                 }
-                l[i][i] = s.max(0.0).sqrt();
+                l[i][i] = libm::sqrt(s.max(0.0));
             } else if l[j][j] > TOL_REL {
                 l[i][j] = s / l[j][j];
             } else if s.abs() > TOL_REL {
@@ -215,10 +215,10 @@ fn finish<const N: usize>(
             reason: "the derivative is not finite at this point",
         }));
     }
-    let sd = variance(&ev.grad, std_devs, correlation).sqrt();
+    let sd = variance(&ev.grad, std_devs, correlation);
     let mut warning = None;
     for (g, gg, name) in &ev.seams {
-        if g.is_finite() && g.abs() <= 2.0 * variance(gg, std_devs, correlation).sqrt() {
+        if g.is_finite() && g.abs() <= 2.0 * variance(gg, std_devs, correlation) {
             warning = Some(Warning {
                 kind: WarningKind::NearLimit,
                 input: name,
@@ -330,7 +330,7 @@ pub fn stress_transform_2d_u(
     ];
     let one = |(value, g): (f64, [f64; 4])| Uncertain {
         value,
-        std_dev: variance(&g, &u, None).sqrt(),
+        std_dev: variance(&g, &u, None),
         warning: None,
     };
     Ok(Transform2D {
@@ -404,7 +404,7 @@ pub fn mohr_circle_2d_u(
         let g = if needs_r && r == 0.0 { [0.0; 3] } else { g };
         Ok(Uncertain {
             value,
-            std_dev: variance(&g, &u, None).sqrt(),
+            std_dev: variance(&g, &u, None),
             warning: None,
         })
     };
@@ -493,7 +493,7 @@ pub fn stress_invariants_3d_u(
     let p = invariants_parts(&v);
     let one = |(value, g): (f64, [f64; 6])| Uncertain {
         value,
-        std_dev: variance(&g, &u, None).sqrt(),
+        std_dev: variance(&g, &u, None),
         warning: None,
     };
     Ok(Invariants {
@@ -609,7 +609,7 @@ pub fn principal_stresses_3d_u(
         ];
         Ok(Uncertain {
             value: w[k],
-            std_dev: variance(&g, &u, None).sqrt(),
+            std_dev: variance(&g, &u, None),
             warning: None,
         })
     };
@@ -647,7 +647,7 @@ fn octahedral_eval(v: &[f64; 3]) -> Result<Eval<3>, Error> {
 /// ```
 /// use ricemath_machdesign::stress::octahedral_shear_stress;
 /// let t = octahedral_shear_stress(3.0, 0.0, 0.0).unwrap();
-/// assert!((t - 6.0_f64.sqrt()).abs() < TOL_CORR);
+/// assert!((t - 2.0_f64.sqrt()).abs() < 1e-9);
 /// ```
 pub fn octahedral_shear_stress(s1: f64, s2: f64, s3: f64) -> Result<f64, Error> {
     Ok(octahedral_eval(&[s1, s2, s3])?.value)
@@ -987,7 +987,7 @@ fn coulomb_mohr_eval(v: &[f64; 4]) -> Result<Eval<4>, Error> {
 /// ```
 /// use ricemath_machdesign::stress::{coulomb_mohr_safety_factor, SafetyFactor};
 /// let n = coulomb_mohr_safety_factor(100e6, -100e6, 200e6, 800e6).unwrap();
-/// assert!(matches!(n, SafetyFactor::Finite(x) if (x - 1.6).abs() < TOL_CORR));
+/// assert!(matches!(n, SafetyFactor::Finite(x) if (x - 1.6).abs() < 1e-9));
 /// ```
 pub fn coulomb_mohr_safety_factor(
     s1: f64,
