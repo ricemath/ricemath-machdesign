@@ -3,7 +3,7 @@
 import * as md from "../../wasm/js/index.js";
 import { badInput, ExcelError, toExcelError } from "./errors.js";
 import { FUNCTIONS } from "./functions.generated.js";
-import { settingsOf } from "./settings.js";
+import { hasDefault, settingsOf } from "./settings.js";
 import type { FunctionSpec, InputSpec } from "./spec.js";
 
 export type Cell = number | string | boolean | null | undefined;
@@ -15,6 +15,7 @@ export type Result = Cell | ExcelError | (Cell | ExcelError)[][];
 type Fn = (...args: unknown[]) => unknown;
 const calls = md as unknown as Record<string, Fn>;
 const isRange = (a: Arg): a is Cell[][] => Array.isArray(a);
+const first = (a: Arg | undefined): Cell => (isRange(a as Arg) ? (a as Cell[][])[0]?.[0] : (a as Cell));
 const blank = (c: unknown) => c === null || c === undefined || c === "";
 
 /** The functions of the table by Excel id (also the ids with the ending `_U`). */
@@ -85,7 +86,9 @@ function check(spec: FunctionSpec, args: Arg[], max: number): void {
 /** Call a function of the table with the arguments of Excel. A range in an input gives a range. */
 export function call(spec: FunctionSpec, args: Arg[]): Result {
   check(spec, args, spec.inputs.length);
-  const shaped = spec.inputs.map((p, i) => ({ p, a: i < args.length ? args[i] : undefined }));
+  const settingsArg = spec.inputs.some((p) => p.kind === "s") ? args[spec.inputs.length - 1] : undefined;
+  const useWith = spec.with !== undefined && (!blank(first(settingsArg)) || hasDefault());
+  const shaped = spec.inputs.filter((p) => p.kind !== "s" || spec.with === undefined).map((p, i) => ({ p, a: i < args.length ? args[i] : undefined }));
   let size = 1;
   let shape: [number, number] = [1, 1];
   for (const { p, a } of shaped) {
@@ -106,7 +109,8 @@ export function call(spec: FunctionSpec, args: Arg[]): Result {
       return scalar(p, cell);
     });
     try {
-      return outputCells(spec, calls[spec.js](...values));
+      const fn = useWith ? calls[spec.with as string] : calls[spec.js];
+      return outputCells(spec, useWith ? fn(settingsOf(first(settingsArg)), ...values) : fn(...values));
     } catch (e) {
       throw toExcelError(e);
     }
@@ -142,10 +146,11 @@ function note(w: { kind: string; input: string | null } | null): string {
 
 /** The function `id_U`: values, then a standard deviation for each input, then an optional correlation. */
 export function callUncertain(spec: FunctionSpec, args: Arg[]): Result {
-  const n = spec.inputs.length;
-  check({ ...spec, inputs: [...spec.inputs, ...spec.inputs] }, args, 2 * n + 1);
+  const inputs = spec.inputs.filter((p) => p.kind === "d");
+  const n = inputs.length;
+  check({ ...spec, inputs: [...inputs, ...inputs] }, args, 2 * n + 1);
   const named: Record<string, unknown> = {};
-  spec.inputs.forEach((p, i) => {
+  inputs.forEach((p, i) => {
     const value = number(p.name, one(p.name, args[i]));
     const sd = number(p.name + "_sd", one(p.name + "_sd", args[n + i]));
     named[p.key] = { value, stdDev: sd };

@@ -126,10 +126,11 @@ def build_json(rows):
         fns.append({"id": r["id"], "name": r["id"], "description": r["doc"], "parameters": params,
                     "result": {"dimensionality": "matrix" if multi else "scalar"}})
         if r["u"]:
-            sds = [param(p["name"] + "_sd", "d", False, f"standard deviation of {p['name']}") for p in r["inputs"]]
+            nums = [p for p in r["inputs"] if p["kind"] == "d"]
+            sds = [param(p["name"] + "_sd", "d", False, f"standard deviation of {p['name']}") for p in nums]
             fns.append({"id": r["id"] + "_U", "name": r["id"] + "_U",
                         "description": r["doc"] + " Gives value, std_dev and note.",
-                        "parameters": [param(p["name"], "d", False, p["name"]) for p in r["inputs"]] + sds
+                        "parameters": [param(p["name"], "d", False, p["name"]) for p in nums] + sds
                         + [param("correlation", "a", True, "square matrix of correlations")],
                         "result": {"dimensionality": "matrix"}})
     for sid, text, params, dim in SETTINGS:

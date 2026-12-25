@@ -10,6 +10,8 @@ export interface FunctionSpec {
   id: string;
   name: string;
   js: string;
+  /** The call with a settings block (settings first), when the function has an optional `settings` argument. */
+  with?: string;
   u: boolean;
   inputs: InputSpec[];
   outputs: OutputSpec[];

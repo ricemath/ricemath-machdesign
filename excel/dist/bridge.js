@@ -3,9 +3,10 @@
 import * as md from "../../wasm/js/index.js";
 import { badInput, ExcelError, toExcelError } from "./errors.js";
 import { FUNCTIONS } from "./functions.generated.js";
-import { settingsOf } from "./settings.js";
+import { hasDefault, settingsOf } from "./settings.js";
 const calls = md;
 const isRange = (a) => Array.isArray(a);
+const first = (a) => { var _a; return (isRange(a) ? (_a = a[0]) === null || _a === void 0 ? void 0 : _a[0] : a); };
 const blank = (c) => c === null || c === undefined || c === "";
 /** The functions of the table by Excel id (also the ids with the ending `_U`). */
 export const BY_ID = new Map(FUNCTIONS.map((f) => [f.id, f]));
@@ -74,7 +75,9 @@ function check(spec, args, max) {
 export function call(spec, args) {
     var _a, _b;
     check(spec, args, spec.inputs.length);
-    const shaped = spec.inputs.map((p, i) => ({ p, a: i < args.length ? args[i] : undefined }));
+    const settingsArg = spec.inputs.some((p) => p.kind === "s") ? args[spec.inputs.length - 1] : undefined;
+    const useWith = spec.with !== undefined && (!blank(first(settingsArg)) || hasDefault());
+    const shaped = spec.inputs.filter((p) => p.kind !== "s" || spec.with === undefined).map((p, i) => ({ p, a: i < args.length ? args[i] : undefined }));
     let size = 1;
     let shape = [1, 1];
     for (const { p, a } of shaped) {
@@ -98,7 +101,8 @@ export function call(spec, args) {
             return scalar(p, cell);
         });
         try {
-            return outputCells(spec, calls[spec.js](...values));
+            const fn = useWith ? calls[spec.with] : calls[spec.js];
+            return outputCells(spec, useWith ? fn(settingsOf(first(settingsArg)), ...values) : fn(...values));
         }
         catch (e) {
             throw toExcelError(e);
@@ -138,10 +142,11 @@ function note(w) {
 }
 /** The function `id_U`: values, then a standard deviation for each input, then an optional correlation. */
 export function callUncertain(spec, args) {
-    const n = spec.inputs.length;
-    check({ ...spec, inputs: [...spec.inputs, ...spec.inputs] }, args, 2 * n + 1);
+    const inputs = spec.inputs.filter((p) => p.kind === "d");
+    const n = inputs.length;
+    check({ ...spec, inputs: [...inputs, ...inputs] }, args, 2 * n + 1);
     const named = {};
-    spec.inputs.forEach((p, i) => {
+    inputs.forEach((p, i) => {
         const value = number(p.name, one(p.name, args[i]));
         const sd = number(p.name + "_sd", one(p.name + "_sd", args[n + i]));
         named[p.key] = { value, stdDev: sd };

@@ -878,27 +878,12 @@
           "name": "sut",
           "description": "sut (pa)",
           "dimensionality": "matrix"
-        }
-      ],
-      "result": {
-        "dimensionality": "scalar"
-      }
-    },
-    {
-      "id": "ENDURANCE_LIMIT_ESTIMATE_WITH",
-      "name": "ENDURANCE_LIMIT_ESTIMATE_WITH",
-      "description": "Estimate of the endurance limit of a test bar, with a settings block.",
-      "parameters": [
+        },
         {
           "name": "settings",
           "description": "settings",
           "dimensionality": "scalar",
           "optional": true
-        },
-        {
-          "name": "sut",
-          "description": "sut (pa)",
-          "dimensionality": "matrix"
         }
       ],
       "result": {
@@ -1873,37 +1858,12 @@
           "name": "layers",
           "description": "layers",
           "dimensionality": "matrix"
-        }
-      ],
-      "result": {
-        "dimensionality": "scalar"
-      }
-    },
-    {
-      "id": "CLAMPED_MEMBER_STIFFNESS_WITH",
-      "name": "CLAMPED_MEMBER_STIFFNESS_WITH",
-      "description": "Stiffness of the clamped members in N/m, with a settings block (cone half angle).",
-      "parameters": [
+        },
         {
           "name": "settings",
           "description": "settings",
           "dimensionality": "scalar",
           "optional": true
-        },
-        {
-          "name": "d",
-          "description": "d (m)",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "d_w",
-          "description": "d_w (m)",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "layers",
-          "description": "layers",
-          "dimensionality": "matrix"
         }
       ],
       "result": {
@@ -3477,6 +3437,12 @@
           "name": "exponent",
           "description": "exponent",
           "dimensionality": "matrix"
+        },
+        {
+          "name": "settings",
+          "description": "settings",
+          "dimensionality": "scalar",
+          "optional": true
         }
       ],
       "result": {
@@ -3530,37 +3496,6 @@
       }
     },
     {
-      "id": "BEARING_L10_LIFE_WITH",
-      "name": "BEARING_L10_LIFE_WITH",
-      "description": "Rating life in 10^6 revolutions, with a settings block (`kind`: RM_MACHDESIGN_BEARING_*).",
-      "parameters": [
-        {
-          "name": "settings",
-          "description": "settings",
-          "dimensionality": "scalar",
-          "optional": true
-        },
-        {
-          "name": "kind",
-          "description": "kind",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "c10",
-          "description": "c10 (n)",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "p",
-          "description": "p (n)",
-          "dimensionality": "matrix"
-        }
-      ],
-      "result": {
-        "dimensionality": "scalar"
-      }
-    },
-    {
       "id": "BEARING_L10_HOURS",
       "name": "BEARING_L10_HOURS",
       "description": "Rating life in hours.",
@@ -3584,6 +3519,12 @@
           "name": "speed_rev_per_s",
           "description": "speed_rev_per_s",
           "dimensionality": "matrix"
+        },
+        {
+          "name": "settings",
+          "description": "settings",
+          "dimensionality": "scalar",
+          "optional": true
         }
       ],
       "result": {
@@ -3644,42 +3585,6 @@
       ],
       "result": {
         "dimensionality": "matrix"
-      }
-    },
-    {
-      "id": "BEARING_L10_HOURS_WITH",
-      "name": "BEARING_L10_HOURS_WITH",
-      "description": "Rating life in hours, with a settings block (`kind`: RM_MACHDESIGN_BEARING_*).",
-      "parameters": [
-        {
-          "name": "settings",
-          "description": "settings",
-          "dimensionality": "scalar",
-          "optional": true
-        },
-        {
-          "name": "kind",
-          "description": "kind",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "c10",
-          "description": "c10 (n)",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "p",
-          "description": "p (n)",
-          "dimensionality": "matrix"
-        },
-        {
-          "name": "speed_rev_per_s",
-          "description": "speed_rev_per_s",
-          "dimensionality": "matrix"
-        }
-      ],
-      "result": {
-        "dimensionality": "scalar"
       }
     },
     {

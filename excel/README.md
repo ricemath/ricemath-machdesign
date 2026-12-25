@@ -183,14 +183,7 @@ Estimate of the endurance limit of a test bar.
 
 Notes: `endurance_limit_estimate(sut)`: `Se'` = 0.5 Sut up to 1400 MPa, else 700 MPa (set `nasa_rp1123_endurance`).
 
-- Inputs: sut [pa]
-- Result: sePrime [pa]; a range gives an array
-
-### ENDURANCE_LIMIT_ESTIMATE_WITH
-
-Estimate of the endurance limit of a test bar, with a settings block.
-
-- Inputs: settings?, sut [pa]
+- Inputs: sut [pa], settings?
 - Result: sePrime [pa]; a range gives an array
 
 ### SIZE_FACTOR
@@ -324,14 +317,7 @@ Stiffness of the clamped members in N/m. Layers: 1 to 8, as thickness and modulu
 
 Notes: `clamped_member_stiffness(d, d_w, &[(t, e)])` and `_with(&settings, ...)`: cones that start at both ends and meet in the middle; set `cone_half_angle`. 1 to 8 layers.
 
-- Inputs: d [m], d_w [m], layers
-- Result: km [n_per_m]; a range gives an array
-
-### CLAMPED_MEMBER_STIFFNESS_WITH
-
-Stiffness of the clamped members in N/m, with a settings block (cone half angle).
-
-- Inputs: settings?, d [m], d_w [m], layers
+- Inputs: d [m], d_w [m], layers, settings?
 - Result: km [n_per_m]; a range gives an array
 
 ### BOLTED_JOINT
@@ -490,31 +476,17 @@ Rating life in 10^6 revolutions.
 
 Notes: `bearing_l10_life(c10, p, exponent)` (10^6 revolutions), `bearing_l10_hours(c10, p, exponent, speed)`, and the `_with(&settings, BearingKind, ...)` forms that read `bearing_exponent_ball` (3) and `bearing_exponent_roller` (10/3).
 
-- Inputs: c10 [n], p [n], exponent
+- Inputs: c10 [n], p [n], exponent, settings?
 - Result: life [mrev]; a range gives an array
 - `BEARING_L10_LIFE_U`: the same inputs, then a standard deviation for each input, then an optional correlation matrix. Result: value, std_dev, note.
-
-### BEARING_L10_LIFE_WITH
-
-Rating life in 10^6 revolutions, with a settings block (`kind`: RM_MACHDESIGN_BEARING_*).
-
-- Inputs: settings?, kind, c10 [n], p [n]
-- Result: life [mrev]; a range gives an array
 
 ### BEARING_L10_HOURS
 
 Rating life in hours.
 
-- Inputs: c10 [n], p [n], exponent, speed_rev_per_s
+- Inputs: c10 [n], p [n], exponent, speed_rev_per_s, settings?
 - Result: hours; a range gives an array
 - `BEARING_L10_HOURS_U`: the same inputs, then a standard deviation for each input, then an optional correlation matrix. Result: value, std_dev, note.
-
-### BEARING_L10_HOURS_WITH
-
-Rating life in hours, with a settings block (`kind`: RM_MACHDESIGN_BEARING_*).
-
-- Inputs: settings?, kind, c10 [n], p [n], speed_rev_per_s
-- Result: hours; a range gives an array
 
 ### FATIGUE_NOTCH_FACTOR
 

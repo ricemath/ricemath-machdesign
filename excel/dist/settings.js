@@ -32,6 +32,8 @@ export function settingsOf(text) {
     }
     return found;
 }
+/** True when `setDefault` gave settings. */
+export const hasDefault = () => current !== null;
 /** The settings as config text. */
 export function yamlOf(settings) {
     return guard(() => settings.yaml());
