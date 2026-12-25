@@ -1,4 +1,7 @@
 //! Press fit, power screw and clutch with a standard deviation (module `joint`).
+
+#![allow(clippy::many_single_char_names)]
+
 use ricemath_machdesign::Measured;
 use ricemath_machdesign::joint::{
     clutch_torque_uniform_pressure_u, interference_fit_pressure_u, power_screw_raise_torque_u,

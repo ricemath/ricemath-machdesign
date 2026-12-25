@@ -712,8 +712,8 @@ pub fn fillet_weld_group_stress(
     let j = ixx + iyy;
     let det = ixx * iyy - ixy * ixy;
     let bending = moment[0] != 0.0 || moment[1] != 0.0;
-    if bending && det <= 1e-12 * ixx * iyy {
-        // exact-ok: guard against welds on one line
+    let line_guard = 1e-12 * ixx * iyy; // exact-ok: guard against welds on one line
+    if bending && det <= line_guard {
         return Err(out_of_range("moment"));
     }
     let (ca, cb) = if bending {

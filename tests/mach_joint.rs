@@ -1,6 +1,7 @@
 //! Tests of the module `joint` against the fixtures of `tools/oracle/mach_joint.py`.
 
 #![allow(
+    clippy::unreadable_literal,
     clippy::many_single_char_names,
     clippy::cast_precision_loss,
     clippy::too_many_lines,
