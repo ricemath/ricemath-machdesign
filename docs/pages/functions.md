@@ -61,3 +61,41 @@ println!("n = {n}");
 The safety factor is about 3.44 with a standard deviation of about 0.03.
 
 When not to use this: a part with a notch or crack, a material that creeps, or a load that changes with time (see the modules fatigue and fracture).
+
+## Module `fatigue`
+
+This module estimates the endurance limit of a steel part, the life on the Basquin line between 10^3 and 10^6 cycles,
+and the safety factor against fatigue for a load with an alternating and a mean stress. Machine designers use it for
+shafts and other parts under repeated load. Units are SI (Pa, m); `sa` is the alternating stress, `sm` the mean stress,
+`se` the corrected endurance limit.
+
+Each function has the plain call first, then `_u` (standard deviation) and `_propagate` (correlation and gradient).
+`endurance_limit_estimate` also has `_with` (settings). `size_factor` takes its calibration set as the first argument of
+the `_u` and `_propagate` forms and has no `_with` form. Each page of the source is cited in `spec/functions/*.yaml`.
+
+- `endurance_limit_estimate(sut)`: `Se'` = 0.5 Sut up to 1400 MPa, else 700 MPa (set `nasa_rp1123_endurance`).
+- `size_factor(&set, diameter)`: `kb` for 0 to 250 mm (set `nasa_rp1123`).
+- `surface_factor(sut, a, b)`: `a (Sut in MPa)^b`, at most 1. `a` and `b` have no default.
+- `marin_endurance_limit(se_prime, &MarinFactors)`: the product of the factors that are `Some`; the result lists them in `used` (names in `MARIN_NAMES`). Each factor is above 0 and at most 1.5.
+- `basquin_strength(cycles, sut, se, f)` and `basquin_cycles(sa_reversed, sut, se, f)`: the line `S = a N^b` for 10^3 to 10^6 cycles; `f` (0.5 to 1) has no default. A stress below `se` gives `Life::NoFailureExpected` (the `_u` form gives `Unavailable`).
+- `modified_goodman`, `soderberg`, `gerber`, `elliptic` (`sa, sm, se, sut or sy`) and `langer_first_cycle(sa, sm, sy)`. A mean stress below 0 gets no credit (`sm` is taken as 0); Langer uses `|sm|`. No stress gives `SafetyFactor::NoLoad`.
+- `palmgren_miner_damage(applied, to_failure)` (and `_u`): `sum n_i/N_i`; the limit on the damage is the choice of the caller.
+
+Worked example (a shaft of 20 mm, Sut = 600 MPa with 2 % standard deviation, sa = 100 MPa, sm = 150 MPa, Sy = 450 MPa):
+
+```rust
+use ricemath_machdesign::fatigue::*;
+use ricemath_machdesign::settings::SizeFactor;
+use ricemath_machdesign::{Measured, Settings};
+let sut = Measured::new(600e6, 12e6).unwrap();
+let se_prime = endurance_limit_estimate_u(&Settings::DEFAULT, sut).unwrap();
+let kb = size_factor_u(&SizeFactor::NASA_RP1123, Measured::exact(0.02)).unwrap();
+let se = se_prime.value * kb.value;
+let n = gerber_u(Measured::exact(100e6), Measured::exact(150e6), Measured::exact(se), sut).unwrap();
+assert!(n.value > 1.0);
+println!("Gerber n = {n}");
+```
+
+The Gerber safety factor is about 1.50 and its standard deviation is about 0.03 (the endurance limit is treated as exact here).
+
+When not to use this: aluminium and other metals with no endurance limit, corrosion, or a part whose failure can hurt a person and that has no tests.

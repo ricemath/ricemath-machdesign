@@ -1,0 +1,9 @@
+name: basquin_cycles
+signature: fn basquin_cycles(sa_reversed: f64, sut: f64, se: f64, f: f64) -> Result<Life, Error>
+formula: "N = (sa/a)^(1/b); below se no failure expected"
+units: "cycles"
+range: "se <= sa <= f sut; f 0.5 to 1"
+errors: "$E; OutOfRange for a stress above f sut; the outcome NoFailureExpected below se"
+settings: none
+derivatives: "exact (implicit derivative of the line); forms basquin_cycles_u and basquin_cycles_propagate"
+citation: "derived from the definition; see docs/expansion/fatigue-life-and-safety-factors-rs.md"

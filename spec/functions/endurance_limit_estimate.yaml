@@ -1,0 +1,9 @@
+name: endurance_limit_estimate
+signature: fn endurance_limit_estimate(sut: f64) -> Result<f64, Error>
+formula: "ratio * sut for sut <= sut_limit, else cap (defaults 0.5, 1400 MPa, 700 MPa)"
+units: "Pa"
+range: "sut above 0"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: endurance_limit (set nasa_rp1123_endurance: ratio, sut_limit, cap)
+derivatives: "exact; forms endurance_limit_estimate_with, _u and _propagate"
+citation: "NASA RP-1123 (1984), see docs/expansion/fatigue-life-and-safety-factors-rs.md"

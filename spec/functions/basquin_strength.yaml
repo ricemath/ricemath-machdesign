@@ -1,0 +1,9 @@
+name: basquin_strength
+signature: fn basquin_strength(cycles: f64, sut: f64, se: f64, f: f64) -> Result<f64, Error>
+formula: "S = a N^b, a = (f sut)^2/se, b = -log10(f sut/se)/3"
+units: "Pa"
+range: "cycles 1e3 to 1e6; f 0.5 to 1; f sut above se"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms basquin_strength_u and basquin_strength_propagate"
+citation: "derived from the definition; see docs/expansion/fatigue-life-and-safety-factors-rs.md"

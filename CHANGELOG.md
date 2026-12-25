@@ -6,3 +6,4 @@
 - Settings, cited constants (CODATA 2022) and the config text forms (`apply_yaml`, `apply_env_text`, `apply_env_var`, `yaml`, `fingerprint`); uncertainty types.
 - Exact numbers stay exact (`spec/exact.md`): module `exact`, fractions `p/q` in config text, `Settings::set_fraction`, and a gate check for decimal literals in `src/`.
 - Module `stress`: stress transformation, Mohr circle, principal stresses and five static failure criteria, with `_u` and `_propagate` forms.
+- Module `fatigue`: endurance limit and size factor (NASA RP-1123), surface and Marin factors, Basquin finite life, five fatigue safety factors and Palmgren-Miner damage, with `_u` and `_propagate` forms; calibration sets `size_factor` and `endurance_limit`.

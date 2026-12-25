@@ -1,0 +1,9 @@
+name: palmgren_miner_damage
+signature: fn palmgren_miner_damage(applied: &[f64], to_failure: &[f64]) -> Result<f64, Error>
+formula: "D = sum n_i / N_i"
+units: "1"
+range: "slices of equal length; applied at least 0; to_failure above 0"
+errors: "$E; OutOfRange for slices of different length"
+settings: none
+derivatives: "exact; form palmgren_miner_damage_u (no _propagate: the length is not known)"
+citation: "derived from the definition; see docs/expansion/fatigue-life-and-safety-factors-rs.md"

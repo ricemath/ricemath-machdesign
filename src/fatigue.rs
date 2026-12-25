@@ -773,21 +773,93 @@ fn langer_eval(v: &[f64; 3]) -> Result<Eval<3>, Error> {
     Ok(ev)
 }
 
-macro_rules! safety_forms {
-    ($plain:ident, $u:ident, $prop:ident, $eval:expr, $n:literal, [$($a:ident),+], $doc:literal, $ex:literal) => {
-        #[doc = $doc]
-        ///
-        /// Stresses in Pa. A mean stress below 0 gets no credit (`sm` is taken as 0), except for the Langer
-        /// line, which uses `|sm|`. The result is `SafetyFactor::NoLoad` when there is no stress.
-        ///
-        /// # Errors
-        /// `NotFinite`, or `OutOfRange` for `sa` below 0 or a strength that is not above 0.
-        ///
-        #[doc = $ex]
-        pub fn $plain($($a: f64),+) -> Result<SafetyFactor, Error> {
-            Ok(into_factor($eval(&[$($a),+])?.value))
-        }
+/// Safety factor on the modified Goodman line: `1/n = sa/se + sm/sut`.
+///
+/// Stresses in Pa. A mean stress below 0 gets no credit (`sm` is taken as 0). The result is
+/// `SafetyFactor::NoLoad` when there is no stress.
+///
+/// # Errors
+/// `NotFinite`, or `OutOfRange` for `sa` below 0 or a strength that is not above 0.
+///
+/// ```
+/// use ricemath_machdesign::fatigue::modified_goodman;
+/// use ricemath_machdesign::stress::SafetyFactor;
+/// let SafetyFactor::Finite(n) = modified_goodman(100e6, 150e6, 200e6, 600e6).unwrap() else { panic!() };
+/// assert!((n - 4.0 / 3.0).abs() < 1e-12);
+/// ```
+pub fn modified_goodman(sa: f64, sm: f64, se: f64, sut: f64) -> Result<SafetyFactor, Error> {
+    Ok(into_factor(line_eval(Line::Goodman, &[sa, sm, se, sut])?.value))
+}
 
+/// Safety factor on the Soderberg line: `1/n = sa/se + sm/sy`.
+///
+/// Stresses in Pa. A mean stress below 0 gets no credit (`sm` is taken as 0).
+///
+/// # Errors
+/// `NotFinite`, or `OutOfRange` for `sa` below 0 or a strength that is not above 0.
+///
+/// ```
+/// use ricemath_machdesign::fatigue::soderberg;
+/// use ricemath_machdesign::stress::SafetyFactor;
+/// let SafetyFactor::Finite(n) = soderberg(100e6, 150e6, 200e6, 450e6).unwrap() else { panic!() };
+/// assert!((n - 1.2).abs() < 1e-12);
+/// ```
+pub fn soderberg(sa: f64, sm: f64, se: f64, sy: f64) -> Result<SafetyFactor, Error> {
+    Ok(into_factor(line_eval(Line::Soderberg, &[sa, sm, se, sy])?.value))
+}
+
+/// Safety factor on the Gerber parabola: `n sa/se + (n sm/sut)^2 = 1`, solved as
+/// `n = 2 / (A + sqrt(A^2 + 4 B^2))` with `A = sa/se` and `B = sm/sut` (no loss of digits when `sm` is near 0).
+///
+/// Stresses in Pa. A mean stress below 0 gets no credit (`sm` is taken as 0).
+///
+/// # Errors
+/// `NotFinite`, or `OutOfRange` for `sa` below 0 or a strength that is not above 0.
+///
+/// ```
+/// use ricemath_machdesign::fatigue::gerber;
+/// use ricemath_machdesign::stress::SafetyFactor;
+/// let SafetyFactor::Finite(n) = gerber(100e6, 150e6, 200e6, 600e6).unwrap() else { panic!() };
+/// assert!((n - 1.656_854_249_49).abs() < 1e-9);
+/// ```
+pub fn gerber(sa: f64, sm: f64, se: f64, sut: f64) -> Result<SafetyFactor, Error> {
+    Ok(into_factor(line_eval(Line::Gerber, &[sa, sm, se, sut])?.value))
+}
+
+/// Safety factor on the ellipse: `(n sa/se)^2 + (n sm/sy)^2 = 1`.
+///
+/// Stresses in Pa. A mean stress below 0 gets no credit (`sm` is taken as 0).
+///
+/// # Errors
+/// `NotFinite`, or `OutOfRange` for `sa` below 0 or a strength that is not above 0.
+///
+/// ```
+/// use ricemath_machdesign::fatigue::elliptic;
+/// use ricemath_machdesign::stress::SafetyFactor;
+/// let SafetyFactor::Finite(n) = elliptic(100e6, 150e6, 200e6, 450e6).unwrap() else { panic!() };
+/// assert!((n - 1.664_100_588_68).abs() < 1e-9);
+/// ```
+pub fn elliptic(sa: f64, sm: f64, se: f64, sy: f64) -> Result<SafetyFactor, Error> {
+    Ok(into_factor(line_eval(Line::Elliptic, &[sa, sm, se, sy])?.value))
+}
+
+/// Safety factor against yield in the first cycle (Langer): `n = sy / (sa + |sm|)`. Stresses in Pa.
+///
+/// # Errors
+/// `NotFinite`, or `OutOfRange` for `sa` below 0 or `sy` that is not above 0.
+///
+/// ```
+/// use ricemath_machdesign::fatigue::langer_first_cycle;
+/// use ricemath_machdesign::stress::SafetyFactor;
+/// let SafetyFactor::Finite(n) = langer_first_cycle(100e6, 150e6, 450e6).unwrap() else { panic!() };
+/// assert!((n - 1.8).abs() < 1e-12);
+/// ```
+pub fn langer_first_cycle(sa: f64, sm: f64, sy: f64) -> Result<SafetyFactor, Error> {
+    Ok(into_factor(langer_eval(&[sa, sm, sy])?.value))
+}
+
+macro_rules! safety_forms {
+    ($plain:ident, $u:ident, $prop:ident, $eval:expr, $n:literal, [$($a:ident),+]) => {
         #[doc = concat!("The low-level form of `", stringify!($plain), "`: correlated inputs and the gradient.")]
         ///
         /// # Errors
@@ -817,15 +889,7 @@ safety_forms!(
     modified_goodman_propagate,
     |v: &[f64; 4]| line_eval(Line::Goodman, v),
     4,
-    [sa, sm, se, sut],
-    "Safety factor on the modified Goodman line: `1/n = sa/se + sm/sut`.",
-    "/// ```
-/// use ricemath_machdesign::fatigue::modified_goodman;
-/// use ricemath_machdesign::stress::SafetyFactor;
-/// let n = modified_goodman(100e6, 150e6, 200e6, 600e6).unwrap();
-/// let SafetyFactor::Finite(n) = n else { panic!() };
-/// assert!((n - 4.0 / 3.0).abs() < 1e-12);
-/// ```"
+    [sa, sm, se, sut]
 );
 safety_forms!(
     soderberg,
@@ -833,14 +897,7 @@ safety_forms!(
     soderberg_propagate,
     |v: &[f64; 4]| line_eval(Line::Soderberg, v),
     4,
-    [sa, sm, se, sy],
-    "Safety factor on the Soderberg line: `1/n = sa/se + sm/sy`.",
-    "/// ```
-/// use ricemath_machdesign::fatigue::soderberg;
-/// use ricemath_machdesign::stress::SafetyFactor;
-/// let SafetyFactor::Finite(n) = soderberg(100e6, 150e6, 200e6, 450e6).unwrap() else { panic!() };
-/// assert!((n - 1.2).abs() < 1e-12);
-/// ```"
+    [sa, sm, se, sy]
 );
 safety_forms!(
     gerber,
@@ -848,14 +905,7 @@ safety_forms!(
     gerber_propagate,
     |v: &[f64; 4]| line_eval(Line::Gerber, v),
     4,
-    [sa, sm, se, sut],
-    "Safety factor on the Gerber parabola: `n sa/se + (n sm/sut)^2 = 1`, solved as `n = 2 / (A + sqrt(A^2 + 4 B^2))` with `A = sa/se` and `B = sm/sut` (no loss of digits when `sm` is near 0).",
-    "/// ```
-/// use ricemath_machdesign::fatigue::gerber;
-/// use ricemath_machdesign::stress::SafetyFactor;
-/// let SafetyFactor::Finite(n) = gerber(100e6, 150e6, 200e6, 600e6).unwrap() else { panic!() };
-/// assert!((n - 1.656_854_249_49).abs() < 1e-9);
-/// ```"
+    [sa, sm, se, sut]
 );
 safety_forms!(
     elliptic,
@@ -863,14 +913,7 @@ safety_forms!(
     elliptic_propagate,
     |v: &[f64; 4]| line_eval(Line::Elliptic, v),
     4,
-    [sa, sm, se, sy],
-    "Safety factor on the ellipse: `(n sa/se)^2 + (n sm/sy)^2 = 1`.",
-    "/// ```
-/// use ricemath_machdesign::fatigue::elliptic;
-/// use ricemath_machdesign::stress::SafetyFactor;
-/// let SafetyFactor::Finite(n) = elliptic(100e6, 150e6, 200e6, 450e6).unwrap() else { panic!() };
-/// assert!((n - 1.664_100_588_68).abs() < 1e-9);
-/// ```"
+    [sa, sm, se, sy]
 );
 safety_forms!(
     langer_first_cycle,
@@ -878,14 +921,7 @@ safety_forms!(
     langer_first_cycle_propagate,
     langer_eval,
     3,
-    [sa, sm, sy],
-    "Safety factor against yield in the first cycle (Langer): `n = sy / (sa + |sm|)`.",
-    "/// ```
-/// use ricemath_machdesign::fatigue::langer_first_cycle;
-/// use ricemath_machdesign::stress::SafetyFactor;
-/// let SafetyFactor::Finite(n) = langer_first_cycle(100e6, 150e6, 450e6).unwrap() else { panic!() };
-/// assert!((n - 1.8).abs() < 1e-12);
-/// ```"
+    [sa, sm, sy]
 );
 
 // ------------------------------------------------------------ Miner damage

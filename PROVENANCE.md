@@ -18,9 +18,9 @@ The planner of the ricemath libraries read these documents on 2026-12-24. The fi
 | Title | Address | Date | sha256 | Terms | What is used |
 |---|---|---|---|---|---|
 | CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Mohr, Newell, Taylor, Tiesinga) | https://arxiv.org/pdf/2409.03787 | 2026-12-25 | e28b75e78eb78978772f8bd7fb61735e62c9f7532e25d77afaf8183321c8d1a5 | arXiv e-print (the arXiv non-exclusive licence or a more open one, as the task states; the document text names no other licence). Read and cited only; its text is not republished. File: `docs/sources/arxiv-2409.03787.pdf` (not in the package). | Numbers of G, c, h, k, e and the Stefan-Boltzmann constant, read directly in Table XXXII (read: direct). |
+| NASA Reference Publication 1123, Design of Power-Transmitting Shafts (1984) | https://ntrs.nasa.gov/api/citations/19840018973/downloads/19840018973.pdf | 2026-12-25 | b8c0a76b1525b1d0b4c9206a8ec77eb42c8bcfa224c0266623804d728cdf13ef | Publication of the United States government (NASA); the document text prints no copyright notice and the task states it is public. Read and cited only; its text, tables and figures are not republished. File: `docs/sources/ntrs-19840018973.pdf` (not in the package). | Equation 20 (rule of thumb for the endurance limit), equation 21 (size factor, read on the page image) and equation 22 (size factor above 50 mm), each number read on the page image. |
 
 ## Planner records (`spec/calibrations/*.md`)
 
 The records name their sources. A record is not a value of the library until a task reads its source again,
 see `spec/calibrations/README.md`.
-| https://ntrs.nasa.gov/api/citations/19840018973/downloads/19840018973.pdf | 2026-12-25 | b8c0a76b1525b1d0b4c9206a8ec77eb42c8bcfa224c0266623804d728cdf13ef | docs/sources/ntrs-19840018973.pdf |
