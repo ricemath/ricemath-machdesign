@@ -36,8 +36,8 @@ pub(crate) const fn ratio(num: i64, den: i64) -> f64 {
 }
 
 /// The text `p/q` of a number of config text: an optional sign, digits, `/`, digits.
-/// `None` when the text is not of this form; `Some(None)` when the form is right and the fraction is refused.
-pub(crate) fn parse_fraction(text: &str) -> Option<Option<f64>> {
+/// `None` when the text is not of this form or the fraction is refused.
+pub(crate) fn parse_fraction(text: &str) -> Option<f64> {
     let (p, q) = text.split_once('/')?;
     let (neg, digits) = match p.strip_prefix('-') {
         Some(d) => (true, d),
@@ -48,9 +48,9 @@ pub(crate) fn parse_fraction(text: &str) -> Option<Option<f64>> {
         return None;
     }
     let (Ok(n), Ok(d)) = (digits.parse::<i64>(), q.parse::<i64>()) else {
-        return Some(None);
+        return None;
     };
-    Some(fraction(if neg { -n } else { n }, d))
+    fraction(if neg { -n } else { n }, d)
 }
 
 #[cfg(test)]
@@ -76,8 +76,8 @@ mod tests {
         assert_eq!(fraction(1 << 53, 1), Some(9_007_199_254_740_992.0));
         assert_eq!(fraction((1 << 53) + 1, 1), None);
         assert_eq!(fraction(1, -1), None);
-        assert_eq!(parse_fraction("1/0"), Some(None));
+        assert_eq!(parse_fraction("1/0"), None);
         assert_eq!(parse_fraction("1.5/2"), None);
-        assert_eq!(parse_fraction("99999999999999999999/1"), Some(None));
+        assert_eq!(parse_fraction("99999999999999999999/1"), None);
     }
 }

@@ -250,7 +250,7 @@ fn value_text(raw: &str) -> Result<&str, ConfigErrorKind> {
 /// Each other text with a `/` is not a number.
 pub(crate) fn parse_number(text: &str) -> Option<f64> {
     if text.contains('/') {
-        return crate::exact::parse_fraction(text).flatten();
+        return crate::exact::parse_fraction(text);
     }
     let v: f64 = text.parse().ok()?;
     v.is_finite().then_some(v)
@@ -821,8 +821,13 @@ fn significant_digits(v: f64) -> usize {
 
 /// An exact value is written as `p/q` when its decimal text is long and a short fraction gives the same bits
 /// (spec/exact.md section 4 rule 5). Each other value is written as a decimal.
+#[allow(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::float_cmp
+)]
 fn write_value(f: &mut fmt::Formatter<'_>, v: f64, sd: f64) -> fmt::Result {
-    if sd == 0.0 && v.is_finite() && v.fract() != 0.0 {
+    if sd == 0.0 && v.is_finite() && v != libm::trunc(v) {
         let significant = significant_digits(v);
         if significant > 15 {
             for q in 1..=100_000_i64 {
