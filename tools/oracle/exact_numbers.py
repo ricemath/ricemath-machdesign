@@ -28,16 +28,18 @@ def constants_value(root):
     for line in (root / "spec/constants.tsv").read_text().splitlines()[1:]:
         c = line.split("\t")
         cells[c[1]] = c[2]
-    mpmath.mp.dps = 60
+    with mpmath.workdps(60):
+        return _sb(cells)
+
+
+def _sb(cells):
     k, h, c = (mpmath.mpf(cells[n]) for n in ("boltzmann_constant", "planck_constant", "speed_of_light"))
     return 2 * mpmath.pi ** 5 * k ** 4 / (15 * h ** 3 * c ** 2)
 
 
 def main():
     root = Path(__file__).resolve().parent.parent.parent
-    rows = []
-    for p, q in FRACTIONS:
-        rows.append((f"{p}/{q}", str(p), str(q), bits(float(Fraction(p, q)))))
+    rows = [(f"{p}/{q}", str(p), str(q), bits(float(Fraction(p, q)))) for p, q in FRACTIONS]
     rows.append(("stefan_boltzmann_constant", "-", "-", bits(float(constants_value(root)))))
     out = root / "tests/fixtures/exact_numbers.tsv"
     out.write_text("id\tnumerator\tdenominator\tbits\n" + "".join("\t".join(r) + "\n" for r in rows))

@@ -3,8 +3,10 @@
 Usage: python3 -I tools/check_exact_numbers.py [--root DIR] | --self-test
 Standard library only.
 """
+import math
 import re
 import sys
+from contextlib import suppress
 from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
@@ -76,23 +78,21 @@ def number_cells(root):
                 continue
             for cell in line.split("\t"):
                 cell = cell.strip()
-                try:
+                with suppress(ValueError, ZeroDivisionError):
                     if re.fullmatch(r"[+-]?\d+/\d+", cell):
                         p, q = cell.split("/")
                         values.add(float(Fraction(int(p), int(q))))
                     else:
                         v = float(cell)
-                        if v == v and abs(v) != float("inf"):
+                        if math.isfinite(v):
                             values.add(v)
-                except (ValueError, ZeroDivisionError):
-                    pass
     return values
 
 
 def exact_in_binary(text):
     try:
         v = float(text)
-        return v == v and abs(v) != float("inf") and Fraction(Decimal(text)) == Fraction(v)
+        return math.isfinite(v) and Fraction(Decimal(text)) == Fraction(v)
     except (ValueError, OverflowError):
         return False
 
@@ -113,18 +113,18 @@ def check_source(text, name, cells):
             inside = True
             allowed.add(i)
     code = mask(text)
-    bad = []
-    for off, literal, value in decimal_literals(code):
-        line = code.count("\n", 0, off) + 1
-        if line in allowed or exact_in_binary(value) or re.fullmatch(r"1e\d+", value):
-            continue
-        try:
-            if float(value) in cells:
-                continue
-        except ValueError:
-            pass
-        bad.append((line, literal))
-    return bad
+    found = [(code.count("\n", 0, off) + 1, literal, value) for off, literal, value in decimal_literals(code)]
+    return [
+        (line, literal)
+        for line, literal, value in found
+        if not (line in allowed or exact_in_binary(value) or re.fullmatch(r"1e\d+", value) or _in_cells(value, cells))
+    ]
+
+
+def _in_cells(value, cells):
+    with suppress(ValueError):
+        return float(value) in cells
+    return False
 
 
 def run(root):
