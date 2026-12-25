@@ -190,7 +190,7 @@ fn circle_rn(v: &[f64; 2]) -> Result<Eval<2>, Error> {
 /// ```
 /// use ricemath_machdesign::joint::neutral_radius_circle;
 /// let rn = neutral_radius_circle(0.05, 0.02).unwrap();
-/// assert!((rn - 0.0495825).abs() < 1e-6);
+/// assert!((rn - 0.0479128784748).abs() < 1e-12);
 /// ```
 pub fn neutral_radius_circle(r_c: f64, radius: f64) -> Result<f64, Error> {
     Ok(circle_rn(&[r_c, radius])?.value)
@@ -344,7 +344,7 @@ fn rect_e(v: &[f64; 2]) -> Result<Eval<2>, Error> {
 /// ```
 /// use ricemath_machdesign::joint::curved_beam_eccentricity_rectangle;
 /// let e = curved_beam_eccentricity_rectangle(100.0, 0.02).unwrap();
-/// assert!((e / 3.3333e-9 - 1.0).abs() < 1e-3);
+/// assert!((e / 3.33300008e-7 - 1.0).abs() < 1e-3);
 /// ```
 pub fn curved_beam_eccentricity_rectangle(r_i: f64, h: f64) -> Result<f64, Error> {
     Ok(rect_e(&[r_i, h])?.value)
@@ -380,7 +380,7 @@ fn circle_e(v: &[f64; 2]) -> Result<Eval<2>, Error> {
 /// ```
 /// use ricemath_machdesign::joint::curved_beam_eccentricity_circle;
 /// let e = curved_beam_eccentricity_circle(1000.0, 0.01).unwrap();
-/// assert!((e / 5.0e-8 - 1.0).abs() < 1e-6);
+/// assert!((e / 2.5e-8 - 1.0).abs() < 1e-6);
 /// ```
 pub fn curved_beam_eccentricity_circle(r_c: f64, radius: f64) -> Result<f64, Error> {
     Ok(circle_e(&[r_c, radius])?.value)
