@@ -2,7 +2,8 @@
 
 use ricemath_machdesign::Measured;
 use ricemath_machdesign::drive::{
-    bearing_l10_life_u, elastic_coefficient, gear_tooth_contact_stress_u, shaft_diameter_de_goodman_u,
+    bearing_l10_life_u, elastic_coefficient, gear_tooth_contact_stress_u,
+    shaft_diameter_de_goodman_u,
 };
 
 fn main() {
