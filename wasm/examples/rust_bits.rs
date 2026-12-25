@@ -6,8 +6,19 @@ fn main() {
     let text = std::fs::read_to_string("tests/data/stress.tsv").expect("tests/data/stress.tsv");
     for line in text.lines().filter(|l| l.starts_with("von_mises_stress")) {
         let f: Vec<&str> = line.split('\t').collect();
-        let v: Vec<f64> = f[1].split(',').map(|x| x.parse().expect("number")).collect();
-        let r = von_mises_stress(&StressTensor3D { xx: v[0], yy: v[1], zz: v[2], xy: v[3], yz: v[4], zx: v[5] }).expect("call");
+        let v: Vec<f64> = f[1]
+            .split(',')
+            .map(|x| x.parse().expect("number"))
+            .collect();
+        let r = von_mises_stress(&StressTensor3D {
+            xx: v[0],
+            yy: v[1],
+            zz: v[2],
+            xy: v[3],
+            yz: v[4],
+            zx: v[5],
+        })
+        .expect("call");
         println!("{}\t{:016x}", f[0], r.to_bits());
     }
 }

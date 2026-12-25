@@ -20,7 +20,10 @@ fn wrong_length_is_an_error_and_block_stays_valid() {
 
 #[test]
 fn null_and_zero_length_and_huge_length() {
-    assert_eq!(unsafe { rm_wasm_free(core::ptr::null_mut(), 0) }, RM_WASM_NULL_POINTER);
+    assert_eq!(
+        unsafe { rm_wasm_free(core::ptr::null_mut(), 0) },
+        RM_WASM_NULL_POINTER
+    );
     let p = rm_wasm_alloc(0);
     assert!(!p.is_null());
     assert_eq!(unsafe { rm_wasm_free(p, 0) }, RM_WASM_OK);
@@ -31,6 +34,9 @@ fn null_and_zero_length_and_huge_length() {
 fn settings_block_works_in_an_allocated_block() {
     let n = rm_machdesign_settings_size();
     let p = rm_wasm_alloc(n);
-    assert_eq!(unsafe { rm_machdesign_settings_default(p, core::ptr::null_mut()) }, 0);
+    assert_eq!(
+        unsafe { rm_machdesign_settings_default(p, core::ptr::null_mut()) },
+        0
+    );
     assert_eq!(unsafe { rm_wasm_free(p, n) }, RM_WASM_OK);
 }
