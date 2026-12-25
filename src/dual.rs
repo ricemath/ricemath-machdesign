@@ -3,6 +3,7 @@
 #![allow(clippy::suspicious_arithmetic_impl, clippy::trivially_copy_pass_by_ref)]
 
 use crate::error::Error;
+use crate::exact::ratio;
 use crate::stress::{Eval, no_seam};
 use core::ops::{Add, Div, Mul, Sub};
 
@@ -73,6 +74,30 @@ impl<const N: usize> Dual<N> {
     pub(crate) fn tan(self) -> Self {
         let c = libm::cos(self.v);
         self.chain(libm::tan(self.v), 1.0 / (c * c))
+    }
+
+    /// `expm1(x)/x` (1 at 0) with its exact derivative; stable near 0.
+    pub(crate) fn expm1_over_x(self) -> Self {
+        let x = self.v;
+        if x == 0.0 {
+            return self.chain(1.0, ratio(1, 2));
+        }
+        let g = libm::expm1(x) / x;
+        let dg = if x.abs() < 0.05 {
+            let c = [
+                ratio(1, 2),
+                ratio(1, 3),
+                ratio(1, 8),
+                ratio(1, 30),
+                ratio(1, 144),
+                ratio(1, 840),
+                ratio(1, 5760),
+            ];
+            c.iter().rev().fold(0.0, |acc, k| acc * x + k)
+        } else {
+            (libm::exp(x) * (x - 1.0) + 1.0) / (x * x)
+        };
+        self.chain(g, dg)
     }
 
     pub(crate) fn inv(self) -> Self {
