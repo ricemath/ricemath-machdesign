@@ -23,7 +23,7 @@ pub const RM_MACHDESIGN_HOLD_BOTH_HELD: i32 = 0;
 /// Spring end hold: one end free.
 pub const RM_MACHDESIGN_HOLD_ONE_FREE: i32 = 1;
 
-fn end_type(v: i32) -> Result<EndType, rm_machdesign_detail> {
+fn to_end_type(v: i32) -> Result<EndType, rm_machdesign_detail> {
     match v {
         RM_MACHDESIGN_END_PLAIN => Ok(EndType::Plain),
         RM_MACHDESIGN_END_PLAIN_GROUND => Ok(EndType::PlainGround),
@@ -33,7 +33,7 @@ fn end_type(v: i32) -> Result<EndType, rm_machdesign_detail> {
     }
 }
 
-fn end_hold(v: i32) -> Result<EndHold, rm_machdesign_detail> {
+fn to_end_hold(v: i32) -> Result<EndHold, rm_machdesign_detail> {
     match v {
         RM_MACHDESIGN_HOLD_BOTH_HELD => Ok(EndHold::BothHeld),
         RM_MACHDESIGN_HOLD_ONE_FREE => Ok(EndHold::OneFree),
@@ -1084,7 +1084,7 @@ pub unsafe extern "C" fn rm_machdesign_helical_spring_active_coils(
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
         let out_na = unsafe { out_ref(out_na)? };
-        let end_type = end_type(end_type)?;
+        let end_type = to_end_type(end_type)?;
         let r = spring::helical_spring_active_coils(end_type, nt).map_err(plain_status)?;
         *out_na = r;
         Ok(())
@@ -1106,7 +1106,7 @@ pub unsafe extern "C" fn rm_machdesign_helical_spring_solid_length(
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
         let out_length_m = unsafe { out_ref(out_length_m)? };
-        let end_type = end_type(end_type)?;
+        let end_type = to_end_type(end_type)?;
         let r = spring::helical_spring_solid_length(end_type, d_m, nt).map_err(plain_status)?;
         *out_length_m = r;
         Ok(())
@@ -1131,7 +1131,7 @@ pub unsafe extern "C" fn rm_machdesign_helical_spring_surge_frequency(
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
         let out_frequency_hz = unsafe { out_ref(out_frequency_hz)? };
-        let hold = end_hold(hold)?;
+        let hold = to_end_hold(hold)?;
         let r =
             spring::helical_spring_surge_frequency(hold, g_pa, d_m, d_mean_m, na, rho_kg_per_m3)
                 .map_err(plain_status)?;

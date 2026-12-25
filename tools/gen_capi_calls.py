@@ -3,6 +3,7 @@
 Usage: gen_capi_calls.py [--check]   (--check fails when the committed file differs)
 The table below is the only hand-written part. Run tools/gen_capi.py after this tool.
 """
+import subprocess
 import sys
 from pathlib import Path
 
@@ -182,7 +183,7 @@ pub const RM_MACHDESIGN_HOLD_BOTH_HELD: i32 = 0;
 /// Spring end hold: one end free.
 pub const RM_MACHDESIGN_HOLD_ONE_FREE: i32 = 1;
 
-fn end_type(v: i32) -> Result<EndType, rm_machdesign_detail> {
+fn to_end_type(v: i32) -> Result<EndType, rm_machdesign_detail> {
     match v {
         RM_MACHDESIGN_END_PLAIN => Ok(EndType::Plain),
         RM_MACHDESIGN_END_PLAIN_GROUND => Ok(EndType::PlainGround),
@@ -192,7 +193,7 @@ fn end_type(v: i32) -> Result<EndType, rm_machdesign_detail> {
     }
 }
 
-fn end_hold(v: i32) -> Result<EndHold, rm_machdesign_detail> {
+fn to_end_hold(v: i32) -> Result<EndHold, rm_machdesign_detail> {
     match v {
         RM_MACHDESIGN_HOLD_BOTH_HELD => Ok(EndHold::BothHeld),
         RM_MACHDESIGN_HOLD_ONE_FREE => Ok(EndHold::OneFree),
@@ -278,10 +279,10 @@ def gen(fn):
             pre.append("let set = SizeFactor::by_key(key).ok_or(err(RM_MACHDESIGN_CONFIG_UNKNOWN_SET))?;")
         elif kind == "end":
             params.append(f"{name}: i32")
-            pre.append(f"let {name} = end_type({name})?;")
+            pre.append(f"let {name} = to_end_type({name})?;")
         elif kind == "hold":
             params.append(f"{name}: i32")
-            pre.append(f"let {name} = end_hold({name})?;")
+            pre.append(f"let {name} = to_end_hold({name})?;")
         elif kind == "layers":
             params += ["layer_thickness_m: *const f64", "layer_modulus_pa: *const f64", "n_layers: usize"]
             pre.append("let layers = unsafe { layer_pairs(layer_thickness_m, layer_modulus_pa, n_layers)? };")
@@ -333,7 +334,14 @@ def gen(fn):
 
 
 def build():
-    return HEAD + "\n".join(gen(fn) for fn in FNS)
+    raw = HEAD + "\n".join(gen(fn) for fn in FNS)
+    run = subprocess.run(["rustfmt", "--edition", "2024", "--emit", "stdout"], input=raw,
+                         capture_output=True, text=True)
+    if run.returncode != 0:
+        sys.exit("capi calls: rustfmt failed:\n" + run.stderr)
+    # rustfmt writes a file name line before the text with --emit stdout in some versions
+    out = run.stdout
+    return out[out.index("//! Generated"):]
 
 
 def main():
