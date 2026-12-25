@@ -165,6 +165,16 @@ int main(void)
             CHECK(rm_machdesign_clutch_torque_uniform_pressure(2, 0.3, 1000, 0.1, 0.05, &a, &d) != 0);
         }
     }
+    {
+        rm_machdesign_detail ud;
+        rm_machdesign_uncertain ur;
+        rm_machdesign_measured m[3] = {{600e6, 0}, {400e6, 0}, {0, 0}};
+        double vals[3] = {5000, 0.023, 0.004}, sds[3] = {50, 0, 0}, grad[3];
+        (void)m;
+        CHECK(rm_machdesign_bolt_torque_propagate(vals, sds, NULL, &ur, grad, &ud) == 0);
+        CHECK(ur.std_dev >= 0 && ur.warning_kind == RM_MACHDESIGN_WARNING_NONE);
+        CHECK(rm_machdesign_bolt_torque_propagate(NULL, sds, NULL, &ur, grad, &ud) == RM_MACHDESIGN_NULL_POINTER);
+    }
     puts("smoke ok");
     return 0;
 }
