@@ -5,7 +5,11 @@
 //! access by name. A task that adds a setting adds the field, one entry of the table and one line of
 //! `spec/settings.tsv`; the parser of the module `config` does not change.
 
-#![allow(clippy::module_name_repetitions, clippy::unreadable_literal)]
+#![allow(
+    clippy::module_name_repetitions,
+    clippy::unreadable_literal,
+    clippy::doc_markdown
+)]
 
 use crate::config::{ConfigError, ConfigErrorKind};
 use crate::uncertain::Measured;
@@ -77,7 +81,8 @@ impl Constants {
 }
 
 const RP1123_CITATION: &str = "NASA RP-1123 (Design of Power-Transmitting Shafts, 1984), equations 21 and 22; read: direct (page image)";
-const RP1123_ENDURANCE_CITATION: &str = "NASA RP-1123 (Design of Power-Transmitting Shafts, 1984), equation 20; read: direct";
+const RP1123_ENDURANCE_CITATION: &str =
+    "NASA RP-1123 (Design of Power-Transmitting Shafts, 1984), equation 20; read: direct";
 
 /// The size factor of a shaft in bending (a calibration set, equations 21 and 22 of NASA RP-1123).
 ///
@@ -119,10 +124,10 @@ impl SizeFactor {
     /// The relations of NASA RP-1123 (the default).
     pub const NASA_RP1123: SizeFactor = SizeFactor {
         reference_diameter: Measured::exact(0.0076),
-        exponent: Measured::exact(-0.068),
+        exponent: Measured::exact(crate::exact::ratio(-17, 250)),
         boundary: Measured::exact(0.05),
         large_coefficient: Measured::exact(1.85),
-        large_exponent: Measured::exact(-0.19),
+        large_exponent: Measured::exact(crate::exact::ratio(-19, 100)),
         scatter: 0.0,
         valid_min_diameter: 0.0,
         valid_max_diameter: 0.25,
@@ -249,28 +254,32 @@ pub struct SettingInfo {
     pub text: &'static str,
 }
 
-static INFO: [SettingInfo; 3] = [SettingInfo {
-    key: "constants",
-    unit: "",
-    citation: "spec/constants.tsv",
-    locator: "",
-    exact: false,
-    text: "The physical constants. Each constant is finite and above 0.",
-}, SettingInfo {
-    key: "size_factor",
-    unit: "",
-    citation: "spec/calibrations/shipped.tsv",
-    locator: "",
-    exact: false,
-    text: "The size factor relations of a shaft. Each number is finite; the diameters are above 0.",
-}, SettingInfo {
-    key: "endurance_limit",
-    unit: "",
-    citation: "spec/calibrations/shipped.tsv",
-    locator: "",
-    exact: false,
-    text: "The rule of thumb for the endurance limit of steel. Each number is finite and above 0.",
-}];
+static INFO: [SettingInfo; 3] = [
+    SettingInfo {
+        key: "constants",
+        unit: "",
+        citation: "spec/constants.tsv",
+        locator: "",
+        exact: false,
+        text: "The physical constants. Each constant is finite and above 0.",
+    },
+    SettingInfo {
+        key: "size_factor",
+        unit: "",
+        citation: "spec/calibrations/shipped.tsv",
+        locator: "",
+        exact: false,
+        text: "The size factor relations of a shaft. Each number is finite; the diameters are above 0.",
+    },
+    SettingInfo {
+        key: "endurance_limit",
+        unit: "",
+        citation: "spec/calibrations/shipped.tsv",
+        locator: "",
+        exact: false,
+        text: "The rule of thumb for the endurance limit of steel. Each number is finite and above 0.",
+    },
+];
 
 /// The range of a value.
 #[derive(Debug, Clone, Copy)]
@@ -367,37 +376,41 @@ pub(crate) static COEFS: [Coef; 14] = [
 ];
 
 /// The table of set fields.
-pub(crate) static SETS: [SetField; 3] = [SetField {
-    name: "constants",
-    key: |s| s.constants.key,
-    select: |s, k| match Constants::by_key(k) {
-        Some(c) => {
-            s.constants = c;
-            true
-        }
-        None => false,
+pub(crate) static SETS: [SetField; 3] = [
+    SetField {
+        name: "constants",
+        key: |s| s.constants.key,
+        select: |s, k| match Constants::by_key(k) {
+            Some(c) => {
+                s.constants = c;
+                true
+            }
+            None => false,
+        },
     },
-}, SetField {
-    name: "size_factor",
-    key: |s| s.size_factor.key,
-    select: |s, k| match SizeFactor::by_key(k) {
-        Some(c) => {
-            s.size_factor = c;
-            true
-        }
-        None => false,
+    SetField {
+        name: "size_factor",
+        key: |s| s.size_factor.key,
+        select: |s, k| match SizeFactor::by_key(k) {
+            Some(c) => {
+                s.size_factor = c;
+                true
+            }
+            None => false,
+        },
     },
-}, SetField {
-    name: "endurance_limit",
-    key: |s| s.endurance_limit.key,
-    select: |s, k| match EnduranceLimit::by_key(k) {
-        Some(c) => {
-            s.endurance_limit = c;
-            true
-        }
-        None => false,
+    SetField {
+        name: "endurance_limit",
+        key: |s| s.endurance_limit.key,
+        select: |s, k| match EnduranceLimit::by_key(k) {
+            Some(c) => {
+                s.endurance_limit = c;
+                true
+            }
+            None => false,
+        },
     },
-}];
+];
 
 /// Split `key` into the field part and the name part at the first dot.
 fn split_key(key: &str) -> (&str, &str) {

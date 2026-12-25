@@ -18,19 +18,21 @@
     clippy::similar_names,
     clippy::doc_markdown,
     clippy::needless_range_loop,
-    clippy::too_many_arguments
+    clippy::too_many_arguments,
+    clippy::manual_midpoint,
+    clippy::trivially_copy_pass_by_ref
 )]
 
 use crate::error::Error;
 use crate::exact::ratio;
+use crate::settings::Settings;
 use crate::settings::{EnduranceLimit, SizeFactor};
 use crate::stress::{Eval, SafetyFactor, check_finite, finish, into_factor, no_seam, positive};
 use crate::uncertain::{
     Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
 };
-use crate::settings::Settings;
 
-const LN10: f64 = 2.302_585_092_994_046; // exact-ok: natural logarithm of 10, a mathematical constant
+const LN10: f64 = core::f64::consts::LN_10;
 const MM_PER_M: f64 = 1000.0;
 const CYCLES_LOW: f64 = 1.0e3;
 const CYCLES_HIGH: f64 = 1.0e6;
@@ -167,7 +169,9 @@ fn size_eval(set: &SizeFactor, v: &[f64; 1]) -> Result<(Eval<1>, [(f64, f64); 4]
     let d = v[0];
     positive(d, "diameter")?;
     if d > set.valid_max_diameter {
-        return Err(Error::OutOfRange { argument: "diameter" });
+        return Err(Error::OutOfRange {
+            argument: "diameter",
+        });
     }
     let boundary = set.boundary.value();
     let (value, partials) = if d <= boundary {
@@ -373,7 +377,18 @@ pub struct Marin {
 }
 
 fn marin_eval(v: &[f64; 7], used: &[bool; 6]) -> Result<Eval<7>, Error> {
-    check_finite(v, &["se_prime", "surface", "size", "load", "temperature", "reliability", "miscellaneous"])?;
+    check_finite(
+        v,
+        &[
+            "se_prime",
+            "surface",
+            "size",
+            "load",
+            "temperature",
+            "reliability",
+            "miscellaneous",
+        ],
+    )?;
     positive(v[0], "se_prime")?;
     for i in 0..6 {
         if used[i] && !(v[i + 1] > 0.0 && v[i + 1] <= MARIN_MAX) {
@@ -471,7 +486,14 @@ pub fn marin_endurance_limit_propagate(
             n += 1;
         }
     }
-    finish_s(&ev, values, &u, correlation, &[] as &[(f64, f64); 0], &checked[..n])
+    finish_s(
+        &ev,
+        values,
+        &u,
+        correlation,
+        &[] as &[(f64, f64); 0],
+        &checked[..n],
+    )
 }
 
 /// The form of `marin_endurance_limit` with standard deviations (inputs independent). A factor that is
@@ -788,7 +810,9 @@ fn langer_eval(v: &[f64; 3]) -> Result<Eval<3>, Error> {
 /// assert!((n - 4.0 / 3.0).abs() < 1e-12);
 /// ```
 pub fn modified_goodman(sa: f64, sm: f64, se: f64, sut: f64) -> Result<SafetyFactor, Error> {
-    Ok(into_factor(line_eval(Line::Goodman, &[sa, sm, se, sut])?.value))
+    Ok(into_factor(
+        line_eval(Line::Goodman, &[sa, sm, se, sut])?.value,
+    ))
 }
 
 /// Safety factor on the Soderberg line: `1/n = sa/se + sm/sy`.
@@ -805,7 +829,9 @@ pub fn modified_goodman(sa: f64, sm: f64, se: f64, sut: f64) -> Result<SafetyFac
 /// assert!((n - 1.2).abs() < 1e-12);
 /// ```
 pub fn soderberg(sa: f64, sm: f64, se: f64, sy: f64) -> Result<SafetyFactor, Error> {
-    Ok(into_factor(line_eval(Line::Soderberg, &[sa, sm, se, sy])?.value))
+    Ok(into_factor(
+        line_eval(Line::Soderberg, &[sa, sm, se, sy])?.value,
+    ))
 }
 
 /// Safety factor on the Gerber parabola: `n sa/se + (n sm/sut)^2 = 1`, solved as
@@ -823,7 +849,9 @@ pub fn soderberg(sa: f64, sm: f64, se: f64, sy: f64) -> Result<SafetyFactor, Err
 /// assert!((n - 1.656_854_249_49).abs() < 1e-9);
 /// ```
 pub fn gerber(sa: f64, sm: f64, se: f64, sut: f64) -> Result<SafetyFactor, Error> {
-    Ok(into_factor(line_eval(Line::Gerber, &[sa, sm, se, sut])?.value))
+    Ok(into_factor(
+        line_eval(Line::Gerber, &[sa, sm, se, sut])?.value,
+    ))
 }
 
 /// Safety factor on the ellipse: `(n sa/se)^2 + (n sm/sy)^2 = 1`.
@@ -840,7 +868,9 @@ pub fn gerber(sa: f64, sm: f64, se: f64, sut: f64) -> Result<SafetyFactor, Error
 /// assert!((n - 1.664_100_588_68).abs() < 1e-9);
 /// ```
 pub fn elliptic(sa: f64, sm: f64, se: f64, sy: f64) -> Result<SafetyFactor, Error> {
-    Ok(into_factor(line_eval(Line::Elliptic, &[sa, sm, se, sy])?.value))
+    Ok(into_factor(
+        line_eval(Line::Elliptic, &[sa, sm, se, sy])?.value,
+    ))
 }
 
 /// Safety factor against yield in the first cycle (Langer): `n = sy / (sa + |sm|)`. Stresses in Pa.
@@ -934,10 +964,14 @@ fn miner_check(applied: &[f64], to_failure: &[f64]) -> Result<(), Error> {
     }
     for (&n, &big) in applied.iter().zip(to_failure) {
         if !n.is_finite() {
-            return Err(Error::NotFinite { argument: "applied" });
+            return Err(Error::NotFinite {
+                argument: "applied",
+            });
         }
         if n < 0.0 {
-            return Err(Error::OutOfRange { argument: "applied" });
+            return Err(Error::OutOfRange {
+                argument: "applied",
+            });
         }
         positive(big, "to_failure")?;
     }
@@ -985,7 +1019,8 @@ pub fn palmgren_miner_damage_u(
         miner_check(&[n.value()], &[big.value()])?;
         d += n.value() / big.value();
         let (g1, g2) = (1.0 / big.value(), -n.value() / (big.value() * big.value()));
-        var += (g1 * n.std_dev()) * (g1 * n.std_dev()) + (g2 * big.std_dev()) * (g2 * big.std_dev());
+        var +=
+            (g1 * n.std_dev()) * (g1 * n.std_dev()) + (g2 * big.std_dev()) * (g2 * big.std_dev());
     }
     Ok(Uncertain {
         value: d,

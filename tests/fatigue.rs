@@ -1,6 +1,10 @@
 //! Tests of the module `fatigue` against the fixtures of tools/oracle/fatigue.py.
 
-#![allow(clippy::many_single_char_names, clippy::cast_precision_loss, clippy::needless_range_loop)]
+#![allow(
+    clippy::many_single_char_names,
+    clippy::cast_precision_loss,
+    clippy::needless_range_loop
+)]
 
 use ricemath_machdesign::fatigue::*;
 use ricemath_machdesign::settings::SizeFactor;
@@ -16,7 +20,13 @@ fn list(s: &str) -> Vec<f64> {
 
 fn rows(prefix: &str) -> Vec<(Vec<f64>, f64, Vec<f64>)> {
     DATA.lines()
-        .filter(|l| l.split('\t').next().unwrap().trim_end_matches(|c: char| c.is_ascii_digit()) == prefix)
+        .filter(|l| {
+            l.split('\t')
+                .next()
+                .unwrap()
+                .trim_end_matches(|c: char| c.is_ascii_digit())
+                == prefix
+        })
         .map(|l| {
             let c: Vec<&str> = l.split('\t').collect();
             (list(c[1]), c[2].parse().unwrap(), list(c[3]))
@@ -56,7 +66,12 @@ fn check<const N: usize>(
                 // The exact entry is 0 (for example the strength at 10^6 cycles is `se`): rounding residue only.
                 assert!(g[i].abs() <= 1e-12 * value.abs(), "{name}[{i}]: {}", g[i]);
             } else if x[i] != 0.0 {
-                assert!((g[i] - grad[i]).abs() <= 1e-9 * scale, "{name}[{i}]: {} vs {}", g[i], grad[i]);
+                assert!(
+                    (g[i] - grad[i]).abs() <= 1e-9 * scale,
+                    "{name}[{i}]: {} vs {}",
+                    g[i],
+                    grad[i]
+                );
             }
         }
     }
@@ -68,7 +83,8 @@ fn endurance_limit_estimate_matches_oracle() {
         "endurance_limit_estimate",
         |x| endurance_limit_estimate(x[0]).unwrap(),
         |x| {
-            let p = endurance_limit_estimate_propagate(&Settings::DEFAULT, x, &[1e6], None).unwrap();
+            let p =
+                endurance_limit_estimate_propagate(&Settings::DEFAULT, x, &[1e6], None).unwrap();
             (p.output.value, p.gradient)
         },
     );
@@ -114,19 +130,38 @@ fn marin_matches_oracle_and_lists_the_factors() {
         close(r.value, value, 1e-12);
         assert_eq!(r.used, [true; 6]);
         let v: [f64; 7] = x.try_into().unwrap();
-        let p = marin_endurance_limit_propagate(&v, &[1e6, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01], None, &[true; 6]).unwrap();
+        let p = marin_endurance_limit_propagate(
+            &v,
+            &[1e6, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01],
+            None,
+            &[true; 6],
+        )
+        .unwrap();
         for i in 0..7 {
             close(p.gradient[i], grad[i], 1e-9);
         }
     }
-    let f = MarinFactors { surface: Some(0.8), size: Some(0.9), ..MarinFactors::default() };
+    let f = MarinFactors {
+        surface: Some(0.8),
+        size: Some(0.9),
+        ..MarinFactors::default()
+    };
     let r = marin_endurance_limit(300.0 * M, &f).unwrap();
     close(r.value, 216.0 * M, 1e-12);
     assert_eq!(r.used, [true, true, false, false, false, false]);
     assert_eq!(MARIN_NAMES[1], "size");
-    let bad = MarinFactors { load: Some(1.6), ..MarinFactors::default() };
-    assert_eq!(marin_endurance_limit(1.0, &bad), Err(Error::OutOfRange { argument: "load" }));
-    let bad = MarinFactors { load: Some(0.0), ..MarinFactors::default() };
+    let bad = MarinFactors {
+        load: Some(1.6),
+        ..MarinFactors::default()
+    };
+    assert_eq!(
+        marin_endurance_limit(1.0, &bad),
+        Err(Error::OutOfRange { argument: "load" })
+    );
+    let bad = MarinFactors {
+        load: Some(0.0),
+        ..MarinFactors::default()
+    };
     assert!(marin_endurance_limit(1.0, &bad).is_err());
 }
 
@@ -155,8 +190,16 @@ fn basquin_matches_oracle() {
 
 #[test]
 fn planner_numbers_of_the_basquin_line() {
-    close(basquin_strength(1e3, 600.0 * M, 200.0 * M, 0.9).unwrap(), 540.0 * M, 1e-12);
-    close(basquin_strength(1e6, 600.0 * M, 200.0 * M, 0.9).unwrap(), 200.0 * M, 1e-12);
+    close(
+        basquin_strength(1e3, 600.0 * M, 200.0 * M, 0.9).unwrap(),
+        540.0 * M,
+        1e-12,
+    );
+    close(
+        basquin_strength(1e6, 600.0 * M, 200.0 * M, 0.9).unwrap(),
+        200.0 * M,
+        1e-12,
+    );
     // a = (f Sut)^2 / Se = 1458 MPa and b = -0.143787921386 give the strength at 10^4 cycles.
     let s = basquin_strength(1e4, 600.0 * M, 200.0 * M, 0.9).unwrap();
     close(s, 1458.0 * M * 1e4_f64.powf(-0.143_787_921_386), 1e-9);
@@ -164,12 +207,30 @@ fn planner_numbers_of_the_basquin_line() {
 
 #[test]
 fn basquin_limits_and_outcomes() {
-    assert_eq!(basquin_cycles(150.0 * M, 600.0 * M, 200.0 * M, 0.9), Ok(Life::NoFailureExpected));
-    assert_eq!(basquin_cycles(600.0 * M, 600.0 * M, 200.0 * M, 0.9), Err(Error::OutOfRange { argument: "sa" }));
-    assert_eq!(basquin_strength(999.0, 600.0 * M, 200.0 * M, 0.9), Err(Error::OutOfRange { argument: "cycles" }));
-    assert_eq!(basquin_strength(1e7, 600.0 * M, 200.0 * M, 0.9), Err(Error::OutOfRange { argument: "cycles" }));
-    assert_eq!(basquin_strength(1e4, 600.0 * M, 200.0 * M, 0.4), Err(Error::OutOfRange { argument: "f" }));
-    assert_eq!(basquin_strength(1e4, 600.0 * M, 200.0 * M, f64::NAN), Err(Error::NotFinite { argument: "f" }));
+    assert_eq!(
+        basquin_cycles(150.0 * M, 600.0 * M, 200.0 * M, 0.9),
+        Ok(Life::NoFailureExpected)
+    );
+    assert_eq!(
+        basquin_cycles(600.0 * M, 600.0 * M, 200.0 * M, 0.9),
+        Err(Error::OutOfRange { argument: "sa" })
+    );
+    assert_eq!(
+        basquin_strength(999.0, 600.0 * M, 200.0 * M, 0.9),
+        Err(Error::OutOfRange { argument: "cycles" })
+    );
+    assert_eq!(
+        basquin_strength(1e7, 600.0 * M, 200.0 * M, 0.9),
+        Err(Error::OutOfRange { argument: "cycles" })
+    );
+    assert_eq!(
+        basquin_strength(1e4, 600.0 * M, 200.0 * M, 0.4),
+        Err(Error::OutOfRange { argument: "f" })
+    );
+    assert_eq!(
+        basquin_strength(1e4, 600.0 * M, 200.0 * M, f64::NAN),
+        Err(Error::NotFinite { argument: "f" })
+    );
     let u = basquin_cycles_u(
         Measured::exact(150.0 * M),
         Measured::exact(600.0 * M),
@@ -201,7 +262,11 @@ fn safety_factors_match_oracle() {
             );
         };
     }
-    line!("modified_goodman", modified_goodman, modified_goodman_propagate);
+    line!(
+        "modified_goodman",
+        modified_goodman,
+        modified_goodman_propagate
+    );
     line!("soderberg", soderberg, soderberg_propagate);
     line!("gerber", gerber, gerber_propagate);
     line!("elliptic", elliptic, elliptic_propagate);
@@ -218,21 +283,41 @@ fn safety_factors_match_oracle() {
 #[test]
 fn planner_numbers_of_the_safety_factors() {
     let (sa, sm, se, sut, sy) = (100.0 * M, 150.0 * M, 200.0 * M, 600.0 * M, 450.0 * M);
-    close(fin(modified_goodman(sa, sm, se, sut).unwrap()), 1.333_333_333_33, 1e-10);
+    close(
+        fin(modified_goodman(sa, sm, se, sut).unwrap()),
+        1.333_333_333_33,
+        1e-10,
+    );
     close(fin(soderberg(sa, sm, se, sy).unwrap()), 1.2, 1e-12);
-    close(fin(gerber(sa, sm, se, sut).unwrap()), 1.656_854_249_49, 1e-10);
-    close(fin(elliptic(sa, sm, se, sy).unwrap()), 1.664_100_588_68, 1e-10);
+    close(
+        fin(gerber(sa, sm, se, sut).unwrap()),
+        1.656_854_249_49,
+        1e-10,
+    );
+    close(
+        fin(elliptic(sa, sm, se, sy).unwrap()),
+        1.664_100_588_68,
+        1e-10,
+    );
     close(fin(langer_first_cycle(sa, sm, sy).unwrap()), 1.8, 1e-12);
 }
 
 #[test]
 fn compression_gets_no_credit_except_for_langer() {
     let (sa, se, sut, sy) = (100.0 * M, 200.0 * M, 600.0 * M, 450.0 * M);
-    close(fin(modified_goodman(sa, -80.0 * M, se, sut).unwrap()), 2.0, 1e-12);
+    close(
+        fin(modified_goodman(sa, -80.0 * M, se, sut).unwrap()),
+        2.0,
+        1e-12,
+    );
     close(fin(soderberg(sa, -80.0 * M, se, sy).unwrap()), 2.0, 1e-12);
     close(fin(gerber(sa, -80.0 * M, se, sut).unwrap()), 2.0, 1e-12);
     close(fin(elliptic(sa, -80.0 * M, se, sy).unwrap()), 2.0, 1e-12);
-    close(fin(langer_first_cycle(sa, -80.0 * M, sy).unwrap()), 2.5, 1e-12);
+    close(
+        fin(langer_first_cycle(sa, -80.0 * M, sy).unwrap()),
+        2.5,
+        1e-12,
+    );
 }
 
 #[test]
@@ -243,16 +328,33 @@ fn gerber_keeps_its_digits_for_a_small_mean_stress() {
 
 #[test]
 fn no_load_and_errors_of_the_lines() {
-    assert_eq!(modified_goodman(0.0, 0.0, 1.0, 1.0), Ok(SafetyFactor::NoLoad));
+    assert_eq!(
+        modified_goodman(0.0, 0.0, 1.0, 1.0),
+        Ok(SafetyFactor::NoLoad)
+    );
     assert_eq!(gerber(0.0, -5.0, 1.0, 1.0), Ok(SafetyFactor::NoLoad));
     assert_eq!(langer_first_cycle(0.0, 0.0, 1.0), Ok(SafetyFactor::NoLoad));
     assert!(matches!(
-        elliptic_u(Measured::exact(0.0), Measured::exact(0.0), Measured::exact(1.0), Measured::exact(1.0)),
+        elliptic_u(
+            Measured::exact(0.0),
+            Measured::exact(0.0),
+            Measured::exact(1.0),
+            Measured::exact(1.0)
+        ),
         Err(UncertainError::Unavailable(_))
     ));
-    assert_eq!(soderberg(-1.0, 0.0, 1.0, 1.0), Err(Error::OutOfRange { argument: "sa" }));
-    assert_eq!(soderberg(1.0, 0.0, 0.0, 1.0), Err(Error::OutOfRange { argument: "se" }));
-    assert_eq!(gerber(1.0, f64::NAN, 1.0, 1.0), Err(Error::NotFinite { argument: "sm" }));
+    assert_eq!(
+        soderberg(-1.0, 0.0, 1.0, 1.0),
+        Err(Error::OutOfRange { argument: "sa" })
+    );
+    assert_eq!(
+        soderberg(1.0, 0.0, 0.0, 1.0),
+        Err(Error::OutOfRange { argument: "se" })
+    );
+    assert_eq!(
+        gerber(1.0, f64::NAN, 1.0, 1.0),
+        Err(Error::NotFinite { argument: "sm" })
+    );
 }
 
 #[test]
@@ -279,28 +381,54 @@ fn the_seam_at_zero_mean_stress_gives_near_limit() {
 fn endurance_rule_has_a_seam_and_settings_variance() {
     assert_eq!(endurance_limit_estimate(1400.0 * M).unwrap(), 700.0 * M);
     assert_eq!(endurance_limit_estimate(1e9).unwrap(), 500.0 * M);
-    assert_eq!(endurance_limit_estimate(0.0), Err(Error::OutOfRange { argument: "sut" }));
-    let u = endurance_limit_estimate_u(&Settings::DEFAULT, Measured::new(1390.0 * M, 10.0 * M).unwrap()).unwrap();
+    assert_eq!(
+        endurance_limit_estimate(0.0),
+        Err(Error::OutOfRange { argument: "sut" })
+    );
+    let u = endurance_limit_estimate_u(
+        &Settings::DEFAULT,
+        Measured::new(1390.0 * M, 10.0 * M).unwrap(),
+    )
+    .unwrap();
     assert_eq!(u.warning.unwrap().input, "sut");
     // A setting with a standard deviation adds to the result: ratio 0.5 +/- 0.02 at 600 MPa gives 12 MPa.
     let mut s = Settings::DEFAULT;
-    s.set("endurance_limit.ratio_sd", Measured::exact(0.02)).unwrap();
+    s.set("endurance_limit.ratio_sd", Measured::exact(0.02))
+        .unwrap();
     let u = endurance_limit_estimate_u(&s, Measured::exact(600.0 * M)).unwrap();
     close(u.std_dev, 12.0 * M, 1e-12);
-    assert_eq!(endurance_limit_estimate_with(&s, 600.0 * M).unwrap(), 300.0 * M);
+    assert_eq!(
+        endurance_limit_estimate_with(&s, 600.0 * M).unwrap(),
+        300.0 * M
+    );
 }
 
 #[test]
 fn size_factor_ranges_and_settings() {
     let set = SizeFactor::NASA_RP1123;
-    assert_eq!(size_factor(&set, 0.0), Err(Error::OutOfRange { argument: "diameter" }));
-    assert_eq!(size_factor(&set, 0.26), Err(Error::OutOfRange { argument: "diameter" }));
+    assert_eq!(
+        size_factor(&set, 0.0),
+        Err(Error::OutOfRange {
+            argument: "diameter"
+        })
+    );
+    assert_eq!(
+        size_factor(&set, 0.26),
+        Err(Error::OutOfRange {
+            argument: "diameter"
+        })
+    );
     // The two relations meet within 0.2 % at 50 mm.
-    close(size_factor(&set, 0.05).unwrap(), size_factor(&set, 0.050_000_1).unwrap(), 2e-3);
+    close(
+        size_factor(&set, 0.05).unwrap(),
+        size_factor(&set, 0.050_000_1).unwrap(),
+        2e-3,
+    );
     let u = size_factor_u(&set, Measured::new(0.0499, 0.001).unwrap()).unwrap();
     assert_eq!(u.warning.unwrap().input, "diameter");
     let mut s = Settings::DEFAULT;
-    s.set("size_factor.exponent_sd", Measured::exact(0.01)).unwrap();
+    s.set("size_factor.exponent_sd", Measured::exact(0.01))
+        .unwrap();
     let u = size_factor_u(&s.size_factor, Measured::exact(0.0076 * 2.0)).unwrap();
     // d(kb)/d(exponent) = kb ln 2
     let kb = size_factor(&s.size_factor, 0.0152).unwrap();
@@ -310,7 +438,10 @@ fn size_factor_ranges_and_settings() {
 #[test]
 fn surface_factor_is_limited_to_one() {
     assert_eq!(surface_factor(100.0 * M, 1.58, -0.085).unwrap(), 1.0);
-    assert_eq!(surface_factor(0.0, 1.0, 0.0), Err(Error::OutOfRange { argument: "sut" }));
+    assert_eq!(
+        surface_factor(0.0, 1.0, 0.0),
+        Err(Error::OutOfRange { argument: "sut" })
+    );
     let u = surface_factor_u(
         Measured::exact(300.0 * M),
         Measured::exact(1.58),
@@ -322,7 +453,11 @@ fn surface_factor_is_limited_to_one() {
 
 #[test]
 fn miner_damage_sums_and_checks() {
-    close(palmgren_miner_damage(&[1e4, 5e4], &[1e5, 1e6]).unwrap(), 0.15, 1e-12);
+    close(
+        palmgren_miner_damage(&[1e4, 5e4], &[1e5, 1e6]).unwrap(),
+        0.15,
+        1e-12,
+    );
     assert_eq!(palmgren_miner_damage(&[], &[]), Ok(0.0));
     assert!(palmgren_miner_damage(&[1.0], &[1.0, 2.0]).is_err());
     assert!(palmgren_miner_damage(&[1.0], &[0.0]).is_err());
@@ -350,7 +485,10 @@ fn sampler() -> impl FnMut() -> f64 {
 fn normal_pair(uni: &mut impl FnMut() -> f64) -> (f64, f64) {
     let (u1, u2) = (uni(), uni());
     let r = (-2.0 * u1.ln()).sqrt();
-    (r * (2.0 * core::f64::consts::PI * u2).cos(), r * (2.0 * core::f64::consts::PI * u2).sin())
+    (
+        r * (2.0 * core::f64::consts::PI * u2).cos(),
+        r * (2.0 * core::f64::consts::PI * u2).sin(),
+    )
 }
 
 fn sample_sd(n: u32, mut draw: impl FnMut() -> f64) -> f64 {
@@ -389,7 +527,11 @@ fn monte_carlo_gerber_with_correlation() {
         ];
         fin(gerber(x[0], x[1], x[2], x[3]).unwrap())
     });
-    assert!((sample - p.output.std_dev).abs() < 0.02 * p.output.std_dev, "{sample} vs {}", p.output.std_dev);
+    assert!(
+        (sample - p.output.std_dev).abs() < 0.02 * p.output.std_dev,
+        "{sample} vs {}",
+        p.output.std_dev
+    );
 }
 
 #[test]
@@ -411,7 +553,11 @@ fn monte_carlo_basquin_cycles_and_size_factor() {
             _ => panic!("no failure"),
         }
     });
-    assert!((sample - p.output.std_dev).abs() < 0.03 * p.output.std_dev, "{sample} vs {}", p.output.std_dev);
+    assert!(
+        (sample - p.output.std_dev).abs() < 0.03 * p.output.std_dev,
+        "{sample} vs {}",
+        p.output.std_dev
+    );
     let set = SizeFactor::NASA_RP1123;
     let q = size_factor_propagate(&set, &[0.02], &[0.0004], None).unwrap();
     let mut uni = sampler();
@@ -420,5 +566,9 @@ fn monte_carlo_basquin_cycles_and_size_factor() {
         size_factor(&set, 0.02 + 0.0004 * z).unwrap()
     });
     // The set has exact coefficients, so only the input counts.
-    assert!((sample - q.output.std_dev).abs() < 0.02 * q.output.std_dev, "{sample} vs {}", q.output.std_dev);
+    assert!(
+        (sample - q.output.std_dev).abs() < 0.02 * q.output.std_dev,
+        "{sample} vs {}",
+        q.output.std_dev
+    );
 }
