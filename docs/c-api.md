@@ -111,3 +111,5 @@ se[2] = invalid
 se[3] = 700.0 MPa
 length error status 5 (argument out), output unchanged: yes
 ```
+
+Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.
