@@ -74,7 +74,7 @@ pub unsafe extern "C" fn rm_wasm_free(ptr: *mut u8, len: usize) -> i32 {
         return RM_WASM_NULL_POINTER;
     }
     let addr = ptr as usize;
-    if !addr.is_multiple_of(HEADER) || !in_memory(addr, len) {
+    if addr % HEADER != 0 || !in_memory(addr, len) {
         return RM_WASM_BAD_BLOCK;
     }
     // SAFETY: the header is inside the memory (checked); the words are read as plain integers.
