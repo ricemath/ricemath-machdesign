@@ -16,11 +16,16 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
+#[macro_use]
+mod dual;
+pub mod bolt;
 pub mod config;
+pub mod contact;
 pub mod error;
 pub mod exact;
 pub mod fatigue;
 pub mod settings;
+pub mod spring;
 pub mod stress;
 pub mod uncertain;
 

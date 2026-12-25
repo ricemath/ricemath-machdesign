@@ -10,7 +10,7 @@
 
 #![allow(clippy::many_single_char_names, clippy::similar_names)]
 
-use crate::dual::{Dual, all_positive, forms1};
+use crate::dual::{Dual, all_positive};
 use crate::error::Error;
 use crate::exact::ratio;
 use crate::stress::{Eval, check_finite, finish};
@@ -254,7 +254,3 @@ pub fn hertz_cylinder_contact_u(
         p_max: p.p_max.output,
     })
 }
-
-// The macro of the common module is not used here; keep the import used.
-#[allow(unused_imports)]
-use forms1 as _forms1;
