@@ -41,7 +41,12 @@ fn check(name: &str, x: &[f64], value: f64, grad: &[f64], got: f64, g: &[f64]) {
     let scale = grad.iter().fold(0.0_f64, |m, v| m.max(v.abs()));
     for i in 0..x.len() {
         if grad[i].abs() < 1e-12 * scale {
-            assert!(g[i].abs() <= 1e-9 * scale, "{name}[{i}]: {} vs {}", g[i], grad[i]);
+            assert!(
+                g[i].abs() <= 1e-9 * scale,
+                "{name}[{i}]: {} vs {}",
+                g[i],
+                grad[i]
+            );
         } else {
             close(g[i], grad[i], 1e-8);
         }
@@ -60,11 +65,25 @@ fn zero<const N: usize>() -> [f64; N] {
 fn neutral_radius_and_eccentricity() {
     for (x, v, g) in rows("rect_rn") {
         let p = neutral_radius_rectangle_propagate(&a(&x), &zero(), None).unwrap();
-        check("rect_rn", &x, v, &g, neutral_radius_rectangle(x[0], x[1]).unwrap(), &p.gradient);
+        check(
+            "rect_rn",
+            &x,
+            v,
+            &g,
+            neutral_radius_rectangle(x[0], x[1]).unwrap(),
+            &p.gradient,
+        );
     }
     for (x, v, g) in rows("circle_rn") {
         let p = neutral_radius_circle_propagate(&a(&x), &zero(), None).unwrap();
-        check("circle_rn", &x, v, &g, neutral_radius_circle(x[0], x[1]).unwrap(), &p.gradient);
+        check(
+            "circle_rn",
+            &x,
+            v,
+            &g,
+            neutral_radius_circle(x[0], x[1]).unwrap(),
+            &p.gradient,
+        );
     }
     for (x, v, g) in rows("trap_rn") {
         let p = neutral_radius_trapezoid_propagate(&a(&x), &zero(), None).unwrap();
@@ -79,14 +98,32 @@ fn neutral_radius_and_eccentricity() {
     // The eccentricity: a small difference, also for a large radius (the series branch and the closed branch).
     for (x, v, g) in rows("rect_e") {
         let p = curved_beam_eccentricity_rectangle_propagate(&a(&x), &zero(), None).unwrap();
-        check("rect_e", &x, v, &g, curved_beam_eccentricity_rectangle(x[0], x[1]).unwrap(), &p.gradient);
+        check(
+            "rect_e",
+            &x,
+            v,
+            &g,
+            curved_beam_eccentricity_rectangle(x[0], x[1]).unwrap(),
+            &p.gradient,
+        );
     }
     for (x, v, g) in rows("circle_e") {
         let p = curved_beam_eccentricity_circle_propagate(&a(&x), &zero(), None).unwrap();
-        check("circle_e", &x, v, &g, curved_beam_eccentricity_circle(x[0], x[1]).unwrap(), &p.gradient);
+        check(
+            "circle_e",
+            &x,
+            v,
+            &g,
+            curved_beam_eccentricity_circle(x[0], x[1]).unwrap(),
+            &p.gradient,
+        );
     }
     // The task value.
-    close(neutral_radius_rectangle(0.05, 0.02).unwrap(), 0.0594402682398, 1e-11);
+    close(
+        neutral_radius_rectangle(0.05, 0.02).unwrap(),
+        0.0594402682398,
+        1e-11,
+    );
     // A trapezoid with equal widths is a rectangle.
     close(
         neutral_radius_trapezoid(0.05, 0.02, 0.01, 0.01).unwrap(),
@@ -137,13 +174,15 @@ fn curved_beam_stress_values_and_limit() {
 fn interference_fit_values() {
     for (x, v, g) in rows("fit_p") {
         let p = interference_fit_pressure_propagate(&a(&x), &zero(), None).unwrap();
-        let got = interference_fit_pressure(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7]).unwrap();
+        let got =
+            interference_fit_pressure(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7]).unwrap();
         check("fit_p", &x, v, &g, got, &p.output_gradient());
     }
     for i in 0..5 {
         for (x, v, g) in rows(&format!("fit_s{i}")) {
             let p = interference_fit_stresses_propagate(&a(&x), &zero(), None).unwrap();
-            let r = interference_fit_stresses(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7]).unwrap();
+            let r =
+                interference_fit_stresses(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7]).unwrap();
             let (got, grad) = match i {
                 0 => (r.pressure, p.pressure.gradient),
                 1 => (r.hub_contact_hoop, p.hub_contact_hoop.gradient),
@@ -203,10 +242,21 @@ fn power_screws() {
     }
     for (x, v, g) in rows("screw_eff") {
         let p = power_screw_efficiency_propagate(&a(&x), &zero(), None).unwrap();
-        check("eff", &x, v, &g, power_screw_efficiency(x[0], x[1], x[2]).unwrap(), &p.gradient);
+        check(
+            "eff",
+            &x,
+            v,
+            &g,
+            power_screw_efficiency(x[0], x[1], x[2]).unwrap(),
+            &p.gradient,
+        );
     }
     let al = 14.5_f64.to_radians();
-    close(power_screw_raise_torque(5000.0, 0.023, 0.004, 0.12, al, 0.0, 0.0).unwrap(), 10.3813430722, 1e-11);
+    close(
+        power_screw_raise_torque(5000.0, 0.023, 0.004, 0.12, al, 0.0, 0.0).unwrap(),
+        10.3813430722,
+        1e-11,
+    );
     assert!(power_screw_self_locking(0.023, 0.004, 0.12, al).unwrap());
     assert!(!power_screw_self_locking(0.03, 0.006, 0.05, 0.0).unwrap());
     // Square thread with little friction overhauls: the lowering torque is negative.
@@ -225,17 +275,43 @@ fn power_screws() {
 fn clutches() {
     for (x, v, g) in rows("clutch_wear") {
         let p = clutch_torque_uniform_wear_propagate(&a(&x), &zero(), None).unwrap();
-        check("wear", &x, v, &g, clutch_torque_uniform_wear(x[0], x[1], x[2], x[3], x[4]).unwrap(), &p.gradient);
+        check(
+            "wear",
+            &x,
+            v,
+            &g,
+            clutch_torque_uniform_wear(x[0], x[1], x[2], x[3], x[4]).unwrap(),
+            &p.gradient,
+        );
     }
     for (x, v, g) in rows("clutch_pressure") {
         let p = clutch_torque_uniform_pressure_propagate(&a(&x), &zero(), None).unwrap();
-        check("pressure", &x, v, &g, clutch_torque_uniform_pressure(x[0], x[1], x[2], x[3], x[4]).unwrap(), &p.gradient);
+        check(
+            "pressure",
+            &x,
+            v,
+            &g,
+            clutch_torque_uniform_pressure(x[0], x[1], x[2], x[3], x[4]).unwrap(),
+            &p.gradient,
+        );
     }
     // r_i = r_o works.
     let (x, v, _) = rows("clutch_pressure_equal").remove(0);
-    close(clutch_torque_uniform_pressure(x[0], x[1], x[2], x[3], x[4]).unwrap(), v, 1e-13);
-    close(clutch_torque_uniform_wear(2.0, 0.3, 1000.0, 0.05, 0.1).unwrap(), 45.0, 1e-13);
-    close(clutch_torque_uniform_pressure(2.0, 0.3, 1000.0, 0.05, 0.1).unwrap(), 46.6666666667, 1e-11);
+    close(
+        clutch_torque_uniform_pressure(x[0], x[1], x[2], x[3], x[4]).unwrap(),
+        v,
+        1e-13,
+    );
+    close(
+        clutch_torque_uniform_wear(2.0, 0.3, 1000.0, 0.05, 0.1).unwrap(),
+        45.0,
+        1e-13,
+    );
+    close(
+        clutch_torque_uniform_pressure(2.0, 0.3, 1000.0, 0.05, 0.1).unwrap(),
+        46.6666666667,
+        1e-11,
+    );
     assert!(clutch_torque_uniform_wear(2.0, 0.3, 1000.0, 0.1, 0.05).is_err());
     assert!(clutch_torque_uniform_pressure(0.0, 0.3, 1000.0, 0.05, 0.1).is_err());
     assert!(clutch_torque_uniform_pressure(2.0, 0.3, 1000.0, 0.0, 0.0).is_err());
@@ -244,7 +320,13 @@ fn clutches() {
 fn weld_row(row: &[f64]) -> (Vec<Weld>, [f64; 3], [f64; 2], f64) {
     let welds = row[6..]
         .chunks(5)
-        .map(|c| Weld { x1: c[0], y1: c[1], x2: c[2], y2: c[3], leg: c[4] })
+        .map(|c| Weld {
+            x1: c[0],
+            y1: c[1],
+            x2: c[2],
+            y2: c[3],
+            leg: c[4],
+        })
         .collect();
     (welds, [row[0], row[1], row[2]], [row[3], row[4]], row[5])
 }
@@ -267,17 +349,39 @@ fn weld_groups() {
     for corner in [(0.0, 0.0), (0.1, 0.0), (0.1, 0.1), (0.0, 0.1)] {
         // Moving the load point of a corner check: the torsion stress at each corner has the same length.
         let (dx, dy) = (corner.0 - s.centroid.0, corner.1 - s.centroid.1);
-        close(t * (dx * dx + dy * dy).sqrt() / (s.i_xx + s.i_yy), expected, 1e-12);
+        close(
+            t * (dx * dx + dy * dy).sqrt() / (s.i_xx + s.i_yy),
+            expected,
+            1e-12,
+        );
     }
     // One straight weld under a shear force: F / (h L / sqrt 2).
-    let one = [Weld { x1: 0.0, y1: 0.0, x2: 0.1, y2: 0.0, leg: 0.006 }];
+    let one = [Weld {
+        x1: 0.0,
+        y1: 0.0,
+        x2: 0.1,
+        y2: 0.0,
+        leg: 0.006,
+    }];
     let s = fillet_weld_group_stress(&one, [0.0, 1000.0, 0.0], [0.0, 0.0], 0.0).unwrap();
     close(s.max_stress, 1000.0 * libm_sqrt(2.0) / (0.006 * 0.1), 1e-12);
     // Errors.
     assert!(fillet_weld_group_stress(&[], [0.0; 3], [0.0; 2], 0.0).is_err());
-    let zero_len = [Weld { x1: 0.0, y1: 0.0, x2: 0.0, y2: 0.0, leg: 0.006 }];
+    let zero_len = [Weld {
+        x1: 0.0,
+        y1: 0.0,
+        x2: 0.0,
+        y2: 0.0,
+        leg: 0.006,
+    }];
     assert!(fillet_weld_group_stress(&zero_len, [1.0, 0.0, 0.0], [0.0; 2], 0.0).is_err());
-    let no_leg = [Weld { x1: 0.0, y1: 0.0, x2: 0.1, y2: 0.0, leg: 0.0 }];
+    let no_leg = [Weld {
+        x1: 0.0,
+        y1: 0.0,
+        x2: 0.1,
+        y2: 0.0,
+        leg: 0.0,
+    }];
     assert!(fillet_weld_group_stress(&no_leg, [1.0, 0.0, 0.0], [0.0; 2], 0.0).is_err());
     assert!(fillet_weld_group_stress(&one, [0.0; 3], [5.0, 0.0], 0.0).is_err());
 }
@@ -343,7 +447,17 @@ fn mc(x: &[f64], rel: f64, seed: u64, pair: (usize, usize, f64), f: impl Fn(&[f6
 fn monte_carlo_fit_independent() {
     let x = [20e-6, 0.025, 0.0, 0.05, 200e9, 0.3, 200e9, 0.3];
     let m = |v: f64| Measured::new(v, 0.01 * v).unwrap();
-    let u = interference_fit_pressure_u(m(x[0]), m(x[1]), m(x[2]), m(x[3]), m(x[4]), m(x[5]), m(x[6]), m(x[7])).unwrap();
+    let u = interference_fit_pressure_u(
+        m(x[0]),
+        m(x[1]),
+        m(x[2]),
+        m(x[3]),
+        m(x[4]),
+        m(x[5]),
+        m(x[6]),
+        m(x[7]),
+    )
+    .unwrap();
     let sd = mc(&x, 0.01, 21, (0, 1, 0.0), |y| {
         interference_fit_pressure(y[0], y[1], y[2], y[3], y[4], y[5], y[6], y[7]).unwrap()
     });
@@ -354,7 +468,16 @@ fn monte_carlo_fit_independent() {
 fn monte_carlo_screw_independent() {
     let x = [5000.0, 0.023, 0.004, 0.12, 0.25, 0.1, 0.04];
     let m = |v: f64| Measured::new(v, 0.01 * v).unwrap();
-    let u = power_screw_raise_torque_u(m(x[0]), m(x[1]), m(x[2]), m(x[3]), m(x[4]), m(x[5]), m(x[6])).unwrap();
+    let u = power_screw_raise_torque_u(
+        m(x[0]),
+        m(x[1]),
+        m(x[2]),
+        m(x[3]),
+        m(x[4]),
+        m(x[5]),
+        m(x[6]),
+    )
+    .unwrap();
     let sd = mc(&x, 0.01, 22, (0, 1, 0.0), |y| {
         power_screw_raise_torque(y[0], y[1], y[2], y[3], y[4], y[5], y[6]).unwrap()
     });
@@ -372,37 +495,7 @@ fn monte_carlo_clutch_correlated() {
     r[3][4] = 0.8;
     r[4][3] = 0.8;
     let p = clutch_torque_uniform_pressure_propagate(&x, &s, Some(&r)).unwrap();
-    // The inputs 3 and 4 have 5 % scatter and the correlation 0.8; the others 1 %.
-    let sd = mc(&x, 0.05, 23, (3, 4, 0.8), |y| {
-        let t = [y[0], x[1] * (1.0 + 0.01 * (y[1] / x[1] - 1.0) / 0.05), y[2], y[3], y[4]];
-        clutch_torque_uniform_pressure(t[0], t[1], t[2], t[3], t[4]).unwrap()
-    });
-    // Compare with a direct estimate that has the same scatter: inputs 0 (exact), 1 (1 %), 2 (1 %), 3 and 4 (5 %).
-    let sd2 = {
-        let mut rng = Rng(24);
-        let n = 20_000;
-        let (mut s1, mut s2) = (0.0, 0.0);
-        for _ in 0..n {
-            let (a, b, c, d, e) = (rng.normal(), rng.normal(), rng.normal(), rng.normal(), rng.normal());
-            let e = 0.8 * d + 0.6 * e;
-            let v = clutch_torque_uniform_pressure(
-                2.0,
-                0.3 * (1.0 + 0.01 * a),
-                1000.0 * (1.0 + 0.01 * b),
-                0.05 * (1.0 + 0.05 * c),
-                0.1 * (1.0 + 0.05 * e),
-            )
-            .unwrap();
-            s1 += v;
-            s2 += v * v;
-            let _ = d;
-        }
-        let m = s1 / f64::from(n);
-        ((s2 / f64::from(n) - m * m) * f64::from(n) / f64::from(n - 1)).sqrt()
-    };
-    let _ = sd;
-    let _ = sd2;
-    // The straightforward check: draw with the stated standard deviations and correlation.
+    // Draw with the stated standard deviations and correlation.
     let mut rng = Rng(25);
     let n = 20_000;
     let (mut s1, mut s2) = (0.0, 0.0);
@@ -410,11 +503,17 @@ fn monte_carlo_clutch_correlated() {
         let z: Vec<f64> = (0..5).map(|_| rng.normal()).collect();
         let ri = x[3] + s[3] * z[3];
         let ro = x[4] + s[4] * (0.8 * z[3] + 0.6 * z[4]);
-        let v = clutch_torque_uniform_pressure(x[0], x[1] + s[1] * z[1], x[2] + s[2] * z[2], ri, ro).unwrap();
+        let v =
+            clutch_torque_uniform_pressure(x[0], x[1] + s[1] * z[1], x[2] + s[2] * z[2], ri, ro)
+                .unwrap();
         s1 += v;
         s2 += v * v;
     }
     let m = s1 / f64::from(n);
     let sd3 = ((s2 / f64::from(n) - m * m) * f64::from(n) / f64::from(n - 1)).sqrt();
-    assert!((p.output.std_dev - sd3).abs() < 0.03 * sd3, "{} vs {sd3}", p.output.std_dev);
+    assert!(
+        (p.output.std_dev - sd3).abs() < 0.03 * sd3,
+        "{} vs {sd3}",
+        p.output.std_dev
+    );
 }

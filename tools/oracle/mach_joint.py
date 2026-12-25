@@ -125,7 +125,7 @@ CASES += [(f"cap{i}", cap(i), [[q("60e6"), q("0.15"), q("0.025"), q("0.04")]]) f
 CASES += [("screw_raise", raise_t, SCREW), ("screw_lower", lower_t, SCREW)]
 CASES += [("screw_eff", lambda F, l, T: F * l / (2 * PI * T), [[5000, q("0.004"), q("10.3813430722")]])]
 CASES += [("clutch_wear", wear, CLUTCH), ("clutch_pressure", press, CLUTCH[:2])]
-CASES += [("clutch_pressure_equal", lambda n, mu, F, ri, ro: q(2) / 3 * n * mu * F * ro, [[2, q("0.3"), 1000, q("0.1"), q("0.1")]])]
+CASES += [("clutch_pressure_equal", lambda n, mu, F, ri, ro: n * mu * F * ro, [[2, q("0.3"), 1000, q("0.1"), q("0.1")]])]
 
 # Weld groups: integration along each line. Row inputs: fx, fy, fz, mx, my, torsion, then x1, y1, x2, y2, leg for each weld.
 K = 1 / mp.sqrt(2)
