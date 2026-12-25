@@ -1,0 +1,9 @@
+name: neutral_radius_rectangle
+signature: fn neutral_radius_rectangle(r_i: f64, h: f64) -> Result<f64, Error>
+formula: "r_n = h / ln((r_i + h)/r_i)"
+units: "m"
+range: "r_i and h above 0"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms neutral_radius_rectangle_u and neutral_radius_rectangle_propagate"
+citation: "definition r_n = A/integral(dA/r), derived again; see docs/expansion/curved-beams-fits-welds-and-screws-rs.md"

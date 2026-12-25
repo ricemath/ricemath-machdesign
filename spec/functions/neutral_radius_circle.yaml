@@ -1,0 +1,9 @@
+name: neutral_radius_circle
+signature: fn neutral_radius_circle(r_c: f64, radius: f64) -> Result<f64, Error>
+formula: "r_n = R^2/(2 (r_c - sqrt(r_c^2 - R^2))) = (r_c + sqrt(r_c^2 - R^2))/2"
+units: "m"
+range: "0 < radius < r_c"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms neutral_radius_circle_u and neutral_radius_circle_propagate"
+citation: "definition r_n = A/integral(dA/r), derived again; see docs/expansion/curved-beams-fits-welds-and-screws-rs.md"

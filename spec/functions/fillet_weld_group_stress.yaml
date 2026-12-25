@@ -1,0 +1,9 @@
+name: fillet_weld_group_stress
+signature: fn fillet_weld_group_stress(welds: &[Weld], force: [f64; 3], moment: [f64; 2], torsion: f64) -> Result<WeldGroupStress, Error>
+formula: "throat h/sqrt(2); primary shear F/A, secondary shear T r/J, normal part from the moment with the second moments of the lines; vector sum; largest at an end point"
+units: "m, N, N m (result Pa)"
+range: "at least one weld; each length and leg above 0; a moment needs welds that are not on one line"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; the plain form only (a flag, or a slice of welds)"
+citation: "line section properties of the throat, derived again; see docs/expansion/curved-beams-fits-welds-and-screws-rs.md"

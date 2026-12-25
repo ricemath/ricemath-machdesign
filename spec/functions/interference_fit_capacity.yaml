@@ -1,0 +1,9 @@
+name: interference_fit_capacity
+signature: fn interference_fit_capacity(pressure: f64, mu: f64, r: f64, length: f64) -> Result<FitCapacity, Error>
+formula: "F = 2 pi mu p r L; T = 2 pi mu p r^2 L"
+units: "Pa, m (result N and N m)"
+range: "pressure, r, length above 0; mu at least 0"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms interference_fit_capacity_u and interference_fit_capacity_propagate"
+citation: "Coulomb friction on the contact surface, derived again; see docs/expansion/curved-beams-fits-welds-and-screws-rs.md"

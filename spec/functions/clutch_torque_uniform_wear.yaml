@@ -1,0 +1,9 @@
+name: clutch_torque_uniform_wear
+signature: fn clutch_torque_uniform_wear(faces: f64, mu: f64, force: f64, r_i: f64, r_o: f64) -> Result<f64, Error>
+formula: "T = N mu F (r_i + r_o)/2"
+units: "N, m (result N m)"
+range: "faces and force above 0; mu at least 0; 0 <= r_i <= r_o, r_o above 0"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms clutch_torque_uniform_wear_u and clutch_torque_uniform_wear_propagate"
+citation: "friction ring with uniform wear, derived again; see docs/expansion/curved-beams-fits-welds-and-screws-rs.md"

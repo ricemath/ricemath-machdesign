@@ -1,0 +1,9 @@
+name: power_screw_self_locking
+signature: fn power_screw_self_locking(d: f64, lead: f64, mu: f64, alpha: f64) -> Result<bool, Error>
+formula: "pi mu d s >= l, s = 1/cos(alpha)"
+units: "m, rad"
+range: "d, lead above 0; mu at least 0; 0 <= alpha < pi/2"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; the plain form only (a flag, or a slice of welds)"
+citation: "lowering torque at or above 0, derived again; see docs/expansion/curved-beams-fits-welds-and-screws-rs.md"
