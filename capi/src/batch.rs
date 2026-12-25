@@ -331,7 +331,7 @@ pub unsafe extern "C" fn rm_machdesign_endurance_limit_estimate_batch(
         // SAFETY: as above.
         let out = unsafe { slice_out(out, out_len)? };
         let r =
-            batch::endurance_limit_estimate_batch(&settings, sut_pa, out).map_err(batch_status)?;
+            batch::endurance_limit_estimate_batch(settings, sut_pa, out).map_err(batch_status)?;
         element_status(r, out_first_bad_index, out_first_bad_status, len);
         Ok(())
     })

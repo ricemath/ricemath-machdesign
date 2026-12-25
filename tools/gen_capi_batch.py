@@ -92,7 +92,7 @@ for name,rf,doc,ins,st in FNS:
     for i in ins: args.append(f"{i}: *const f64")
     args += ["len: usize","out: *mut f64","out_len: usize","out_first_bad_index: *mut usize","out_first_bad_status: *mut i32","detail: *mut rm_machdesign_detail"]
     sl="".join(f"        let {i} = unsafe {{ slice_in({i}, len)? }};\n" for i in ins)
-    call=("&settings, " if st else "")+", ".join(ins)
+    call=("settings, " if st else "")+", ".join(ins)
     o.append(f'''
 /// {doc}
 ///
