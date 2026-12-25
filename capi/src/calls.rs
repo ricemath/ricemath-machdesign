@@ -55,7 +55,7 @@ fn life_parts(l: Life) -> (f64, i32) {
     }
 }
 
-unsafe fn opt_f64(p: *const f64) -> Result<Option<f64>, rm_machdesign_detail> {
+pub(crate) unsafe fn opt_f64(p: *const f64) -> Result<Option<f64>, rm_machdesign_detail> {
     if p.is_null() {
         return Ok(None);
     }
@@ -66,7 +66,10 @@ unsafe fn opt_f64(p: *const f64) -> Result<Option<f64>, rm_machdesign_detail> {
     Ok(Some(unsafe { *p }))
 }
 
-unsafe fn slice_f64<'a>(p: *const f64, len: usize) -> Result<&'a [f64], rm_machdesign_detail> {
+pub(crate) unsafe fn slice_f64<'a>(
+    p: *const f64,
+    len: usize,
+) -> Result<&'a [f64], rm_machdesign_detail> {
     if p.is_null() {
         return if len == 0 {
             Ok(&[])

@@ -14,7 +14,9 @@ use ricemath_machdesign::{
 use std::panic::catch_unwind;
 
 mod calls;
+mod calls_more;
 pub use calls::*;
+pub use calls_more::*;
 
 /// Success.
 pub const RM_MACHDESIGN_OK: i32 = 0;
