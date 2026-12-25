@@ -116,6 +116,7 @@ def classify(name, args):
     """Return (list of COBOL argument phrases, kind) kind: P plain, U uncertain, B batch, or None to skip."""
     phrases = []
     out_index = 0
+    in_index = 0
     first_double = True
     kind = "P"
     bad_flag = 0
@@ -149,7 +150,8 @@ def classify(name, args):
             elif aname == "correlation" or aname.startswith("kic"):
                 phrases.append("BY VALUE RM-NULLPTR")
             else:
-                phrases.append("BY REFERENCE RM-IN")
+                in_index += 1
+                phrases.append(f"BY REFERENCE RM-INA-{in_index}")
         elif ctype == "double":
             phrases.append("BY VALUE RM-NAN" if first_double else "BY VALUE RM-ONE")
             first_double = False
@@ -192,8 +194,10 @@ def work():
         "01 RM-TEXT-LEN USAGE BINARY-DOUBLE UNSIGNED VALUE 10.",
         "01 RM-OUT-TABLE.",
         "    05 RM-OUT USAGE COMP-2 OCCURS 32 TIMES.",
-        "01 RM-IN-TABLE.",
-        "    05 RM-IN USAGE COMP-2 OCCURS 32 TIMES.",
+        "01 RM-IN-ALL.",
+    ] + [f"    05 RM-INA-{k}.\n        10 RM-INA-{k}-V USAGE COMP-2 OCCURS 8 TIMES." for k in range(1, 9)] + [
+        "01 RM-IN-FLAT REDEFINES RM-IN-ALL.",
+        "    05 RM-INF USAGE COMP-2 OCCURS 64 TIMES.",
     ] + [f"01 RM-FLAG-{k} USAGE BINARY-LONG VALUE 0." for k in range(1, 5)] + [
         f"01 RM-OUT-{k} USAGE COMP-2 VALUE 7.0." for k in range(2, 21)
     ] + [
@@ -292,11 +296,13 @@ def invalid(calls):
           "RM-RESET.",
           "    PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 32",
           "        MOVE 7.0 TO RM-OUT(WS-I)",
-          "        MOVE 1.0 TO RM-IN(WS-I)",
-          "        MOVE 1.0 TO RM-MEAS-T-VALUE(WS-I)",
+                    "        MOVE 1.0 TO RM-MEAS-T-VALUE(WS-I)",
           "        MOVE 0.1 TO RM-MEAS-T-STD-DEV(WS-I)",
           "    END-PERFORM",
-          "    MOVE RM-NAN TO RM-IN(1)",
+          "    PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 64",
+          "        MOVE 1.0 TO RM-INF(WS-I)",
+          "        IF FUNCTION MOD(WS-I, 8) = 1 MOVE RM-NAN TO RM-INF(WS-I) END-IF",
+          "    END-PERFORM",
           "    MOVE RM-NAN TO RM-MEAS-T-VALUE(1)",
           "    PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 8",
           "        MOVE 0 TO RM-SZOUT(WS-I)",

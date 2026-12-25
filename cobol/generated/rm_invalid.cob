@@ -263,12 +263,12 @@ MAIN-PARA.
     PERFORM RM-RESET
     CALL "rm_machdesign_marin_endurance_limit" USING
         BY VALUE RM-NAN
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
+        BY REFERENCE RM-INA-3
+        BY REFERENCE RM-INA-4
+        BY REFERENCE RM-INA-5
+        BY REFERENCE RM-INA-6
         BY REFERENCE RM-OUT(1)
         BY REFERENCE RM-FLAG-1
         BY REFERENCE RM-DETAIL
@@ -383,9 +383,9 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_palmgren_miner_damage" USING
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
         BY VALUE RM-TWO
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-2
         BY VALUE RM-TWO
         BY REFERENCE RM-OUT(1)
         BY REFERENCE RM-DETAIL
@@ -400,10 +400,10 @@ MAIN-PARA.
         BY VALUE RM-NAN
         BY VALUE RM-ONE
         BY VALUE RM-ONE
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
         BY VALUE RM-ONE
         BY VALUE RM-ONE
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-2
         BY REFERENCE RM-OUT(1)
         BY REFERENCE RM-OUT-2
         BY REFERENCE RM-OUT-3
@@ -419,10 +419,10 @@ MAIN-PARA.
         BY VALUE RM-NAN
         BY VALUE RM-ONE
         BY VALUE RM-ONE
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
         BY VALUE RM-ONE
         BY VALUE RM-ONE
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-2
         BY VALUE RM-ONE
         BY REFERENCE RM-OUT(1)
         BY REFERENCE RM-OUT-2
@@ -452,8 +452,8 @@ MAIN-PARA.
     CALL "rm_machdesign_clamped_member_stiffness" USING
         BY VALUE RM-NAN
         BY VALUE RM-ONE
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-TWO
         BY REFERENCE RM-OUT(1)
         BY REFERENCE RM-DETAIL
@@ -468,8 +468,8 @@ MAIN-PARA.
         BY REFERENCE RM-SETTINGS
         BY VALUE RM-NAN
         BY VALUE RM-ONE
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-TWO
         BY REFERENCE RM-OUT(1)
         BY REFERENCE RM-DETAIL
@@ -1240,8 +1240,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_bolt_stiffness_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1265,8 +1265,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_bolt_torque_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1290,8 +1290,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_shaft_diameter_de_goodman_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1315,8 +1315,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_shaft_diameter_de_elliptic_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1340,8 +1340,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_shaft_safety_factor_de_goodman_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1365,8 +1365,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_shaft_safety_factor_de_elliptic_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1390,8 +1390,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_gear_tooth_bending_stress_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1415,8 +1415,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_gear_tooth_contact_stress_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1440,8 +1440,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_elastic_coefficient_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1465,8 +1465,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_bearing_l10_life_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1490,8 +1490,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_bearing_l10_hours_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1515,8 +1515,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_bearing_equivalent_radial_load_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1540,8 +1540,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_modified_goodman_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1565,8 +1565,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_soderberg_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1590,8 +1590,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_gerber_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1615,8 +1615,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_elliptic_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1640,8 +1640,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_langer_first_cycle_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1665,8 +1665,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_surface_factor_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1690,8 +1690,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_basquin_strength_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1715,8 +1715,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_basquin_cycles_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1740,8 +1740,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_fatigue_notch_factor_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1765,8 +1765,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_notch_sensitivity_peterson_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1790,8 +1790,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_notch_sensitivity_neuber_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1815,8 +1815,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_mode_i_stress_intensity_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1840,8 +1840,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_critical_crack_length_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1865,8 +1865,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_paris_c_to_si_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1890,8 +1890,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_paris_cycles_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1915,8 +1915,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_sines_criterion_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1940,8 +1940,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_crossland_criterion_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1965,8 +1965,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_sines_beta_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -1990,8 +1990,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_crossland_alpha_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -2015,8 +2015,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_neutral_radius_rectangle_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -2040,8 +2040,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_neutral_radius_circle_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -2065,8 +2065,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_neutral_radius_trapezoid_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -2090,8 +2090,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_neutral_radius_t_section_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -2115,8 +2115,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_curved_beam_eccentricity_rectangle_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -2140,8 +2140,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_curved_beam_eccentricity_circle_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -2165,8 +2165,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_interference_fit_pressure_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -2190,8 +2190,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_power_screw_raise_torque_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -2215,8 +2215,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_power_screw_lower_torque_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -2240,8 +2240,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_power_screw_efficiency_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -2265,8 +2265,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_clutch_torque_uniform_wear_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -2290,8 +2290,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_clutch_torque_uniform_pressure_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -2315,8 +2315,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_helical_spring_direct_shear_factor_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -2340,8 +2340,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_helical_spring_stress_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -2365,8 +2365,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_helical_spring_stress_k_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -2390,8 +2390,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_helical_spring_rate_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -2415,8 +2415,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_octahedral_shear_stress_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -2440,8 +2440,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_von_mises_stress_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -2465,8 +2465,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_tresca_stress_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -2490,8 +2490,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_von_mises_safety_factor_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -2515,8 +2515,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_tresca_safety_factor_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -2540,8 +2540,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_max_normal_stress_safety_factor_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -2565,8 +2565,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_coulomb_mohr_safety_factor_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -2590,8 +2590,8 @@ MAIN-PARA.
     MOVE 0 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_modified_mohr_safety_factor_propagate" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
         BY VALUE RM-NULLPTR
         BY REFERENCE RM-UNCERTAIN
         BY REFERENCE RM-OUT(1)
@@ -2604,9 +2604,9 @@ MAIN-PARA.
     MOVE 1 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_octahedral_shear_stress_batch" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
+        BY REFERENCE RM-INA-3
         BY VALUE RM-TWO
         BY REFERENCE RM-OUT(1)
         BY VALUE RM-TWO
@@ -2621,9 +2621,9 @@ MAIN-PARA.
     MOVE 1 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_tresca_stress_batch" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
+        BY REFERENCE RM-INA-3
         BY VALUE RM-TWO
         BY REFERENCE RM-OUT(1)
         BY VALUE RM-TWO
@@ -2638,9 +2638,9 @@ MAIN-PARA.
     MOVE 1 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_helical_spring_stress_batch" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
+        BY REFERENCE RM-INA-3
         BY VALUE RM-TWO
         BY REFERENCE RM-OUT(1)
         BY VALUE RM-TWO
@@ -2655,10 +2655,10 @@ MAIN-PARA.
     MOVE 1 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_helical_spring_rate_batch" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
+        BY REFERENCE RM-INA-3
+        BY REFERENCE RM-INA-4
         BY VALUE RM-TWO
         BY REFERENCE RM-OUT(1)
         BY VALUE RM-TWO
@@ -2673,9 +2673,9 @@ MAIN-PARA.
     MOVE 1 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_bolt_torque_batch" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
+        BY REFERENCE RM-INA-3
         BY VALUE RM-TWO
         BY REFERENCE RM-OUT(1)
         BY VALUE RM-TWO
@@ -2690,11 +2690,11 @@ MAIN-PARA.
     MOVE 1 TO WS-BAD-FLAG
     PERFORM RM-RESET
     CALL "rm_machdesign_gear_tooth_bending_stress_batch" USING
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
+        BY REFERENCE RM-INA-2
+        BY REFERENCE RM-INA-3
+        BY REFERENCE RM-INA-4
+        BY REFERENCE RM-INA-5
         BY VALUE RM-TWO
         BY REFERENCE RM-OUT(1)
         BY VALUE RM-TWO
@@ -2710,7 +2710,7 @@ MAIN-PARA.
     PERFORM RM-RESET
     CALL "rm_machdesign_endurance_limit_estimate_batch" USING
         BY REFERENCE RM-SETTINGS
-        BY REFERENCE RM-IN
+        BY REFERENCE RM-INA-1
         BY VALUE RM-TWO
         BY REFERENCE RM-OUT(1)
         BY VALUE RM-TWO
@@ -2727,11 +2727,13 @@ MAIN-PARA.
 RM-RESET.
     PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 32
         MOVE 7.0 TO RM-OUT(WS-I)
-        MOVE 1.0 TO RM-IN(WS-I)
         MOVE 1.0 TO RM-MEAS-T-VALUE(WS-I)
         MOVE 0.1 TO RM-MEAS-T-STD-DEV(WS-I)
     END-PERFORM
-    MOVE RM-NAN TO RM-IN(1)
+    PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 64
+        MOVE 1.0 TO RM-INF(WS-I)
+        IF FUNCTION MOD(WS-I, 8) = 1 MOVE RM-NAN TO RM-INF(WS-I) END-IF
+    END-PERFORM
     MOVE RM-NAN TO RM-MEAS-T-VALUE(1)
     PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 8
         MOVE 0 TO RM-SZOUT(WS-I)
