@@ -1,7 +1,7 @@
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
+with Ada.Unchecked_Conversion;
 with AUnit.Assertions;
-with AUnit.Test_Cases;
 with Ricemath_Machdesign;     use Ricemath_Machdesign;
 with Ricemath_Machdesign.Spring;
 
@@ -88,10 +88,13 @@ package body Spring_Tests is
       Assert (Rows >= 5, "too few spring reference rows were read");
    end Replay;
 
+   type Bits is mod 2 ** 64;
+   function To_Float is new Ada.Unchecked_Conversion (Bits, Long_Float);
+
    procedure Invalid (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Nan  : constant Long_Float := Long_Float'Last * 2.0 - Long_Float'Last * 2.0;
-      Inf  : constant Long_Float := Long_Float'Last * 2.0;
+      Inf  : constant Long_Float := To_Float (16#7FF0_0000_0000_0000#);
+      Nan  : constant Long_Float := To_Float (16#7FF8_0000_0000_0000#);
       R    : Result;
    begin
       R := Spring.Helical_Spring_Direct_Shear_Factor (0.0);

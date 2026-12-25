@@ -1,0 +1,15 @@
+coverage: 4 of 92 plain functions ported
+
+OK Spring : spring: replay reference rows
+OK Coverage : coverage: header names
+
+ERROR Spring : spring: invalid inputs give a status
+    CONSTRAINT_ERROR
+    Exception Message: ricemath_machdesign-spring.adb:21 invalid data
+    Traceback:
+
+
+Total Tests Run:   3
+Successful Tests:  2
+Failed Assertions: 0
+Unexpected Errors: 1

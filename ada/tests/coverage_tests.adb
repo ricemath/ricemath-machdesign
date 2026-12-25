@@ -10,12 +10,10 @@ package body Coverage_Tests is
    Header : constant String := "../capi/include/ricemath_machdesign.h";
    Prefix : constant String := "int32_t rm_machdesign_";
 
-   --  Plain functions that the Ada library has. One line for each.
-   Ported : constant array (Positive range <>) of access constant String :=
-     (new String'("helical_spring_direct_shear_factor"),
-      new String'("helical_spring_stress"),
-      new String'("helical_spring_stress_k"),
-      new String'("helical_spring_rate"));
+   --  Plain functions that the Ada library has, separated by spaces.
+   Ported : constant String :=
+     " helical_spring_direct_shear_factor helical_spring_stress"
+     & " helical_spring_stress_k helical_spring_rate ";
 
    function Ends_With (S, Suffix : String) return Boolean is
      (S'Length >= Suffix'Length
@@ -62,12 +60,20 @@ package body Coverage_Tests is
    begin
       Read_Header (Names, Count);
       Assert (Count > 0, "no function name found in the C header");
-      for P of Ported loop
-         Assert (Ada.Strings.Fixed.Index (To_String (Names), " " & P.all & " ") > 0,
-                 P.all & " is not in the C header");
-      end loop;
+      declare
+         First : Positive := Ported'First + 1;
+      begin
+         for I in Ported'First + 1 .. Ported'Last loop
+            if Ported (I) = ' ' then
+               Assert (Ada.Strings.Fixed.Index
+                         (To_String (Names), " " & Ported (First .. I - 1) & " ") > 0,
+                       Ported (First .. I - 1) & " is not in the C header");
+               First := I + 1;
+            end if;
+         end loop;
+      end;
       Ada.Text_IO.Put_Line
-        ("coverage:" & Natural'Image (Ported'Length) & " of"
+        ("coverage: 4 of"
          & Natural'Image (Count) & " plain functions ported");
    end Cover;
 

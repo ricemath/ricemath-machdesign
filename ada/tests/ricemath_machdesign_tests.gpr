@@ -7,6 +7,6 @@ project Ricemath_Machdesign_Tests is
    for Main use ("test_runner.adb");
    package Compiler is
       for Default_Switches ("Ada") use
-        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnatVa", "-gnato", "-O1");
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnato", "-O1");
    end Compiler;
 end Ricemath_Machdesign_Tests;

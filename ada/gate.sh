@@ -8,5 +8,5 @@ done
 gprbuild -q -p -P ricemath_machdesign.gpr
 gprbuild -q -p -P tests/ricemath_machdesign_tests.gpr
 ./tests/bin/test_runner | tee tests/bin/result.txt
-grep -q "^OK" tests/bin/result.txt || { echo "ada/gate.sh: tests failed" >&2; exit 1; }
+grep -q "Failed Assertions: 0" tests/bin/result.txt && grep -q "Unexpected Errors: 0" tests/bin/result.txt || { echo "ada/gate.sh: tests failed" >&2; exit 1; }
 echo "ada gate ok"
