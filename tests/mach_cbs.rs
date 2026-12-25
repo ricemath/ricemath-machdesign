@@ -1,4 +1,4 @@
-//! Tests of the modules `contact`, `bolt` and `spring` against the fixtures of tools/oracle/mach_cbs.py.
+//! Tests of the modules `contact`, `bolt` and `spring` against the fixtures of `tools/oracle/mach_cbs.py`.
 
 #![allow(
     clippy::many_single_char_names,

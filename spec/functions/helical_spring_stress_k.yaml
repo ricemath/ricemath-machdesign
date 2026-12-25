@@ -1,0 +1,9 @@
+name: helical_spring_stress_k
+signature: fn helical_spring_stress_k(force: f64, d_mean: f64, d: f64, k: f64) -> Result<f64, Error>
+formula: "tau = K 8 F D/(pi d^3), K of the caller"
+units: "Pa"
+range: "d_mean, d and k above 0"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms helical_spring_stress_k_u and helical_spring_stress_k_propagate"
+citation: "derived; see docs/expansion/contact-bolts-and-springs-rs.md"

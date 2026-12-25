@@ -1,0 +1,9 @@
+name: helical_spring_rate
+signature: fn helical_spring_rate(g: f64, d: f64, d_mean: f64, na: f64) -> Result<f64, Error>
+formula: "k = d^4 G/(8 D^3 Na)"
+units: "N/m"
+range: "all above 0"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms helical_spring_rate_u and helical_spring_rate_propagate"
+citation: "derived; see docs/expansion/contact-bolts-and-springs-rs.md"
