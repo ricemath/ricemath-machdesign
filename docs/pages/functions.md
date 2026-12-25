@@ -92,10 +92,10 @@ let se_prime = endurance_limit_estimate_u(&Settings::DEFAULT, sut).unwrap();
 let kb = size_factor_u(&SizeFactor::NASA_RP1123, Measured::exact(0.02)).unwrap();
 let se = se_prime.value * kb.value;
 let n = gerber_u(Measured::exact(100e6), Measured::exact(150e6), Measured::exact(se), sut).unwrap();
-assert!(n.value > 1.0);
+assert!((n.value - 2.06).abs() < 0.01 && (n.std_dev - 0.017).abs() < 0.002);
 println!("Gerber n = {n}");
 ```
 
-The Gerber safety factor is about 1.50 and its standard deviation is about 0.03 (the endurance limit is treated as exact here).
+The Gerber safety factor is about 2.06 and its standard deviation is about 0.017 (the endurance limit is treated as exact in the last step).
 
 When not to use this: aluminium and other metals with no endurance limit, corrosion, or a part whose failure can hurt a person and that has no tests.
