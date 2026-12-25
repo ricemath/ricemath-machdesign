@@ -28,6 +28,9 @@ The library also runs on small processors without an operating system (tested bu
 The library can write its full settings as text, with the citation of each value, and a short fingerprint of
 them. You can print the fingerprint in a paper or attach the text, so that a reader can repeat the calculation.
 
+The Python package `pyrmathmachdesign` (folder `python/`) reads the settings from `ricemath.yml`, `.env` and the
+environment variables `RICEMATH_CONFIG` and `RICEMATH_MACHDESIGN_*`; see `python/README.md`.
+
 ## When not to use this library
 
 These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer. Do not use
