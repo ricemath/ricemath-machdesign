@@ -15,8 +15,10 @@ use std::panic::catch_unwind;
 
 mod calls;
 mod calls_more;
+mod calls_u;
 pub use calls::*;
 pub use calls_more::*;
+pub use calls_u::*;
 
 /// Success.
 pub const RM_MACHDESIGN_OK: i32 = 0;
