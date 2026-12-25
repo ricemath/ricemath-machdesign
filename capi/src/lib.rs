@@ -13,9 +13,11 @@ use ricemath_machdesign::{
 };
 use std::panic::catch_unwind;
 
+mod batch;
 mod calls;
 mod calls_more;
 mod calls_u;
+pub use batch::*;
 pub use calls::*;
 pub use calls_more::*;
 pub use calls_u::*;

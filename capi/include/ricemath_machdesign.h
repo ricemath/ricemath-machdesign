@@ -75,6 +75,8 @@ extern "C" {
 #define RM_MACHDESIGN_BEARING_BALL 0
 /* Bearing kind: roller bearing. */
 #define RM_MACHDESIGN_BEARING_ROLLER 1
+/* A length of the output buffer differs from the length of the inputs. */
+#define RM_MACHDESIGN_LENGTH_MISMATCH 5
 
 /* Function of the crack length `a` in m that gives the geometry factor `Y` (a null pointer is refused). */
 typedef double (*rm_machdesign_geometry_fn)(double);
@@ -756,6 +758,27 @@ int32_t rm_machdesign_modified_mohr_safety_factor_u(const rm_machdesign_measured
 
 /* `modified_mohr_safety_factor` with correlated inputs: `values` and `std_devs` have 4 numbers in the order s1, s3, sut, suc; `correlation` is */
 int32_t rm_machdesign_modified_mohr_safety_factor_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* Octahedral shear stress for each element. */
+int32_t rm_machdesign_octahedral_shear_stress_batch(const double* s1_pa, const double* s2_pa, const double* s3_pa, size_t len, double* out, size_t out_len, size_t* out_first_bad_index, int32_t* out_first_bad_status, rm_machdesign_detail* detail);
+
+/* Tresca stress for each element. */
+int32_t rm_machdesign_tresca_stress_batch(const double* s1_pa, const double* s2_pa, const double* s3_pa, size_t len, double* out, size_t out_len, size_t* out_first_bad_index, int32_t* out_first_bad_status, rm_machdesign_detail* detail);
+
+/* Helical spring shear stress for each element. */
+int32_t rm_machdesign_helical_spring_stress_batch(const double* force_n, const double* d_mean_m, const double* d_m, size_t len, double* out, size_t out_len, size_t* out_first_bad_index, int32_t* out_first_bad_status, rm_machdesign_detail* detail);
+
+/* Helical spring rate for each element. */
+int32_t rm_machdesign_helical_spring_rate_batch(const double* g_pa, const double* d_m, const double* d_mean_m, const double* na, size_t len, double* out, size_t out_len, size_t* out_first_bad_index, int32_t* out_first_bad_status, rm_machdesign_detail* detail);
+
+/* Bolt tightening torque for each element. */
+int32_t rm_machdesign_bolt_torque_batch(const double* k, const double* d_m, const double* force_n, size_t len, double* out, size_t out_len, size_t* out_first_bad_index, int32_t* out_first_bad_status, rm_machdesign_detail* detail);
+
+/* Gear tooth bending stress for each element. */
+int32_t rm_machdesign_gear_tooth_bending_stress_batch(const double* wt_n, const double* b_m, const double* m_m, const double* y, const double* k, size_t len, double* out, size_t out_len, size_t* out_first_bad_index, int32_t* out_first_bad_status, rm_machdesign_detail* detail);
+
+/* Endurance limit estimate of a test bar for each element, with a settings block. */
+int32_t rm_machdesign_endurance_limit_estimate_batch(const uint8_t* settings, const double* sut_pa, size_t len, double* out, size_t out_len, size_t* out_first_bad_index, int32_t* out_first_bad_status, rm_machdesign_detail* detail);
 
 #ifdef __cplusplus
 }

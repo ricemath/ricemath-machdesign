@@ -14,5 +14,9 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 [dependencies]
 ricemath-machdesign = { path = "..", default-features = false }
 
+[features]
+# The SIMD feature of the root crate; the results have the same bits.
+simd = ["ricemath-machdesign/simd"]
+
 [lints.rust]
 missing_docs = "deny"
