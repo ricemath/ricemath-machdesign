@@ -56,9 +56,17 @@ fn settings_info_equals_settings_lines() {
 }
 
 #[test]
-fn no_calibration_set_is_shipped_yet() {
+fn shipped_sets_equal_their_lines() {
     let data = rows("spec/calibrations/shipped.tsv");
-    assert_eq!(data.len(), 1, "only the header line");
+    assert_eq!(data[0][..3], ["key", "coefficient", "value"]);
+    assert_eq!(data.len() - 1, 14);
+    for r in &data[1..] {
+        let m = named_set_value(&r[0], &r[1]).unwrap_or_else(|| panic!("no value for {}", r[1]));
+        assert_eq!(m.value(), num(&r[2]), "value of {} {}", r[0], r[1]);
+        assert_eq!(m.std_dev(), num(&r[3]), "sd of {} {}", r[0], r[1]);
+    }
+    assert!(Settings::DEFAULT.get("size_factor.exponent").is_some());
+    assert!(Settings::DEFAULT.get("endurance_limit.cap").is_some());
 }
 
 fn unescape(t: &str) -> String {

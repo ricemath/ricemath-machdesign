@@ -76,6 +76,124 @@ impl Constants {
     }
 }
 
+const RP1123_CITATION: &str = "NASA RP-1123 (Design of Power-Transmitting Shafts, 1984), equations 21 and 22; read: direct (page image)";
+const RP1123_ENDURANCE_CITATION: &str = "NASA RP-1123 (Design of Power-Transmitting Shafts, 1984), equation 20; read: direct";
+
+/// The size factor of a shaft in bending (a calibration set, equations 21 and 22 of NASA RP-1123).
+///
+/// For a diameter up to `boundary`: `kb = (d / reference_diameter)^exponent`. Above it, up to `valid_max_diameter`:
+/// `kb = large_coefficient * (d in mm)^large_exponent`. The set has no scatter (the source gives none).
+///
+/// ```
+/// use ricemath_machdesign::settings::SizeFactor;
+/// assert_eq!(SizeFactor::by_key("nasa_rp1123"), Some(SizeFactor::NASA_RP1123));
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SizeFactor {
+    /// Diameter of the test specimens, m (printed as 7.6 mm, 0.76 cm or 0.3 in).
+    pub reference_diameter: Measured<f64>,
+    /// Exponent of the small-diameter relation (dimensionless, negative).
+    pub exponent: Measured<f64>,
+    /// Diameter where the second relation starts, m (printed as 50 mm).
+    pub boundary: Measured<f64>,
+    /// Coefficient of the second relation for a diameter in mm.
+    pub large_coefficient: Measured<f64>,
+    /// Exponent of the second relation (dimensionless, negative).
+    pub large_exponent: Measured<f64>,
+    /// Intrinsic scatter in dex; 0 because the source gives none.
+    pub scatter: f64,
+    /// Smallest diameter of the fit, m.
+    pub valid_min_diameter: f64,
+    /// Largest diameter of the second relation, m (printed as 250 mm).
+    pub valid_max_diameter: f64,
+    /// The key of the set.
+    pub key: &'static str,
+    /// The source of the set, with locator and read mark.
+    pub citation: &'static str,
+}
+
+impl SizeFactor {
+    /// The keys of the named sets.
+    pub const KEYS: &'static [&'static str] = &["nasa_rp1123"];
+
+    /// The relations of NASA RP-1123 (the default).
+    pub const NASA_RP1123: SizeFactor = SizeFactor {
+        reference_diameter: Measured::exact(0.0076),
+        exponent: Measured::exact(-0.068),
+        boundary: Measured::exact(0.05),
+        large_coefficient: Measured::exact(1.85),
+        large_exponent: Measured::exact(-0.19),
+        scatter: 0.0,
+        valid_min_diameter: 0.0,
+        valid_max_diameter: 0.25,
+        key: "nasa_rp1123",
+        citation: RP1123_CITATION,
+    };
+
+    /// Find a named set.
+    #[must_use]
+    pub fn by_key(key: &str) -> Option<Self> {
+        match key {
+            "nasa_rp1123" => Some(Self::NASA_RP1123),
+            _ => None,
+        }
+    }
+}
+
+/// The rule of thumb for the endurance limit of steel (a calibration set, equation 20 of NASA RP-1123).
+///
+/// `Se' = ratio * Sut` for `Sut <= sut_limit`, else `Se' = cap`.
+///
+/// ```
+/// use ricemath_machdesign::settings::EnduranceLimit;
+/// assert_eq!(EnduranceLimit::by_key("nasa_rp1123_endurance"), Some(EnduranceLimit::NASA_RP1123));
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct EnduranceLimit {
+    /// Ratio of endurance limit to tensile strength (dimensionless).
+    pub ratio: Measured<f64>,
+    /// Tensile strength up to which the ratio holds, Pa (printed as 1400 MPa).
+    pub sut_limit: Measured<f64>,
+    /// Endurance limit above that strength, Pa (printed as 700 MPa).
+    pub cap: Measured<f64>,
+    /// Intrinsic scatter in dex; 0 because the rule of thumb gives none.
+    pub scatter: f64,
+    /// Smallest tensile strength of the rule, Pa.
+    pub valid_min_sut: f64,
+    /// Largest tensile strength of the rule, Pa (no limit printed).
+    pub valid_max_sut: f64,
+    /// The key of the set.
+    pub key: &'static str,
+    /// The source of the set, with locator and read mark.
+    pub citation: &'static str,
+}
+
+impl EnduranceLimit {
+    /// The keys of the named sets.
+    pub const KEYS: &'static [&'static str] = &["nasa_rp1123_endurance"];
+
+    /// The rule of thumb of NASA RP-1123 for steel (the default).
+    pub const NASA_RP1123: EnduranceLimit = EnduranceLimit {
+        ratio: Measured::exact(0.5),
+        sut_limit: Measured::exact(1.4e9),
+        cap: Measured::exact(7.0e8),
+        scatter: 0.0,
+        valid_min_sut: 0.0,
+        valid_max_sut: f64::INFINITY,
+        key: "nasa_rp1123_endurance",
+        citation: RP1123_ENDURANCE_CITATION,
+    };
+
+    /// Find a named set.
+    #[must_use]
+    pub fn by_key(key: &str) -> Option<Self> {
+        match key {
+            "nasa_rp1123_endurance" => Some(Self::NASA_RP1123),
+            _ => None,
+        }
+    }
+}
+
 /// All settings of the library. Every field is public.
 ///
 /// ```
@@ -88,12 +206,18 @@ impl Constants {
 pub struct Settings {
     /// The physical constants (a set field).
     pub constants: Constants,
+    /// The size factor of a shaft (a set field).
+    pub size_factor: SizeFactor,
+    /// The endurance limit rule of thumb (a set field).
+    pub endurance_limit: EnduranceLimit,
 }
 
 impl Settings {
     /// The built-in defaults.
     pub const DEFAULT: Settings = Settings {
         constants: Constants::CODATA2022,
+        size_factor: SizeFactor::NASA_RP1123,
+        endurance_limit: EnduranceLimit::NASA_RP1123,
     };
 }
 
@@ -125,13 +249,27 @@ pub struct SettingInfo {
     pub text: &'static str,
 }
 
-static INFO: [SettingInfo; 1] = [SettingInfo {
+static INFO: [SettingInfo; 3] = [SettingInfo {
     key: "constants",
     unit: "",
     citation: "spec/constants.tsv",
     locator: "",
     exact: false,
     text: "The physical constants. Each constant is finite and above 0.",
+}, SettingInfo {
+    key: "size_factor",
+    unit: "",
+    citation: "spec/calibrations/shipped.tsv",
+    locator: "",
+    exact: false,
+    text: "The size factor relations of a shaft. Each number is finite; the diameters are above 0.",
+}, SettingInfo {
+    key: "endurance_limit",
+    unit: "",
+    citation: "spec/calibrations/shipped.tsv",
+    locator: "",
+    exact: false,
+    text: "The rule of thumb for the endurance limit of steel. Each number is finite and above 0.",
 }];
 
 /// The range of a value.
@@ -178,6 +316,25 @@ const POSITIVE: Range = Range {
     lo_open: true,
 };
 
+const NEGATIVE: Range = Range {
+    lo: f64::NEG_INFINITY,
+    hi: 0.0,
+    lo_open: false,
+};
+
+macro_rules! coef {
+    ($field:ident, $name:ident, $range:expr) => {
+        Coef {
+            field: stringify!($field),
+            name: stringify!($name),
+            cite: "spec/calibrations/shipped.tsv",
+            get: |s| s.$field.$name,
+            set: |s, v| s.$field.$name = v,
+            range: $range,
+        }
+    };
+}
+
 macro_rules! constant {
     ($name:ident) => {
         Coef {
@@ -192,22 +349,50 @@ macro_rules! constant {
 }
 
 /// The table of numeric keys, in the order of `spec/settings.tsv`.
-pub(crate) static COEFS: [Coef; 6] = [
+pub(crate) static COEFS: [Coef; 14] = [
     constant!(gravitational_constant),
     constant!(speed_of_light),
     constant!(planck_constant),
     constant!(boltzmann_constant),
     constant!(elementary_charge),
     constant!(stefan_boltzmann_constant),
+    coef!(size_factor, reference_diameter, POSITIVE),
+    coef!(size_factor, exponent, NEGATIVE),
+    coef!(size_factor, boundary, POSITIVE),
+    coef!(size_factor, large_coefficient, POSITIVE),
+    coef!(size_factor, large_exponent, NEGATIVE),
+    coef!(endurance_limit, ratio, POSITIVE),
+    coef!(endurance_limit, sut_limit, POSITIVE),
+    coef!(endurance_limit, cap, POSITIVE),
 ];
 
 /// The table of set fields.
-pub(crate) static SETS: [SetField; 1] = [SetField {
+pub(crate) static SETS: [SetField; 3] = [SetField {
     name: "constants",
     key: |s| s.constants.key,
     select: |s, k| match Constants::by_key(k) {
         Some(c) => {
             s.constants = c;
+            true
+        }
+        None => false,
+    },
+}, SetField {
+    name: "size_factor",
+    key: |s| s.size_factor.key,
+    select: |s, k| match SizeFactor::by_key(k) {
+        Some(c) => {
+            s.size_factor = c;
+            true
+        }
+        None => false,
+    },
+}, SetField {
+    name: "endurance_limit",
+    key: |s| s.endurance_limit.key,
+    select: |s, k| match EnduranceLimit::by_key(k) {
+        Some(c) => {
+            s.endurance_limit = c;
             true
         }
         None => false,
@@ -258,7 +443,7 @@ impl Settings {
     ///
     /// ```
     /// use ricemath_machdesign::Settings;
-    /// assert_eq!(Settings::info().len(), 1);
+    /// assert_eq!(Settings::info().len(), 3);
     /// ```
     #[must_use]
     pub fn info() -> &'static [SettingInfo] {
@@ -402,8 +587,19 @@ pub fn named_set_value(set_key: &str, coefficient: &str) -> Option<Measured<f64>
     for set in &SETS {
         let mut s = Settings::DEFAULT;
         if (set.select)(&mut s, set_key) {
-            let i = find_coef(set.name, coefficient)?;
-            return Some((COEFS[i].get)(&s));
+            if let Some(i) = find_coef(set.name, coefficient) {
+                return Some((COEFS[i].get)(&s));
+            }
+            let extra = match (set.name, coefficient) {
+                ("size_factor", "scatter") => s.size_factor.scatter,
+                ("size_factor", "valid_min.diameter") => s.size_factor.valid_min_diameter,
+                ("size_factor", "valid_max.diameter") => s.size_factor.valid_max_diameter,
+                ("endurance_limit", "scatter") => s.endurance_limit.scatter,
+                ("endurance_limit", "valid_min.sut") => s.endurance_limit.valid_min_sut,
+                ("endurance_limit", "valid_max.sut") => s.endurance_limit.valid_max_sut,
+                _ => return None,
+            };
+            return Some(Measured::exact(extra));
         }
     }
     None
