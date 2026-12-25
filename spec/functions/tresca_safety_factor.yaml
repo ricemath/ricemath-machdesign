@@ -1,0 +1,9 @@
+name: tresca_safety_factor
+signature: fn tresca_safety_factor(s1: f64, s2: f64, s3: f64, sy: f64) -> Result<SafetyFactor, Error>
+formula: "n = Sy / (max(s) - min(s)); NoLoad when 0"
+units: "Pa"
+range: "sy > 0"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact formulas; forms tresca_safety_factor_u and tresca_safety_factor_propagate"
+citation: "derived from the definition; see docs/expansion/stress-states-and-static-failure-rs.md"

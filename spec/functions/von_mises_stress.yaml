@@ -1,0 +1,9 @@
+name: von_mises_stress
+signature: fn von_mises_stress(tensor: &StressTensor3D) -> Result<f64, Error>
+formula: "sqrt(((xx - yy)^2 + (yy - zz)^2 + (zz - xx)^2)/2 + 3 (xy^2 + yz^2 + zx^2))"
+units: "Pa"
+range: "all finite components"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact formulas; forms von_mises_stress_u and von_mises_stress_propagate"
+citation: "derived from the definition; see docs/expansion/stress-states-and-static-failure-rs.md"

@@ -1,0 +1,9 @@
+name: mohr_circle_2d
+signature: fn mohr_circle_2d(sigma_x: f64, sigma_y: f64, tau_xy: f64) -> Result<MohrCircle2D, Error>
+formula: "R = hypot((sx - sy)/2, txy); s1,2 = (sx + sy)/2 +- R; tau_max = R; theta_p = atan2(2 txy, sx - sy)/2, 0 when R = 0"
+units: "stresses Pa, angle rad"
+range: "all finite inputs"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact formulas; forms mohr_circle_2d_u"
+citation: "derived from the definition; see docs/expansion/stress-states-and-static-failure-rs.md"
