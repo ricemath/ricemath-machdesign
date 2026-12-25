@@ -24,3 +24,4 @@ The planner of the ricemath libraries read these documents on 2026-12-24. The fi
 
 The records name their sources. A record is not a value of the library until a task reads its source again,
 see `spec/calibrations/README.md`.
+| https://ntrs.nasa.gov/api/citations/19900009424/downloads/19900009424.pdf | 2026-12-25 | 7942e1937732b71a8a86b10b9c9454ea434220ffef7214cdb22696a5cc494602 | docs/sources/ntrs-19900009424.pdf |
