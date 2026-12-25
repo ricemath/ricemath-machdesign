@@ -161,3 +161,30 @@ let d = shaft_diameter_de_goodman_u(m(100.0), z, z, m(150.0), m(200e6), m(600e6)
 ```
 
 When not to use this: a gear or bearing choice for a product: use the full standard and the data of the maker; critical speeds are in ricemath-dynamics.
+
+## Module `fracture`
+
+The module `fracture` computes notch factors, the growth of a crack under cyclic load, and safety factors of two multiaxial
+fatigue criteria. A designer uses it to size a part with a notch or to judge how many cycles a known crack may grow. Units are SI
+(Pa, m, Pa sqrt(m)); angles are in radians. Each function has the plain call, then `_u` (standard deviations) and `_propagate`
+(correlated inputs and the gradient). `paris_cycles_with_geometry` has the plain call only.
+
+- `fatigue_notch_factor(kt, q)`: `1 + q (Kt - 1)`. `notch_sensitivity_peterson(r, a)` and `notch_sensitivity_neuber(r, rho)`: `a` and `rho` are lengths of the material that the caller gives; the module stores no fit of them.
+- `mode_i_stress_intensity(sigma, a, y)`: `Y sigma sqrt(pi a)`. `critical_crack_length(kic, sigma, y)`: `(KIc/(Y sigma))^2/pi`.
+- `paris_cycles(a0, af, delta_sigma, y, c, m)`: cycles from `a0` to `af` for `da/dN = C dK^m` with constant `Y`; `C` is for `dK` in Pa sqrt(m) and `da/dN` in m, so `paris_c_to_si(c, m)` converts a `C` in mm per cycle and MPa sqrt(m). The form is stable near `m = 2`.
+- `paris_cycles_with_geometry(a0, af, delta_sigma, c, m, kic, intervals, y)`: `y` is a closure of `a`; with `kic` set, an `af` at or above the critical length is refused (stress ratio 0).
+- `sines_criterion(tau_oct_a, sigma_h_mean, alpha, beta)` and `crossland_criterion(sqrt_j2_a, sigma_h_max, alpha, beta)`: `n = beta/(first + alpha k second)`, `k` = 3 for Sines and 1 for Crossland. `beta` is a coefficient of the criterion and not the endurance limit; `sines_beta(f)` and `crossland_alpha(t, f)` (with `beta = t`) give the coefficients from the bending limit `f` and the torsion limit `t`.
+
+Worked example (see `examples/mach_fracture.rs`; each input has 0.1 % standard deviation): a crack grows from 1 mm to 10 mm under
+100 MPa, `Y` = 1.12, `C` = 1e-8 mm per cycle, `m` = 3.
+
+```rust
+use ricemath_machdesign::fracture::{paris_c_to_si, paris_cycles_u};
+use ricemath_machdesign::Measured;
+let c = paris_c_to_si(1e-8, 3.0).unwrap();
+let m = |v: f64| Measured::new(v, 0.001 * v).unwrap();
+let n = paris_cycles_u(m(1e-3), m(1e-2), m(100e6), m(1.12), m(c), m(3.0)).unwrap();
+// n = 552 793 cycles with a standard deviation of 26 800 cycles (the result is steep in m)
+```
+
+When not to use this: short cracks, cracks with load history effects (overloads, closure), and any part where a crack can hurt people: use a fracture control plan with inspection.
