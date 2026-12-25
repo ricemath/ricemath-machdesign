@@ -1,0 +1,9 @@
+name: crossland_alpha
+signature: fn crossland_alpha(t: f64, f: f64) -> Result<f64, Error>
+formula: "alpha = (t - f/sqrt(3)) / (f/3); beta = t"
+units: "1 (t and f in Pa: fully reversed torsion and bending limits)"
+range: "t and f above 0"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input not above 0"
+settings: none
+derivatives: "exact; forms crossland_alpha_u and crossland_alpha_propagate"
+citation: "derived by putting a fully reversed torsion test and a fully reversed bending test into the Crossland criterion; see docs/expansion/notches-cracks-and-multiaxial-fatigue-rs.md"

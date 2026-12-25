@@ -1,0 +1,9 @@
+name: paris_cycles
+signature: fn paris_cycles(a0: f64, af: f64, delta_sigma: f64, y: f64, c: f64, m: f64) -> Result<f64, Error>
+formula: "N = (af^e - a0^e)/(e C (Y ds)^m pi^(m/2)), e = 1 - m/2; N = ln(af/a0)/(C (Y ds)^2 pi) for m = 2; computed with expm1"
+units: "cycles (a in m, delta_sigma in Pa, C for dK in Pa sqrt(m) and da/dN in m)"
+range: "a0, delta_sigma, y, c above 0; af above a0; m finite"
+errors: "NotFinite for an input that is not finite or a result that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact, also through m = 2; forms paris_cycles_u and paris_cycles_propagate"
+citation: "derived by integrating da/dN = C dK^m with constant Y; see docs/expansion/notches-cracks-and-multiaxial-fatigue-rs.md"

@@ -1,0 +1,9 @@
+name: sines_criterion
+signature: fn sines_criterion(tau_oct_a: f64, sigma_h_mean: f64, alpha: f64, beta: f64) -> Result<f64, Error>
+formula: "n = beta / (tau_oct_a + 3 alpha sigma_h_mean)"
+units: "1 (stresses in Pa)"
+range: "tau_oct_a at least 0; beta above 0; the denominator above 0"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range or a denominator not above 0"
+settings: none
+derivatives: "exact; forms sines_criterion_u and sines_criterion_propagate"
+citation: "derived from the Sines criterion in its definition; beta is not the endurance limit; see docs/expansion/notches-cracks-and-multiaxial-fatigue-rs.md"

@@ -1,0 +1,9 @@
+name: sines_beta
+signature: fn sines_beta(f: f64) -> Result<f64, Error>
+formula: "beta = sqrt(2) f / 3 (f: fully reversed bending fatigue limit)"
+units: "Pa"
+range: "f above 0"
+errors: "NotFinite for an input that is not finite; OutOfRange for f not above 0"
+settings: none
+derivatives: "exact; forms sines_beta_u and sines_beta_propagate"
+citation: "derived by putting a fully reversed bending test into the Sines criterion; see docs/expansion/notches-cracks-and-multiaxial-fatigue-rs.md"
