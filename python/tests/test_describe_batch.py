@@ -11,7 +11,7 @@ import pyrmathmachdesign as pm
 from pyrmathmachdesign import Settings
 
 
-class Describe(unittest.TestCase):  # noqa: V103
+class Describe(unittest.TestCase):  # noqa: V102
     def test_defaults(self):
         rows = Settings().describe(as_dict=True)
         row = rows["cone_half_angle"]
@@ -26,7 +26,7 @@ class Describe(unittest.TestCase):  # noqa: V103
         s.apply_yaml("machdesign:\n  cone_half_angle: 0.6\n", file="a.yml")
         s.apply_env_text("RICEMATH_MACHDESIGN_ENDURANCE_LIMIT__RATIO=0.45\n", file=".env")
         s.apply_environ({"RICEMATH_MACHDESIGN_BEARING_EXPONENT_BALL": "3.5"})
-        s.endurance_limit.cap = (6.0e8, 1.0e7)  # noqa: V103
+        s.endurance_limit.cap = (6.0e8, 1.0e7)  # noqa: V101
         rows = s.describe(as_dict=True)
         self.assertEqual(rows["cone_half_angle"]["origin"], "file a.yml, line 2")
         self.assertEqual(rows["endurance_limit.ratio"]["origin"], ".env file .env, line 1")
@@ -47,7 +47,7 @@ class Describe(unittest.TestCase):  # noqa: V103
         self.assertEqual(s.describe(as_dict=True)["cone_half_angle"]["origin"], "default")
 
 
-class Batch(unittest.TestCase):  # noqa: V103
+class Batch(unittest.TestCase):  # noqa: V102
     def test_list_array_buffer(self):
         want = [pm.tresca_stress(3e8, 1e8, 0.0), pm.tresca_stress(2e8, 0.0, 0.0)]
         a, b, c = [3e8, 2e8], array.array("d", [1e8, 0.0]), memoryview(array.array("d", [0.0, 0.0]))
@@ -70,7 +70,7 @@ class Batch(unittest.TestCase):  # noqa: V103
 
     def test_settings_and_bad_element(self):
         s = Settings()
-        s.endurance_limit.ratio = 0.4  # noqa: V103
+        s.endurance_limit.ratio = 0.4  # noqa: V101
         self.assertEqual(list(pm.endurance_limit_estimate_batch([8e8], settings=s)), [pm.endurance_limit_estimate(8e8, settings=s)])
         out = pm.helical_spring_rate_batch([1e9, 1e9], [0.0, 0.001], [0.01, 0.01], [5.0, 5.0])
         self.assertNotEqual(out[0], out[0])  # NaN marks an invalid element
