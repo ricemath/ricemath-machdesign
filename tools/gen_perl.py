@@ -51,7 +51,6 @@ def generate() -> str:
     out.append("# uncertain numbers (1 or 0), the count of flag results, the units of the numbers and a text.")
     out.append("our %FUNCTIONS = (")
     for pyname, cname, lead, ins, outs, has_u, comment, flags in funcs:
-        kinds = [k for k, _ in lead]
         units = [gp.unit_of(a) for a in ins]
         out.append(f"    {pyname} => {{")
         out.append(f"        cname  => {q(cname)},")
@@ -63,7 +62,6 @@ def generate() -> str:
         out.append(f"        flags  => {flags},")
         out.append(f"        text   => {q((comment or pyname))},")
         out.append("    },")
-        del kinds
     out.extend([");", ""])
     out.append("# Forms of the C library that this file does not wrap (arrays, callbacks, structs).")
     out.append("our @OPEN_FORMS = (" + ", ".join(q(n) for n in gp.OPEN_FORMS) + ");")
