@@ -52,7 +52,16 @@ fn pair(v: &[f64]) -> Result<(Dual<8>, Dual<8>), Error> {
             return Err(Error::OutOfRange { argument: name });
         }
     }
-    let x: [Dual<8>; 8] = Dual::vars(&[v[0], v[1], v[2], v[3], v[4], v[5], v[6], v.get(7).copied().unwrap_or(1.0)]);
+    let x: [Dual<8>; 8] = Dual::vars(&[
+        v[0],
+        v[1],
+        v[2],
+        v[3],
+        v[4],
+        v[5],
+        v[6],
+        v.get(7).copied().unwrap_or(1.0),
+    ]);
     let one = Dual::<8>::k(1.0);
     let u = (one - x[2] * x[2]) / x[1] + (one - x[5] * x[5]) / x[4];
     let inv_d = |d: Dual<8>, name: &'static str| -> Result<Dual<8>, Error> {
@@ -169,8 +178,24 @@ pub fn hertz_sphere_contact_u(
     let (d1v, d1s) = m(d1);
     let (d2v, d2s) = m(d2);
     let p = hertz_sphere_contact_propagate(
-        &[force.value(), e1.value(), nu1.value(), d1v, e2.value(), nu2.value(), d2v],
-        &[force.std_dev(), e1.std_dev(), nu1.std_dev(), d1s, e2.std_dev(), nu2.std_dev(), d2s],
+        &[
+            force.value(),
+            e1.value(),
+            nu1.value(),
+            d1v,
+            e2.value(),
+            nu2.value(),
+            d2v,
+        ],
+        &[
+            force.std_dev(),
+            e1.std_dev(),
+            nu1.std_dev(),
+            d1s,
+            e2.std_dev(),
+            nu2.std_dev(),
+            d2s,
+        ],
         None,
     )?;
     Ok(HertzSphere {
@@ -245,8 +270,26 @@ pub fn hertz_cylinder_contact_u(
     let (d1v, d1s) = m(d1);
     let (d2v, d2s) = m(d2);
     let p = hertz_cylinder_contact_propagate(
-        &[force.value(), e1.value(), nu1.value(), d1v, e2.value(), nu2.value(), d2v, length.value()],
-        &[force.std_dev(), e1.std_dev(), nu1.std_dev(), d1s, e2.std_dev(), nu2.std_dev(), d2s, length.std_dev()],
+        &[
+            force.value(),
+            e1.value(),
+            nu1.value(),
+            d1v,
+            e2.value(),
+            nu2.value(),
+            d2v,
+            length.value(),
+        ],
+        &[
+            force.std_dev(),
+            e1.std_dev(),
+            nu1.std_dev(),
+            d1s,
+            e2.std_dev(),
+            nu2.std_dev(),
+            d2s,
+            length.std_dev(),
+        ],
         None,
     )?;
     Ok(HertzCylinder {

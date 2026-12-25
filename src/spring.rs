@@ -8,7 +8,11 @@
 //! When not to use this module: springs that buckle (long, slender springs), springs that work hot or at the
 //! creep range, springs with a high cycle count that have no fatigue check, and coils that touch in service.
 
-#![allow(clippy::many_single_char_names, clippy::similar_names, clippy::too_many_arguments)]
+#![allow(
+    clippy::many_single_char_names,
+    clippy::similar_names,
+    clippy::too_many_arguments
+)]
 
 use crate::dual::{Dual, all_positive, forms1};
 use crate::error::Error;
@@ -57,7 +61,14 @@ fn factor_eval(v: &[f64; 1]) -> Result<Eval<1>, Error> {
 pub fn helical_spring_direct_shear_factor(c: f64) -> Result<f64, Error> {
     Ok(factor_eval(&[c])?.value)
 }
-forms1!(factor_eval, helical_spring_direct_shear_factor_u, helical_spring_direct_shear_factor_propagate, 1, [c], "`helical_spring_direct_shear_factor`");
+forms1!(
+    factor_eval,
+    helical_spring_direct_shear_factor_u,
+    helical_spring_direct_shear_factor_propagate,
+    1,
+    [c],
+    "`helical_spring_direct_shear_factor`"
+);
 
 fn stress_eval(v: &[f64; 3]) -> Result<Eval<3>, Error> {
     check_finite(v, &["force", "d_mean", "d"])?;
@@ -82,7 +93,14 @@ fn stress_eval(v: &[f64; 3]) -> Result<Eval<3>, Error> {
 pub fn helical_spring_stress(force: f64, d_mean: f64, d: f64) -> Result<f64, Error> {
     Ok(stress_eval(&[force, d_mean, d])?.value)
 }
-forms1!(stress_eval, helical_spring_stress_u, helical_spring_stress_propagate, 3, [force, d_mean, d], "`helical_spring_stress`");
+forms1!(
+    stress_eval,
+    helical_spring_stress_u,
+    helical_spring_stress_propagate,
+    3,
+    [force, d_mean, d],
+    "`helical_spring_stress`"
+);
 
 fn stress_k_eval(v: &[f64; 4]) -> Result<Eval<4>, Error> {
     check_finite(v, &["force", "d_mean", "d", "k"])?;
@@ -105,7 +123,14 @@ fn stress_k_eval(v: &[f64; 4]) -> Result<Eval<4>, Error> {
 pub fn helical_spring_stress_k(force: f64, d_mean: f64, d: f64, k: f64) -> Result<f64, Error> {
     Ok(stress_k_eval(&[force, d_mean, d, k])?.value)
 }
-forms1!(stress_k_eval, helical_spring_stress_k_u, helical_spring_stress_k_propagate, 4, [force, d_mean, d, k], "`helical_spring_stress_k`");
+forms1!(
+    stress_k_eval,
+    helical_spring_stress_k_u,
+    helical_spring_stress_k_propagate,
+    4,
+    [force, d_mean, d, k],
+    "`helical_spring_stress_k`"
+);
 
 fn rate_expr<const N: usize>(g: Dual<N>, d: Dual<N>, dm: Dual<N>, na: Dual<N>) -> Dual<N> {
     d * d * d * d * g / (Dual::k(8.0) * dm * dm * dm * na)
@@ -131,7 +156,14 @@ fn rate_eval(v: &[f64; 4]) -> Result<Eval<4>, Error> {
 pub fn helical_spring_rate(g: f64, d: f64, d_mean: f64, na: f64) -> Result<f64, Error> {
     Ok(rate_eval(&[g, d, d_mean, na])?.value)
 }
-forms1!(rate_eval, helical_spring_rate_u, helical_spring_rate_propagate, 4, [g, d, d_mean, na], "`helical_spring_rate`");
+forms1!(
+    rate_eval,
+    helical_spring_rate_u,
+    helical_spring_rate_propagate,
+    4,
+    [g, d, d_mean, na],
+    "`helical_spring_rate`"
+);
 
 fn active_eval(end: EndType, v: &[f64; 1]) -> Result<Eval<1>, Error> {
     check_finite(v, &["nt"])?;
@@ -181,7 +213,8 @@ pub fn helical_spring_active_coils_u(
     end: EndType,
     nt: Measured<f64>,
 ) -> Result<Uncertain<f64>, UncertainError> {
-    helical_spring_active_coils_propagate(end, &[nt.value()], &[nt.std_dev()], None).map(|p| p.output)
+    helical_spring_active_coils_propagate(end, &[nt.value()], &[nt.std_dev()], None)
+        .map(|p| p.output)
 }
 
 fn solid_eval(end: EndType, v: &[f64; 2]) -> Result<Eval<2>, Error> {
@@ -234,8 +267,13 @@ pub fn helical_spring_solid_length_u(
     d: Measured<f64>,
     nt: Measured<f64>,
 ) -> Result<Uncertain<f64>, UncertainError> {
-    helical_spring_solid_length_propagate(end, &[d.value(), nt.value()], &[d.std_dev(), nt.std_dev()], None)
-        .map(|p| p.output)
+    helical_spring_solid_length_propagate(
+        end,
+        &[d.value(), nt.value()],
+        &[d.std_dev(), nt.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
 }
 
 fn surge_eval(hold: EndHold, v: &[f64; 5]) -> Result<Eval<5>, Error> {
@@ -301,8 +339,20 @@ pub fn helical_spring_surge_frequency_u(
 ) -> Result<Uncertain<f64>, UncertainError> {
     helical_spring_surge_frequency_propagate(
         hold,
-        &[g.value(), d.value(), d_mean.value(), na.value(), rho.value()],
-        &[g.std_dev(), d.std_dev(), d_mean.std_dev(), na.std_dev(), rho.std_dev()],
+        &[
+            g.value(),
+            d.value(),
+            d_mean.value(),
+            na.value(),
+            rho.value(),
+        ],
+        &[
+            g.std_dev(),
+            d.std_dev(),
+            d_mean.std_dev(),
+            na.std_dev(),
+            rho.std_dev(),
+        ],
         None,
     )
     .map(|p| p.output)

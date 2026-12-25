@@ -10,7 +10,11 @@
 //! When not to use this module: a joint with a soft gasket, a joint that slips (a shear joint), a joint with a load
 //! that changes much over time without a fatigue check, and a joint with plastic clamped members.
 
-#![allow(clippy::many_single_char_names, clippy::similar_names, clippy::too_many_arguments)]
+#![allow(
+    clippy::many_single_char_names,
+    clippy::similar_names,
+    clippy::too_many_arguments
+)]
 
 use crate::dual::{Dual, all_positive, forms1};
 use crate::error::Error;
@@ -69,7 +73,14 @@ fn bolt_eval(v: &[f64; 5]) -> Result<Eval<5>, Error> {
 pub fn bolt_stiffness(ad: f64, at: f64, e: f64, l_t: f64, l_d: f64) -> Result<f64, Error> {
     Ok(bolt_eval(&[ad, at, e, l_t, l_d])?.value)
 }
-forms1!(bolt_eval, bolt_stiffness_u, bolt_stiffness_propagate, 5, [ad, at, e, l_t, l_d], "`bolt_stiffness`");
+forms1!(
+    bolt_eval,
+    bolt_stiffness_u,
+    bolt_stiffness_propagate,
+    5,
+    [ad, at, e, l_t, l_d],
+    "`bolt_stiffness`"
+);
 
 // ------------------------------------------------------ clamped members
 
@@ -116,7 +127,10 @@ fn clamped_eval(
     for i in 0..n {
         let (t, e) = (x[2 + i], x[2 + MAX_LAYERS + i]);
         let z1 = z0 + t;
-        for (enter, th) in [part(z0, z1), part(total - z1, total - z0)].into_iter().flatten() {
+        for (enter, th) in [part(z0, z1), part(total - z1, total - z0)]
+            .into_iter()
+            .flatten()
+        {
             let big_d = dw + Dual::k(2.0) * enter * tn;
             let x2 = Dual::k(2.0) * th * tn + big_d;
             let ratio = ((x2 - d) * (big_d + d)) / ((x2 + d) * (big_d - d));
@@ -334,8 +348,22 @@ pub fn bolted_joint_u(
 ) -> Result<BoltedJoint<Uncertain<f64>>, UncertainError> {
     let q = bolted_joint_propagate(
         n_bolts,
-        &[kb.value(), km.value(), fi.value(), p.value(), at.value(), sp.value()],
-        &[kb.std_dev(), km.std_dev(), fi.std_dev(), p.std_dev(), at.std_dev(), sp.std_dev()],
+        &[
+            kb.value(),
+            km.value(),
+            fi.value(),
+            p.value(),
+            at.value(),
+            sp.value(),
+        ],
+        &[
+            kb.std_dev(),
+            km.std_dev(),
+            fi.std_dev(),
+            p.std_dev(),
+            at.std_dev(),
+            sp.std_dev(),
+        ],
         None,
     )?;
     Ok(BoltedJoint {
@@ -370,4 +398,11 @@ fn torque_eval(v: &[f64; 3]) -> Result<Eval<3>, Error> {
 pub fn bolt_torque(k: f64, d: f64, force: f64) -> Result<f64, Error> {
     Ok(torque_eval(&[k, d, force])?.value)
 }
-forms1!(torque_eval, bolt_torque_u, bolt_torque_propagate, 3, [k, d, force], "`bolt_torque`");
+forms1!(
+    torque_eval,
+    bolt_torque_u,
+    bolt_torque_propagate,
+    3,
+    [k, d, force],
+    "`bolt_torque`"
+);
