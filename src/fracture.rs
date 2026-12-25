@@ -231,7 +231,8 @@ fn c_si_eval(v: &[f64; 2]) -> Result<Eval<2>, Error> {
 ///
 /// ```
 /// use ricemath_machdesign::fracture::paris_c_to_si;
-/// let c = paris_c_to_si(1e-11, 3.0).unwrap();
+/// // 1e-8 mm per cycle at m = 3 is 1e-11 m per cycle and MPa sqrt(m), and 1e-29 in SI
+/// let c = paris_c_to_si(1e-8, 3.0).unwrap();
 /// assert!((c / 1e-29 - 1.0).abs() < 1e-12);
 /// ```
 pub fn paris_c_to_si(c: f64, m: f64) -> Result<f64, Error> {

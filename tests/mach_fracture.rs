@@ -153,7 +153,8 @@ fn given_numbers() {
         0.063_438_673_107_4,
         1e-11,
     );
-    let c = paris_c_to_si(1e-11, 3.0).unwrap();
+    // 1e-8 mm per cycle with MPa sqrt(m) is 1e-11 m per cycle with MPa sqrt(m): 1e-29 in SI
+    let c = paris_c_to_si(1e-8, 3.0).unwrap();
     close(c, 1e-29, 1e-12);
     close(
         paris_cycles(1e-3, 1e-2, 100e6, 1.12, c, 3.0).unwrap(),
