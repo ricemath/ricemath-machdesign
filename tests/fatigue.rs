@@ -52,7 +52,10 @@ fn check<const N: usize>(
         // that is 0 is a kink of the oracle's central difference; its entry is not compared.
         let scale = grad.iter().fold(0.0_f64, |m, g| m.max(g.abs()));
         for i in 0..N {
-            if x[i] != 0.0 {
+            if grad[i].abs() < 1e-14 * value.abs() {
+                // The exact entry is 0 (for example the strength at 10^6 cycles is `se`): rounding residue only.
+                assert!(g[i].abs() <= 1e-12 * value.abs(), "{name}[{i}]: {}", g[i]);
+            } else if x[i] != 0.0 {
                 assert!((g[i] - grad[i]).abs() <= 1e-9 * scale, "{name}[{i}]: {} vs {}", g[i], grad[i]);
             }
         }
