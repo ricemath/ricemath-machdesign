@@ -266,7 +266,7 @@ fn bearing_load_floor_and_settings() {
     let u = bearing_equivalent_radial_load_u(
         Measured::new(1000.0, 10.0).unwrap(),
         Measured::new(100.0, 1.0).unwrap(),
-        Measured::exact(0.5),
+        Measured::exact(0.9),
         Measured::exact(1.0),
         Measured::exact(1.0),
     )

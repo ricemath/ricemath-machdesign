@@ -44,8 +44,17 @@ fn root<const N: usize, const M: usize>(t: [(f64, Dual<N>); M]) -> Dual<N> {
     if r.v == 0.0 { Dual::k(0.0) } else { r.sqrt() }
 }
 
-fn check_shaft(v: &[f64; 9], names: &[&'static str; 9], first: usize) -> Result<(), Error> {
+/// The inputs are finite; those from `first` on are above 0, and so is input 0 when `diameter` is set.
+fn check_shaft(
+    v: &[f64; 9],
+    names: &[&'static str; 9],
+    first: usize,
+    diameter: bool,
+) -> Result<(), Error> {
     check_finite(v, names)?;
+    if diameter {
+        all_positive(&v[..1], &names[..1])?;
+    }
     all_positive(&v[first..], &names[first..])
 }
 
@@ -78,14 +87,14 @@ fn diameter(d3: Dual<9>) -> Result<Eval<9>, Error> {
 }
 
 fn goodman_eval(v: &[f64; 9]) -> Result<Eval<9>, Error> {
-    check_shaft(v, &GOODMAN_NAMES, 4)?;
+    check_shaft(v, &GOODMAN_NAMES, 4, false)?;
     let x = Dual::<9>::vars(v);
     let s = goodman_sum(&x, [0, 1, 2, 3, 4, 5, 6, 7, 8]);
     diameter(Dual::k(16.0) * x[8] / Dual::k(PI) * s)
 }
 
 fn elliptic_eval(v: &[f64; 9]) -> Result<Eval<9>, Error> {
-    check_shaft(v, &ELLIPTIC_NAMES, 4)?;
+    check_shaft(v, &ELLIPTIC_NAMES, 4, false)?;
     let x = Dual::<9>::vars(v);
     let s = elliptic_sum(&x, [0, 1, 2, 3, 4, 5, 6, 7, 8]);
     diameter(Dual::k(16.0) * x[8] / Dual::k(PI) * s)
@@ -99,7 +108,7 @@ fn safety(d: Dual<9>, s: Dual<9>) -> Result<Eval<9>, Error> {
 }
 
 fn safety_goodman_eval(v: &[f64; 9]) -> Result<Eval<9>, Error> {
-    check_shaft(v, &SAFETY_GOODMAN_NAMES, 0)?;
+    check_shaft(v, &SAFETY_GOODMAN_NAMES, 5, true)?;
     let x = Dual::<9>::vars(v);
     // inputs: d, ma, mm, ta, tm, se, sut, kf, kfs
     let s = goodman_sum(&x, [1, 2, 3, 4, 5, 6, 7, 8, 0]);
@@ -107,7 +116,7 @@ fn safety_goodman_eval(v: &[f64; 9]) -> Result<Eval<9>, Error> {
 }
 
 fn safety_elliptic_eval(v: &[f64; 9]) -> Result<Eval<9>, Error> {
-    check_shaft(v, &SAFETY_ELLIPTIC_NAMES, 0)?;
+    check_shaft(v, &SAFETY_ELLIPTIC_NAMES, 5, true)?;
     let x = Dual::<9>::vars(v);
     let s = elliptic_sum(&x, [1, 2, 3, 4, 5, 6, 7, 8, 0]);
     safety(x[0], s)
