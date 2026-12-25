@@ -64,5 +64,5 @@ A SIMD kernel (feature `simd`, off by default) is written only where a measureme
 
 Search of 2026-12-25 for a function or calibration set whose only named source is a paid standard: none found (spec/calibrations/shipped.tsv has no rows; no function cites ISO, IEC, ASTM, ASME or AGMA). A later one is named here with the reason "only a paid standard; closed by the owner's decision of 2026-12-25".
 - Fitted coefficients that a task left out, when a source that can be read has them.
-- The Python settings loader and recipe pages.
 - JavaScript package: `wasm/js/` is done (calls, `Settings`, errors, types, user page). Not done: publishing, a bundler build, and `parisCyclesWithGeometry`.
+- The Python package: the settings loader is done (`python/`); the other function wrappers, a wheel build and recipe pages are open.
