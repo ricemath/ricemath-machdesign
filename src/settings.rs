@@ -217,6 +217,10 @@ pub struct Settings {
     pub endurance_limit: EnduranceLimit,
     /// Half angle of the pressure cones of the clamped members of a bolted joint, rad (a numeric field).
     pub cone_half_angle: Measured<f64>,
+    /// Load-life exponent of a ball bearing (a numeric field).
+    pub bearing_exponent_ball: Measured<f64>,
+    /// Load-life exponent of a roller bearing (a numeric field).
+    pub bearing_exponent_roller: Measured<f64>,
 }
 
 impl Settings {
@@ -226,6 +230,8 @@ impl Settings {
         size_factor: SizeFactor::NASA_RP1123,
         endurance_limit: EnduranceLimit::NASA_RP1123,
         cone_half_angle: Measured::exact(core::f64::consts::FRAC_PI_6),
+        bearing_exponent_ball: Measured::exact(3.0),
+        bearing_exponent_roller: Measured::exact(crate::exact::ratio(10, 3)),
     };
 }
 
@@ -290,6 +296,22 @@ static INFO: [SettingInfo; 4] = [
         exact: true,
         text: "The half angle of the pressure cones of the clamped members of a bolted joint, in radians. A choice, not a measurement.",
     },
+    SettingInfo {
+        key: "bearing_exponent_ball",
+        unit: "",
+        citation: "NASA TP-2013-215305 REV1 (Zaretsky) eq. 8 (p. 2): L10 = (C/P)^3 for a ball bearing; range 3 to 4",
+        locator: "",
+        exact: true,
+        text: "The load-life exponent of a ball bearing. A choice of the load-life relation, not a measurement.",
+    },
+    SettingInfo {
+        key: "bearing_exponent_roller",
+        unit: "",
+        citation: "NASA TP-2013-215305 REV1 (Zaretsky) p. 10: Lundberg and Palmgren use 10/3 for a roller bearing; range 3 to 4",
+        locator: "",
+        exact: true,
+        text: "The load-life exponent of a roller bearing. A choice of the load-life relation, not a measurement.",
+    },
 ];
 
 /// The range of a value.
@@ -339,6 +361,12 @@ const POSITIVE: Range = Range {
 const CONE_ANGLE: Range = Range {
     lo: 20.0 * core::f64::consts::PI / 180.0,
     hi: 45.0 * core::f64::consts::PI / 180.0,
+    lo_open: false,
+};
+
+const BEARING_EXPONENT: Range = Range {
+    lo: 3.0,
+    hi: 4.0,
     lo_open: false,
 };
 
@@ -397,6 +425,22 @@ pub(crate) static COEFS: [Coef; 15] = [
         get: |s| s.cone_half_angle,
         set: |s, v| s.cone_half_angle = v,
         range: CONE_ANGLE,
+    },
+    Coef {
+        field: "",
+        name: "bearing_exponent_ball",
+        cite: "NASA TP-2013-215305 REV1 eq. 8",
+        get: |s| s.bearing_exponent_ball,
+        set: |s, v| s.bearing_exponent_ball = v,
+        range: BEARING_EXPONENT,
+    },
+    Coef {
+        field: "",
+        name: "bearing_exponent_roller",
+        cite: "NASA TP-2013-215305 REV1 p. 10",
+        get: |s| s.bearing_exponent_roller,
+        set: |s, v| s.bearing_exponent_roller = v,
+        range: BEARING_EXPONENT,
     },
 ];
 
@@ -481,7 +525,7 @@ impl Settings {
     ///
     /// ```
     /// use ricemath_machdesign::Settings;
-    /// assert_eq!(Settings::info().len(), 4);
+    /// assert_eq!(Settings::info().len(), 6);
     /// ```
     #[must_use]
     pub fn info() -> &'static [SettingInfo] {
