@@ -20,6 +20,7 @@ pub mod config;
 pub mod error;
 pub mod exact;
 pub mod settings;
+pub mod stress;
 pub mod uncertain;
 
 pub use config::{ConfigError, ConfigErrorKind};
