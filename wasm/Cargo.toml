@@ -1,0 +1,18 @@
+[package]
+name = "ricemath-machdesign-wasm"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "WebAssembly build of ricemath-machdesign: named exports, no wasm-bindgen."
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+name = "ricemath_machdesign_wasm"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ricemath-machdesign-capi = { path = "../capi" }
+
+[lints.rust]
+missing_docs = "deny"
