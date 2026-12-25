@@ -14,7 +14,6 @@ import mpmath as mp
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fatigue import grad
 
-mp.mp.dps = 60
 PI = mp.pi
 q = mp.mpf
 
