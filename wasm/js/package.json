@@ -1,0 +1,23 @@
+{
+  "name": "@ricemath/machdesign",
+  "version": "0.1.0",
+  "description": "Machine design formulas with settings and uncertain numbers, for JavaScript and TypeScript (WebAssembly).",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "main": "index.js",
+  "module": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./index.js" },
+    "./machdesign.wasm": "./machdesign.wasm"
+  },
+  "files": [
+    "index.js", "runtime.js", "functions.js", "calls.js", "index.d.ts", "machdesign.wasm",
+    "README.md", "LICENSE-MIT", "LICENSE-APACHE"
+  ],
+  "sideEffects": false,
+  "keywords": ["mechanical", "fatigue", "bolt", "spring", "stress", "wasm"],
+  "scripts": {
+    "test": "node test/run.mjs ../../target/wasm32-unknown-unknown/release/ricemath_machdesign_wasm.wasm"
+  }
+}
