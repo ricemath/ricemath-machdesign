@@ -1,0 +1,9 @@
+name: coulomb_mohr_safety_factor
+signature: fn coulomb_mohr_safety_factor(s1: f64, s3: f64, sut: f64, suc: f64) -> Result<SafetyFactor, Error>
+formula: "s1 >= 0 >= s3: 1/n = s1/Sut - s3/Suc; both tension: n = Sut/s1; both compression: n = Suc/|s3|"
+units: "Pa"
+range: "sut > 0, suc > 0, s1 >= s3"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact formulas; forms coulomb_mohr_safety_factor_u and coulomb_mohr_safety_factor_propagate"
+citation: "derived from the definition; see docs/expansion/stress-states-and-static-failure-rs.md"

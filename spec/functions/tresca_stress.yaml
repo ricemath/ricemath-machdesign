@@ -1,0 +1,9 @@
+name: tresca_stress
+signature: fn tresca_stress(s1: f64, s2: f64, s3: f64) -> Result<f64, Error>
+formula: "max(s) - min(s), any order"
+units: "Pa"
+range: "all finite inputs"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact formulas; forms tresca_stress_u and tresca_stress_propagate"
+citation: "derived from the definition; see docs/expansion/stress-states-and-static-failure-rs.md"

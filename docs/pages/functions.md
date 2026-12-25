@@ -26,3 +26,38 @@ The units are SI. A function has the forms `name`, `name_with`, `name_u`, `name_
 ## Module `exact`
 
 - `exact::fraction(num, den) -> Option<f64>`: the `f64` nearest to `num/den`; `None` when `den` is below 1 or a part is above 2^53 in size.
+
+## Module `stress`
+
+This module turns a stress state into principal stresses and checks it against a static failure criterion. Design
+engineers and students use it to find the safety factor of a part under a steady load. Units are SI (Pa, rad); a
+tension is positive.
+
+Functions (each has the plain call first, then `_u` with a standard deviation; a function with one output also
+has `_propagate` with correlation and the gradient):
+
+- `stress_transform_2d`, `mohr_circle_2d`: plane stress. Result types `Transform2D` and `MohrCircle2D`.
+- `stress_invariants_3d`, `principal_stresses_3d`: from a `StressTensor3D` (xx, yy, zz, xy, yz, zx). Principal stresses are sorted from large to small.
+- `octahedral_shear_stress`, `von_mises_stress`, `tresca_stress` (the three stresses in any order).
+- `von_mises_safety_factor`, `tresca_safety_factor`, `max_normal_stress_safety_factor`, `coulomb_mohr_safety_factor`,
+  `modified_mohr_safety_factor` (the last needs `suc >= sut`). A stress of 0 gives `SafetyFactor::NoLoad`; the `_u` form gives `Unavailable` ("no load").
+
+At a place where two parts of a criterion meet, a `_propagate` form uses the derivative of the part that the
+function used, and the result has the warning `near_limit` when the place is within 2 standard deviations.
+
+Worked example (a bracket with sx = 80 MPa, sy = -20 MPa, sz = 30 MPa, txy = 25 MPa, tyz = -10 MPa, tzx = 15 MPa,
+each with 1 % standard deviation, and Sy = 350 MPa):
+
+```rust
+use ricemath_machdesign::stress::*;
+use ricemath_machdesign::Measured;
+let m = |x: f64| Measured::new(x * 1e6, 0.01 * x.abs() * 1e6).unwrap();
+let t = StressTensor3D { xx: m(80.0), yy: m(-20.0), zz: m(30.0), xy: m(25.0), yz: m(-10.0), zx: m(15.0) };
+let n = von_mises_safety_factor_u(&t, Measured::exact(350e6)).unwrap();
+assert!((n.value - 3.44).abs() < 0.01);
+println!("n = {n}");
+```
+
+The safety factor is about 3.44 with a standard deviation of about 0.03.
+
+When not to use this: a part with a notch or crack, a material that creeps, or a load that changes with time (see the modules fatigue and fracture).

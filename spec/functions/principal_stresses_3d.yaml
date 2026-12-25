@@ -1,0 +1,9 @@
+name: principal_stresses_3d
+signature: fn principal_stresses_3d(tensor: &StressTensor3D) -> Result<[f64; 3], Error>
+formula: "eigenvalues of the symmetric tensor, sorted from large to small (Jacobi rotations)"
+units: "Pa"
+range: "all finite components"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact formulas; forms principal_stresses_3d_u"
+citation: "derived from the definition; see docs/expansion/stress-states-and-static-failure-rs.md"

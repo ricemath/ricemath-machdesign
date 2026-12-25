@@ -1,0 +1,9 @@
+name: max_normal_stress_safety_factor
+signature: fn max_normal_stress_safety_factor(s1: f64, s3: f64, sut: f64, suc: f64) -> Result<SafetyFactor, Error>
+formula: "n = min(Sut/s1 for s1 > 0, Suc/|s3| for s3 < 0); NoLoad when both are 0"
+units: "Pa"
+range: "sut > 0, suc > 0, s1 >= s3"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact formulas; forms max_normal_stress_safety_factor_u and max_normal_stress_safety_factor_propagate"
+citation: "derived from the definition; see docs/expansion/stress-states-and-static-failure-rs.md"

@@ -1,0 +1,9 @@
+name: modified_mohr_safety_factor
+signature: fn modified_mohr_safety_factor(s1: f64, s3: f64, sut: f64, suc: f64) -> Result<SafetyFactor, Error>
+formula: "s1 >= 0 >= s3: |s3| <= s1: n = Sut/s1; |s3| > s1: 1/n = (Suc - Sut) s1/(Suc Sut) - s3/Suc; both tension n = Sut/s1; both compression n = Suc/|s3|"
+units: "Pa"
+range: "sut > 0, suc >= sut, s1 >= s3"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact formulas; forms modified_mohr_safety_factor_u and modified_mohr_safety_factor_propagate"
+citation: "derived from the definition; see docs/expansion/stress-states-and-static-failure-rs.md"
