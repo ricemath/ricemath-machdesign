@@ -9,7 +9,7 @@ from pathlib import Path
 
 import mpmath as mp
 
-mp.mp.prec = 200  # about 60 digits
+mp.mp.dps = 60
 MPA = mp.mpf(10) ** 6
 
 
