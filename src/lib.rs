@@ -25,8 +25,8 @@ pub use config::{ConfigError, ConfigErrorKind};
 pub use error::Error;
 pub use settings::{Constants, SettingInfo, Settings, named_set_value};
 pub use uncertain::{
-    Budget, Field, Measured, Propagated, Uncertain, UncertainError, Unavailable, Warning, WarningKind,
-    linear_from_log10, log10_from_linear,
+    Budget, Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning,
+    WarningKind, linear_from_log10, log10_from_linear,
 };
 
 // All transcendental mathematics of this library goes through `libm`.

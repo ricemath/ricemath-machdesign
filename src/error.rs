@@ -34,9 +34,15 @@ pub enum Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Error::OutOfRange { argument } => write!(f, "argument `{argument}` is outside its range"),
-            Error::NotFinite { argument } => write!(f, "result is not finite for argument `{argument}`"),
-            Error::BadSetting { key } => write!(f, "setting `{key}` is not finite or is outside its range"),
+            Error::OutOfRange { argument } => {
+                write!(f, "argument `{argument}` is outside its range")
+            }
+            Error::NotFinite { argument } => {
+                write!(f, "result is not finite for argument `{argument}`")
+            }
+            Error::BadSetting { key } => {
+                write!(f, "setting `{key}` is not finite or is outside its range")
+            }
         }
     }
 }

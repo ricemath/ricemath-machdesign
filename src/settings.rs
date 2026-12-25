@@ -5,13 +5,12 @@
 //! access by name. A task that adds a setting adds the field, one entry of the table and one line of
 //! `spec/settings.tsv`; the parser of the module `config` does not change.
 
-#![allow(clippy::module_name_repetitions)]
+#![allow(clippy::module_name_repetitions, clippy::unreadable_literal)]
 
 use crate::config::{ConfigError, ConfigErrorKind};
 use crate::uncertain::Measured;
 
-const CODATA_CITATION: &str =
-    "CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: direct";
+const CODATA_CITATION: &str = "CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: direct";
 
 /// A set of physical constants in SI units. Each constant is finite and above 0.
 ///
@@ -93,7 +92,9 @@ pub struct Settings {
 
 impl Settings {
     /// The built-in defaults.
-    pub const DEFAULT: Settings = Settings { constants: Constants::CODATA2022 };
+    pub const DEFAULT: Settings = Settings {
+        constants: Constants::CODATA2022,
+    };
 }
 
 impl Default for Settings {
@@ -144,7 +145,13 @@ pub(crate) struct Range {
 
 impl Range {
     pub(crate) fn contains(&self, v: f64) -> bool {
-        v.is_finite() && v <= self.hi && if self.lo_open { v > self.lo } else { v >= self.lo }
+        v.is_finite()
+            && v <= self.hi
+            && if self.lo_open {
+                v > self.lo
+            } else {
+                v >= self.lo
+            }
     }
 }
 
@@ -165,7 +172,11 @@ pub(crate) struct SetField {
     pub select: fn(&mut Settings, &str) -> bool,
 }
 
-const POSITIVE: Range = Range { lo: 0.0, hi: f64::INFINITY, lo_open: true };
+const POSITIVE: Range = Range {
+    lo: 0.0,
+    hi: f64::INFINITY,
+    lo_open: true,
+};
 
 macro_rules! constant {
     ($name:ident) => {
@@ -213,7 +224,9 @@ fn split_key(key: &str) -> (&str, &str) {
 
 /// Find an entry by field and name (name without `_sd`).
 pub(crate) fn find_coef(field: &str, name: &str) -> Option<usize> {
-    COEFS.iter().position(|c| c.field == field && c.name == name)
+    COEFS
+        .iter()
+        .position(|c| c.field == field && c.name == name)
 }
 
 /// Find a set field by name.
@@ -232,7 +245,12 @@ fn resolve(key: &str) -> Option<(usize, bool)> {
 }
 
 fn error_at_call(kind: ConfigErrorKind) -> ConfigError {
-    ConfigError { kind, line: 0, start: 0, end: 0 }
+    ConfigError {
+        kind,
+        line: 0,
+        start: 0,
+        end: 0,
+    }
 }
 
 impl Settings {

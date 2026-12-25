@@ -46,7 +46,10 @@ impl Measured<f64> {
     /// ```
     #[must_use]
     pub const fn exact(value: f64) -> Self {
-        Self { value, std_dev: 0.0 }
+        Self {
+            value,
+            std_dev: 0.0,
+        }
     }
 
     /// The nominal value.
@@ -206,7 +209,7 @@ impl From<Error> for UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            UncertainError::BadStdDev { input } if input.is_empty() => {
+            UncertainError::BadStdDev { input: "" } => {
                 write!(f, "std_dev is negative, infinite or NaN")
             }
             UncertainError::BadStdDev { input } => {
@@ -273,7 +276,11 @@ pub struct Budget<T> {
 pub fn linear_from_log10(value_dex: Measured<f64>) -> (f64, f64, f64) {
     let v = value_dex.value;
     let s = value_dex.std_dev;
-    (libm::pow(10.0, v), libm::pow(10.0, v - s), libm::pow(10.0, v + s))
+    (
+        libm::pow(10.0, v),
+        libm::pow(10.0, v - s),
+        libm::pow(10.0, v + s),
+    )
 }
 
 /// Change a linear value with a standard deviation to log10 form (first order:
@@ -295,7 +302,10 @@ pub fn log10_from_linear(value: Measured<f64>) -> Result<Measured<f64>, Error> {
     if v <= 0.0 {
         return Err(Error::OutOfRange { argument: "value" });
     }
-    Ok(Measured::raw(libm::log10(v), value.std_dev / (v * core::f64::consts::LN_10)))
+    Ok(Measured::raw(
+        libm::log10(v),
+        value.std_dev / (v * core::f64::consts::LN_10),
+    ))
 }
 
 /// Square root of the sum of the squares of the three parts of a budget.

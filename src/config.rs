@@ -5,7 +5,11 @@
 //! lines does not matter: (0) check every line and select named sets, (1) set the values (their standard
 //! deviation becomes 0), (2) set the standard deviations.
 
-#![allow(clippy::module_name_repetitions)]
+#![allow(
+    clippy::module_name_repetitions,
+    clippy::too_many_lines,
+    clippy::many_single_char_names
+)]
 
 use crate::settings::{COEFS, SETS, Settings, find_coef, find_set};
 use crate::uncertain::Measured;
@@ -108,7 +112,12 @@ struct Place {
 
 impl Place {
     fn err(self, kind: ConfigErrorKind) -> ConfigError {
-        ConfigError { kind, line: self.line, start: self.start, end: self.end }
+        ConfigError {
+            kind,
+            line: self.line,
+            start: self.start,
+            end: self.end,
+        }
     }
 }
 
@@ -135,7 +144,11 @@ impl Ctx {
             phase,
             check_dup,
             ci,
-            seen: Seen { value: [false; MAX_ENTRIES], sd: [false; MAX_ENTRIES], set: [false; MAX_ENTRIES] },
+            seen: Seen {
+                value: [false; MAX_ENTRIES],
+                sd: [false; MAX_ENTRIES],
+                set: [false; MAX_ENTRIES],
+            },
         }
     }
 }
@@ -156,7 +169,11 @@ enum Target {
 }
 
 fn same(a: &str, b: &str, ci: bool) -> bool {
-    if ci { a.eq_ignore_ascii_case(b) } else { a == b }
+    if ci {
+        a.eq_ignore_ascii_case(b)
+    } else {
+        a == b
+    }
 }
 
 fn strip_sd(name: &str, ci: bool) -> Option<&str> {
@@ -170,14 +187,20 @@ fn strip_sd(name: &str, ci: bool) -> Option<&str> {
 
 fn find_coef_ci(field: &str, name: &str, ci: bool) -> Option<usize> {
     if ci {
-        COEFS.iter().position(|c| same(c.field, field, true) && same(c.name, name, true))
+        COEFS
+            .iter()
+            .position(|c| same(c.field, field, true) && same(c.name, name, true))
     } else {
         find_coef(field, name)
     }
 }
 
 fn find_set_ci(name: &str, ci: bool) -> Option<usize> {
-    if ci { SETS.iter().position(|s| same(s.name, name, true)) } else { find_set(name) }
+    if ci {
+        SETS.iter().position(|s| same(s.name, name, true))
+    } else {
+        find_set(name)
+    }
 }
 
 fn target(field: &str, name: &str, ci: bool) -> Option<Target> {
@@ -214,7 +237,11 @@ fn value_text(raw: &str) -> Result<&str, ConfigErrorKind> {
         }
         Some(b'-') if b.len() == 1 || b[1] == b' ' => Err(ConfigErrorKind::NotSupported),
         Some(_) => {
-            if raw.contains(": ") { Err(ConfigErrorKind::BadSyntax) } else { Ok(raw) }
+            if raw.contains(": ") {
+                Err(ConfigErrorKind::BadSyntax)
+            } else {
+                Ok(raw)
+            }
         }
     }
 }
@@ -225,12 +252,16 @@ fn parse_number(text: &str) -> Option<f64> {
 }
 
 fn is_word(text: &str) -> bool {
-    !text.is_empty() && text.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'+' | b'-'))
+    !text.is_empty()
+        && text
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'+' | b'-'))
 }
 
 /// Check one leaf and, in the pass that owns the change, apply it.
 fn apply_leaf(s: &mut Settings, ctx: &mut Ctx, leaf: &Leaf<'_>) -> Result<(), ConfigError> {
-    let t = target(leaf.field, leaf.name, ctx.ci).ok_or_else(|| leaf.key.err(ConfigErrorKind::UnknownKey))?;
+    let t = target(leaf.field, leaf.name, ctx.ci)
+        .ok_or_else(|| leaf.key.err(ConfigErrorKind::UnknownKey))?;
     if ctx.check_dup && ctx.phase == 0 {
         let flag = match t {
             Target::Select(i) => &mut ctx.seen.set[i],
@@ -306,7 +337,11 @@ impl<'a> Iterator for Lines<'a> {
 }
 
 fn lines(text: &str) -> Lines<'_> {
-    Lines { text, pos: 0, no: 0 }
+    Lines {
+        text,
+        pos: 0,
+        no: 0,
+    }
 }
 
 /// The line without its comment and without trailing spaces.
@@ -334,7 +369,11 @@ fn split_pair(content: &str) -> Option<(&str, &str, usize)> {
         if b[i] == b':' && (i + 1 == b.len() || b[i + 1] == b' ') {
             let rest = &content[i + 1..];
             let lead = rest.len() - rest.trim_start_matches(' ').len();
-            return Some((content[..i].trim_end_matches(' '), rest.trim_start_matches(' '), i + 1 + lead));
+            return Some((
+                content[..i].trim_end_matches(' '),
+                rest.trim_start_matches(' '),
+                i + 1 + lead,
+            ));
         }
     }
     None
@@ -357,13 +396,25 @@ fn yaml_leaf<'a>(
     line: u32,
     at: usize,
 ) -> Leaf<'a> {
-    let (field, name) = if field_of_block.is_empty() { split_dot(key) } else { (field_of_block, key) };
+    let (field, name) = if field_of_block.is_empty() {
+        split_dot(key)
+    } else {
+        (field_of_block, key)
+    };
     Leaf {
         field,
         name,
         raw: rest,
-        key: Place { line, start: u32_of(at), end: u32_of(at + key.len()) },
-        val: Place { line, start: u32_of(at + rest_off), end: u32_of(at + rest_off + rest.len()) },
+        key: Place {
+            line,
+            start: u32_of(at),
+            end: u32_of(at + key.len()),
+        },
+        val: Place {
+            line,
+            start: u32_of(at + rest_off),
+            end: u32_of(at + rest_off + rest.len()),
+        },
     }
 }
 
@@ -390,8 +441,12 @@ fn yaml_pass(text: &str, s: &mut Settings, ctx: &mut Ctx) -> Result<usize, Confi
         let ind = raw_line.len() - raw_line.trim_start_matches(' ').len();
         if raw_line.as_bytes().get(ind) == Some(&b'\t') {
             if in_section {
-                return Err(Place { line: no, start: u(start + ind), end: u(start + ind + 1) }
-                    .err(ConfigErrorKind::BadSyntax));
+                return Err(Place {
+                    line: no,
+                    start: u(start + ind),
+                    end: u(start + ind + 1),
+                }
+                .err(ConfigErrorKind::BadSyntax));
             }
             continue;
         }
@@ -400,7 +455,11 @@ fn yaml_pass(text: &str, s: &mut Settings, ctx: &mut Ctx) -> Result<usize, Confi
             continue;
         }
         let at = start + ind;
-        let whole = Place { line: no, start: u(at), end: u(at + content.len()) };
+        let whole = Place {
+            line: no,
+            start: u(at),
+            end: u(at + content.len()),
+        };
         if ind == 0 {
             if content == "---" {
                 if content_seen || doc_start {
@@ -426,13 +485,21 @@ fn yaml_pass(text: &str, s: &mut Settings, ctx: &mut Ctx) -> Result<usize, Confi
             in_section = false;
             if key == SECTION {
                 if section_seen {
-                    return Err(Place { line: no, start: u(at), end: u(at + key.len()) }
-                        .err(ConfigErrorKind::DuplicateSection));
+                    return Err(Place {
+                        line: no,
+                        start: u(at),
+                        end: u(at + key.len()),
+                    }
+                    .err(ConfigErrorKind::DuplicateSection));
                 }
                 section_seen = true;
                 in_section = true;
                 if !rest.is_empty() {
-                    let place = Place { line: no, start: u(at + rest_off), end: u(at + rest_off + rest.len()) };
+                    let place = Place {
+                        line: no,
+                        start: u(at + rest_off),
+                        end: u(at + rest_off + rest.len()),
+                    };
                     let kind = if matches!(rest.as_bytes()[0], b'{' | b'[') {
                         ConfigErrorKind::NotSupported
                     } else {
@@ -457,7 +524,11 @@ fn yaml_pass(text: &str, s: &mut Settings, ctx: &mut Ctx) -> Result<usize, Confi
         let Some((key, rest, rest_off)) = split_pair(content) else {
             return Err(whole.err(ConfigErrorKind::BadSyntax));
         };
-        let key_place = Place { line: no, start: u(at), end: u(at + key.len()) };
+        let key_place = Place {
+            line: no,
+            start: u(at),
+            end: u(at + key.len()),
+        };
         if ind == level1 {
             if let Some(p) = pending2.or(pending1) {
                 return Err(p.err(ConfigErrorKind::BadSyntax));
@@ -495,7 +566,11 @@ fn yaml_pass(text: &str, s: &mut Settings, ctx: &mut Ctx) -> Result<usize, Confi
             pending2 = Some(key_place);
             continue;
         }
-        apply_leaf(s, ctx, &yaml_leaf(SETS[p].name, key, rest, rest_off, no, at))?;
+        apply_leaf(
+            s,
+            ctx,
+            &yaml_leaf(SETS[p].name, key, rest, rest_off, no, at),
+        )?;
         count += 1;
     }
     if let Some(p) = pending2.or(pending1) {
@@ -522,7 +597,11 @@ fn env_pass(text: &str, s: &mut Settings, ctx: &mut Ctx) -> Result<usize, Config
         if !body.starts_with(PREFIX) {
             continue;
         }
-        let whole = Place { line: no, start: u(off), end: u(off + body.len()) };
+        let whole = Place {
+            line: no,
+            start: u(off),
+            end: u(off + body.len()),
+        };
         let Some((name, value)) = body.split_once('=') else {
             return Err(whole.err(ConfigErrorKind::BadSyntax));
         };
@@ -530,17 +609,42 @@ fn env_pass(text: &str, s: &mut Settings, ctx: &mut Ctx) -> Result<usize, Config
         let vlead = value.len() - value.trim_start().len();
         let vtext = value.trim();
         let voff = off + name.len() + 1 + vlead;
-        let key = Place { line: no, start: u(off), end: u(off + name_t.len()) };
-        let val = Place { line: no, start: u(voff), end: u(voff + vtext.len()) };
+        let key = Place {
+            line: no,
+            start: u(off),
+            end: u(off + name_t.len()),
+        };
+        let val = Place {
+            line: no,
+            start: u(voff),
+            end: u(voff + vtext.len()),
+        };
         env_leaf(s, ctx, &name_t[PREFIX.len()..], vtext, key, val)?;
         count += 1;
     }
     Ok(count)
 }
 
-fn env_leaf(s: &mut Settings, ctx: &mut Ctx, key: &str, value: &str, kp: Place, vp: Place) -> Result<(), ConfigError> {
+fn env_leaf(
+    s: &mut Settings,
+    ctx: &mut Ctx,
+    key: &str,
+    value: &str,
+    kp: Place,
+    vp: Place,
+) -> Result<(), ConfigError> {
     let (field, name) = key.split_once("__").unwrap_or(("", key));
-    apply_leaf(s, ctx, &Leaf { field, name, raw: value, key: kp, val: vp })
+    apply_leaf(
+        s,
+        ctx,
+        &Leaf {
+            field,
+            name,
+            raw: value,
+            key: kp,
+            val: vp,
+        },
+    )
 }
 
 impl Settings {
@@ -613,9 +717,17 @@ impl Settings {
             return Ok(false);
         }
         let mut work = *self;
-        let kp = Place { line: 0, start: u(PREFIX.len()), end: u(name.len()) };
+        let kp = Place {
+            line: 0,
+            start: u(PREFIX.len()),
+            end: u(name.len()),
+        };
         let vtext = value.trim();
-        let vp = Place { line: 0, start: u(value.len() - value.trim_start().len()), end: u(value.trim_end().len()) };
+        let vp = Place {
+            line: 0,
+            start: u(value.len() - value.trim_start().len()),
+            end: u(value.trim_end().len()),
+        };
         for phase in 0..3 {
             let mut ctx = Ctx::new(phase, false, true);
             env_leaf(&mut work, &mut ctx, &name[PREFIX.len()..], vtext, kp, vp)?;

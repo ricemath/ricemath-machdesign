@@ -25,7 +25,9 @@ fn constants_equal_their_lines() {
         let m = named_set_value(&r[0], &r[1]).unwrap_or_else(|| panic!("no value for {}", r[1]));
         assert_eq!(m.value(), num(&r[2]), "value of {}", r[1]);
         assert_eq!(m.std_dev(), num(&r[3]), "sd of {}", r[1]);
-        let via_settings = Settings::DEFAULT.get(&format!("constants.{}", r[1])).unwrap();
+        let via_settings = Settings::DEFAULT
+            .get(&format!("constants.{}", r[1]))
+            .unwrap();
         assert_eq!(via_settings, m);
         assert!(Constants::KEYS.contains(&r[0].as_str()));
     }
@@ -60,7 +62,9 @@ fn no_calibration_set_is_shipped_yet() {
 }
 
 fn unescape(t: &str) -> String {
-    t.replace("\\n", "\n").replace("\\r", "\r").replace("\\t", "\t")
+    t.replace("\\n", "\n")
+        .replace("\\r", "\r")
+        .replace("\\t", "\t")
 }
 
 fn kind_of(name: &str) -> ConfigErrorKind {
@@ -94,12 +98,19 @@ fn config_cases_give_the_stated_result() {
         };
         let words: Vec<&str> = expect.split(' ').collect();
         match words[0] {
-            "ok" => assert_eq!(result.unwrap_or_else(|e| panic!("{id}: {e:?}")), words[1].parse::<usize>().unwrap(), "{id}"),
+            "ok" => assert_eq!(
+                result.unwrap_or_else(|e| panic!("{id}: {e:?}")),
+                words[1].parse::<usize>().unwrap(),
+                "{id}"
+            ),
             "error" => {
                 let e = result.expect_err(id);
                 assert_eq!(e.kind, kind_of(words[1]), "{id}");
                 assert_eq!(e.line, words[2].parse::<u32>().unwrap(), "{id}");
-                assert!(e.start < e.end && (e.end as usize) <= text.len(), "{id}: range {e:?}");
+                assert!(
+                    e.start < e.end && (e.end as usize) <= text.len(),
+                    "{id}: range {e:?}"
+                );
             }
             other => panic!("{id}: expect {other}"),
         }
@@ -107,7 +118,11 @@ fn config_cases_give_the_stated_result() {
             let (key, vals) = check.split_once('=').unwrap();
             let (v, sd) = vals.split_once(' ').unwrap();
             let got = s.get(key).unwrap();
-            assert_eq!((got.value(), got.std_dev()), (num(v), num(sd)), "{id}: {key}");
+            assert_eq!(
+                (got.value(), got.std_dev()),
+                (num(v), num(sd)),
+                "{id}: {key}"
+            );
         }
     }
 }
