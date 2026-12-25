@@ -9,6 +9,7 @@ python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py --self-test
 python3 -I tools/check_exact_numbers.py
 python3 -I tools/gen_capi_calls.py --check
+python3 -I tools/gen_capi_uncertain.py --check
 python3 -I tools/gen_capi.py --check
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'

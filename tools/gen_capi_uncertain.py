@@ -6,6 +6,7 @@ The table TABLE is the only hand-written part: one row for each form that has th
 public functions of the crate. Forms of another shape are in OPEN and have a reason. Run
 tools/gen_capi.py after this tool.
 """
+import subprocess
 import sys
 from pathlib import Path
 
@@ -218,7 +219,11 @@ def build():
     for _, name, args in TABLE:
         out.append(f'    ("{name}", {len(args.split())}),\n')
     out.append("];\n")
-    return "".join(out)
+    run = subprocess.run(["rustfmt", "--edition", "2024", "--emit", "stdout"], input="".join(out),
+                         capture_output=True, text=True, check=False)
+    if run.returncode != 0:
+        sys.exit("capi calls_u: rustfmt failed:\n" + run.stderr)
+    return run.stdout[run.stdout.index("//! Generated"):]
 
 
 def main():
