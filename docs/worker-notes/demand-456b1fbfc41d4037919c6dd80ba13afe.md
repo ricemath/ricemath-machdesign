@@ -1,3 +1,4 @@
 Plan: (1) Settings.describe() with origin tracking by diffing yaml() before/after each apply; (2) hand-written python/pyrmathmachdesign/_batch.py for the 7 C _batch calls; (3) python/tests/test_wheel_contract.py; (4) python/README.md user page with gate-run examples, docs/pages/settings.md Python form.
 Reason: task text MACH-PYTHON-3; generated _functions.py is not touched.
 describe, batch, wheel test, README generator+gate step, docs done; running full gate
+- 2026-12-25T23:22:23Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, docs/pages/settings.md, docs/worker-notes/demand-456b1fbfc41d4037919c6dd80ba13afe.md, python/README.md, python/pyrmathmachdesign/__init__.py, python/pyrmathmachdesign/_batch.py, python/pyrmathmachdesign/_settings.py, python/tests/test_describe_batch.py, python/tests/test_wheel_contract.py, tools/gate.sh, tools/gen_python_readme.py.
