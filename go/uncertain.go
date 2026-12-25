@@ -62,7 +62,7 @@ type UncertainKind string
 // The kinds of uncertain error. A plain Error comes back as it is, not as an UncertainError.
 const (
 	UncBadStdDev     UncertainKind = "bad_std_dev"
-	UncBadCorrelaton UncertainKind = "bad_correlation"
+	UncBadCorrelation UncertainKind = "bad_correlation"
 	UncUnavailable   UncertainKind = "unavailable"
 )
 
@@ -75,7 +75,7 @@ type UncertainError struct {
 // Sentinels for errors.Is.
 var (
 	ErrBadStdDev     = &UncertainError{Kind: UncBadStdDev}
-	ErrBadCorrelaton = &UncertainError{Kind: UncBadCorrelaton}
+	ErrBadCorrelation = &UncertainError{Kind: UncBadCorrelation}
 	ErrUnavailable   = &UncertainError{Kind: UncUnavailable}
 )
 
@@ -86,7 +86,7 @@ func (e *UncertainError) Error() string {
 			return "std_dev is negative, infinite or NaN"
 		}
 		return fmt.Sprintf("std_dev of input `%s` is negative, infinite or NaN", e.Detail)
-	case UncBadCorrelaton:
+	case UncBadCorrelation:
 		return "correlation matrix " + e.Detail
 	default:
 		return "unavailable: " + e.Detail
@@ -122,7 +122,7 @@ func variance(g, u []float64, r [][]float64) float64 {
 }
 
 func checkCorrelation(r [][]float64) error {
-	bad := func(reason string) error { return &UncertainError{Kind: UncBadCorrelaton, Detail: reason} }
+	bad := func(reason string) error { return &UncertainError{Kind: UncBadCorrelation, Detail: reason} }
 	n := len(r)
 	l := make([][]float64, n)
 	for i := range r {
@@ -167,7 +167,7 @@ func checkCorrelation(r [][]float64) error {
 // finish builds the Propagated result from an evaluation (spec/uncertainty.md).
 func finish(ev eval, stdDevs []float64, corr [][]float64) (Propagated, error) {
 	if len(stdDevs) != len(ev.grad) || (corr != nil && len(corr) != len(ev.grad)) {
-		return Propagated{}, &UncertainError{Kind: UncBadCorrelaton, Detail: "has the wrong size"}
+		return Propagated{}, &UncertainError{Kind: UncBadCorrelation, Detail: "has the wrong size"}
 	}
 	for _, s := range stdDevs {
 		if math.IsNaN(s) || math.IsInf(s, 0) || s < 0 {

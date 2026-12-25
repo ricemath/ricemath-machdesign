@@ -33,10 +33,10 @@ func (a dual) map2(b dual, v float64, da, db float64) dual {
 	return dual{v, g}
 }
 
-func (a dual) add(b dual) dual { return a.map2(b, a.v+b.v, 1, 1) }
-func (a dual) sub(b dual) dual { return a.map2(b, a.v-b.v, 1, -1) }
-func (a dual) mul(b dual) dual { return a.map2(b, a.v*b.v, b.v, a.v) }
-func (a dual) div(b dual) dual { return a.map2(b, a.v/b.v, 1/b.v, -a.v/(b.v*b.v)) }
+func (a dual) add(b dual) dual  { return a.map2(b, a.v+b.v, 1, 1) }
+func (a dual) sub(b dual) dual  { return a.map2(b, a.v-b.v, 1, -1) }
+func (a dual) mul(b dual) dual  { return a.map2(b, a.v*b.v, b.v, a.v) }
+func (a dual) div(b dual) dual  { return a.map2(b, a.v/b.v, 1/b.v, -a.v/(b.v*b.v)) }
 func (a dual) k(c float64) dual { return konst(len(a.g), c) }
 func (a dual) sqrt() dual {
 	r := math.Sqrt(a.v)
