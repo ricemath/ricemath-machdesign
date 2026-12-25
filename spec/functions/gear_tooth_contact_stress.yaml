@@ -1,0 +1,9 @@
+name: gear_tooth_contact_stress
+signature: fn gear_tooth_contact_stress(wt: f64, b: f64, d1: f64, d2: f64, pressure_angle: f64, ze: f64, k: f64) -> Result<f64, Error>
+formula: "sigma_H = ZE sqrt(2 k Wt (1/d1 + 1/d2)/(b sin(pa) cos(pa)))"
+units: "Pa"
+range: "wt, b, d1, ze, k above 0; d2 not 0 (negative for an internal gear) with 1/d1 + 1/d2 above 0; pressure_angle in (0, pi/2)"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms gear_tooth_contact_stress_u and gear_tooth_contact_stress_propagate"
+citation: "derived: Hertz contact of two cylinders at the pitch point; see docs/expansion/shafts-gears-and-bearings-rs.md"

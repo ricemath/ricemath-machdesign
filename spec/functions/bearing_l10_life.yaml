@@ -1,0 +1,9 @@
+name: bearing_l10_life
+signature: fn bearing_l10_life(c10: f64, p: f64, exponent: f64) -> Result<f64, Error>
+formula: "L10 = (C/P)^a"
+units: "10^6 revolutions"
+range: "all above 0"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input not above 0"
+settings: bearing_exponent_ball, bearing_exponent_roller (in the _with forms)
+derivatives: "exact; forms bearing_l10_life_u and bearing_l10_life_propagate"
+citation: "NASA TP-2013-215305 REV1 eq. 8 (p. 2) and p. 10 (exponent 10/3); see docs/expansion/shafts-gears-and-bearings-rs.md"

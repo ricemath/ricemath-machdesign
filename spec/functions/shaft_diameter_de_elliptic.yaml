@@ -1,0 +1,9 @@
+name: shaft_diameter_de_elliptic
+signature: fn shaft_diameter_de_elliptic(ma: f64, mm: f64, ta: f64, tm: f64, se: f64, sy: f64, kf: f64, kfs: f64, n: f64) -> Result<f64, Error>
+formula: "d^3 = (16 n/pi) sqrt(4 (Kf Ma/Se)^2 + 3 (Kfs Ta/Se)^2 + 4 (Kf Mm/Sy)^2 + 3 (Kfs Tm/Sy)^2)"
+units: "m"
+range: "moments finite; se, sy, kf, kfs, n above 0; at least one load not 0"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range or four loads of 0"
+settings: none
+derivatives: "exact; forms shaft_diameter_de_elliptic_u and shaft_diameter_de_elliptic_propagate"
+citation: "derived; NASA RP-1123 eq. 12-18 (p. 8-9) for the form; see docs/expansion/shafts-gears-and-bearings-rs.md"
