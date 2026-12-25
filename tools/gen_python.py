@@ -130,9 +130,8 @@ def header_lines():
            "", "from __future__ import annotations", "", "import enum", "from typing import NamedTuple", "",
            "from . import _core", "from ._core import Matrix, Number, Uncertain", "from ._settings import Settings", "", ""]
     for cls, prefix, text in ENUMS.values():
-        out.extend([f"class {cls}(enum.IntEnum):", f'    """The {text}."""', ""])
-        out.extend(f"    {n} = {v}" for n, v in enum_values(prefix))
-        out.extend(["", ""])
+        members = ", ".join(f"{n!r}: {v}" for n, v in enum_values(prefix))
+        out.extend([f"{cls} = enum.IntEnum({cls!r}, {{{members}}})", f"{cls}.__doc__ = {'The ' + text + '.'!r}", "", ""])
     out.append("_CALIBRATIONS = {")
     out.extend(f"    {k!r}: {v!r}," for k, v in calibrations().items())
     out.extend(["}", "", "",
@@ -172,9 +171,8 @@ def function_lines(func):
     ret = "float"
     if len(outs) > 1:
         ret = "".join(p.title() for p in pyname.split("_")) + "Result"
-        out.extend([f"class {ret}(NamedTuple):", f'    """Results of `{pyname}`."""', ""])
-        out.extend(f"    {o[4:]}: float" for o in outs)
-        out.extend(["", ""])
+        fields = ", ".join(f"({o[4:]!r}, float)" for o in outs)
+        out.extend([f"{ret} = NamedTuple({ret!r}, [{fields}])", f"{ret}.__doc__ = {'Results of `' + pyname + '`.'!r}", "", ""])
     params, doc_args, call_lead = params_of(lead, ins)
     kw = []
     if SETTINGS in lead:
@@ -182,9 +180,7 @@ def function_lines(func):
     if has_u:
         kw.append("correlation: Matrix | None = None")
     sig = ", ".join(params + (["*"] if kw else []) + kw)
-    spec_name = "_SPEC_" + pyname.upper()
     spec = f"({cname!r}, {tuple(k for k, _ in lead)!r}, {tuple(outs)!r}, {has_u}, {flags})"
-    out.extend([f"{spec_name} = {spec}", "", ""])
     out.append(f"def {pyname}({sig}) -> {ret if not has_u else f'{ret} | Uncertain'}:")
     out.extend([f'    """{(comment or pyname).replace(chr(34) * 3, chr(39))}', "",
                 "    Arguments (units): " + "; ".join(doc_args) + "."])
@@ -194,7 +190,7 @@ def function_lines(func):
     out.extend([f"    Source: {yaml_value(pyname, 'citation') or 'see docs/pages/functions.md'}",
                 f"    Formula: {yaml_value(pyname, 'formula') or 'see spec/functions'}", "",
                 example_of(pyname, lead, ins), '    """'])
-    out.append(f"    return _core.invoke({spec_name}, ({', '.join(call_lead + ins + [''])}), "
+    out.append(f"    return _core.invoke({spec}, ({', '.join(call_lead + ins + [''])}), "
                + ("settings" if SETTINGS in lead else "None") + ", "
                + ("correlation" if has_u else "None") + (", " + ret if len(outs) > 1 else "") + ")")
     out.extend(["", ""])

@@ -13,27 +13,16 @@ from ._core import Matrix, Number, Uncertain
 from ._settings import Settings
 
 
-class SpringEnd(enum.IntEnum):
-    """The end type of a helical spring."""
-
-    PLAIN = 0
-    PLAIN_GROUND = 1
-    SQUARED = 2
-    SQUARED_GROUND = 3
+SpringEnd = enum.IntEnum('SpringEnd', {'PLAIN': 0, 'PLAIN_GROUND': 1, 'SQUARED': 2, 'SQUARED_GROUND': 3})
+SpringEnd.__doc__ = 'The end type of a helical spring.'
 
 
-class SpringHold(enum.IntEnum):
-    """The how the ends of a spring are held."""
-
-    BOTH_HELD = 0
-    ONE_FREE = 1
+SpringHold = enum.IntEnum('SpringHold', {'BOTH_HELD': 0, 'ONE_FREE': 1})
+SpringHold.__doc__ = 'The how the ends of a spring are held.'
 
 
-class BearingKind(enum.IntEnum):
-    """The kind of rolling bearing."""
-
-    BALL = 0
-    ROLLER = 1
+BearingKind = enum.IntEnum('BearingKind', {'BALL': 0, 'ROLLER': 1})
+BearingKind.__doc__ = 'The kind of rolling bearing.'
 
 
 _CALIBRATIONS = {
@@ -47,9 +36,6 @@ def calibrations() -> dict[str, str]:
     return _CALIBRATIONS.copy()
 
 
-_SPEC_BASQUIN_CYCLES = ('basquin_cycles', (), ('out_cycles',), True, 1)
-
-
 def basquin_cycles(sa_reversed_pa: Number, sut_pa: Number, se_pa: Number, f: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
     """Cycles to failure; `out_no_failure` is 1 when no failure is expected (cycles are then infinity).
 
@@ -61,10 +47,7 @@ def basquin_cycles(sa_reversed_pa: Number, sut_pa: Number, se_pa: Number, f: Num
 
     Example: `basquin_cycles(1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_BASQUIN_CYCLES, (sa_reversed_pa, sut_pa, se_pa, f, ), None, correlation)
-
-
-_SPEC_BASQUIN_STRENGTH = ('basquin_strength', (), ('out_strength_pa',), True, 0)
+    return _core.invoke(('basquin_cycles', (), ('out_cycles',), True, 1), (sa_reversed_pa, sut_pa, se_pa, f, ), None, correlation)
 
 
 def basquin_strength(cycles: Number, sut_pa: Number, se_pa: Number, f: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -78,10 +61,7 @@ def basquin_strength(cycles: Number, sut_pa: Number, se_pa: Number, f: Number, *
 
     Example: `basquin_strength(1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_BASQUIN_STRENGTH, (cycles, sut_pa, se_pa, f, ), None, correlation)
-
-
-_SPEC_BEARING_EQUIVALENT_RADIAL_LOAD = ('bearing_equivalent_radial_load', (), ('out_load_n',), True, 1)
+    return _core.invoke(('basquin_strength', (), ('out_strength_pa',), True, 0), (cycles, sut_pa, se_pa, f, ), None, correlation)
 
 
 def bearing_equivalent_radial_load(fr_n: Number, fa_n: Number, x: Number, y: Number, v: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -95,10 +75,7 @@ def bearing_equivalent_radial_load(fr_n: Number, fa_n: Number, x: Number, y: Num
 
     Example: `bearing_equivalent_radial_load(1.0, 1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_BEARING_EQUIVALENT_RADIAL_LOAD, (fr_n, fa_n, x, y, v, ), None, correlation)
-
-
-_SPEC_BEARING_L10_HOURS = ('bearing_l10_hours', (), ('out_hours',), True, 0)
+    return _core.invoke(('bearing_equivalent_radial_load', (), ('out_load_n',), True, 1), (fr_n, fa_n, x, y, v, ), None, correlation)
 
 
 def bearing_l10_hours(c10_n: Number, p_n: Number, exponent: Number, speed_rev_per_s: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -112,10 +89,7 @@ def bearing_l10_hours(c10_n: Number, p_n: Number, exponent: Number, speed_rev_pe
 
     Example: `bearing_l10_hours(1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_BEARING_L10_HOURS, (c10_n, p_n, exponent, speed_rev_per_s, ), None, correlation)
-
-
-_SPEC_BEARING_L10_HOURS_WITH = ('bearing_l10_hours_with', ('settings', 'enum'), ('out_hours',), False, 0)
+    return _core.invoke(('bearing_l10_hours', (), ('out_hours',), True, 0), (c10_n, p_n, exponent, speed_rev_per_s, ), None, correlation)
 
 
 def bearing_l10_hours_with(kind: BearingKind, c10_n: Number, p_n: Number, speed_rev_per_s: Number, *, settings: Settings | None = None) -> float:
@@ -127,10 +101,7 @@ def bearing_l10_hours_with(kind: BearingKind, c10_n: Number, p_n: Number, speed_
 
     Example: `bearing_l10_hours_with(BearingKind(0), 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_BEARING_L10_HOURS_WITH, (kind, c10_n, p_n, speed_rev_per_s, ), settings, None)
-
-
-_SPEC_BEARING_L10_LIFE = ('bearing_l10_life', (), ('out_life_mrev',), True, 0)
+    return _core.invoke(('bearing_l10_hours_with', ('settings', 'enum'), ('out_hours',), False, 0), (kind, c10_n, p_n, speed_rev_per_s, ), settings, None)
 
 
 def bearing_l10_life(c10_n: Number, p_n: Number, exponent: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -144,10 +115,7 @@ def bearing_l10_life(c10_n: Number, p_n: Number, exponent: Number, *, correlatio
 
     Example: `bearing_l10_life(1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_BEARING_L10_LIFE, (c10_n, p_n, exponent, ), None, correlation)
-
-
-_SPEC_BEARING_L10_LIFE_WITH = ('bearing_l10_life_with', ('settings', 'enum'), ('out_life_mrev',), False, 0)
+    return _core.invoke(('bearing_l10_life', (), ('out_life_mrev',), True, 0), (c10_n, p_n, exponent, ), None, correlation)
 
 
 def bearing_l10_life_with(kind: BearingKind, c10_n: Number, p_n: Number, *, settings: Settings | None = None) -> float:
@@ -159,10 +127,7 @@ def bearing_l10_life_with(kind: BearingKind, c10_n: Number, p_n: Number, *, sett
 
     Example: `bearing_l10_life_with(BearingKind(0), 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_BEARING_L10_LIFE_WITH, (kind, c10_n, p_n, ), settings, None)
-
-
-_SPEC_BOLT_STIFFNESS = ('bolt_stiffness', (), ('out_kb_n_per_m',), True, 0)
+    return _core.invoke(('bearing_l10_life_with', ('settings', 'enum'), ('out_life_mrev',), False, 0), (kind, c10_n, p_n, ), settings, None)
 
 
 def bolt_stiffness(ad_m2: Number, at_m2: Number, e_pa: Number, l_t_m: Number, l_d_m: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -176,10 +141,7 @@ def bolt_stiffness(ad_m2: Number, at_m2: Number, e_pa: Number, l_t_m: Number, l_
 
     Example: `bolt_stiffness(1.0, 1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_BOLT_STIFFNESS, (ad_m2, at_m2, e_pa, l_t_m, l_d_m, ), None, correlation)
-
-
-_SPEC_BOLT_TORQUE = ('bolt_torque', (), ('out_torque_n_m',), True, 0)
+    return _core.invoke(('bolt_stiffness', (), ('out_kb_n_per_m',), True, 0), (ad_m2, at_m2, e_pa, l_t_m, l_d_m, ), None, correlation)
 
 
 def bolt_torque(k: Number, d_m: Number, force_n: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -193,10 +155,7 @@ def bolt_torque(k: Number, d_m: Number, force_n: Number, *, correlation: Matrix 
 
     Example: `bolt_torque(1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_BOLT_TORQUE, (k, d_m, force_n, ), None, correlation)
-
-
-_SPEC_CLUTCH_TORQUE_UNIFORM_PRESSURE = ('clutch_torque_uniform_pressure', (), ('out_torque_n_m',), True, 0)
+    return _core.invoke(('bolt_torque', (), ('out_torque_n_m',), True, 0), (k, d_m, force_n, ), None, correlation)
 
 
 def clutch_torque_uniform_pressure(faces: Number, mu: Number, force_n: Number, r_i_m: Number, r_o_m: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -210,10 +169,7 @@ def clutch_torque_uniform_pressure(faces: Number, mu: Number, force_n: Number, r
 
     Example: `clutch_torque_uniform_pressure(1.0, 1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_CLUTCH_TORQUE_UNIFORM_PRESSURE, (faces, mu, force_n, r_i_m, r_o_m, ), None, correlation)
-
-
-_SPEC_CLUTCH_TORQUE_UNIFORM_WEAR = ('clutch_torque_uniform_wear', (), ('out_torque_n_m',), True, 0)
+    return _core.invoke(('clutch_torque_uniform_pressure', (), ('out_torque_n_m',), True, 0), (faces, mu, force_n, r_i_m, r_o_m, ), None, correlation)
 
 
 def clutch_torque_uniform_wear(faces: Number, mu: Number, force_n: Number, r_i_m: Number, r_o_m: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -227,10 +183,7 @@ def clutch_torque_uniform_wear(faces: Number, mu: Number, force_n: Number, r_i_m
 
     Example: `clutch_torque_uniform_wear(1.0, 1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_CLUTCH_TORQUE_UNIFORM_WEAR, (faces, mu, force_n, r_i_m, r_o_m, ), None, correlation)
-
-
-_SPEC_COULOMB_MOHR_SAFETY_FACTOR = ('coulomb_mohr_safety_factor', (), ('out_safety_factor',), True, 1)
+    return _core.invoke(('clutch_torque_uniform_wear', (), ('out_torque_n_m',), True, 0), (faces, mu, force_n, r_i_m, r_o_m, ), None, correlation)
 
 
 def coulomb_mohr_safety_factor(s1_pa: Number, s3_pa: Number, sut_pa: Number, suc_pa: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -244,10 +197,7 @@ def coulomb_mohr_safety_factor(s1_pa: Number, s3_pa: Number, sut_pa: Number, suc
 
     Example: `coulomb_mohr_safety_factor(1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_COULOMB_MOHR_SAFETY_FACTOR, (s1_pa, s3_pa, sut_pa, suc_pa, ), None, correlation)
-
-
-_SPEC_CRITICAL_CRACK_LENGTH = ('critical_crack_length', (), ('out_a_m',), True, 0)
+    return _core.invoke(('coulomb_mohr_safety_factor', (), ('out_safety_factor',), True, 1), (s1_pa, s3_pa, sut_pa, suc_pa, ), None, correlation)
 
 
 def critical_crack_length(kic_pa_sqrt_m: Number, sigma_pa: Number, y: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -261,10 +211,7 @@ def critical_crack_length(kic_pa_sqrt_m: Number, sigma_pa: Number, y: Number, *,
 
     Example: `critical_crack_length(1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_CRITICAL_CRACK_LENGTH, (kic_pa_sqrt_m, sigma_pa, y, ), None, correlation)
-
-
-_SPEC_CROSSLAND_ALPHA = ('crossland_alpha', (), ('out_alpha',), True, 0)
+    return _core.invoke(('critical_crack_length', (), ('out_a_m',), True, 0), (kic_pa_sqrt_m, sigma_pa, y, ), None, correlation)
 
 
 def crossland_alpha(t_pa: Number, f_pa: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -278,10 +225,7 @@ def crossland_alpha(t_pa: Number, f_pa: Number, *, correlation: Matrix | None = 
 
     Example: `crossland_alpha(1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_CROSSLAND_ALPHA, (t_pa, f_pa, ), None, correlation)
-
-
-_SPEC_CROSSLAND_CRITERION = ('crossland_criterion', (), ('out_n',), True, 0)
+    return _core.invoke(('crossland_alpha', (), ('out_alpha',), True, 0), (t_pa, f_pa, ), None, correlation)
 
 
 def crossland_criterion(sqrt_j2_a_pa: Number, sigma_h_max_pa: Number, alpha: Number, beta_pa: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -295,10 +239,7 @@ def crossland_criterion(sqrt_j2_a_pa: Number, sigma_h_max_pa: Number, alpha: Num
 
     Example: `crossland_criterion(1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_CROSSLAND_CRITERION, (sqrt_j2_a_pa, sigma_h_max_pa, alpha, beta_pa, ), None, correlation)
-
-
-_SPEC_CURVED_BEAM_ECCENTRICITY_CIRCLE = ('curved_beam_eccentricity_circle', (), ('out_e_m',), True, 0)
+    return _core.invoke(('crossland_criterion', (), ('out_n',), True, 0), (sqrt_j2_a_pa, sigma_h_max_pa, alpha, beta_pa, ), None, correlation)
 
 
 def curved_beam_eccentricity_circle(r_c_m: Number, radius_m: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -312,10 +253,7 @@ def curved_beam_eccentricity_circle(r_c_m: Number, radius_m: Number, *, correlat
 
     Example: `curved_beam_eccentricity_circle(1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_CURVED_BEAM_ECCENTRICITY_CIRCLE, (r_c_m, radius_m, ), None, correlation)
-
-
-_SPEC_CURVED_BEAM_ECCENTRICITY_RECTANGLE = ('curved_beam_eccentricity_rectangle', (), ('out_e_m',), True, 0)
+    return _core.invoke(('curved_beam_eccentricity_circle', (), ('out_e_m',), True, 0), (r_c_m, radius_m, ), None, correlation)
 
 
 def curved_beam_eccentricity_rectangle(r_i_m: Number, h_m: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -329,17 +267,11 @@ def curved_beam_eccentricity_rectangle(r_i_m: Number, h_m: Number, *, correlatio
 
     Example: `curved_beam_eccentricity_rectangle(1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_CURVED_BEAM_ECCENTRICITY_RECTANGLE, (r_i_m, h_m, ), None, correlation)
+    return _core.invoke(('curved_beam_eccentricity_rectangle', (), ('out_e_m',), True, 0), (r_i_m, h_m, ), None, correlation)
 
 
-class CurvedBeamStressResult(NamedTuple):
-    """Results of `curved_beam_stress`."""
-
-    inner_pa: float
-    outer_pa: float
-
-
-_SPEC_CURVED_BEAM_STRESS = ('curved_beam_stress', (), ('out_inner_pa', 'out_outer_pa'), False, 0)
+CurvedBeamStressResult = NamedTuple('CurvedBeamStressResult', [('inner_pa', float), ('outer_pa', float)])
+CurvedBeamStressResult.__doc__ = 'Results of `curved_beam_stress`.'
 
 
 def curved_beam_stress(moment_n_m: Number, force_n: Number, area_m2: Number, r_c_m: Number, e_m: Number, r_i_m: Number, r_o_m: Number) -> CurvedBeamStressResult:
@@ -351,10 +283,7 @@ def curved_beam_stress(moment_n_m: Number, force_n: Number, area_m2: Number, r_c
 
     Example: `curved_beam_stress(1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_CURVED_BEAM_STRESS, (moment_n_m, force_n, area_m2, r_c_m, e_m, r_i_m, r_o_m, ), None, None, CurvedBeamStressResult)
-
-
-_SPEC_ELASTIC_COEFFICIENT = ('elastic_coefficient', (), ('out_ze_sqrt_pa',), True, 0)
+    return _core.invoke(('curved_beam_stress', (), ('out_inner_pa', 'out_outer_pa'), False, 0), (moment_n_m, force_n, area_m2, r_c_m, e_m, r_i_m, r_o_m, ), None, None, CurvedBeamStressResult)
 
 
 def elastic_coefficient(e1_pa: Number, nu1: Number, e2_pa: Number, nu2: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -368,10 +297,7 @@ def elastic_coefficient(e1_pa: Number, nu1: Number, e2_pa: Number, nu2: Number, 
 
     Example: `elastic_coefficient(1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_ELASTIC_COEFFICIENT, (e1_pa, nu1, e2_pa, nu2, ), None, correlation)
-
-
-_SPEC_ELLIPTIC = ('elliptic', (), ('out_safety_factor',), True, 1)
+    return _core.invoke(('elastic_coefficient', (), ('out_ze_sqrt_pa',), True, 0), (e1_pa, nu1, e2_pa, nu2, ), None, correlation)
 
 
 def elliptic(sa_pa: Number, sm_pa: Number, se_pa: Number, sy_pa: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -385,10 +311,7 @@ def elliptic(sa_pa: Number, sm_pa: Number, se_pa: Number, sy_pa: Number, *, corr
 
     Example: `elliptic(1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_ELLIPTIC, (sa_pa, sm_pa, se_pa, sy_pa, ), None, correlation)
-
-
-_SPEC_ENDURANCE_LIMIT_ESTIMATE = ('endurance_limit_estimate_with', ('settings',), ('out_se_prime_pa',), False, 0)
+    return _core.invoke(('elliptic', (), ('out_safety_factor',), True, 1), (sa_pa, sm_pa, se_pa, sy_pa, ), None, correlation)
 
 
 def endurance_limit_estimate(sut_pa: Number, *, settings: Settings | None = None) -> float:
@@ -400,10 +323,7 @@ def endurance_limit_estimate(sut_pa: Number, *, settings: Settings | None = None
 
     Example: `endurance_limit_estimate(1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_ENDURANCE_LIMIT_ESTIMATE, (sut_pa, ), settings, None)
-
-
-_SPEC_FATIGUE_NOTCH_FACTOR = ('fatigue_notch_factor', (), ('out_kf',), True, 0)
+    return _core.invoke(('endurance_limit_estimate_with', ('settings',), ('out_se_prime_pa',), False, 0), (sut_pa, ), settings, None)
 
 
 def fatigue_notch_factor(kt: Number, q: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -417,10 +337,7 @@ def fatigue_notch_factor(kt: Number, q: Number, *, correlation: Matrix | None = 
 
     Example: `fatigue_notch_factor(1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_FATIGUE_NOTCH_FACTOR, (kt, q, ), None, correlation)
-
-
-_SPEC_GEAR_TOOTH_BENDING_STRESS = ('gear_tooth_bending_stress', (), ('out_sigma_pa',), True, 0)
+    return _core.invoke(('fatigue_notch_factor', (), ('out_kf',), True, 0), (kt, q, ), None, correlation)
 
 
 def gear_tooth_bending_stress(wt_n: Number, b_m: Number, m_m: Number, y: Number, k: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -434,10 +351,7 @@ def gear_tooth_bending_stress(wt_n: Number, b_m: Number, m_m: Number, y: Number,
 
     Example: `gear_tooth_bending_stress(1.0, 1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_GEAR_TOOTH_BENDING_STRESS, (wt_n, b_m, m_m, y, k, ), None, correlation)
-
-
-_SPEC_GEAR_TOOTH_CONTACT_STRESS = ('gear_tooth_contact_stress', (), ('out_sigma_pa',), True, 0)
+    return _core.invoke(('gear_tooth_bending_stress', (), ('out_sigma_pa',), True, 0), (wt_n, b_m, m_m, y, k, ), None, correlation)
 
 
 def gear_tooth_contact_stress(wt_n: Number, b_m: Number, d1_m: Number, d2_m: Number, pressure_angle_rad: Number, ze_sqrt_pa: Number, k: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -451,10 +365,7 @@ def gear_tooth_contact_stress(wt_n: Number, b_m: Number, d1_m: Number, d2_m: Num
 
     Example: `gear_tooth_contact_stress(1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_GEAR_TOOTH_CONTACT_STRESS, (wt_n, b_m, d1_m, d2_m, pressure_angle_rad, ze_sqrt_pa, k, ), None, correlation)
-
-
-_SPEC_GERBER = ('gerber', (), ('out_safety_factor',), True, 1)
+    return _core.invoke(('gear_tooth_contact_stress', (), ('out_sigma_pa',), True, 0), (wt_n, b_m, d1_m, d2_m, pressure_angle_rad, ze_sqrt_pa, k, ), None, correlation)
 
 
 def gerber(sa_pa: Number, sm_pa: Number, se_pa: Number, sut_pa: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -468,10 +379,7 @@ def gerber(sa_pa: Number, sm_pa: Number, se_pa: Number, sut_pa: Number, *, corre
 
     Example: `gerber(1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_GERBER, (sa_pa, sm_pa, se_pa, sut_pa, ), None, correlation)
-
-
-_SPEC_HELICAL_SPRING_ACTIVE_COILS = ('helical_spring_active_coils', ('enum',), ('out_na',), False, 0)
+    return _core.invoke(('gerber', (), ('out_safety_factor',), True, 1), (sa_pa, sm_pa, se_pa, sut_pa, ), None, correlation)
 
 
 def helical_spring_active_coils(end_type: SpringEnd, nt: Number) -> float:
@@ -483,10 +391,7 @@ def helical_spring_active_coils(end_type: SpringEnd, nt: Number) -> float:
 
     Example: `helical_spring_active_coils(SpringEnd(0), 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_HELICAL_SPRING_ACTIVE_COILS, (end_type, nt, ), None, None)
-
-
-_SPEC_HELICAL_SPRING_DIRECT_SHEAR_FACTOR = ('helical_spring_direct_shear_factor', (), ('out_ks',), True, 0)
+    return _core.invoke(('helical_spring_active_coils', ('enum',), ('out_na',), False, 0), (end_type, nt, ), None, None)
 
 
 def helical_spring_direct_shear_factor(c: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -500,10 +405,7 @@ def helical_spring_direct_shear_factor(c: Number, *, correlation: Matrix | None 
 
     Example: `helical_spring_direct_shear_factor(1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_HELICAL_SPRING_DIRECT_SHEAR_FACTOR, (c, ), None, correlation)
-
-
-_SPEC_HELICAL_SPRING_RATE = ('helical_spring_rate', (), ('out_rate_n_per_m',), True, 0)
+    return _core.invoke(('helical_spring_direct_shear_factor', (), ('out_ks',), True, 0), (c, ), None, correlation)
 
 
 def helical_spring_rate(g_pa: Number, d_m: Number, d_mean_m: Number, na: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -517,10 +419,7 @@ def helical_spring_rate(g_pa: Number, d_m: Number, d_mean_m: Number, na: Number,
 
     Example: `helical_spring_rate(1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_HELICAL_SPRING_RATE, (g_pa, d_m, d_mean_m, na, ), None, correlation)
-
-
-_SPEC_HELICAL_SPRING_SOLID_LENGTH = ('helical_spring_solid_length', ('enum',), ('out_length_m',), False, 0)
+    return _core.invoke(('helical_spring_rate', (), ('out_rate_n_per_m',), True, 0), (g_pa, d_m, d_mean_m, na, ), None, correlation)
 
 
 def helical_spring_solid_length(end_type: SpringEnd, d_m: Number, nt: Number) -> float:
@@ -532,10 +431,7 @@ def helical_spring_solid_length(end_type: SpringEnd, d_m: Number, nt: Number) ->
 
     Example: `helical_spring_solid_length(SpringEnd(0), 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_HELICAL_SPRING_SOLID_LENGTH, (end_type, d_m, nt, ), None, None)
-
-
-_SPEC_HELICAL_SPRING_STRESS = ('helical_spring_stress', (), ('out_tau_pa',), True, 0)
+    return _core.invoke(('helical_spring_solid_length', ('enum',), ('out_length_m',), False, 0), (end_type, d_m, nt, ), None, None)
 
 
 def helical_spring_stress(force_n: Number, d_mean_m: Number, d_m: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -549,10 +445,7 @@ def helical_spring_stress(force_n: Number, d_mean_m: Number, d_m: Number, *, cor
 
     Example: `helical_spring_stress(1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_HELICAL_SPRING_STRESS, (force_n, d_mean_m, d_m, ), None, correlation)
-
-
-_SPEC_HELICAL_SPRING_STRESS_K = ('helical_spring_stress_k', (), ('out_tau_pa',), True, 0)
+    return _core.invoke(('helical_spring_stress', (), ('out_tau_pa',), True, 0), (force_n, d_mean_m, d_m, ), None, correlation)
 
 
 def helical_spring_stress_k(force_n: Number, d_mean_m: Number, d_m: Number, k: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -566,10 +459,7 @@ def helical_spring_stress_k(force_n: Number, d_mean_m: Number, d_m: Number, k: N
 
     Example: `helical_spring_stress_k(1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_HELICAL_SPRING_STRESS_K, (force_n, d_mean_m, d_m, k, ), None, correlation)
-
-
-_SPEC_HELICAL_SPRING_SURGE_FREQUENCY = ('helical_spring_surge_frequency', ('enum',), ('out_frequency_hz',), False, 0)
+    return _core.invoke(('helical_spring_stress_k', (), ('out_tau_pa',), True, 0), (force_n, d_mean_m, d_m, k, ), None, correlation)
 
 
 def helical_spring_surge_frequency(hold: SpringHold, g_pa: Number, d_m: Number, d_mean_m: Number, na: Number, rho_kg_per_m3: Number) -> float:
@@ -581,17 +471,11 @@ def helical_spring_surge_frequency(hold: SpringHold, g_pa: Number, d_m: Number, 
 
     Example: `helical_spring_surge_frequency(SpringHold(0), 1.0, 1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_HELICAL_SPRING_SURGE_FREQUENCY, (hold, g_pa, d_m, d_mean_m, na, rho_kg_per_m3, ), None, None)
+    return _core.invoke(('helical_spring_surge_frequency', ('enum',), ('out_frequency_hz',), False, 0), (hold, g_pa, d_m, d_mean_m, na, rho_kg_per_m3, ), None, None)
 
 
-class InterferenceFitCapacityResult(NamedTuple):
-    """Results of `interference_fit_capacity`."""
-
-    axial_force_n: float
-    torque_n_m: float
-
-
-_SPEC_INTERFERENCE_FIT_CAPACITY = ('interference_fit_capacity', (), ('out_axial_force_n', 'out_torque_n_m'), False, 0)
+InterferenceFitCapacityResult = NamedTuple('InterferenceFitCapacityResult', [('axial_force_n', float), ('torque_n_m', float)])
+InterferenceFitCapacityResult.__doc__ = 'Results of `interference_fit_capacity`.'
 
 
 def interference_fit_capacity(pressure_pa: Number, mu: Number, r_m: Number, length_m: Number) -> InterferenceFitCapacityResult:
@@ -603,10 +487,7 @@ def interference_fit_capacity(pressure_pa: Number, mu: Number, r_m: Number, leng
 
     Example: `interference_fit_capacity(1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_INTERFERENCE_FIT_CAPACITY, (pressure_pa, mu, r_m, length_m, ), None, None, InterferenceFitCapacityResult)
-
-
-_SPEC_INTERFERENCE_FIT_PRESSURE = ('interference_fit_pressure', (), ('out_pressure_pa',), True, 0)
+    return _core.invoke(('interference_fit_capacity', (), ('out_axial_force_n', 'out_torque_n_m'), False, 0), (pressure_pa, mu, r_m, length_m, ), None, None, InterferenceFitCapacityResult)
 
 
 def interference_fit_pressure(delta_m: Number, r_m: Number, r_i_m: Number, r_o_m: Number, e_i_pa: Number, nu_i: Number, e_o_pa: Number, nu_o: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -620,20 +501,11 @@ def interference_fit_pressure(delta_m: Number, r_m: Number, r_i_m: Number, r_o_m
 
     Example: `interference_fit_pressure(1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_INTERFERENCE_FIT_PRESSURE, (delta_m, r_m, r_i_m, r_o_m, e_i_pa, nu_i, e_o_pa, nu_o, ), None, correlation)
+    return _core.invoke(('interference_fit_pressure', (), ('out_pressure_pa',), True, 0), (delta_m, r_m, r_i_m, r_o_m, e_i_pa, nu_i, e_o_pa, nu_o, ), None, correlation)
 
 
-class InterferenceFitStressesResult(NamedTuple):
-    """Results of `interference_fit_stresses`."""
-
-    pressure_pa: float
-    hub_contact_hoop_pa: float
-    hub_outer_hoop_pa: float
-    shaft_contact_hoop_pa: float
-    shaft_bore_hoop_pa: float
-
-
-_SPEC_INTERFERENCE_FIT_STRESSES = ('interference_fit_stresses', (), ('out_pressure_pa', 'out_hub_contact_hoop_pa', 'out_hub_outer_hoop_pa', 'out_shaft_contact_hoop_pa', 'out_shaft_bore_hoop_pa'), False, 0)
+InterferenceFitStressesResult = NamedTuple('InterferenceFitStressesResult', [('pressure_pa', float), ('hub_contact_hoop_pa', float), ('hub_outer_hoop_pa', float), ('shaft_contact_hoop_pa', float), ('shaft_bore_hoop_pa', float)])
+InterferenceFitStressesResult.__doc__ = 'Results of `interference_fit_stresses`.'
 
 
 def interference_fit_stresses(delta_m: Number, r_m: Number, r_i_m: Number, r_o_m: Number, e_i_pa: Number, nu_i: Number, e_o_pa: Number, nu_o: Number) -> InterferenceFitStressesResult:
@@ -645,10 +517,7 @@ def interference_fit_stresses(delta_m: Number, r_m: Number, r_i_m: Number, r_o_m
 
     Example: `interference_fit_stresses(1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_INTERFERENCE_FIT_STRESSES, (delta_m, r_m, r_i_m, r_o_m, e_i_pa, nu_i, e_o_pa, nu_o, ), None, None, InterferenceFitStressesResult)
-
-
-_SPEC_LANGER_FIRST_CYCLE = ('langer_first_cycle', (), ('out_safety_factor',), True, 1)
+    return _core.invoke(('interference_fit_stresses', (), ('out_pressure_pa', 'out_hub_contact_hoop_pa', 'out_hub_outer_hoop_pa', 'out_shaft_contact_hoop_pa', 'out_shaft_bore_hoop_pa'), False, 0), (delta_m, r_m, r_i_m, r_o_m, e_i_pa, nu_i, e_o_pa, nu_o, ), None, None, InterferenceFitStressesResult)
 
 
 def langer_first_cycle(sa_pa: Number, sm_pa: Number, sy_pa: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -662,10 +531,7 @@ def langer_first_cycle(sa_pa: Number, sm_pa: Number, sy_pa: Number, *, correlati
 
     Example: `langer_first_cycle(1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_LANGER_FIRST_CYCLE, (sa_pa, sm_pa, sy_pa, ), None, correlation)
-
-
-_SPEC_MAX_NORMAL_STRESS_SAFETY_FACTOR = ('max_normal_stress_safety_factor', (), ('out_safety_factor',), True, 1)
+    return _core.invoke(('langer_first_cycle', (), ('out_safety_factor',), True, 1), (sa_pa, sm_pa, sy_pa, ), None, correlation)
 
 
 def max_normal_stress_safety_factor(s1_pa: Number, s3_pa: Number, sut_pa: Number, suc_pa: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -679,10 +545,7 @@ def max_normal_stress_safety_factor(s1_pa: Number, s3_pa: Number, sut_pa: Number
 
     Example: `max_normal_stress_safety_factor(1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_MAX_NORMAL_STRESS_SAFETY_FACTOR, (s1_pa, s3_pa, sut_pa, suc_pa, ), None, correlation)
-
-
-_SPEC_MODE_I_STRESS_INTENSITY = ('mode_i_stress_intensity', (), ('out_k_pa_sqrt_m',), True, 0)
+    return _core.invoke(('max_normal_stress_safety_factor', (), ('out_safety_factor',), True, 1), (s1_pa, s3_pa, sut_pa, suc_pa, ), None, correlation)
 
 
 def mode_i_stress_intensity(sigma_pa: Number, a_m: Number, y: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -696,10 +559,7 @@ def mode_i_stress_intensity(sigma_pa: Number, a_m: Number, y: Number, *, correla
 
     Example: `mode_i_stress_intensity(1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_MODE_I_STRESS_INTENSITY, (sigma_pa, a_m, y, ), None, correlation)
-
-
-_SPEC_MODIFIED_GOODMAN = ('modified_goodman', (), ('out_safety_factor',), True, 1)
+    return _core.invoke(('mode_i_stress_intensity', (), ('out_k_pa_sqrt_m',), True, 0), (sigma_pa, a_m, y, ), None, correlation)
 
 
 def modified_goodman(sa_pa: Number, sm_pa: Number, se_pa: Number, sut_pa: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -713,10 +573,7 @@ def modified_goodman(sa_pa: Number, sm_pa: Number, se_pa: Number, sut_pa: Number
 
     Example: `modified_goodman(1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_MODIFIED_GOODMAN, (sa_pa, sm_pa, se_pa, sut_pa, ), None, correlation)
-
-
-_SPEC_MODIFIED_MOHR_SAFETY_FACTOR = ('modified_mohr_safety_factor', (), ('out_safety_factor',), True, 1)
+    return _core.invoke(('modified_goodman', (), ('out_safety_factor',), True, 1), (sa_pa, sm_pa, se_pa, sut_pa, ), None, correlation)
 
 
 def modified_mohr_safety_factor(s1_pa: Number, s3_pa: Number, sut_pa: Number, suc_pa: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -730,21 +587,11 @@ def modified_mohr_safety_factor(s1_pa: Number, s3_pa: Number, sut_pa: Number, su
 
     Example: `modified_mohr_safety_factor(1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_MODIFIED_MOHR_SAFETY_FACTOR, (s1_pa, s3_pa, sut_pa, suc_pa, ), None, correlation)
+    return _core.invoke(('modified_mohr_safety_factor', (), ('out_safety_factor',), True, 1), (s1_pa, s3_pa, sut_pa, suc_pa, ), None, correlation)
 
 
-class MohrCircle2DResult(NamedTuple):
-    """Results of `mohr_circle_2d`."""
-
-    centre_pa: float
-    radius_pa: float
-    sigma_1_pa: float
-    sigma_2_pa: float
-    tau_max_pa: float
-    theta_p_rad: float
-
-
-_SPEC_MOHR_CIRCLE_2D = ('mohr_circle_2d', (), ('out_centre_pa', 'out_radius_pa', 'out_sigma_1_pa', 'out_sigma_2_pa', 'out_tau_max_pa', 'out_theta_p_rad'), False, 0)
+MohrCircle2DResult = NamedTuple('MohrCircle2DResult', [('centre_pa', float), ('radius_pa', float), ('sigma_1_pa', float), ('sigma_2_pa', float), ('tau_max_pa', float), ('theta_p_rad', float)])
+MohrCircle2DResult.__doc__ = 'Results of `mohr_circle_2d`.'
 
 
 def mohr_circle_2d(sigma_x_pa: Number, sigma_y_pa: Number, tau_xy_pa: Number) -> MohrCircle2DResult:
@@ -756,10 +603,7 @@ def mohr_circle_2d(sigma_x_pa: Number, sigma_y_pa: Number, tau_xy_pa: Number) ->
 
     Example: `mohr_circle_2d(1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_MOHR_CIRCLE_2D, (sigma_x_pa, sigma_y_pa, tau_xy_pa, ), None, None, MohrCircle2DResult)
-
-
-_SPEC_NEUTRAL_RADIUS_CIRCLE = ('neutral_radius_circle', (), ('out_r_n_m',), True, 0)
+    return _core.invoke(('mohr_circle_2d', (), ('out_centre_pa', 'out_radius_pa', 'out_sigma_1_pa', 'out_sigma_2_pa', 'out_tau_max_pa', 'out_theta_p_rad'), False, 0), (sigma_x_pa, sigma_y_pa, tau_xy_pa, ), None, None, MohrCircle2DResult)
 
 
 def neutral_radius_circle(r_c_m: Number, radius_m: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -773,10 +617,7 @@ def neutral_radius_circle(r_c_m: Number, radius_m: Number, *, correlation: Matri
 
     Example: `neutral_radius_circle(1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_NEUTRAL_RADIUS_CIRCLE, (r_c_m, radius_m, ), None, correlation)
-
-
-_SPEC_NEUTRAL_RADIUS_RECTANGLE = ('neutral_radius_rectangle', (), ('out_r_n_m',), True, 0)
+    return _core.invoke(('neutral_radius_circle', (), ('out_r_n_m',), True, 0), (r_c_m, radius_m, ), None, correlation)
 
 
 def neutral_radius_rectangle(r_i_m: Number, h_m: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -790,10 +631,7 @@ def neutral_radius_rectangle(r_i_m: Number, h_m: Number, *, correlation: Matrix 
 
     Example: `neutral_radius_rectangle(1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_NEUTRAL_RADIUS_RECTANGLE, (r_i_m, h_m, ), None, correlation)
-
-
-_SPEC_NEUTRAL_RADIUS_T_SECTION = ('neutral_radius_t_section', (), ('out_r_n_m',), True, 0)
+    return _core.invoke(('neutral_radius_rectangle', (), ('out_r_n_m',), True, 0), (r_i_m, h_m, ), None, correlation)
 
 
 def neutral_radius_t_section(r_i_m: Number, flange_width_m: Number, flange_thickness_m: Number, web_thickness_m: Number, web_height_m: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -807,10 +645,7 @@ def neutral_radius_t_section(r_i_m: Number, flange_width_m: Number, flange_thick
 
     Example: `neutral_radius_t_section(1.0, 1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_NEUTRAL_RADIUS_T_SECTION, (r_i_m, flange_width_m, flange_thickness_m, web_thickness_m, web_height_m, ), None, correlation)
-
-
-_SPEC_NEUTRAL_RADIUS_TRAPEZOID = ('neutral_radius_trapezoid', (), ('out_r_n_m',), True, 0)
+    return _core.invoke(('neutral_radius_t_section', (), ('out_r_n_m',), True, 0), (r_i_m, flange_width_m, flange_thickness_m, web_thickness_m, web_height_m, ), None, correlation)
 
 
 def neutral_radius_trapezoid(r_i_m: Number, h_m: Number, b_i_m: Number, b_o_m: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -824,10 +659,7 @@ def neutral_radius_trapezoid(r_i_m: Number, h_m: Number, b_i_m: Number, b_o_m: N
 
     Example: `neutral_radius_trapezoid(1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_NEUTRAL_RADIUS_TRAPEZOID, (r_i_m, h_m, b_i_m, b_o_m, ), None, correlation)
-
-
-_SPEC_NOTCH_SENSITIVITY_NEUBER = ('notch_sensitivity_neuber', (), ('out_q',), True, 0)
+    return _core.invoke(('neutral_radius_trapezoid', (), ('out_r_n_m',), True, 0), (r_i_m, h_m, b_i_m, b_o_m, ), None, correlation)
 
 
 def notch_sensitivity_neuber(r_m: Number, rho_m: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -841,10 +673,7 @@ def notch_sensitivity_neuber(r_m: Number, rho_m: Number, *, correlation: Matrix 
 
     Example: `notch_sensitivity_neuber(1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_NOTCH_SENSITIVITY_NEUBER, (r_m, rho_m, ), None, correlation)
-
-
-_SPEC_NOTCH_SENSITIVITY_PETERSON = ('notch_sensitivity_peterson', (), ('out_q',), True, 0)
+    return _core.invoke(('notch_sensitivity_neuber', (), ('out_q',), True, 0), (r_m, rho_m, ), None, correlation)
 
 
 def notch_sensitivity_peterson(r_m: Number, a_m: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -858,10 +687,7 @@ def notch_sensitivity_peterson(r_m: Number, a_m: Number, *, correlation: Matrix 
 
     Example: `notch_sensitivity_peterson(1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_NOTCH_SENSITIVITY_PETERSON, (r_m, a_m, ), None, correlation)
-
-
-_SPEC_OCTAHEDRAL_SHEAR_STRESS = ('octahedral_shear_stress', (), ('out_tau_pa',), True, 0)
+    return _core.invoke(('notch_sensitivity_peterson', (), ('out_q',), True, 0), (r_m, a_m, ), None, correlation)
 
 
 def octahedral_shear_stress(s1_pa: Number, s2_pa: Number, s3_pa: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -875,10 +701,7 @@ def octahedral_shear_stress(s1_pa: Number, s2_pa: Number, s3_pa: Number, *, corr
 
     Example: `octahedral_shear_stress(1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_OCTAHEDRAL_SHEAR_STRESS, (s1_pa, s2_pa, s3_pa, ), None, correlation)
-
-
-_SPEC_PARIS_C_TO_SI = ('paris_c_to_si', (), ('out_c_si',), True, 0)
+    return _core.invoke(('octahedral_shear_stress', (), ('out_tau_pa',), True, 0), (s1_pa, s2_pa, s3_pa, ), None, correlation)
 
 
 def paris_c_to_si(c: Number, m: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -892,10 +715,7 @@ def paris_c_to_si(c: Number, m: Number, *, correlation: Matrix | None = None) ->
 
     Example: `paris_c_to_si(1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_PARIS_C_TO_SI, (c, m, ), None, correlation)
-
-
-_SPEC_PARIS_CYCLES = ('paris_cycles', (), ('out_cycles',), True, 0)
+    return _core.invoke(('paris_c_to_si', (), ('out_c_si',), True, 0), (c, m, ), None, correlation)
 
 
 def paris_cycles(a0_m: Number, af_m: Number, delta_sigma_pa: Number, y: Number, c: Number, m: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -909,10 +729,7 @@ def paris_cycles(a0_m: Number, af_m: Number, delta_sigma_pa: Number, y: Number, 
 
     Example: `paris_cycles(1.0, 1.0, 1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_PARIS_CYCLES, (a0_m, af_m, delta_sigma_pa, y, c, m, ), None, correlation)
-
-
-_SPEC_POWER_SCREW_EFFICIENCY = ('power_screw_efficiency', (), ('out_efficiency',), True, 0)
+    return _core.invoke(('paris_cycles', (), ('out_cycles',), True, 0), (a0_m, af_m, delta_sigma_pa, y, c, m, ), None, correlation)
 
 
 def power_screw_efficiency(force_n: Number, lead_m: Number, torque_n_m: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -926,10 +743,7 @@ def power_screw_efficiency(force_n: Number, lead_m: Number, torque_n_m: Number, 
 
     Example: `power_screw_efficiency(1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_POWER_SCREW_EFFICIENCY, (force_n, lead_m, torque_n_m, ), None, correlation)
-
-
-_SPEC_POWER_SCREW_LOWER_TORQUE = ('power_screw_lower_torque', (), ('out_torque_n_m',), True, 0)
+    return _core.invoke(('power_screw_efficiency', (), ('out_efficiency',), True, 0), (force_n, lead_m, torque_n_m, ), None, correlation)
 
 
 def power_screw_lower_torque(force_n: Number, d_m: Number, lead_m: Number, mu: Number, alpha_rad: Number, collar_mu: Number, collar_d_m: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -943,10 +757,7 @@ def power_screw_lower_torque(force_n: Number, d_m: Number, lead_m: Number, mu: N
 
     Example: `power_screw_lower_torque(1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_POWER_SCREW_LOWER_TORQUE, (force_n, d_m, lead_m, mu, alpha_rad, collar_mu, collar_d_m, ), None, correlation)
-
-
-_SPEC_POWER_SCREW_RAISE_TORQUE = ('power_screw_raise_torque', (), ('out_torque_n_m',), True, 0)
+    return _core.invoke(('power_screw_lower_torque', (), ('out_torque_n_m',), True, 0), (force_n, d_m, lead_m, mu, alpha_rad, collar_mu, collar_d_m, ), None, correlation)
 
 
 def power_screw_raise_torque(force_n: Number, d_m: Number, lead_m: Number, mu: Number, alpha_rad: Number, collar_mu: Number, collar_d_m: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -960,10 +771,7 @@ def power_screw_raise_torque(force_n: Number, d_m: Number, lead_m: Number, mu: N
 
     Example: `power_screw_raise_torque(1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_POWER_SCREW_RAISE_TORQUE, (force_n, d_m, lead_m, mu, alpha_rad, collar_mu, collar_d_m, ), None, correlation)
-
-
-_SPEC_POWER_SCREW_SELF_LOCKING = ('power_screw_self_locking', (), (), False, 1)
+    return _core.invoke(('power_screw_raise_torque', (), ('out_torque_n_m',), True, 0), (force_n, d_m, lead_m, mu, alpha_rad, collar_mu, collar_d_m, ), None, correlation)
 
 
 def power_screw_self_locking(d_m: Number, lead_m: Number, mu: Number, alpha_rad: Number) -> float:
@@ -975,18 +783,11 @@ def power_screw_self_locking(d_m: Number, lead_m: Number, mu: Number, alpha_rad:
 
     Example: `power_screw_self_locking(1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_POWER_SCREW_SELF_LOCKING, (d_m, lead_m, mu, alpha_rad, ), None, None)
+    return _core.invoke(('power_screw_self_locking', (), (), False, 1), (d_m, lead_m, mu, alpha_rad, ), None, None)
 
 
-class PrincipalStresses3DResult(NamedTuple):
-    """Results of `principal_stresses_3d`."""
-
-    sigma_1_pa: float
-    sigma_2_pa: float
-    sigma_3_pa: float
-
-
-_SPEC_PRINCIPAL_STRESSES_3D = ('principal_stresses_3d', (), ('out_sigma_1_pa', 'out_sigma_2_pa', 'out_sigma_3_pa'), False, 0)
+PrincipalStresses3DResult = NamedTuple('PrincipalStresses3DResult', [('sigma_1_pa', float), ('sigma_2_pa', float), ('sigma_3_pa', float)])
+PrincipalStresses3DResult.__doc__ = 'Results of `principal_stresses_3d`.'
 
 
 def principal_stresses_3d(sigma_xx_pa: Number, sigma_yy_pa: Number, sigma_zz_pa: Number, sigma_xy_pa: Number, sigma_yz_pa: Number, sigma_zx_pa: Number) -> PrincipalStresses3DResult:
@@ -998,10 +799,7 @@ def principal_stresses_3d(sigma_xx_pa: Number, sigma_yy_pa: Number, sigma_zz_pa:
 
     Example: `principal_stresses_3d(1.0, 1.0, 1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_PRINCIPAL_STRESSES_3D, (sigma_xx_pa, sigma_yy_pa, sigma_zz_pa, sigma_xy_pa, sigma_yz_pa, sigma_zx_pa, ), None, None, PrincipalStresses3DResult)
-
-
-_SPEC_SHAFT_DIAMETER_DE_ELLIPTIC = ('shaft_diameter_de_elliptic', (), ('out_diameter_m',), True, 0)
+    return _core.invoke(('principal_stresses_3d', (), ('out_sigma_1_pa', 'out_sigma_2_pa', 'out_sigma_3_pa'), False, 0), (sigma_xx_pa, sigma_yy_pa, sigma_zz_pa, sigma_xy_pa, sigma_yz_pa, sigma_zx_pa, ), None, None, PrincipalStresses3DResult)
 
 
 def shaft_diameter_de_elliptic(ma_n_m: Number, mm_n_m: Number, ta_n_m: Number, tm_n_m: Number, se_pa: Number, sy_pa: Number, kf: Number, kfs: Number, n: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -1015,10 +813,7 @@ def shaft_diameter_de_elliptic(ma_n_m: Number, mm_n_m: Number, ta_n_m: Number, t
 
     Example: `shaft_diameter_de_elliptic(1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_SHAFT_DIAMETER_DE_ELLIPTIC, (ma_n_m, mm_n_m, ta_n_m, tm_n_m, se_pa, sy_pa, kf, kfs, n, ), None, correlation)
-
-
-_SPEC_SHAFT_DIAMETER_DE_GOODMAN = ('shaft_diameter_de_goodman', (), ('out_diameter_m',), True, 0)
+    return _core.invoke(('shaft_diameter_de_elliptic', (), ('out_diameter_m',), True, 0), (ma_n_m, mm_n_m, ta_n_m, tm_n_m, se_pa, sy_pa, kf, kfs, n, ), None, correlation)
 
 
 def shaft_diameter_de_goodman(ma_n_m: Number, mm_n_m: Number, ta_n_m: Number, tm_n_m: Number, se_pa: Number, sut_pa: Number, kf: Number, kfs: Number, n: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -1032,10 +827,7 @@ def shaft_diameter_de_goodman(ma_n_m: Number, mm_n_m: Number, ta_n_m: Number, tm
 
     Example: `shaft_diameter_de_goodman(1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_SHAFT_DIAMETER_DE_GOODMAN, (ma_n_m, mm_n_m, ta_n_m, tm_n_m, se_pa, sut_pa, kf, kfs, n, ), None, correlation)
-
-
-_SPEC_SHAFT_SAFETY_FACTOR_DE_ELLIPTIC = ('shaft_safety_factor_de_elliptic', (), ('out_safety_factor',), True, 0)
+    return _core.invoke(('shaft_diameter_de_goodman', (), ('out_diameter_m',), True, 0), (ma_n_m, mm_n_m, ta_n_m, tm_n_m, se_pa, sut_pa, kf, kfs, n, ), None, correlation)
 
 
 def shaft_safety_factor_de_elliptic(d_m: Number, ma_n_m: Number, mm_n_m: Number, ta_n_m: Number, tm_n_m: Number, se_pa: Number, sy_pa: Number, kf: Number, kfs: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -1049,10 +841,7 @@ def shaft_safety_factor_de_elliptic(d_m: Number, ma_n_m: Number, mm_n_m: Number,
 
     Example: `shaft_safety_factor_de_elliptic(1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_SHAFT_SAFETY_FACTOR_DE_ELLIPTIC, (d_m, ma_n_m, mm_n_m, ta_n_m, tm_n_m, se_pa, sy_pa, kf, kfs, ), None, correlation)
-
-
-_SPEC_SHAFT_SAFETY_FACTOR_DE_GOODMAN = ('shaft_safety_factor_de_goodman', (), ('out_safety_factor',), True, 0)
+    return _core.invoke(('shaft_safety_factor_de_elliptic', (), ('out_safety_factor',), True, 0), (d_m, ma_n_m, mm_n_m, ta_n_m, tm_n_m, se_pa, sy_pa, kf, kfs, ), None, correlation)
 
 
 def shaft_safety_factor_de_goodman(d_m: Number, ma_n_m: Number, mm_n_m: Number, ta_n_m: Number, tm_n_m: Number, se_pa: Number, sut_pa: Number, kf: Number, kfs: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -1066,10 +855,7 @@ def shaft_safety_factor_de_goodman(d_m: Number, ma_n_m: Number, mm_n_m: Number, 
 
     Example: `shaft_safety_factor_de_goodman(1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_SHAFT_SAFETY_FACTOR_DE_GOODMAN, (d_m, ma_n_m, mm_n_m, ta_n_m, tm_n_m, se_pa, sut_pa, kf, kfs, ), None, correlation)
-
-
-_SPEC_SINES_BETA = ('sines_beta', (), ('out_beta_pa',), True, 0)
+    return _core.invoke(('shaft_safety_factor_de_goodman', (), ('out_safety_factor',), True, 0), (d_m, ma_n_m, mm_n_m, ta_n_m, tm_n_m, se_pa, sut_pa, kf, kfs, ), None, correlation)
 
 
 def sines_beta(f_pa: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -1083,10 +869,7 @@ def sines_beta(f_pa: Number, *, correlation: Matrix | None = None) -> float | Un
 
     Example: `sines_beta(1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_SINES_BETA, (f_pa, ), None, correlation)
-
-
-_SPEC_SINES_CRITERION = ('sines_criterion', (), ('out_n',), True, 0)
+    return _core.invoke(('sines_beta', (), ('out_beta_pa',), True, 0), (f_pa, ), None, correlation)
 
 
 def sines_criterion(tau_oct_a_pa: Number, sigma_h_mean_pa: Number, alpha: Number, beta_pa: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -1100,10 +883,7 @@ def sines_criterion(tau_oct_a_pa: Number, sigma_h_mean_pa: Number, alpha: Number
 
     Example: `sines_criterion(1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_SINES_CRITERION, (tau_oct_a_pa, sigma_h_mean_pa, alpha, beta_pa, ), None, correlation)
-
-
-_SPEC_SIZE_FACTOR = ('size_factor', ('key',), ('out_kb',), False, 0)
+    return _core.invoke(('sines_criterion', (), ('out_n',), True, 0), (tau_oct_a_pa, sigma_h_mean_pa, alpha, beta_pa, ), None, correlation)
 
 
 def size_factor(set_key: str, diameter_m: Number) -> float:
@@ -1115,10 +895,7 @@ def size_factor(set_key: str, diameter_m: Number) -> float:
 
     Example: `size_factor('key', 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_SIZE_FACTOR, (set_key, diameter_m, ), None, None)
-
-
-_SPEC_SODERBERG = ('soderberg', (), ('out_safety_factor',), True, 1)
+    return _core.invoke(('size_factor', ('key',), ('out_kb',), False, 0), (set_key, diameter_m, ), None, None)
 
 
 def soderberg(sa_pa: Number, sm_pa: Number, se_pa: Number, sy_pa: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -1132,18 +909,11 @@ def soderberg(sa_pa: Number, sm_pa: Number, se_pa: Number, sy_pa: Number, *, cor
 
     Example: `soderberg(1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_SODERBERG, (sa_pa, sm_pa, se_pa, sy_pa, ), None, correlation)
+    return _core.invoke(('soderberg', (), ('out_safety_factor',), True, 1), (sa_pa, sm_pa, se_pa, sy_pa, ), None, correlation)
 
 
-class StressInvariants3DResult(NamedTuple):
-    """Results of `stress_invariants_3d`."""
-
-    i1_pa: float
-    i2_pa2: float
-    i3_pa3: float
-
-
-_SPEC_STRESS_INVARIANTS_3D = ('stress_invariants_3d', (), ('out_i1_pa', 'out_i2_pa2', 'out_i3_pa3'), False, 0)
+StressInvariants3DResult = NamedTuple('StressInvariants3DResult', [('i1_pa', float), ('i2_pa2', float), ('i3_pa3', float)])
+StressInvariants3DResult.__doc__ = 'Results of `stress_invariants_3d`.'
 
 
 def stress_invariants_3d(sigma_xx_pa: Number, sigma_yy_pa: Number, sigma_zz_pa: Number, sigma_xy_pa: Number, sigma_yz_pa: Number, sigma_zx_pa: Number) -> StressInvariants3DResult:
@@ -1155,18 +925,11 @@ def stress_invariants_3d(sigma_xx_pa: Number, sigma_yy_pa: Number, sigma_zz_pa: 
 
     Example: `stress_invariants_3d(1.0, 1.0, 1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_STRESS_INVARIANTS_3D, (sigma_xx_pa, sigma_yy_pa, sigma_zz_pa, sigma_xy_pa, sigma_yz_pa, sigma_zx_pa, ), None, None, StressInvariants3DResult)
+    return _core.invoke(('stress_invariants_3d', (), ('out_i1_pa', 'out_i2_pa2', 'out_i3_pa3'), False, 0), (sigma_xx_pa, sigma_yy_pa, sigma_zz_pa, sigma_xy_pa, sigma_yz_pa, sigma_zx_pa, ), None, None, StressInvariants3DResult)
 
 
-class StressTransform2DResult(NamedTuple):
-    """Results of `stress_transform_2d`."""
-
-    sigma_x_pa: float
-    sigma_y_pa: float
-    tau_pa: float
-
-
-_SPEC_STRESS_TRANSFORM_2D = ('stress_transform_2d', (), ('out_sigma_x_pa', 'out_sigma_y_pa', 'out_tau_pa'), False, 0)
+StressTransform2DResult = NamedTuple('StressTransform2DResult', [('sigma_x_pa', float), ('sigma_y_pa', float), ('tau_pa', float)])
+StressTransform2DResult.__doc__ = 'Results of `stress_transform_2d`.'
 
 
 def stress_transform_2d(sigma_x_pa: Number, sigma_y_pa: Number, tau_xy_pa: Number, theta_rad: Number) -> StressTransform2DResult:
@@ -1178,10 +941,7 @@ def stress_transform_2d(sigma_x_pa: Number, sigma_y_pa: Number, tau_xy_pa: Numbe
 
     Example: `stress_transform_2d(1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_STRESS_TRANSFORM_2D, (sigma_x_pa, sigma_y_pa, tau_xy_pa, theta_rad, ), None, None, StressTransform2DResult)
-
-
-_SPEC_SURFACE_FACTOR = ('surface_factor', (), ('out_ka',), True, 0)
+    return _core.invoke(('stress_transform_2d', (), ('out_sigma_x_pa', 'out_sigma_y_pa', 'out_tau_pa'), False, 0), (sigma_x_pa, sigma_y_pa, tau_xy_pa, theta_rad, ), None, None, StressTransform2DResult)
 
 
 def surface_factor(sut_pa: Number, a: Number, b: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -1195,10 +955,7 @@ def surface_factor(sut_pa: Number, a: Number, b: Number, *, correlation: Matrix 
 
     Example: `surface_factor(1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_SURFACE_FACTOR, (sut_pa, a, b, ), None, correlation)
-
-
-_SPEC_TRESCA_SAFETY_FACTOR = ('tresca_safety_factor', (), ('out_safety_factor',), True, 1)
+    return _core.invoke(('surface_factor', (), ('out_ka',), True, 0), (sut_pa, a, b, ), None, correlation)
 
 
 def tresca_safety_factor(s1_pa: Number, s2_pa: Number, s3_pa: Number, sy_pa: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -1212,10 +969,7 @@ def tresca_safety_factor(s1_pa: Number, s2_pa: Number, s3_pa: Number, sy_pa: Num
 
     Example: `tresca_safety_factor(1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_TRESCA_SAFETY_FACTOR, (s1_pa, s2_pa, s3_pa, sy_pa, ), None, correlation)
-
-
-_SPEC_TRESCA_STRESS = ('tresca_stress', (), ('out_sigma_pa',), True, 0)
+    return _core.invoke(('tresca_safety_factor', (), ('out_safety_factor',), True, 1), (s1_pa, s2_pa, s3_pa, sy_pa, ), None, correlation)
 
 
 def tresca_stress(s1_pa: Number, s2_pa: Number, s3_pa: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -1229,10 +983,7 @@ def tresca_stress(s1_pa: Number, s2_pa: Number, s3_pa: Number, *, correlation: M
 
     Example: `tresca_stress(1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_TRESCA_STRESS, (s1_pa, s2_pa, s3_pa, ), None, correlation)
-
-
-_SPEC_VON_MISES_SAFETY_FACTOR = ('von_mises_safety_factor', (), ('out_safety_factor',), True, 1)
+    return _core.invoke(('tresca_stress', (), ('out_sigma_pa',), True, 0), (s1_pa, s2_pa, s3_pa, ), None, correlation)
 
 
 def von_mises_safety_factor(sigma_xx_pa: Number, sigma_yy_pa: Number, sigma_zz_pa: Number, sigma_xy_pa: Number, sigma_yz_pa: Number, sigma_zx_pa: Number, sy_pa: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -1246,10 +997,7 @@ def von_mises_safety_factor(sigma_xx_pa: Number, sigma_yy_pa: Number, sigma_zz_p
 
     Example: `von_mises_safety_factor(1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_VON_MISES_SAFETY_FACTOR, (sigma_xx_pa, sigma_yy_pa, sigma_zz_pa, sigma_xy_pa, sigma_yz_pa, sigma_zx_pa, sy_pa, ), None, correlation)
-
-
-_SPEC_VON_MISES_STRESS = ('von_mises_stress', (), ('out_sigma_pa',), True, 0)
+    return _core.invoke(('von_mises_safety_factor', (), ('out_safety_factor',), True, 1), (sigma_xx_pa, sigma_yy_pa, sigma_zz_pa, sigma_xy_pa, sigma_yz_pa, sigma_zx_pa, sy_pa, ), None, correlation)
 
 
 def von_mises_stress(sigma_xx_pa: Number, sigma_yy_pa: Number, sigma_zz_pa: Number, sigma_xy_pa: Number, sigma_yz_pa: Number, sigma_zx_pa: Number, *, correlation: Matrix | None = None) -> float | Uncertain:
@@ -1263,7 +1011,7 @@ def von_mises_stress(sigma_xx_pa: Number, sigma_yy_pa: Number, sigma_zz_pa: Numb
 
     Example: `von_mises_stress(1.0, 1.0, 1.0, 1.0, 1.0, 1.0)` (a call with each argument 1.0; see tests/data for checked values).
     """
-    return _core.invoke(_SPEC_VON_MISES_STRESS, (sigma_xx_pa, sigma_yy_pa, sigma_zz_pa, sigma_xy_pa, sigma_yz_pa, sigma_zx_pa, ), None, correlation)
+    return _core.invoke(('von_mises_stress', (), ('out_sigma_pa',), True, 0), (sigma_xx_pa, sigma_yy_pa, sigma_zz_pa, sigma_xy_pa, sigma_yz_pa, sigma_zx_pa, ), None, correlation)
 
 
 __all__ = [
