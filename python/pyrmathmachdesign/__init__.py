@@ -9,9 +9,11 @@ from __future__ import annotations
 
 import os
 
-from . import _functions  # the functions read `settings` of this package when they run
+from . import (
+    _batch,
+    _functions,  # the functions read `settings` of this package when they run
+)
 from ._batch import *
-from . import _batch
 from ._core import Matrix, Uncertain, Warning
 from ._errors import (
     BadNumberError,

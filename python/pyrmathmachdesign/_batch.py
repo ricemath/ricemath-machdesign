@@ -24,13 +24,13 @@ def _doubles(values: Any, name: str) -> array.array:
     try:
         view = memoryview(values)
     except TypeError:
-        return array.array("d", (float(v) for v in values))
+        return array.array("d", map(float, values))
     with view:
         if view.ndim != 1:
             raise ValueError(f"{name}: the buffer must have one dimension")
         if view.format in ("d", "=d", "<d"):
             return array.array("d", view.tobytes())
-        return array.array("d", (float(v) for v in view.tolist()))
+        return array.array("d", map(float, view.tolist()))
 
 
 def _run(cname: str, names: tuple[str, ...], columns: tuple[Any, ...], settings: Settings | None, uses_settings: bool) -> array.array:

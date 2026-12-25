@@ -29,7 +29,7 @@ def built_library():
     return max(found, key=lambda p: p.stat().st_mtime) if found else None
 
 
-class WheelContract(unittest.TestCase):
+class WheelContract(unittest.TestCase):  # noqa: V103
     def test_wheel_holds_one_library_and_works_unpacked(self):
         skipped = []
         with tempfile.TemporaryDirectory() as tmp:
