@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import ctypes
 import sys
-from typing import Any, NamedTuple, Sequence, Union
+from collections.abc import Sequence
+from itertools import chain, starmap
+from typing import Any, NamedTuple, Union
 
 from . import _native as _n
 from ._settings import Measured, Settings
@@ -13,7 +15,7 @@ Number = Union[float, int, Measured, "Uncertain"]
 Matrix = Sequence[Sequence[float]]
 
 
-class Warning(NamedTuple):  # noqa: A001 - the name of the Rust type
+class Warning(NamedTuple):
     """A warning of an uncertain result: `kind` is `near_limit` or `outside_calibration`; `input` names the input."""
 
     kind: str
@@ -73,7 +75,7 @@ def _plain(spec: tuple, lead: Sequence[Any], values: Sequence[float], settings: 
             argtypes.append(ctypes.c_int32)
             args.append(int(value))
     argtypes += [ctypes.c_double] * len(values)
-    args += [float(v) for v in values]
+    args += list(values)
     boxes = [ctypes.c_double(0.0) for _ in outs]
     # Flags (`out_no_load`, ...) are not in the result; the library needs a place for each of them.
     flag_boxes = [ctypes.c_int32(0) for _ in range(flags)]
@@ -96,7 +98,7 @@ def _uncertain(spec: tuple, values: Sequence[Any], correlation: Matrix | None) -
     raw = _CUncertain()
     detail = _n.Detail()
     if correlation is None:
-        inputs = (_n.Measured * n)(*[_n.Measured(v, s) for v, s in pairs])
+        inputs = (_n.Measured * n)(*starmap(_n.Measured, pairs))
         fn = _fn(cname + "_u")
         fn.argtypes = [ctypes.POINTER(_n.Measured * n), ctypes.POINTER(_CUncertain), ctypes.POINTER(_n.Detail)]
         status = fn(ctypes.byref(inputs), ctypes.byref(raw), ctypes.byref(detail))
@@ -104,7 +106,7 @@ def _uncertain(spec: tuple, values: Sequence[Any], correlation: Matrix | None) -
         rows = [list(map(float, r)) for r in correlation]
         if len(rows) != n or any(len(r) != n for r in rows):
             raise ValueError(f"correlation must be a {n} x {n} matrix")
-        flat = (ctypes.c_double * (n * n))(*[x for r in rows for x in r])
+        flat = (ctypes.c_double * (n * n))(*chain.from_iterable(rows))
         vals = (ctypes.c_double * n)(*[v for v, _ in pairs])
         sds = (ctypes.c_double * n)(*[s for _, s in pairs])
         gradient = (ctypes.c_double * n)()

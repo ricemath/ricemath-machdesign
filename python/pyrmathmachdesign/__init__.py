@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import os
 
+from . import _functions  # the functions read `settings` of this package when they run
+from ._core import Matrix, Uncertain, Warning
 from ._errors import (
     BadNumberError,
     BadSyntaxError,
@@ -25,6 +27,7 @@ from ._errors import (
     UnknownKeyError,
     UnknownSetError,
 )
+from ._functions import *  # noqa: F403
 from ._settings import Measured, Settings, load_env_file
 
 __version__ = "0.1.0"
@@ -44,17 +47,13 @@ def _initial() -> Settings:
 settings: Settings = _initial()
 
 
-from . import _functions  # noqa: E402 - the functions read `settings` when they run
-from ._core import Matrix, Uncertain, Warning  # noqa: E402
-from ._functions import *  # noqa: E402,F401,F403
-
-
 __all__ = [
     "BadNumberError",
     "BadSyntaxError",
     "CalculationError",
     "DuplicateKeyError",
     "DuplicateSectionError",
+    "Matrix",
     "Measured",
     "NegativeStdDevError",
     "NotSupportedError",
@@ -66,11 +65,10 @@ __all__ = [
     "TooDeepError",
     "UnknownKeyError",
     "UnknownSetError",
-    "Matrix",
     "Uncertain",
     "Warning",
     "__version__",
-    *_functions.__all__,
     "load_env_file",
     "settings",
 ]
+__all__ += _functions.__all__

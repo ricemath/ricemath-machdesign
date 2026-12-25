@@ -13,6 +13,7 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from typing import cast
 
 HERE = Path(__file__).resolve().parent
 PYDIR = HERE.parent
@@ -110,16 +111,16 @@ class ReplayTest(unittest.TestCase):
                 self.assertEqual(unc.std_dev, 0.0)
 
     def test_uncertain_number_and_correlation(self):
-        a = pm.bolt_torque(pm.Measured(0.2, 0.02), 0.01, 1000.0)
+        a = cast(pm.Uncertain, pm.bolt_torque(pm.Measured(0.2, 0.02), 0.01, 1000.0))
         self.assertAlmostEqual(a.value, 2.0)
         self.assertAlmostEqual(a.std_dev, 0.2)
         self.assertIsNone(a.warning)
         eye = [[1.0 if i == j else 0.0 for j in range(3)] for i in range(3)]
-        b = pm.bolt_torque(pm.Measured(0.2, 0.02), pm.Measured(0.01, 0.001), 1000.0, correlation=eye)
-        c = pm.bolt_torque(pm.Measured(0.2, 0.02), pm.Measured(0.01, 0.001), 1000.0)
+        b = cast(pm.Uncertain, pm.bolt_torque(pm.Measured(0.2, 0.02), pm.Measured(0.01, 0.001), 1000.0, correlation=eye))
+        c = cast(pm.Uncertain, pm.bolt_torque(pm.Measured(0.2, 0.02), pm.Measured(0.01, 0.001), 1000.0))
         self.assertEqual(bits(b.std_dev), bits(c.std_dev))
         full = [[1.0, 1.0, 0.0], [1.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
-        d = pm.bolt_torque(pm.Measured(0.2, 0.02), pm.Measured(0.01, 0.001), 1000.0, correlation=full)
+        d = cast(pm.Uncertain, pm.bolt_torque(pm.Measured(0.2, 0.02), pm.Measured(0.01, 0.001), 1000.0, correlation=full))
         self.assertGreater(d.std_dev, c.std_dev)
         with self.assertRaises(ValueError):
             pm.bolt_torque(1.0, 1.0, 1.0, correlation=[[1.0]])
@@ -163,9 +164,8 @@ class FormTest(unittest.TestCase):
                 else:
                     args.append(1.0)
             args[-1] = float("nan")
-            with self.subTest(name=name):
-                with self.assertRaises(pm.CalculationError):
-                    fn(*args)
+            with self.subTest(name=name), self.assertRaises(pm.CalculationError):
+                fn(*args)
             count += 1
         self.assertGreater(count, 60)
 
@@ -173,7 +173,7 @@ class FormTest(unittest.TestCase):
 class GeneratorTest(unittest.TestCase):
     def test_generated_file_is_current(self):
         run = subprocess.run([sys.executable, "-I", str(ROOT / "tools" / "gen_python.py"), "--check"],
-                             capture_output=True, text=True)
+                             capture_output=True, text=True, check=False)
         self.assertEqual(run.returncode, 0, run.stderr)
 
 
