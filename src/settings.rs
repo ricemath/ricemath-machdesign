@@ -299,7 +299,7 @@ static INFO: [SettingInfo; 6] = [
     SettingInfo {
         key: "bearing_exponent_ball",
         unit: "",
-        citation: "NASA TP-2013-215305 REV1 (Zaretsky) eq. 8 (p. 2): L10 = (C/P)^3 for a ball bearing; range 3 to 4",
+        citation: "NASA TP-2013-215305 REV1 (Zaretsky) eq. 8 (p. 4): L10 = (C/P)^3 for a ball bearing; range 3 to 4",
         locator: "",
         exact: true,
         text: "The load-life exponent of a ball bearing. A choice of the load-life relation, not a measurement.",

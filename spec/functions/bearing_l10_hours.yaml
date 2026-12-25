@@ -6,4 +6,4 @@ range: "all above 0 (speed in 1/s)"
 errors: "NotFinite for an input that is not finite; OutOfRange for an input not above 0"
 settings: bearing_exponent_ball, bearing_exponent_roller (in the _with forms)
 derivatives: "exact; forms bearing_l10_hours_u and bearing_l10_hours_propagate"
-citation: "NASA TP-2013-215305 REV1 eq. 8 (p. 2); unit conversion only; see docs/expansion/shafts-gears-and-bearings-rs.md"
+citation: "NASA TP-2013-215305 REV1 eq. 8 (p. 4); unit conversion only; see docs/expansion/shafts-gears-and-bearings-rs.md"
