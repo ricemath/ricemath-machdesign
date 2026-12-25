@@ -179,9 +179,11 @@ fn paris_is_stable_near_two() {
         close(at(m), at(2.0), 1e-8);
     }
     // the derivative with respect to m is continuous through 2
-    let g = |m| paris_cycles_propagate(&[1e-3, 1e-2, 100e6, 1.12, 1e-23, m], &[0.0; 6], None)
-        .unwrap()
-        .gradient[5];
+    let g = |m| {
+        paris_cycles_propagate(&[1e-3, 1e-2, 100e6, 1.12, 1e-23, m], &[0.0; 6], None)
+            .unwrap()
+            .gradient[5]
+    };
     close(g(2.0), g(2.000_000_01), 1e-6);
     close(g(2.0), g(1.999_999_99), 1e-6);
 }
@@ -300,10 +302,7 @@ fn errors() {
             argument: "sqrt_j2_a"
         })
     );
-    assert_eq!(
-        sines_beta(0.0),
-        Err(Error::OutOfRange { argument: "f" })
-    );
+    assert_eq!(sines_beta(0.0), Err(Error::OutOfRange { argument: "f" }));
 }
 
 #[test]

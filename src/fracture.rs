@@ -13,6 +13,8 @@
 //! part where a crack can hurt people. Use a fracture control plan with inspection.
 
 #![allow(
+    clippy::cast_precision_loss,
+    clippy::doc_markdown,
     clippy::many_single_char_names,
     clippy::similar_names,
     clippy::too_many_arguments,
@@ -324,7 +326,7 @@ fn gauss_legendre_8() -> [(f64, f64); 8] {
             dp = n * (x * p1 - p0) / (x * x - 1.0);
             let dx = p1 / dp;
             x -= dx;
-            if dx.abs() < 1e-16 {
+            if dx.abs() < f64::EPSILON {
                 break;
             }
         }
