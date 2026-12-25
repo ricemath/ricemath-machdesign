@@ -48,8 +48,13 @@ fn check<const N: usize>(
         close(plain(&x), value, 1e-12);
         let (v, g) = prop(&x);
         assert_eq!(v.to_bits(), plain(&x).to_bits(), "{name}: bits");
+        // Tolerance 1e-9 of the largest entry (an exact 0 can come out as a rounding residue). An input
+        // that is 0 is a kink of the oracle's central difference; its entry is not compared.
+        let scale = grad.iter().fold(0.0_f64, |m, g| m.max(g.abs()));
         for i in 0..N {
-            close(g[i], grad[i], 1e-9);
+            if x[i] != 0.0 {
+                assert!((g[i] - grad[i]).abs() <= 1e-9 * scale, "{name}[{i}]: {} vs {}", g[i], grad[i]);
+            }
         }
     }
 }
