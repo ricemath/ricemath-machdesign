@@ -29,11 +29,9 @@ spec.loader.exec_module(gen_js)
 SETTINGS = [
     ("SETTINGS_DEFAULT", "The default settings as config text.", [], "scalar"),
     ("SETTINGS_FROM_YAML", "Apply the text of a .yml file (section machdesign) to the settings; gives config text.",
-     [("text", "The text of the file.", False), ("base", "Config text to start from; the default settings when empty.", True)],
-     "scalar"),
+     [("text", "The text of the file.", False)], "scalar"),
     ("SETTINGS_FROM_ENV", "Apply the lines NAME=value of an .env file or of RICEMATH_MACHDESIGN_* variables; gives config text.",
-     [("text", "The text of the lines.", False), ("base", "Config text to start from; the default settings when empty.", True)],
-     "scalar"),
+     [("text", "The text of the lines.", False)], "scalar"),
     ("SETTINGS_SET_DEFAULT", "Use this config text as the default settings of all calls; gives its fingerprint.",
      [("text", "Config text; empty gives back the library defaults.", False)], "scalar"),
     ("SETTINGS_YAML", "Write settings as config text (a check and a normal form).",
@@ -99,7 +97,7 @@ def build_ts(rows):
 
 
 def param(name, kind, optional, text):
-    dim = "matrix" if kind in ("a", "L", "w") else "scalar"
+    dim = "scalar" if kind in ("t", "s") else "matrix"
     p = {"name": name, "description": text, "dimensionality": dim}
     if optional:
         p["optional"] = True
@@ -125,7 +123,7 @@ def build_json(rows):
                         "result": {"dimensionality": "matrix"}})
     for sid, text, params, dim in SETTINGS:
         fns.append({"id": sid, "name": sid, "description": text,
-                    "parameters": [param(n, "d", opt, d) for n, d, opt in params],
+                    "parameters": [param(n, "t", opt, d) for n, d, opt in params],
                     "result": {"dimensionality": dim}})
     return json.dumps({"allowCustomDataForDataTypeAny": True, "functions": fns}, indent=2) + "\n"
 
