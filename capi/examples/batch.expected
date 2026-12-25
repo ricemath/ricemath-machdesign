@@ -1,0 +1,7 @@
+apply_yaml status 0, 1 setting(s)
+batch status 0, first bad index 2, its status 10
+se[0] = 300.0 MPa
+se[1] = 500.0 MPa
+se[2] = invalid
+se[3] = 700.0 MPa
+length error status 5 (argument out), output unchanged: yes
