@@ -409,3 +409,4 @@ export function make(name) {
     return callPlain(fn, values);
   };
 }
+export const memoryBytes = () => X.memory.buffer.byteLength;
