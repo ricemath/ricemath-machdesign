@@ -7,6 +7,8 @@
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 #define S(t) ((const uint8_t *)(t)), (sizeof(t) - 1)
 
+static double geometry(double a_m) { return 1.12 + 0.0 * a_m; }
+
 int main(void)
 {
     uint8_t block[512] __attribute__((aligned(16)));
@@ -100,6 +102,68 @@ int main(void)
         CHECK(rm_machdesign_helical_spring_active_coils(77, 12, &a, &d) == RM_MACHDESIGN_BAD_ARGUMENT);
         CHECK(rm_machdesign_helical_spring_solid_length(RM_MACHDESIGN_END_PLAIN, 0.002, 12, &a, &d) == 0);
         CHECK(rm_machdesign_helical_spring_surge_frequency(RM_MACHDESIGN_HOLD_ONE_FREE, 80e9, 0.002, 0.016, 10, 7850, &a, &d) == 0);
+        /* drive */
+        {
+            double fo, o1, o2, o3, o4, o5, o6, o7, o8;
+            int32_t fl, wi, sl;
+            CHECK(rm_machdesign_shaft_diameter_de_goodman(100, 0, 0, 150, 200e6, 600e6, 1.8, 1.4, 2, &a, &d) == 0);
+            CHECK(rm_machdesign_shaft_diameter_de_elliptic(100, 0, 0, 150, 200e6, 450e6, 1.8, 1.4, 2, &a, &d) == 0);
+            CHECK(rm_machdesign_shaft_safety_factor_de_goodman(0.03, 100, 40, 60, 150, 200e6, 600e6, 1.8, 1.4, &a, &d) == 0);
+            CHECK(rm_machdesign_shaft_safety_factor_de_elliptic(0.03, 100, 40, 60, 150, 200e6, 450e6, 1.8, 1.4, &a, &d) == 0);
+            CHECK(rm_machdesign_shaft_diameter_de_goodman(-1, 0, 0, 150, 200e6, 600e6, 1.8, 1.4, 2, &b, &d) != 0);
+            CHECK(rm_machdesign_gear_tooth_bending_stress(1000, 0.02, 0.004, 0.3, 1.2, &a, &d) == 0);
+            CHECK(rm_machdesign_gear_tooth_contact_stress(1000, 0.02, 0.05, 0.1, 0.3491, 187027, 1.2, &a, &d) == 0);
+            CHECK(rm_machdesign_elastic_coefficient(200e9, 0.3, 200e9, 0.3, &a, &d) == 0);
+            CHECK(rm_machdesign_bearing_equivalent_radial_load(1000, 500, 0.56, 1.5, 1.2, &a, &fl, &d) == 0 && fl == 0);
+            CHECK(rm_machdesign_bearing_l10_life(5000, 1000, 3, &a, &d) == 0 && a == 125.0);
+            CHECK(rm_machdesign_bearing_l10_life_with(block, RM_MACHDESIGN_BEARING_BALL, 5000, 1000, &b, &d) == 0 && b == a);
+            CHECK(rm_machdesign_bearing_l10_life_with(block, 7, 5000, 1000, &b, &d) == RM_MACHDESIGN_BAD_ARGUMENT);
+            CHECK(rm_machdesign_bearing_l10_hours(5000, 1000, 3, 25, &a, &d) == 0);
+            CHECK(rm_machdesign_bearing_l10_hours_with(block, RM_MACHDESIGN_BEARING_ROLLER, 5000, 1000, 25, &b, &d) == 0);
+            /* fracture */
+            CHECK(rm_machdesign_fatigue_notch_factor(2.5, 0.8, &a, &d) == 0);
+            CHECK(rm_machdesign_notch_sensitivity_peterson(0.002, 0.0005, &a, &d) == 0);
+            CHECK(rm_machdesign_notch_sensitivity_neuber(0.004, 0.001, &a, &d) == 0);
+            CHECK(rm_machdesign_mode_i_stress_intensity(100e6, 0.001, 1.12, &a, &d) == 0);
+            CHECK(rm_machdesign_critical_crack_length(50e6, 100e6, 1.12, &a, &d) == 0);
+            CHECK(rm_machdesign_paris_c_to_si(1e-11, 3, &c, &d) == 0);
+            CHECK(rm_machdesign_paris_cycles(1e-3, 1e-2, 100e6, 1.12, c, 3, &a, &d) == 0);
+            CHECK(rm_machdesign_paris_cycles_with_geometry(1e-3, 1e-2, 100e6, c, 3, NULL, 64, geometry, &b, &d) == 0);
+            CHECK(rm_machdesign_paris_cycles_with_geometry(1e-3, 1e-2, 100e6, c, 3, NULL, 64, NULL, &b, &d)
+                  == RM_MACHDESIGN_NULL_POINTER);
+            CHECK(rm_machdesign_sines_criterion(100e6, 50e6, 0.4, 150e6, &a, &d) == 0);
+            CHECK(rm_machdesign_crossland_criterion(100e6, 80e6, 0.5, 150e6, &a, &d) == 0);
+            CHECK(rm_machdesign_sines_beta(300e6, &a, &d) == 0);
+            CHECK(rm_machdesign_crossland_alpha(200e6, 300e6, &a, &d) == 0);
+            CHECK(rm_machdesign_sines_beta(-1, &a, &d) != 0);
+            /* joint */
+            CHECK(rm_machdesign_curved_beam_stress(100, 20, 4e-4, 0.06, 5.5973e-4, 0.05, 0.07, &o1, &o2, &d) == 0);
+            CHECK(rm_machdesign_neutral_radius_rectangle(0.05, 0.02, &a, &d) == 0);
+            CHECK(rm_machdesign_neutral_radius_circle(0.05, 0.02, &a, &d) == 0);
+            CHECK(rm_machdesign_neutral_radius_trapezoid(0.05, 0.02, 0.03, 0.01, &a, &d) == 0);
+            CHECK(rm_machdesign_neutral_radius_t_section(0.05, 0.03, 0.005, 0.006, 0.02, &a, &d) == 0);
+            CHECK(rm_machdesign_curved_beam_eccentricity_rectangle(0.05, 0.02, &a, &d) == 0);
+            CHECK(rm_machdesign_curved_beam_eccentricity_circle(0.05, 0.02, &a, &d) == 0);
+            CHECK(rm_machdesign_interference_fit_pressure(20e-6, 0.025, 0, 0.05, 200e9, 0.3, 200e9, 0.3, &a, &d) == 0);
+            CHECK(rm_machdesign_interference_fit_stresses(20e-6, 0.025, 0, 0.05, 200e9, 0.3, 200e9, 0.3,
+                                                          &fo, &o1, &o2, &o3, &o4, &d) == 0);
+            CHECK(rm_machdesign_interference_fit_capacity(60e6, 0.15, 0.025, 0.04, &a, &b, &d) == 0);
+            {
+                rm_machdesign_weld w[2] = {{0, 0, 0.1, 0, 0.006}, {0, 0.1, 0.1, 0.1, 0.006}};
+                CHECK(rm_machdesign_fillet_weld_group_stress(w, 2, 0, 500, 0, 0, 0, 0,
+                                                             &fo, &o1, &o2, &o3, &o4, &o5, &o6, &o7, &o8, &wi, &d) == 0);
+                CHECK(rm_machdesign_fillet_weld_group_stress(NULL, 2, 0, 500, 0, 0, 0, 0,
+                                                             &fo, &o1, &o2, &o3, &o4, &o5, &o6, &o7, &o8, &wi, &d)
+                      == RM_MACHDESIGN_NULL_POINTER);
+            }
+            CHECK(rm_machdesign_power_screw_raise_torque(5000, 0.023, 0.004, 0.12, 0.2531, 0, 0, &a, &d) == 0);
+            CHECK(rm_machdesign_power_screw_lower_torque(5000, 0.023, 0.004, 0.12, 0.2531, 0, 0, &a, &d) == 0);
+            CHECK(rm_machdesign_power_screw_efficiency(5000, 0.004, 10.38, &a, &d) == 0);
+            CHECK(rm_machdesign_power_screw_self_locking(0.023, 0.004, 0.5, 0.2531, &sl, &d) == 0 && sl == 1);
+            CHECK(rm_machdesign_clutch_torque_uniform_wear(2, 0.3, 1000, 0.05, 0.1, &a, &d) == 0);
+            CHECK(rm_machdesign_clutch_torque_uniform_pressure(2, 0.3, 1000, 0.05, 0.1, &a, &d) == 0);
+            CHECK(rm_machdesign_clutch_torque_uniform_pressure(2, 0.3, 1000, 0.1, 0.05, &a, &d) != 0);
+        }
     }
     puts("smoke ok");
     return 0;
