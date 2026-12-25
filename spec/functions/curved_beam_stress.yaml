@@ -1,0 +1,9 @@
+name: curved_beam_stress
+signature: fn curved_beam_stress(moment: f64, force: f64, area: f64, r_c: f64, e: f64, r_i: f64, r_o: f64) -> Result<CurvedBeamStress, Error>
+formula: "sigma_i = M (r_n - r_i)/(A e r_i) + F/A; sigma_o = M (r_n - r_o)/(A e r_o) + F/A; r_n = r_c - e"
+units: "N m, N, m^2, m (stress in Pa)"
+range: "area, r_c, e, r_i, r_o above 0; r_i < r_n < r_o; 0 < e < r_c"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms curved_beam_stress_u and curved_beam_stress_propagate"
+citation: "Winkler theory of the curved beam, derived again; see docs/expansion/curved-beams-fits-welds-and-screws-rs.md"

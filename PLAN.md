@@ -41,7 +41,7 @@ SI everywhere: m, kg, s, N, Pa, rad, K. Another unit is in the name of the argum
 | `MACH-CONTACT-BOLTS-AND-SPRINGS-RS` (done) | Hertz contact, bolted joints and helical springs |
 | `MACH-SHAFTS-GEARS-AND-BEARINGS-RS` (done) | shaft diameter, spur gear stresses and rolling bearing life |
 | `MACH-NOTCHES-CRACKS-AND-MULTIAXIAL-FATIGUE-RS` (done) | notch factors, crack growth and multiaxial fatigue |
-| `MACH-CURVED-BEAMS-FITS-WELDS-AND-SCREWS-RS` | curved beams, press fits, fillet welds, power screws and clutches |
+| `MACH-CURVED-BEAMS-FITS-WELDS-AND-SCREWS-RS` (done) | curved beams, press fits, fillet welds, power screws and clutches |
 
 After the chain: the batch calls, then the other languages (C, Python and JavaScript first) and the user pages with worked examples.
 

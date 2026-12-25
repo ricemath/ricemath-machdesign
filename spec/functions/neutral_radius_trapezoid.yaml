@@ -1,0 +1,9 @@
+name: neutral_radius_trapezoid
+signature: fn neutral_radius_trapezoid(r_i: f64, h: f64, b_i: f64, b_o: f64) -> Result<f64, Error>
+formula: "r_n = A/((b_i - s r_i) ln(r_o/r_i) + s h), A = h (b_i + b_o)/2, s = (b_o - b_i)/h"
+units: "m"
+range: "r_i, h above 0; b_i, b_o at least 0, not both 0"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms neutral_radius_trapezoid_u and neutral_radius_trapezoid_propagate"
+citation: "definition r_n = A/integral(dA/r), derived again; see docs/expansion/curved-beams-fits-welds-and-screws-rs.md"

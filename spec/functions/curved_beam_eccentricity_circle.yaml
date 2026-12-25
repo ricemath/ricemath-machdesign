@@ -1,0 +1,9 @@
+name: curved_beam_eccentricity_circle
+signature: fn curved_beam_eccentricity_circle(r_c: f64, radius: f64) -> Result<f64, Error>
+formula: "e = R^2/(2 (r_c + sqrt(r_c^2 - R^2)))"
+units: "m"
+range: "0 < radius < r_c"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms curved_beam_eccentricity_circle_u and curved_beam_eccentricity_circle_propagate"
+citation: "definition e = r_c - r_n, rewritten without a difference; see docs/expansion/curved-beams-fits-welds-and-screws-rs.md"

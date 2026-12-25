@@ -1,0 +1,9 @@
+name: interference_fit_stresses
+signature: fn interference_fit_stresses(delta: f64, r: f64, r_i: f64, r_o: f64, e_i: f64, nu_i: f64, e_o: f64, nu_o: f64) -> Result<FitStresses, Error>
+formula: "hub: p (r_o^2 + r^2)/(r_o^2 - r^2) at the contact, 2 p r^2/(r_o^2 - r^2) at the outer face; shaft: -p (r^2 + r_i^2)/(r^2 - r_i^2) at the contact, -2 p r^2/(r^2 - r_i^2) at the bore"
+units: "m, Pa (result Pa)"
+range: "as interference_fit_pressure"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms interference_fit_stresses_u and interference_fit_stresses_propagate"
+citation: "thick-walled cylinder theory of Lame, derived again; see docs/expansion/curved-beams-fits-welds-and-screws-rs.md"

@@ -1,0 +1,9 @@
+name: curved_beam_eccentricity_rectangle
+signature: fn curved_beam_eccentricity_rectangle(r_i: f64, h: f64) -> Result<f64, Error>
+formula: "e = r_c (atanh t - t)/atanh t, t = h/(2 r_c); series for t below 0.3"
+units: "m"
+range: "r_i and h above 0"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms curved_beam_eccentricity_rectangle_u and curved_beam_eccentricity_rectangle_propagate"
+citation: "definition e = r_c - r_n, rewritten without a difference; see docs/expansion/curved-beams-fits-welds-and-screws-rs.md"

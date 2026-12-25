@@ -188,3 +188,28 @@ let n = paris_cycles_u(m(1e-3), m(1e-2), m(100e6), m(1.12), m(c), m(3.0)).unwrap
 ```
 
 When not to use this: short cracks, cracks with load history effects (overloads, closure), and any part where a crack can hurt people: use a fracture control plan with inspection.
+
+## Module `joint`
+
+This module computes the stress in a curved beam, the pressure and stresses of a press fit, the stress in a group of fillet welds, the torque of a power screw and the torque of a friction clutch. A designer of hooks, shaft hubs, welded brackets, jacks and clutches needs these numbers. All units are SI and angles are in radians. No function uses a setting, so there is no `_with` form.
+
+- Curved beams: `curved_beam_stress(moment, force, area, r_c, e, r_i, r_o)` (a moment that makes the beam straighter is positive); `neutral_radius_rectangle`, `neutral_radius_circle`, `neutral_radius_trapezoid`, `neutral_radius_t_section`; `curved_beam_eccentricity_rectangle` and `curved_beam_eccentricity_circle` give `e = r_c - r_n` without loss of digits for a large radius.
+- Press fits: `interference_fit_pressure(delta, r, r_i, r_o, e_i, nu_i, e_o, nu_o)` (`delta` is the radial interference; half of the diametral one; `r_i = 0` for a solid shaft), `interference_fit_stresses`, `interference_fit_capacity(pressure, mu, r, length)`.
+- Welds: `fillet_weld_group_stress(&welds, [fx, fy, fz], [mx, my], torsion)` with the throat `h/sqrt(2)`; it gives the centroid, the second moments, the largest stress and its end point. It has no `_u` form.
+- Screws: `power_screw_raise_torque` and `power_screw_lower_torque` (`force, d, lead, mu, alpha, collar_mu, collar_d`; 0 for no collar), `power_screw_efficiency(force, lead, torque)`, `power_screw_self_locking(d, lead, mu, alpha)`.
+- Clutches: `clutch_torque_uniform_wear` and `clutch_torque_uniform_pressure` (`faces, mu, force, r_i, r_o`).
+
+Each function except `fillet_weld_group_stress` and `power_screw_self_locking` has the forms `name_u` and `name_propagate`.
+
+Worked example: a solid steel shaft of radius 25 mm in a steel hub of outer radius 50 mm, radial interference 20 micrometre, 1 % standard deviation on each measured input (see `examples/mach_joint.rs`).
+
+```rust
+use ricemath_machdesign::joint::interference_fit_pressure_u;
+use ricemath_machdesign::Measured;
+let m = |v: f64| Measured::new(v, 0.01 * v).unwrap();
+let x = Measured::exact;
+let p = interference_fit_pressure_u(m(20e-6), m(0.025), x(0.0), m(0.05), m(200e9), x(0.3), m(200e9), x(0.3)).unwrap();
+// p = 60 MPa with a standard deviation of 1.32 MPa
+```
+
+When not to use this: a weld with fatigue load or poor access, a fit that heats up or runs near yield, a thick curved beam with a large shear load, and a clutch with a thermal load: use the applicable code.

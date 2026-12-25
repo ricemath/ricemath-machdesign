@@ -1,0 +1,9 @@
+name: interference_fit_pressure
+signature: fn interference_fit_pressure(delta: f64, r: f64, r_i: f64, r_o: f64, e_i: f64, nu_i: f64, e_o: f64, nu_o: f64) -> Result<f64, Error>
+formula: "p = delta/(r (((r_o^2 + r^2)/(r_o^2 - r^2) + nu_o)/E_o + ((r^2 + r_i^2)/(r^2 - r_i^2) - nu_i)/E_i)), delta radial"
+units: "m, Pa (result Pa)"
+range: "delta, r, r_o, e above 0; 0 <= r_i < r < r_o; nu above -1 and at most 0.5"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms interference_fit_pressure_u and interference_fit_pressure_propagate"
+citation: "thick-walled cylinder theory of Lame, derived again; see docs/expansion/curved-beams-fits-welds-and-screws-rs.md"
