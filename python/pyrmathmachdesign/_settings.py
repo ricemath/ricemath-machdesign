@@ -8,6 +8,7 @@ from fractions import Fraction
 from typing import Any, Mapping, NamedTuple
 
 from . import _native as n
+from ._errors import RicemathError, SettingsFileError, make_error
 
 _ENV_PREFIX = "RICEMATH_MACHDESIGN_"
 _INT64 = 2**63
@@ -29,8 +30,7 @@ def _read(path: str | os.PathLike[str]) -> bytes:
         with open(path, "rb") as handle:
             return handle.read()
     except OSError as error:
-        raise n.make_error(0, 0, os.fspath(path), error.strerror or str(error), os.fspath(path)).__class__(
-            "File", 0, os.fspath(path), error.strerror or str(error), os.fspath(path)) from error
+        raise SettingsFileError("File", 0, os.fspath(path), error.strerror or str(error), os.fspath(path)) from error
 
 
 class _SetView:
@@ -177,7 +177,7 @@ class Settings:
         kb, detail = key.encode(), n.Detail()
         num, den = value.numerator, value.denominator
         if not (-_INT64 <= num < _INT64 and den < _INT64):
-            raise n.make_error(32, 0, key, "fraction does not fit in 64 bit integers")
+            raise make_error(32, 0, key, "fraction does not fit in 64 bit integers")
         n.check(n.settings_set_fraction(self._addr, kb, len(kb), num, den, ctypes.byref(detail)), detail, key=key)
 
     def __getitem__(self, key: str) -> Measured:
@@ -193,11 +193,8 @@ class Settings:
             for index in range(n.settings_info_count()):
                 info, detail = n.SettingInfo(), n.Detail()
                 n.check(n.settings_info(index, ctypes.byref(info), ctypes.byref(detail)), detail)
-                key = ctypes.string_at(info.key, info.key_len).decode()
-                unit = ctypes.string_at(info.unit, info.unit_len).decode() if info.unit else ""
-                names.add((key, unit))
-            cls._set_fields = frozenset(key for key, _ in names)
-            cls._all_keys = cls._set_fields
+                names.add(ctypes.string_at(info.key, info.key_len).decode())
+            cls._set_fields = frozenset(names)
         return cls._set_fields
 
     def __getattr__(self, name: str) -> Any:
@@ -205,7 +202,7 @@ class Settings:
             raise AttributeError(name)
         try:
             value = self.get(name)
-        except n.RicemathError as error:
+        except RicemathError as error:
             if error.kind in ("UnknownKey", "BadSetting", "BadArgument"):
                 if name in self._set_field_names():
                     return _SetView(self, name)
