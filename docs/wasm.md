@@ -27,6 +27,11 @@ Read `memory.buffer` again after each call: it can move when the memory grows.
 `node tools/wasm_replay.mjs`, which replays `spec/config_cases.tsv` and the von Mises rows of
 `tests/data/stress.tsv`, and compares the bits with the Rust call (`wasm/examples/rust_bits.rs`).
 
+## JavaScript package
+
+`wasm/js/` wraps these exports as the package `@ricemath/machdesign` (see `wasm/js/README.md`). `paris_cycles_with_geometry`
+(a function pointer argument) is the one call that the package does not export.
+
 ## Open
 
 - `_budget` calls: the Rust crate has no such function yet, so `capi/` and `wasm/` export none.
