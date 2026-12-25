@@ -314,6 +314,34 @@ impl Settings {
         Ok(())
     }
 
+    /// Set a setting to the fraction `num/den` (an exact value, standard deviation 0).
+    ///
+    /// # Errors
+    /// `UnknownKey`, `BadNumber` (a fraction that `exact::fraction` refuses) or `OutOfRange`, with line 0.
+    /// The settings stay as they were.
+    ///
+    /// ```
+    /// use ricemath_machdesign::Settings;
+    /// let mut s = Settings::DEFAULT;
+    /// s.set_fraction("constants.gravitational_constant", 1, 3).unwrap();
+    /// assert_eq!(s.constants.gravitational_constant.value(), 1.0 / 3.0);
+    /// assert!(s.set_fraction("constants.gravitational_constant", 1, 0).is_err());
+    /// ```
+    pub fn set_fraction(&mut self, key: &str, num: i64, den: i64) -> Result<(), ConfigError> {
+        let (i, sd) = resolve(key).ok_or_else(|| error_at_call(ConfigErrorKind::UnknownKey))?;
+        let v = crate::exact::fraction(num, den)
+            .ok_or_else(|| error_at_call(ConfigErrorKind::BadNumber))?;
+        if sd {
+            return self.set(key, Measured::exact(v));
+        }
+        let entry = &COEFS[i];
+        if !entry.range.contains(v) {
+            return Err(error_at_call(ConfigErrorKind::OutOfRange));
+        }
+        (entry.set)(self, Measured::exact(v));
+        Ok(())
+    }
+
     /// Select a named set for a set field.
     ///
     /// # Errors

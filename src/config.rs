@@ -246,7 +246,12 @@ fn value_text(raw: &str) -> Result<&str, ConfigErrorKind> {
     }
 }
 
-fn parse_number(text: &str) -> Option<f64> {
+/// The one reader of number text for both forms: a fraction `p/q` (spec/exact.md section 4) or a decimal.
+/// Each other text with a `/` is not a number.
+pub(crate) fn parse_number(text: &str) -> Option<f64> {
+    if text.contains('/') {
+        return crate::exact::parse_fraction(text).flatten();
+    }
     let v: f64 = text.parse().ok()?;
     v.is_finite().then_some(v)
 }
@@ -793,10 +798,55 @@ impl Settings {
 
 struct YamlText(Settings);
 
+/// The number of digits in the shortest scientific text of `v` (no memory is allocated).
+fn significant_digits(v: f64) -> usize {
+    struct Count(usize, bool);
+    impl fmt::Write for Count {
+        fn write_str(&mut self, s: &str) -> fmt::Result {
+            for b in s.bytes() {
+                if b == b'e' {
+                    self.1 = true;
+                }
+                if b.is_ascii_digit() && !self.1 {
+                    self.0 += 1;
+                }
+            }
+            Ok(())
+        }
+    }
+    let mut c = Count(0, false);
+    let _ = fmt::Write::write_fmt(&mut c, format_args!("{:e}", v.abs()));
+    c.0
+}
+
+/// An exact value is written as `p/q` when its decimal text is long and a short fraction gives the same bits
+/// (spec/exact.md section 4 rule 5). Each other value is written as a decimal.
+fn write_value(f: &mut fmt::Formatter<'_>, v: f64, sd: f64) -> fmt::Result {
+    if sd == 0.0 && v.is_finite() && v.fract() != 0.0 {
+        let significant = significant_digits(v);
+        if significant > 15 {
+            for q in 1..=100_000_i64 {
+                // The nearest numerator for this denominator; the check below decides.
+                let p = libm::round(v * q as f64);
+                if p.abs() > 9.0e15 {
+                    break;
+                }
+                let p = p as i64;
+                if p != 0 && crate::exact::fraction(p, q) == Some(v) {
+                    return write!(f, "{p}/{q}");
+                }
+            }
+        }
+    }
+    write!(f, "{v}")
+}
+
 fn write_coef(f: &mut fmt::Formatter<'_>, s: &Settings, i: usize, indent: &str) -> fmt::Result {
     let c = &COEFS[i];
     let m = (c.get)(s);
-    writeln!(f, "{indent}{}: {}   # {}", c.name, m.value(), c.cite)?;
+    write!(f, "{indent}{}: ", c.name)?;
+    write_value(f, m.value(), m.std_dev())?;
+    writeln!(f, "   # {}", c.cite)?;
     if m.std_dev() != 0.0 {
         writeln!(f, "{indent}{}_sd: {}   # {}", c.name, m.std_dev(), c.cite)?;
     }

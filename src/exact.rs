@@ -1,0 +1,69 @@
+//! Exact numbers: a fraction of two integers is rounded to `f64` one time only.
+//! The rules are in `spec/exact.md`.
+
+/// The limit of the size of a numerator and of a denominator: 2^53.
+const LIMIT: u64 = 1 << 53;
+
+/// The `f64` nearest to `num/den`. `None` when `den` is below 1, or when `num` or `den` is above 2^53 in size.
+///
+/// ```
+/// use ricemath_machdesign::exact::fraction;
+/// assert_eq!(fraction(1, 4), Some(0.25));
+/// assert_eq!(fraction(1, 0), None);
+/// assert_eq!(fraction(i64::MIN, 1), None);
+/// ```
+#[must_use]
+pub const fn fraction(num: i64, den: i64) -> Option<f64> {
+    if den < 1 || num.unsigned_abs() > LIMIT || den.unsigned_abs() > LIMIT {
+        return None;
+    }
+    // Both conversions are exact (at most 2^53) and the one division is correctly rounded.
+    #[allow(clippy::cast_precision_loss)]
+    Some(num as f64 / den as f64)
+}
+
+/// The same value as [`fraction`], for a `const` item of the library. A refused fraction stops the build.
+///
+/// ```ignore
+/// const FOUR_OVER_405: f64 = ratio(4, 405);
+/// ```
+#[allow(dead_code)]
+pub(crate) const fn ratio(num: i64, den: i64) -> f64 {
+    match fraction(num, den) {
+        Some(v) => v,
+        None => panic!("exact::ratio: the fraction is refused"),
+    }
+}
+
+/// The text `p/q` of a number of config text: an optional sign, digits, `/`, digits.
+/// `None` when the text is not of this form; `Some(None)` when the form is right and the fraction is refused.
+pub(crate) fn parse_fraction(text: &str) -> Option<Option<f64>> {
+    let (p, q) = text.split_once('/')?;
+    let (neg, digits) = match p.strip_prefix('-') {
+        Some(d) => (true, d),
+        None => (false, p.strip_prefix('+').unwrap_or(p)),
+    };
+    let all = |t: &str| !t.is_empty() && t.bytes().all(|b| b.is_ascii_digit());
+    if !all(digits) || !all(q) {
+        return None;
+    }
+    let (Ok(n), Ok(d)) = (digits.parse::<i64>(), q.parse::<i64>()) else {
+        return Some(None);
+    };
+    Some(fraction(if neg { -n } else { n }, d))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn limits() {
+        assert_eq!(fraction(1 << 53, 1), Some(9_007_199_254_740_992.0));
+        assert_eq!(fraction((1 << 53) + 1, 1), None);
+        assert_eq!(fraction(1, -1), None);
+        assert_eq!(parse_fraction("1/0"), Some(None));
+        assert_eq!(parse_fraction("1.5/2"), None);
+        assert_eq!(parse_fraction("99999999999999999999/1"), Some(None));
+    }
+}
