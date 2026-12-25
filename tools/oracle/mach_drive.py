@@ -8,8 +8,8 @@ Run: python3 -I tools/oracle/mach_drive.py
 from pathlib import Path
 
 import mpmath as mp
+from fatigue import grad
 
-mp.mp.dps = 50
 PI = mp.pi
 q = mp.mpf
 
@@ -40,20 +40,6 @@ def elastic(e1, nu1, e2, nu2):
     return mp.sqrt(1 / (PI * ((1 - nu1**2) / e1 + (1 - nu2**2) / e2)))
 
 
-def grad(f, xs):
-    out = []
-    for i, x in enumerate(xs):
-        h = abs(x) * mp.mpf(10) ** -20 if x != 0 else mp.mpf(10) ** -20
-
-        def g(t, i=i):
-            ys = list(xs)
-            ys[i] = t
-            return f(*ys)
-
-        out.append((g(x + h) - g(x - h)) / (2 * h))
-    return out
-
-
 M = q(10) ** 6
 LOADS_G = [100, 40, 60, 150, 200 * M, 600 * M, q("1.8"), q("1.4"), 2]
 LOADS_E = [100, 40, 60, 150, 200 * M, 450 * M, q("1.8"), q("1.4"), 2]
@@ -76,12 +62,13 @@ CASES = [
     ("bearing_hours", lambda c, p, a, n: (c / p) ** a * M / (3600 * n),
      [[5000, 1000, 3, 25], [31500, 4200, q(10) / 3, q("16.7")]]),
 ]
-lines = []
-for name, f, inputs in CASES:
-    for k, xs in enumerate(inputs):
-        xs = [mp.mpf(x) for x in xs]
-        d = grad(f, xs)
-        ins = ",".join(str(mp.nstr(x, 30, strip_zeros=False)) for x in xs)
-        ders = ",".join(str(mp.nstr(x, 30)) for x in d)
-        lines.append("\t".join([f"{name}{k}", ins, str(mp.nstr(f(*xs), 30)), ders]))
-Path(__file__).resolve().parents[2].joinpath("tests/data/mach_drive.tsv").write_text("\n".join(lines) + "\n")
+with mp.workdps(50):
+    lines = []
+    for name, f, inputs in CASES:
+        for k, xs in enumerate(inputs):
+            xs = [mp.mpf(x) for x in xs]
+            d = grad(f, xs)
+            ins = ",".join(str(mp.nstr(x, 30, strip_zeros=False)) for x in xs)
+            ders = ",".join(str(mp.nstr(x, 30)) for x in d)
+            lines.append("\t".join([f"{name}{k}", ins, str(mp.nstr(f(*xs), 30)), ders]))
+    Path(__file__).resolve().parents[2].joinpath("tests/data/mach_drive.tsv").write_text("\n".join(lines) + "\n")

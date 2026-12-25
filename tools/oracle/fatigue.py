@@ -105,12 +105,18 @@ CASES = [
     ("langer_first_cycle", langer, [[100 * M, 150 * M, 450 * M], [100 * M, -150 * M, 450 * M]]),
 ]
 
-lines = []
-for name, f, inputs in CASES:
-    for k, xs in enumerate(inputs):
-        xs = [mp.mpf(x) for x in xs]
-        d = grad(f, xs)
-        ins = ",".join(str(mp.nstr(x, 30, strip_zeros=False)) for x in xs)
-        ders = ",".join(str(mp.nstr(x, 30)) for x in d)
-        lines.append("\t".join([f"{name}{k}", ins, str(mp.nstr(f(*xs), 30)), ders]))
-Path(__file__).resolve().parents[2].joinpath("tests/data/fatigue.tsv").write_text("\n".join(lines) + "\n")
+
+def main():
+    lines = []
+    for name, f, inputs in CASES:
+        for k, xs in enumerate(inputs):
+            xs = [mp.mpf(x) for x in xs]
+            d = grad(f, xs)
+            ins = ",".join(str(mp.nstr(x, 30, strip_zeros=False)) for x in xs)
+            ders = ",".join(str(mp.nstr(x, 30)) for x in d)
+            lines.append("\t".join([f"{name}{k}", ins, str(mp.nstr(f(*xs), 30)), ders]))
+    Path(__file__).resolve().parents[2].joinpath("tests/data/fatigue.tsv").write_text("\n".join(lines) + "\n")
+
+
+if __name__ == "__main__":
+    main()
