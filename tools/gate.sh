@@ -93,7 +93,7 @@ if ! command -v Rscript >/dev/null 2>&1; then
     exit 1
 fi
 r_lib=$(mktemp -d)
-RM_R_CAPI_LIB="$(cd "$smoke_dir/debug" && pwd)/libricemath_machdesign_capi.a" R CMD INSTALL --no-test-load --library="$r_lib" r > "$r_lib/install.log" 2>&1 \
+RM_R_CAPI_LIB="$(cd "$smoke_dir/debug" && pwd)/libricemath_machdesign_capi.a" R CMD INSTALL --preclean --no-test-load --library="$r_lib" r > "$r_lib/install.log" 2>&1 \
     || { cat "$r_lib/install.log"; exit 1; }
 RICEMATH_REPO_ROOT="$PWD" RICEMATH_RUST_BITS="$wasm_bits" R_LIBS="$r_lib" Rscript -e \
     'library(testthat); library(ricemathmachdesign); test_dir("r/tests/testthat", package = "ricemathmachdesign", load_package = "installed", reporter = "summary", stop_on_failure = TRUE)'
