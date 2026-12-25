@@ -82,6 +82,17 @@ def build_rows():
                      "doc": comments.get(name, "").replace(" (plain call)", "")})
     if not rows:
         sys.exit("gen_excel: no function found in the header")
+    # `name_with` (settings first) becomes the optional last argument `settings` of `name`.
+    withs = {r["name"]: r for r in rows if r["name"].endswith("_with")}
+    rows = [r for r in rows if r["name"] not in withs]
+    for r in rows:
+        w = withs.get(r["name"] + "_with")
+        if w:
+            r["with"] = w["js"]
+            r["inputs"] = r["inputs"] + [i for i in w["inputs"] if i["kind"] == "s"]
+    orphans = [n for n, w in withs.items() if n[:-5] not in {r["name"] for r in rows}]
+    if orphans:
+        sys.exit("gen_excel: no plain call for " + ", ".join(orphans))
     return rows
 
 
@@ -90,7 +101,7 @@ def build_ts(rows):
          'import type { FunctionSpec } from "./spec.js";',
          "export const FUNCTIONS: readonly FunctionSpec[] = ["]
     for r in rows:
-        o.append("  " + json.dumps({k: r[k] for k in ("id", "name", "js", "u", "inputs", "outputs")},
+        o.append("  " + json.dumps({k: r[k] for k in ("id", "name", "js", "with", "u", "inputs", "outputs") if k in r},
                                     separators=(", ", ": ")) + ",")
     o.append("];")
     return "\n".join(o) + "\n"
