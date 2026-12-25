@@ -10,7 +10,7 @@ test_that("the defaults and the yaml round trip", {
   expect_equal(d$value[d$key == "constants.speed_of_light"], 299792458)
   expect_match(settings_yaml(s), "machdesign")
   again <- settings_from_file({ f <- tempfile(); writeLines(settings_yaml(s), f); f })
-  expect_identical(unclass(again), unclass(s))
+  expect_identical(settings_yaml(again), settings_yaml(s))
 })
 
 test_that("settings are values: from_file and from_env leave the base alone", {
@@ -18,10 +18,10 @@ test_that("settings are values: from_file and from_env leave the base alone", {
   f <- tempfile()
   writeLines(c("machdesign:", "  cone_half_angle: 0.5"), f)
   t <- settings_from_file(f, s)
-  expect_false(identical(unclass(t), unclass(s)))
+  expect_false(identical(settings_yaml(t), settings_yaml(s)))
   expect_equal(describe_settings(t)$value[describe_settings(t)$key == "cone_half_angle"], 0.5)
-  u <- settings_from_env(c(RICEMATH_MACHDESIGN_CONE_HALF_ANGLE = "0.25", OTHER = "x"), s)
-  expect_equal(describe_settings(u)$value[describe_settings(u)$key == "cone_half_angle"], 0.25)
+  u <- settings_from_env(c(RICEMATH_MACHDESIGN_CONE_HALF_ANGLE = "0.6", OTHER = "x"), s)
+  expect_equal(describe_settings(u)$value[describe_settings(u)$key == "cone_half_angle"], 0.6)
 })
 
 test_that("a missing file and a bad text are ricemath_machdesign_error with kind, argument and reason", {
@@ -55,8 +55,8 @@ test_that("the package reads the file of RICEMATH_CONFIG and the environment whe
                  env = c(paste0("RM_TEST_LIB=", lib), paste0("RICEMATH_CONFIG=", f)))
   expect_equal(as.numeric(out), 0.5)
   out <- system2(file.path(R.home("bin"), "Rscript"), script, stdout = TRUE,
-                 env = c(paste0("RM_TEST_LIB=", lib), paste0("RICEMATH_CONFIG=", f), "RICEMATH_MACHDESIGN_CONE_HALF_ANGLE=0.25"))
-  expect_equal(as.numeric(out), 0.25)
+                 env = c(paste0("RM_TEST_LIB=", lib), paste0("RICEMATH_CONFIG=", f), "RICEMATH_MACHDESIGN_CONE_HALF_ANGLE=0.6"))
+  expect_equal(as.numeric(out), 0.6)
 })
 
 test_that("each case of spec/config_cases.tsv", {
@@ -79,7 +79,7 @@ test_that("each case of spec/config_cases.tsv", {
       expect_s3_class(e, "ricemath_machdesign_error")
       expect_equal(e$kind, words[2L], info = col[1L])
       expect_equal(e$line, as.integer(words[3L]), info = col[1L])
-      s <- NULL
+      s <- settings()  # an error leaves the settings as they were: the checks read the defaults
     }
     for (pair in Filter(nzchar, strsplit(col[5L], ";", fixed = TRUE)[[1L]])) {
       kv <- strsplit(pair, "=", fixed = TRUE)[[1L]]

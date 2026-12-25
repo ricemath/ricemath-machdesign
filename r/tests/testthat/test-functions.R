@@ -27,14 +27,14 @@ test_that("reference rows of tests/data have the bits of the C call (the scalar 
 
 test_that("von_mises_stress has the bits of the Rust call when the gate gives them", {
   skip_if(Sys.getenv("RICEMATH_RUST_BITS", "") == "", "RICEMATH_RUST_BITS is not set")
+  hex <- function(x) paste(rev(as.character(writeBin(x, raw()))), collapse = "")
   rust <- strsplit(readLines(Sys.getenv("RICEMATH_RUST_BITS")), "\t", fixed = TRUE)
   rows <- readLines(file.path(root, "tests", "data", "stress.tsv"))
+  expect_gt(length(rust), 0L)
   for (r in rust) {
     line <- rows[startsWith(rows, paste0(r[1L], "\t"))]
     x <- as.numeric(strsplit(strsplit(line, "\t")[[1L]][2L], ",")[[1L]])
-    expect_identical(sprintf("%016x", 0L) == "", FALSE)
-    expect_identical(bits(do.call(von_mises_stress, as.list(x))),
-                     bits(.rm_from_bits(r[2L])), info = r[1L])
+    expect_identical(hex(do.call(von_mises_stress, as.list(x))), r[2L], info = r[1L])
   }
 })
 

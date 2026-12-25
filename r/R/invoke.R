@@ -22,7 +22,7 @@
     given <- std_dev
   }
   for (i in seq_len(n_inputs)) {
-    value <- if (is.null(names(std_dev))) given[[i]] else given[[argnames[[i]]]]
+    value <- if (is.null(names(std_dev))) given[[i]] else if (argnames[[i]] %in% names(given)) given[[argnames[[i]]]]
     if (!is.null(value)) sds[[i]] <- as.numeric(value)
   }
   sds
