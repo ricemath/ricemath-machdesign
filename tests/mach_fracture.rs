@@ -165,13 +165,18 @@ fn given_numbers() {
 
 #[test]
 fn paris_is_stable_near_two() {
-    // m = 2.0000001 and m = 2 agree to 7 digits, and the value at m = 2 is the logarithmic form.
+    // The value at m = 2 is the logarithmic form. The result depends on m with the slope d, so a step of 1e-7
+    // in m changes it by d 1e-7 (a relative 1.6e-6 here); the change must follow that slope to 1e-9.
     let at = |m| paris_cycles(1e-3, 1e-2, 100e6, 1.12, 1e-23, m).unwrap();
-    close(at(2.000_000_1), at(2.0), 1e-7);
+    let d = paris_cycles_propagate(&[1e-3, 1e-2, 100e6, 1.12, 1e-23, 2.0], &[0.0; 6], None)
+        .unwrap()
+        .gradient[5];
+    close(at(2.000_000_1), at(2.0) + d * 1e-7, 1e-9);
+    close(at(1.999_999_9), at(2.0) - d * 1e-7, 1e-9);
     let exact = (10.0_f64).ln() / (1e-23 * (1.12 * 100e6) * (1.12 * 100e6) * std::f64::consts::PI);
     close(at(2.0), exact, 1e-14);
-    for m in [1.999_999_999_9, 2.000_000_000_1, 1.99, 2.01] {
-        close(at(m), at(2.0), 0.03);
+    for m in [1.999_999_999_9, 2.000_000_000_1, 2.0 + 1e-14, 2.0 - 1e-14] {
+        close(at(m), at(2.0), 1e-8);
     }
     // the derivative with respect to m is continuous through 2
     let g = |m| paris_cycles_propagate(&[1e-3, 1e-2, 100e6, 1.12, 1e-23, m], &[0.0; 6], None)
@@ -342,9 +347,11 @@ fn mc(x: &[f64], rel: f64, seed: u64, f: impl Fn(&[f64]) -> f64) -> f64 {
 fn monte_carlo_fracture() {
     let m = |v: f64| Measured::new(v, 0.01 * v).unwrap();
 
+    // 0.1 %: the result is steep in `m`, so a larger spread leaves the range of a first-order estimate
+    let m1 = |v: f64| Measured::new(v, 0.001 * v).unwrap();
     let x = [1e-3, 1e-2, 100e6, 1.12, 1e-29, 3.0];
-    let u = paris_cycles_u(m(x[0]), m(x[1]), m(x[2]), m(x[3]), m(x[4]), m(x[5])).unwrap();
-    let sd = mc(&x, 0.01, 31, |y| {
+    let u = paris_cycles_u(m1(x[0]), m1(x[1]), m1(x[2]), m1(x[3]), m1(x[4]), m1(x[5])).unwrap();
+    let sd = mc(&x, 0.001, 31, |y| {
         paris_cycles(y[0], y[1], y[2], y[3], y[4], y[5]).unwrap()
     });
     assert!((u.std_dev - sd).abs() < 0.03 * sd, "{} vs {sd}", u.std_dev);
