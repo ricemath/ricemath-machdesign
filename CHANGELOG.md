@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- C library: the `_batch` calls (`capi/src/batch.rs`, written by `tools/gen_capi_batch.py`), the feature `simd` of `capi/`, `docs/c-api.md`, the example `capi/examples/batch.c` whose output the gate compares, and a 4-thread test. `RM_MACHDESIGN_LENGTH_MISMATCH` is status 5. No result of the Rust functions changes.
 - The gate builds the library for a microcontroller (`thumbv7em-none-eabihf`, without the standard library, with and without the feature `simd`). No result changes.
 - C library `capi/` (not published): status codes, detail struct, measured/uncertain/budget structs and the settings calls (`rm_machdesign_settings_*`); header `capi/include/ricemath_machdesign.h` from `tools/gen_capi.py`; a C99 smoke test in the gate.
 - C library: the plain calls of the modules `stress`, `fatigue`, `contact`, `bolt` and `spring`, and the `_with` calls that take a settings block (`endurance_limit_estimate_with`, `clamped_member_stiffness_with`); `capi/src/calls.rs` is written by `tools/gen_capi_calls.py`. Enums are `int32_t` constants (`RM_MACHDESIGN_END_*`, `RM_MACHDESIGN_HOLD_*`); a calibration set goes in by its key. The `_u` and `_propagate` forms follow in the next entry.
