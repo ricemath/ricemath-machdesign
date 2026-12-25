@@ -1,0 +1,9 @@
+name: stress_invariants_3d
+signature: fn stress_invariants_3d(tensor: &StressTensor3D) -> Result<Invariants, Error>
+formula: "I1 = trace; I2 = xx yy + yy zz + zz xx - xy^2 - yz^2 - zx^2; I3 = det"
+units: "Pa, Pa^2, Pa^3"
+range: "all finite components"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact formulas; forms stress_invariants_3d_u"
+citation: "derived from the definition; see docs/expansion/stress-states-and-static-failure-rs.md"

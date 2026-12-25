@@ -1,0 +1,9 @@
+name: stress_transform_2d
+signature: fn stress_transform_2d(sigma_x: f64, sigma_y: f64, tau_xy: f64, theta: f64) -> Result<Transform2D, Error>
+formula: "sigma_x' = (sx + sy)/2 + (sx - sy)/2 cos 2t + txy sin 2t; sigma_y' = sx + sy - sigma_x'; tau' = -(sx - sy)/2 sin 2t + txy cos 2t"
+units: "stresses Pa, theta rad"
+range: "all finite inputs"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact formulas; forms stress_transform_2d_u"
+citation: "derived from the definition; see docs/expansion/stress-states-and-static-failure-rs.md"
