@@ -1,0 +1,9 @@
+name: size_factor
+signature: fn size_factor(set: &SizeFactor, diameter: f64) -> Result<f64, Error>
+formula: "(d/7.6 mm)^-0.068 up to 50 mm; 1.85 (d in mm)^-0.19 from 50 mm to 250 mm"
+units: "1 (diameter in m)"
+range: "diameter above 0 and at most 0.25 m"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: size_factor (set nasa_rp1123), passed as the first argument
+derivatives: "exact; forms size_factor_u and size_factor_propagate"
+citation: "NASA RP-1123 (1984), see docs/expansion/fatigue-life-and-safety-factors-rs.md"

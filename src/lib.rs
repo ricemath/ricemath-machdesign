@@ -19,6 +19,7 @@
 pub mod config;
 pub mod error;
 pub mod exact;
+pub mod fatigue;
 pub mod settings;
 pub mod stress;
 pub mod uncertain;

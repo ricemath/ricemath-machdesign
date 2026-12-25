@@ -1,1 +1,15 @@
 key	coefficient	value	sd	unit	source	locator
+nasa_rp1123	reference_diameter	0.0076	0	m	NASA RP-1123 (1984)	NASA RP-1123 p.11 (pdf p.17) eq. 21; printed 0.76 (text: mm; figure: cm units) and 0.3 in
+nasa_rp1123	exponent	-0.068	0	1	NASA RP-1123 (1984)	NASA RP-1123 p.11 (pdf p.17) eq. 21
+nasa_rp1123	boundary	0.05	0	m	NASA RP-1123 (1984)	NASA RP-1123 p.11 (pdf p.17) eq. 22; printed 50 mm (2 in)
+nasa_rp1123	large_coefficient	1.85	0	mm^0.19	NASA RP-1123 (1984)	NASA RP-1123 p.11 (pdf p.17) eq. 22; d in mm
+nasa_rp1123	large_exponent	-0.19	0	1	NASA RP-1123 (1984)	NASA RP-1123 p.11 (pdf p.17) eq. 22
+nasa_rp1123	scatter	0	0	dex	NASA RP-1123 (1984)	NASA RP-1123 p.11 (pdf p.17) eq. 21; the source gives none
+nasa_rp1123	valid_min.diameter	0	0	m	NASA RP-1123 (1984)	NASA RP-1123 p.11 (pdf p.17) eq. 21; no lower limit printed
+nasa_rp1123	valid_max.diameter	0.25	0	m	NASA RP-1123 (1984)	NASA RP-1123 p.11 (pdf p.17) eq. 22; printed 250 mm
+nasa_rp1123_endurance	ratio	0.5	0	1	NASA RP-1123 (1984)	NASA RP-1123 p.9 (pdf p.15) eq. 20
+nasa_rp1123_endurance	sut_limit	1400000000	0	Pa	NASA RP-1123 (1984)	NASA RP-1123 p.9 (pdf p.15) eq. 20; printed 1400 MPa
+nasa_rp1123_endurance	cap	700000000	0	Pa	NASA RP-1123 (1984)	NASA RP-1123 p.9 (pdf p.15) eq. 20; printed 700 MPa
+nasa_rp1123_endurance	scatter	0	0	dex	NASA RP-1123 (1984)	NASA RP-1123 p.9 (pdf p.15) eq. 20; the source gives none
+nasa_rp1123_endurance	valid_min.sut	0	0	Pa	NASA RP-1123 (1984)	NASA RP-1123 p.9 (pdf p.15) eq. 20; no lower limit printed
+nasa_rp1123_endurance	valid_max.sut	inf	0	Pa	NASA RP-1123 (1984)	NASA RP-1123 p.9 (pdf p.15) eq. 20; no upper limit printed

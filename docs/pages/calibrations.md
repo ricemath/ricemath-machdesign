@@ -1,9 +1,24 @@
 # Calibration sets
 
-This library ships no calibration set yet: the list is empty.
+This library ships two calibration sets, both from NASA RP-1123 (Design of Power-Transmitting Shafts, 1984).
 
 A calibration set holds the fitted coefficients of one relation from one paper, with a key, the scatter of the
 relation (in dex; 0 when the paper gives none), the range of the fit and the citation. The rule: a set is shipped
 only when the source was read and the reading is equal to the planner record. When two papers give different
 numbers for one quantity, each is a named set; the documentation says which paper each set follows and does not say
 which one is right. You can make a set of your own with a struct expression or change a copy of a named set.
+
+## `size_factor`: `nasa_rp1123` (default)
+
+Source: equations 21 and 22 of NASA RP-1123. Sample: polished steel specimens up to 50 mm, and a few tests at 150 mm
+and 216 mm. Valid range: diameter above 0 up to 250 mm (the set has no lower limit). Fields: `reference_diameter` (7.6 mm),
+`exponent` (-0.068), `boundary` (50 mm), `large_coefficient` (1.85, diameter in mm), `large_exponent` (-0.19). The
+source gives no scatter, so `scatter` is 0 and a budget has no scatter term. The text prints the reference diameter
+as 0.76 with the unit mm, and the figure prints 0.76 for cm units and 0.3 for inches; the set uses 7.6 mm (0.76 cm).
+The coefficients are exact (standard deviation 0). To give them a standard deviation, copy the set and use
+`Settings::set("size_factor.exponent_sd", ...)`. The library treats the coefficients as independent.
+
+## `endurance_limit`: `nasa_rp1123_endurance` (default)
+
+Source: equation 20 of NASA RP-1123, a rule of thumb for steel: `Se' = 0.5 Sut` up to 1400 MPa and 700 MPa above.
+Fields: `ratio`, `sut_limit` (Pa), `cap` (Pa). No scatter is given (`scatter` is 0) and no range of the fit is printed.

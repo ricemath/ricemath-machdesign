@@ -116,18 +116,18 @@ const TOL_CORR: f64 = 1e-12; // exact-ok: tolerance of the correlation checks
 const TOL_REL: f64 = 1e-9; // exact-ok: relative tolerance of the checks
 const TOL_JACOBI: f64 = 1e-34; // exact-ok: stop of the Jacobi sweeps (squared relative size)
 
-struct Eval<const N: usize> {
-    value: f64,
-    grad: [f64; N],
+pub(crate) struct Eval<const N: usize> {
+    pub(crate) value: f64,
+    pub(crate) grad: [f64; N],
     /// Seams: (distance g, gradient of g, name). A seam is where g = 0; `INFINITY` means none.
-    seams: [(f64, [f64; N], &'static str); 2],
+    pub(crate) seams: [(f64, [f64; N], &'static str); 2],
 }
 
-fn no_seam<const N: usize>() -> [(f64, [f64; N], &'static str); 2] {
+pub(crate) fn no_seam<const N: usize>() -> [(f64, [f64; N], &'static str); 2] {
     [(f64::INFINITY, [0.0; N], ""); 2]
 }
 
-fn check_finite(values: &[f64], names: &[&'static str]) -> Result<(), Error> {
+pub(crate) fn check_finite(values: &[f64], names: &[&'static str]) -> Result<(), Error> {
     for (v, n) in values.iter().zip(names) {
         if !v.is_finite() {
             return Err(Error::NotFinite { argument: n });
@@ -189,7 +189,7 @@ fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainE
     Ok(())
 }
 
-fn finish<const N: usize>(
+pub(crate) fn finish<const N: usize>(
     ev: &Eval<N>,
     std_devs: &[f64; N],
     correlation: Option<&[[f64; N]; N]>,
@@ -764,7 +764,7 @@ forms!(
 
 // ---------------------------------------------------------- safety factors
 
-fn positive(v: f64, name: &'static str) -> Result<(), Error> {
+pub(crate) fn positive(v: f64, name: &'static str) -> Result<(), Error> {
     if !v.is_finite() {
         return Err(Error::NotFinite { argument: name });
     }
@@ -792,7 +792,7 @@ fn ratio_eval<const N: usize>(
     (n, g)
 }
 
-fn into_factor(x: f64) -> SafetyFactor {
+pub(crate) fn into_factor(x: f64) -> SafetyFactor {
     if x.is_infinite() {
         SafetyFactor::NoLoad
     } else {

@@ -112,3 +112,11 @@ s.set_fraction("constants.gravitational_constant", 1, 3).unwrap();
 
 `yaml()` writes an exact value as `p/q` when its decimal text has more than 15 significant digits and a fraction
 with `q` of at most 100000 gives the same `f64`. Other values are written as decimals.
+
+## Fatigue settings
+
+- `size_factor` (set field, default `nasa_rp1123`): the size factor relations of a shaft. Keys: `size_factor.reference_diameter`,
+  `size_factor.exponent`, `size_factor.boundary`, `size_factor.large_coefficient`, `size_factor.large_exponent`.
+  Source: NASA RP-1123 equations 21 and 22. `size_factor(&settings.size_factor, d)` uses the field.
+- `endurance_limit` (set field, default `nasa_rp1123_endurance`): the rule of thumb for the endurance limit of steel.
+  Keys: `endurance_limit.ratio`, `endurance_limit.sut_limit` (Pa), `endurance_limit.cap` (Pa). Source: NASA RP-1123 equation 20.

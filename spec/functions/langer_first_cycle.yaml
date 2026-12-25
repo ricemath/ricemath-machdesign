@@ -1,0 +1,9 @@
+name: langer_first_cycle
+signature: fn langer_first_cycle(sa: f64, sm: f64, sy: f64) -> Result<SafetyFactor, Error>
+formula: "n = sy/(sa + |sm|)"
+units: "1"
+range: "sa at least 0; sy above 0"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms langer_first_cycle_u and langer_first_cycle_propagate"
+citation: "derived from the definition; see docs/expansion/fatigue-life-and-safety-factors-rs.md"

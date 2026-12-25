@@ -196,7 +196,14 @@ fn written_text_gives_the_same_settings_back() {
     assert!(text.contains("speed_of_light_sd: 12.5"));
     assert!(!text.contains("planck_constant_sd"));
     assert_eq!(Settings::from_yaml(&text).unwrap(), c);
-    assert!(text.lines().skip(1).all(|l| l.contains("# codata2022")));
+    // The part of the constants (the other set fields follow it).
+    assert!(
+        text.lines()
+            .skip(1)
+            .take_while(|l| !l.starts_with("  size_factor:"))
+            .all(|l| l.contains("# codata2022"))
+    );
+    assert!(text.contains("  size_factor:   # nasa_rp1123"));
 }
 
 #[test]

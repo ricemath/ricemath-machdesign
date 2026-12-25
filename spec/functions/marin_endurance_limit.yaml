@@ -1,0 +1,9 @@
+name: marin_endurance_limit
+signature: fn marin_endurance_limit(se_prime: f64, factors: &MarinFactors) -> Result<Marin, Error>
+formula: "Se = Se' ka kb kc kd ke kf (the factors that are given)"
+units: "Pa"
+range: "se_prime above 0; each factor above 0 and at most 1.5"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms marin_endurance_limit_u and marin_endurance_limit_propagate"
+citation: "derived from the definition; see docs/expansion/fatigue-life-and-safety-factors-rs.md"

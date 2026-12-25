@@ -1,0 +1,9 @@
+name: gerber
+signature: fn gerber(sa: f64, sm: f64, se: f64, sut: f64) -> Result<SafetyFactor, Error>
+formula: "n sa/se + (n sm/sut)^2 = 1, n = 2/(A + sqrt(A^2 + 4 B^2)) (sm below 0 taken as 0)"
+units: "1"
+range: "sa at least 0; se and sut above 0"
+errors: "NotFinite for an input that is not finite; OutOfRange for an input outside the range"
+settings: none
+derivatives: "exact; forms gerber_u and gerber_propagate"
+citation: "derived from the definition; see docs/expansion/fatigue-life-and-safety-factors-rs.md"
