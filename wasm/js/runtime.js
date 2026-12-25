@@ -273,7 +273,7 @@ function gather(fn, args) {
       return object[found] ?? null;
     });
   }
-  const need = list.filter((p) => p.kind !== "o").length;
+  const need = list.findLastIndex((p) => p.kind !== "o") + 1;
   if (args.length < need || args.length > list.length) throw bad(null, `expected ${list.length} arguments`);
   return list.map((p, i) => args[i] ?? null);
 }

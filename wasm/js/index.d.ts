@@ -236,12 +236,12 @@ export function palmgrenMinerDamage(applied: ArrayLike<number>, toFailure: Array
 export interface HertzSphereContactResult { a: number; pMax: number; approach: number }
 export interface HertzSphereContactArgs { force: number; e1: number; nu1: number; d1?: number | null; e2: number; nu2: number; d2?: number | null }
 export function hertzSphereContact(args: HertzSphereContactArgs): HertzSphereContactResult;
-export function hertzSphereContact(force: number, e1: number, nu1: number, d1?: number | null, e2: number, nu2: number, d2?: number | null): HertzSphereContactResult;
+export function hertzSphereContact(force: number, e1: number, nu1: number, d1: number | null, e2: number, nu2: number, d2?: number | null): HertzSphereContactResult;
 /** `hertz_cylinder_contact` (SI units). */
 export interface HertzCylinderContactResult { b: number; pMax: number }
 export interface HertzCylinderContactArgs { force: number; e1: number; nu1: number; d1?: number | null; e2: number; nu2: number; d2?: number | null; length: number }
 export function hertzCylinderContact(args: HertzCylinderContactArgs): HertzCylinderContactResult;
-export function hertzCylinderContact(force: number, e1: number, nu1: number, d1?: number | null, e2: number, nu2: number, d2?: number | null, length: number): HertzCylinderContactResult;
+export function hertzCylinderContact(force: number, e1: number, nu1: number, d1: number | null, e2: number, nu2: number, d2: number | null, length: number): HertzCylinderContactResult;
 /** `bolt_stiffness` (SI units). */
 export interface BoltStiffnessArgs { ad: number; at: number; e: number; lT: number; lD: number }
 export function boltStiffness(args: BoltStiffnessArgs): number;

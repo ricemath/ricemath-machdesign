@@ -249,7 +249,9 @@ def build_types(rows):
             opt = "?" if k == "o" else ""
             fields.append(f"{kn}{opt}: {ts_in(k, n)}")
         args = "{ " + "; ".join(fields) + " }" if fields else "Record<string, never>"
-        pos = ", ".join(f"{key(k, n)}{'?' if k == 'o' else ''}: {ts_in(k, n)}" for k, n in ins)
+        last = max((i for i, (k, _) in enumerate(ins) if k != "o"), default=-1)
+        pos = ", ".join(f"{key(k, n)}{'?' if k == 'o' and i > last else ''}: {ts_in(k, n)}"
+                        for i, (k, n) in enumerate(ins))
         if batch:
             ret = "BatchResult"
         elif len(outs) == 1 and outs[0][0] == "D":
