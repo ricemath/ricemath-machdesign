@@ -12,6 +12,7 @@ name = "ricemath_machdesign_wasm"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+ricemath-machdesign = { path = "..", default-features = false }
 ricemath-machdesign-capi = { path = "../capi" }
 
 [lints.rust]
