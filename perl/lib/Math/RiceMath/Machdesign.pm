@@ -201,12 +201,7 @@ sub _uncertain {
     return { value => $value, std_dev => $std_dev, warning => $warning };
 }
 
-# Install the functions in the caller on request (the generated file holds the subs).
-sub import_functions {
-    my ($class) = @_;
-    return @Math::RiceMath::Machdesign::Functions::EXPORT_OK;
-}
-
+# The generated file holds the subs; this package exports them under the same names.
 {
     no strict 'refs';    ## no critic (ProhibitNoStrict)
     for my $name (@Math::RiceMath::Machdesign::Functions::EXPORT_OK) {
