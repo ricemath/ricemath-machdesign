@@ -10,39 +10,34 @@ from pathlib import Path
 
 import mpmath as mp
 
-mp.mp.dps = 50
+setattr(mp.mp, "dps", 50)
 INF = mp.inf
 PI = mp.pi
 M = mp.mpf(10) ** 6
 G = mp.mpf(10) ** 9
 
 
-def inv(d):
-    return mp.mpf(0) if d == INF else 1 / d
-
-
-def pair(e1, nu1, d1, e2, nu2, d2):
-    return (1 - nu1**2) / e1 + (1 - nu2**2) / e2, inv(d1) + inv(d2)
+inv = lambda d: mp.mpf(0) if d == INF else 1 / d
+pair = lambda e1, nu1, d1, e2, nu2, d2: ((1 - nu1**2) / e1 + (1 - nu2**2) / e2, inv(d1) + inv(d2))
 
 
 def sph(i):
-    def f(F, e1, nu1, d1, e2, nu2, d2):
-        u, w = pair(e1, nu1, d1, e2, nu2, d2)
+    def f(F, *r):
+        u, w = pair(*r)
         a = (3 * F * u / (8 * w)) ** (mp.mpf(1) / 3)
         return [a, 3 * F / (2 * PI * a**2), 2 * a**2 * w][i]
     return f
 
 
 def cyl(i):
-    def f(F, e1, nu1, d1, e2, nu2, d2, L):
-        u, w = pair(e1, nu1, d1, e2, nu2, d2)
-        b = mp.sqrt(2 * F * u / (PI * L * w))
-        return [b, 2 * F / (PI * b * L)][i]
+    def f(F, *r):
+        u, w = pair(*r[:6])
+        b = mp.sqrt(2 * F * u / (PI * r[6] * w))
+        return [b, 2 * F / (PI * b * r[6])][i]
     return f
 
 
-def bolt_k(ad, at, e, lt, ld):
-    return ad * at * e / (ad * lt + at * ld)
+bolt_k = lambda ad, at, e, lt, ld: ad * at * e / (ad * lt + at * ld)
 
 
 def clamped(d, dw, ts, es, alpha):
@@ -67,25 +62,17 @@ def clamped(d, dw, ts, es, alpha):
 
 def joint(i, n):
     def f(kb, km, fi, p, at, sp):
-        c = kb / (kb + km)
-        P = p / n
+        c, P = kb / (kb + km), p / n
         return [c, fi / (P * (1 - c)), (c * P + fi) / at, sp * at / (c * P + fi), (sp * at - fi) / (c * P)][i]
     return f
 
 
-def spring_stress(F, D, d):
-    C = D / d
-    return (2 * C + 1) / (2 * C) * 8 * F * D / (PI * d**3)
-
-
-def rate(g, d, D, na):
-    return d**4 * g / (8 * D**3 * na)
+spring_stress = lambda F, D, d: (2 * D / d + 1) / (2 * D / d) * 8 * F * D / (PI * d**3)
+rate = lambda g, d, D, na: d**4 * g / (8 * D**3 * na)
 
 
 def surge(div):
-    def f(g, d, D, na, rho):
-        return mp.sqrt(rate(g, d, D, na) / (PI**2 * d**2 * D * na * rho / 4)) / div
-    return f
+    return lambda g, d, D, na, rho: mp.sqrt(rate(g, d, D, na) / (PI**2 * d**2 * D * na * rho / 4)) / div
 
 
 def grad(f, xs):
@@ -105,8 +92,7 @@ def grad(f, xs):
     return out
 
 
-def q(s):
-    return mp.mpf(s)
+q = mp.mpf
 
 
 E = 200 * G
@@ -117,20 +103,18 @@ CYL = [[5000, E, q("0.3"), q("0.04"), E, q("0.3"), q("0.04"), q("0.05")],
        [5000, E, q("0.3"), q("0.04"), 70 * G, q("0.33"), INF, q("0.05")]]
 ALPHA = mp.pi / 6
 CASES = []
-for i, nm in enumerate(["hertz_sphere_a", "hertz_sphere_p", "hertz_sphere_approach"]):
-    CASES.append((nm, sph(i), SPH))
-for i, nm in enumerate(["hertz_cylinder_b", "hertz_cylinder_p"]):
-    CASES.append((nm, cyl(i), CYL))
+CASES += [(nm, sph(i), SPH) for i, nm in enumerate(["hertz_sphere_a", "hertz_sphere_p", "hertz_sphere_approach"])]
+CASES += [(nm, cyl(i), CYL) for i, nm in enumerate(["hertz_cylinder_b", "hertz_cylinder_p"])]
 CASES.append(("bolt_stiffness", bolt_k, [[q("1e-4"), q("0.8e-4"), E, q("0.012"), q("0.018")], [q("1e-4"), q("0.8e-4"), E, q("0.03"), q("0")]]))
-for i, nm in enumerate(["bolted_joint_c", "bolted_joint_sep", "bolted_joint_stress", "bolted_joint_proof", "bolted_joint_load"]):
-    CASES.append((nm, joint(i, 2), [[q("1.2e9"), q("3.5e9"), 20000, 12000, q("0.8e-4"), 600 * M]]))
+CASES += [(nm, joint(i, 2), [[q("1.2e9"), q("3.5e9"), 20000, 12000, q("0.8e-4"), 600 * M]])
+          for i, nm in enumerate(["bolted_joint_c", "bolted_joint_sep", "bolted_joint_stress", "bolted_joint_proof", "bolted_joint_load"])]
 CASES.append(("bolt_torque", lambda k, d, f: k * d * f, [[q("0.2"), q("0.01"), 20000]]))
 CASES.append(("spring_direct_shear_factor", lambda c: (2 * c + 1) / (2 * c), [[8], [q("5.5")]]))
 CASES.append(("spring_stress", spring_stress, [[100, q("0.016"), q("0.002")]]))
 CASES.append(("spring_stress_k", lambda F, D, d, k: k * 8 * F * D / (PI * d**3), [[100, q("0.016"), q("0.002"), q("1.1")]]))
 CASES.append(("spring_rate", rate, [[80 * G, q("0.002"), q("0.016"), 10]]))
-CASES.append(("spring_surge_both", surge(2), [[80 * G, q("0.002"), q("0.016"), 10, 7850]]))
-CASES.append(("spring_surge_one", surge(4), [[80 * G, q("0.002"), q("0.016"), 10, 7850]]))
+CASES.extend([("spring_surge_both", surge(2), [[80 * G, q("0.002"), q("0.016"), 10, 7850]]),
+              ("spring_surge_one", surge(4), [[80 * G, q("0.002"), q("0.016"), 10, 7850]])])
 
 # Clamped members: inputs d, dw, then the layers (t, e). The line holds d, dw, t0, t1, ..., e0, e1, ...
 LAYERS = [([q("0.02")], [E]),
@@ -148,8 +132,7 @@ for k, (ts, es) in enumerate(LAYERS):
     n = len(ts)
     xs = [q("0.01"), q("0.015")] + ts + es
 
-    def f(*a, n=n):
-        return clamped(a[0], a[1], list(a[2:2 + n]), list(a[2 + n:]), ALPHA)
+    f = lambda *a, n=n: clamped(a[0], a[1], list(a[2:2 + n]), list(a[2 + n:]), ALPHA)  # noqa: E731
 
     d = grad(f, xs)
     lines.append("\t".join([f"clamped{k}", ",".join(str(mp.nstr(x, 30, strip_zeros=False)) for x in xs),
