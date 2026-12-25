@@ -427,6 +427,336 @@ int32_t rm_machdesign_clutch_torque_uniform_wear(double faces, double mu, double
 /* Torque of a clutch in N m, uniform pressure (plain call). */
 int32_t rm_machdesign_clutch_torque_uniform_pressure(double faces, double mu, double force_n, double r_i_m, double r_o_m, double* out_torque_n_m, rm_machdesign_detail* detail);
 
+/* `bolt_stiffness` with standard deviations (inputs independent): `inputs` has 5 measured numbers in the order ad, at, e, l_t, l_d. */
+int32_t rm_machdesign_bolt_stiffness_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `bolt_stiffness` with correlated inputs: `values` and `std_devs` have 5 numbers in the order ad, at, e, l_t, l_d; `correlation` is */
+int32_t rm_machdesign_bolt_stiffness_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `bolt_torque` with standard deviations (inputs independent): `inputs` has 3 measured numbers in the order k, d, force. */
+int32_t rm_machdesign_bolt_torque_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `bolt_torque` with correlated inputs: `values` and `std_devs` have 3 numbers in the order k, d, force; `correlation` is */
+int32_t rm_machdesign_bolt_torque_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `shaft_diameter_de_goodman` with standard deviations (inputs independent): `inputs` has 9 measured numbers in the order ma, mm, ta, tm, se, sut, kf, kfs, n. */
+int32_t rm_machdesign_shaft_diameter_de_goodman_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `shaft_diameter_de_goodman` with correlated inputs: `values` and `std_devs` have 9 numbers in the order ma, mm, ta, tm, se, sut, kf, kfs, n; `correlation` is */
+int32_t rm_machdesign_shaft_diameter_de_goodman_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `shaft_diameter_de_elliptic` with standard deviations (inputs independent): `inputs` has 9 measured numbers in the order ma, mm, ta, tm, se, sy, kf, kfs, n. */
+int32_t rm_machdesign_shaft_diameter_de_elliptic_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `shaft_diameter_de_elliptic` with correlated inputs: `values` and `std_devs` have 9 numbers in the order ma, mm, ta, tm, se, sy, kf, kfs, n; `correlation` is */
+int32_t rm_machdesign_shaft_diameter_de_elliptic_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `shaft_safety_factor_de_goodman` with standard deviations (inputs independent): `inputs` has 9 measured numbers in the order d, ma, mm, ta, tm, se, sut, kf, kfs. */
+int32_t rm_machdesign_shaft_safety_factor_de_goodman_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `shaft_safety_factor_de_goodman` with correlated inputs: `values` and `std_devs` have 9 numbers in the order d, ma, mm, ta, tm, se, sut, kf, kfs; `correlation` is */
+int32_t rm_machdesign_shaft_safety_factor_de_goodman_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `shaft_safety_factor_de_elliptic` with standard deviations (inputs independent): `inputs` has 9 measured numbers in the order d, ma, mm, ta, tm, se, sy, kf, kfs. */
+int32_t rm_machdesign_shaft_safety_factor_de_elliptic_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `shaft_safety_factor_de_elliptic` with correlated inputs: `values` and `std_devs` have 9 numbers in the order d, ma, mm, ta, tm, se, sy, kf, kfs; `correlation` is */
+int32_t rm_machdesign_shaft_safety_factor_de_elliptic_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `gear_tooth_bending_stress` with standard deviations (inputs independent): `inputs` has 5 measured numbers in the order wt, b, m, y, k. */
+int32_t rm_machdesign_gear_tooth_bending_stress_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `gear_tooth_bending_stress` with correlated inputs: `values` and `std_devs` have 5 numbers in the order wt, b, m, y, k; `correlation` is */
+int32_t rm_machdesign_gear_tooth_bending_stress_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `gear_tooth_contact_stress` with standard deviations (inputs independent): `inputs` has 7 measured numbers in the order wt, b, d1, d2, pressure_angle, ze, k. */
+int32_t rm_machdesign_gear_tooth_contact_stress_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `gear_tooth_contact_stress` with correlated inputs: `values` and `std_devs` have 7 numbers in the order wt, b, d1, d2, pressure_angle, ze, k; `correlation` is */
+int32_t rm_machdesign_gear_tooth_contact_stress_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `elastic_coefficient` with standard deviations (inputs independent): `inputs` has 4 measured numbers in the order e1, nu1, e2, nu2. */
+int32_t rm_machdesign_elastic_coefficient_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `elastic_coefficient` with correlated inputs: `values` and `std_devs` have 4 numbers in the order e1, nu1, e2, nu2; `correlation` is */
+int32_t rm_machdesign_elastic_coefficient_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `bearing_l10_life` with standard deviations (inputs independent): `inputs` has 3 measured numbers in the order c10, p, exponent. */
+int32_t rm_machdesign_bearing_l10_life_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `bearing_l10_life` with correlated inputs: `values` and `std_devs` have 3 numbers in the order c10, p, exponent; `correlation` is */
+int32_t rm_machdesign_bearing_l10_life_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `bearing_l10_hours` with standard deviations (inputs independent): `inputs` has 4 measured numbers in the order c10, p, exponent, speed. */
+int32_t rm_machdesign_bearing_l10_hours_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `bearing_l10_hours` with correlated inputs: `values` and `std_devs` have 4 numbers in the order c10, p, exponent, speed; `correlation` is */
+int32_t rm_machdesign_bearing_l10_hours_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `bearing_equivalent_radial_load` with standard deviations (inputs independent): `inputs` has 5 measured numbers in the order fr, fa, x, y, v. */
+int32_t rm_machdesign_bearing_equivalent_radial_load_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `bearing_equivalent_radial_load` with correlated inputs: `values` and `std_devs` have 5 numbers in the order fr, fa, x, y, v; `correlation` is */
+int32_t rm_machdesign_bearing_equivalent_radial_load_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `modified_goodman` with standard deviations (inputs independent): `inputs` has 4 measured numbers in the order sa, sm, se, sut. */
+int32_t rm_machdesign_modified_goodman_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `modified_goodman` with correlated inputs: `values` and `std_devs` have 4 numbers in the order sa, sm, se, sut; `correlation` is */
+int32_t rm_machdesign_modified_goodman_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `soderberg` with standard deviations (inputs independent): `inputs` has 4 measured numbers in the order sa, sm, se, sy. */
+int32_t rm_machdesign_soderberg_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `soderberg` with correlated inputs: `values` and `std_devs` have 4 numbers in the order sa, sm, se, sy; `correlation` is */
+int32_t rm_machdesign_soderberg_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `gerber` with standard deviations (inputs independent): `inputs` has 4 measured numbers in the order sa, sm, se, sut. */
+int32_t rm_machdesign_gerber_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `gerber` with correlated inputs: `values` and `std_devs` have 4 numbers in the order sa, sm, se, sut; `correlation` is */
+int32_t rm_machdesign_gerber_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `elliptic` with standard deviations (inputs independent): `inputs` has 4 measured numbers in the order sa, sm, se, sy. */
+int32_t rm_machdesign_elliptic_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `elliptic` with correlated inputs: `values` and `std_devs` have 4 numbers in the order sa, sm, se, sy; `correlation` is */
+int32_t rm_machdesign_elliptic_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `langer_first_cycle` with standard deviations (inputs independent): `inputs` has 3 measured numbers in the order sa, sm, sy. */
+int32_t rm_machdesign_langer_first_cycle_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `langer_first_cycle` with correlated inputs: `values` and `std_devs` have 3 numbers in the order sa, sm, sy; `correlation` is */
+int32_t rm_machdesign_langer_first_cycle_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `surface_factor` with standard deviations (inputs independent): `inputs` has 3 measured numbers in the order sut, a, b. */
+int32_t rm_machdesign_surface_factor_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `surface_factor` with correlated inputs: `values` and `std_devs` have 3 numbers in the order sut, a, b; `correlation` is */
+int32_t rm_machdesign_surface_factor_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `basquin_strength` with standard deviations (inputs independent): `inputs` has 4 measured numbers in the order cycles, sut, se, f. */
+int32_t rm_machdesign_basquin_strength_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `basquin_strength` with correlated inputs: `values` and `std_devs` have 4 numbers in the order cycles, sut, se, f; `correlation` is */
+int32_t rm_machdesign_basquin_strength_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `basquin_cycles` with standard deviations (inputs independent): `inputs` has 4 measured numbers in the order sa_reversed, sut, se, f. */
+int32_t rm_machdesign_basquin_cycles_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `basquin_cycles` with correlated inputs: `values` and `std_devs` have 4 numbers in the order sa_reversed, sut, se, f; `correlation` is */
+int32_t rm_machdesign_basquin_cycles_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `fatigue_notch_factor` with standard deviations (inputs independent): `inputs` has 2 measured numbers in the order kt, q. */
+int32_t rm_machdesign_fatigue_notch_factor_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `fatigue_notch_factor` with correlated inputs: `values` and `std_devs` have 2 numbers in the order kt, q; `correlation` is */
+int32_t rm_machdesign_fatigue_notch_factor_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `notch_sensitivity_peterson` with standard deviations (inputs independent): `inputs` has 2 measured numbers in the order r, a. */
+int32_t rm_machdesign_notch_sensitivity_peterson_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `notch_sensitivity_peterson` with correlated inputs: `values` and `std_devs` have 2 numbers in the order r, a; `correlation` is */
+int32_t rm_machdesign_notch_sensitivity_peterson_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `notch_sensitivity_neuber` with standard deviations (inputs independent): `inputs` has 2 measured numbers in the order r, rho. */
+int32_t rm_machdesign_notch_sensitivity_neuber_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `notch_sensitivity_neuber` with correlated inputs: `values` and `std_devs` have 2 numbers in the order r, rho; `correlation` is */
+int32_t rm_machdesign_notch_sensitivity_neuber_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `mode_i_stress_intensity` with standard deviations (inputs independent): `inputs` has 3 measured numbers in the order sigma, a, y. */
+int32_t rm_machdesign_mode_i_stress_intensity_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `mode_i_stress_intensity` with correlated inputs: `values` and `std_devs` have 3 numbers in the order sigma, a, y; `correlation` is */
+int32_t rm_machdesign_mode_i_stress_intensity_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `critical_crack_length` with standard deviations (inputs independent): `inputs` has 3 measured numbers in the order kic, sigma, y. */
+int32_t rm_machdesign_critical_crack_length_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `critical_crack_length` with correlated inputs: `values` and `std_devs` have 3 numbers in the order kic, sigma, y; `correlation` is */
+int32_t rm_machdesign_critical_crack_length_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `paris_c_to_si` with standard deviations (inputs independent): `inputs` has 2 measured numbers in the order c, m. */
+int32_t rm_machdesign_paris_c_to_si_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `paris_c_to_si` with correlated inputs: `values` and `std_devs` have 2 numbers in the order c, m; `correlation` is */
+int32_t rm_machdesign_paris_c_to_si_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `paris_cycles` with standard deviations (inputs independent): `inputs` has 6 measured numbers in the order a0, af, delta_sigma, y, c, m. */
+int32_t rm_machdesign_paris_cycles_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `paris_cycles` with correlated inputs: `values` and `std_devs` have 6 numbers in the order a0, af, delta_sigma, y, c, m; `correlation` is */
+int32_t rm_machdesign_paris_cycles_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `sines_criterion` with standard deviations (inputs independent): `inputs` has 4 measured numbers in the order tau_oct_a, sigma_h_mean, alpha, beta. */
+int32_t rm_machdesign_sines_criterion_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `sines_criterion` with correlated inputs: `values` and `std_devs` have 4 numbers in the order tau_oct_a, sigma_h_mean, alpha, beta; `correlation` is */
+int32_t rm_machdesign_sines_criterion_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `crossland_criterion` with standard deviations (inputs independent): `inputs` has 4 measured numbers in the order sqrt_j2_a, sigma_h_max, alpha, beta. */
+int32_t rm_machdesign_crossland_criterion_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `crossland_criterion` with correlated inputs: `values` and `std_devs` have 4 numbers in the order sqrt_j2_a, sigma_h_max, alpha, beta; `correlation` is */
+int32_t rm_machdesign_crossland_criterion_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `sines_beta` with standard deviations (inputs independent): `inputs` has 1 measured numbers in the order f. */
+int32_t rm_machdesign_sines_beta_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `sines_beta` with correlated inputs: `values` and `std_devs` have 1 numbers in the order f; `correlation` is */
+int32_t rm_machdesign_sines_beta_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `crossland_alpha` with standard deviations (inputs independent): `inputs` has 2 measured numbers in the order t, f. */
+int32_t rm_machdesign_crossland_alpha_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `crossland_alpha` with correlated inputs: `values` and `std_devs` have 2 numbers in the order t, f; `correlation` is */
+int32_t rm_machdesign_crossland_alpha_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `neutral_radius_rectangle` with standard deviations (inputs independent): `inputs` has 2 measured numbers in the order r_i, h. */
+int32_t rm_machdesign_neutral_radius_rectangle_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `neutral_radius_rectangle` with correlated inputs: `values` and `std_devs` have 2 numbers in the order r_i, h; `correlation` is */
+int32_t rm_machdesign_neutral_radius_rectangle_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `neutral_radius_circle` with standard deviations (inputs independent): `inputs` has 2 measured numbers in the order r_c, radius. */
+int32_t rm_machdesign_neutral_radius_circle_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `neutral_radius_circle` with correlated inputs: `values` and `std_devs` have 2 numbers in the order r_c, radius; `correlation` is */
+int32_t rm_machdesign_neutral_radius_circle_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `neutral_radius_trapezoid` with standard deviations (inputs independent): `inputs` has 4 measured numbers in the order r_i, h, b_i, b_o. */
+int32_t rm_machdesign_neutral_radius_trapezoid_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `neutral_radius_trapezoid` with correlated inputs: `values` and `std_devs` have 4 numbers in the order r_i, h, b_i, b_o; `correlation` is */
+int32_t rm_machdesign_neutral_radius_trapezoid_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `neutral_radius_t_section` with standard deviations (inputs independent): `inputs` has 5 measured numbers in the order r_i, flange_width, flange_thickness, web_thickness, web_height. */
+int32_t rm_machdesign_neutral_radius_t_section_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `neutral_radius_t_section` with correlated inputs: `values` and `std_devs` have 5 numbers in the order r_i, flange_width, flange_thickness, web_thickness, web_height; `correlation` is */
+int32_t rm_machdesign_neutral_radius_t_section_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `curved_beam_eccentricity_rectangle` with standard deviations (inputs independent): `inputs` has 2 measured numbers in the order r_i, h. */
+int32_t rm_machdesign_curved_beam_eccentricity_rectangle_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `curved_beam_eccentricity_rectangle` with correlated inputs: `values` and `std_devs` have 2 numbers in the order r_i, h; `correlation` is */
+int32_t rm_machdesign_curved_beam_eccentricity_rectangle_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `curved_beam_eccentricity_circle` with standard deviations (inputs independent): `inputs` has 2 measured numbers in the order r_c, radius. */
+int32_t rm_machdesign_curved_beam_eccentricity_circle_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `curved_beam_eccentricity_circle` with correlated inputs: `values` and `std_devs` have 2 numbers in the order r_c, radius; `correlation` is */
+int32_t rm_machdesign_curved_beam_eccentricity_circle_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `interference_fit_pressure` with standard deviations (inputs independent): `inputs` has 8 measured numbers in the order delta, r, r_i, r_o, e_i, nu_i, e_o, nu_o. */
+int32_t rm_machdesign_interference_fit_pressure_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `interference_fit_pressure` with correlated inputs: `values` and `std_devs` have 8 numbers in the order delta, r, r_i, r_o, e_i, nu_i, e_o, nu_o; `correlation` is */
+int32_t rm_machdesign_interference_fit_pressure_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `power_screw_raise_torque` with standard deviations (inputs independent): `inputs` has 7 measured numbers in the order force, d, lead, mu, alpha, collar_mu, collar_d. */
+int32_t rm_machdesign_power_screw_raise_torque_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `power_screw_raise_torque` with correlated inputs: `values` and `std_devs` have 7 numbers in the order force, d, lead, mu, alpha, collar_mu, collar_d; `correlation` is */
+int32_t rm_machdesign_power_screw_raise_torque_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `power_screw_lower_torque` with standard deviations (inputs independent): `inputs` has 7 measured numbers in the order force, d, lead, mu, alpha, collar_mu, collar_d. */
+int32_t rm_machdesign_power_screw_lower_torque_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `power_screw_lower_torque` with correlated inputs: `values` and `std_devs` have 7 numbers in the order force, d, lead, mu, alpha, collar_mu, collar_d; `correlation` is */
+int32_t rm_machdesign_power_screw_lower_torque_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `power_screw_efficiency` with standard deviations (inputs independent): `inputs` has 3 measured numbers in the order force, lead, torque. */
+int32_t rm_machdesign_power_screw_efficiency_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `power_screw_efficiency` with correlated inputs: `values` and `std_devs` have 3 numbers in the order force, lead, torque; `correlation` is */
+int32_t rm_machdesign_power_screw_efficiency_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `clutch_torque_uniform_wear` with standard deviations (inputs independent): `inputs` has 5 measured numbers in the order faces, mu, force, r_i, r_o. */
+int32_t rm_machdesign_clutch_torque_uniform_wear_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `clutch_torque_uniform_wear` with correlated inputs: `values` and `std_devs` have 5 numbers in the order faces, mu, force, r_i, r_o; `correlation` is */
+int32_t rm_machdesign_clutch_torque_uniform_wear_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `clutch_torque_uniform_pressure` with standard deviations (inputs independent): `inputs` has 5 measured numbers in the order faces, mu, force, r_i, r_o. */
+int32_t rm_machdesign_clutch_torque_uniform_pressure_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `clutch_torque_uniform_pressure` with correlated inputs: `values` and `std_devs` have 5 numbers in the order faces, mu, force, r_i, r_o; `correlation` is */
+int32_t rm_machdesign_clutch_torque_uniform_pressure_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `helical_spring_direct_shear_factor` with standard deviations (inputs independent): `inputs` has 1 measured numbers in the order c. */
+int32_t rm_machdesign_helical_spring_direct_shear_factor_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `helical_spring_direct_shear_factor` with correlated inputs: `values` and `std_devs` have 1 numbers in the order c; `correlation` is */
+int32_t rm_machdesign_helical_spring_direct_shear_factor_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `helical_spring_stress` with standard deviations (inputs independent): `inputs` has 3 measured numbers in the order force, d_mean, d. */
+int32_t rm_machdesign_helical_spring_stress_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `helical_spring_stress` with correlated inputs: `values` and `std_devs` have 3 numbers in the order force, d_mean, d; `correlation` is */
+int32_t rm_machdesign_helical_spring_stress_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `helical_spring_stress_k` with standard deviations (inputs independent): `inputs` has 4 measured numbers in the order force, d_mean, d, k. */
+int32_t rm_machdesign_helical_spring_stress_k_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `helical_spring_stress_k` with correlated inputs: `values` and `std_devs` have 4 numbers in the order force, d_mean, d, k; `correlation` is */
+int32_t rm_machdesign_helical_spring_stress_k_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `helical_spring_rate` with standard deviations (inputs independent): `inputs` has 4 measured numbers in the order g, d, d_mean, na. */
+int32_t rm_machdesign_helical_spring_rate_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `helical_spring_rate` with correlated inputs: `values` and `std_devs` have 4 numbers in the order g, d, d_mean, na; `correlation` is */
+int32_t rm_machdesign_helical_spring_rate_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `octahedral_shear_stress` with standard deviations (inputs independent): `inputs` has 3 measured numbers in the order s1, s2, s3. */
+int32_t rm_machdesign_octahedral_shear_stress_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `octahedral_shear_stress` with correlated inputs: `values` and `std_devs` have 3 numbers in the order s1, s2, s3; `correlation` is */
+int32_t rm_machdesign_octahedral_shear_stress_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `von_mises_stress` with standard deviations (inputs independent): `inputs` has 6 measured numbers in the order sigma_xx, sigma_yy, sigma_zz, sigma_xy, sigma_yz, sigma_zx. */
+int32_t rm_machdesign_von_mises_stress_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `von_mises_stress` with correlated inputs: `values` and `std_devs` have 6 numbers in the order sigma_xx, sigma_yy, sigma_zz, sigma_xy, sigma_yz, sigma_zx; `correlation` is */
+int32_t rm_machdesign_von_mises_stress_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `tresca_stress` with standard deviations (inputs independent): `inputs` has 3 measured numbers in the order s1, s2, s3. */
+int32_t rm_machdesign_tresca_stress_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `tresca_stress` with correlated inputs: `values` and `std_devs` have 3 numbers in the order s1, s2, s3; `correlation` is */
+int32_t rm_machdesign_tresca_stress_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `von_mises_safety_factor` with standard deviations (inputs independent): `inputs` has 7 measured numbers in the order sigma_xx, sigma_yy, sigma_zz, sigma_xy, sigma_yz, sigma_zx, sy. */
+int32_t rm_machdesign_von_mises_safety_factor_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `von_mises_safety_factor` with correlated inputs: `values` and `std_devs` have 7 numbers in the order sigma_xx, sigma_yy, sigma_zz, sigma_xy, sigma_yz, sigma_zx, sy; `correlation` is */
+int32_t rm_machdesign_von_mises_safety_factor_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `tresca_safety_factor` with standard deviations (inputs independent): `inputs` has 4 measured numbers in the order s1, s2, s3, sy. */
+int32_t rm_machdesign_tresca_safety_factor_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `tresca_safety_factor` with correlated inputs: `values` and `std_devs` have 4 numbers in the order s1, s2, s3, sy; `correlation` is */
+int32_t rm_machdesign_tresca_safety_factor_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `max_normal_stress_safety_factor` with standard deviations (inputs independent): `inputs` has 4 measured numbers in the order s1, s3, sut, suc. */
+int32_t rm_machdesign_max_normal_stress_safety_factor_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `max_normal_stress_safety_factor` with correlated inputs: `values` and `std_devs` have 4 numbers in the order s1, s3, sut, suc; `correlation` is */
+int32_t rm_machdesign_max_normal_stress_safety_factor_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `coulomb_mohr_safety_factor` with standard deviations (inputs independent): `inputs` has 4 measured numbers in the order s1, s3, sut, suc. */
+int32_t rm_machdesign_coulomb_mohr_safety_factor_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `coulomb_mohr_safety_factor` with correlated inputs: `values` and `std_devs` have 4 numbers in the order s1, s3, sut, suc; `correlation` is */
+int32_t rm_machdesign_coulomb_mohr_safety_factor_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
+/* `modified_mohr_safety_factor` with standard deviations (inputs independent): `inputs` has 4 measured numbers in the order s1, s3, sut, suc. */
+int32_t rm_machdesign_modified_mohr_safety_factor_u(const rm_machdesign_measured* inputs, rm_machdesign_uncertain* out, rm_machdesign_detail* detail);
+
+/* `modified_mohr_safety_factor` with correlated inputs: `values` and `std_devs` have 4 numbers in the order s1, s3, sut, suc; `correlation` is */
+int32_t rm_machdesign_modified_mohr_safety_factor_propagate(const double* values, const double* std_devs, const double* correlation, rm_machdesign_uncertain* out, double* out_gradient, rm_machdesign_detail* detail);
+
 #ifdef __cplusplus
 }
 #endif
