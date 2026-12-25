@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- C library `capi/` (not published): status codes, detail struct, measured/uncertain/budget structs and the settings calls (`rm_machdesign_settings_*`); header `capi/include/ricemath_machdesign.h` from `tools/gen_capi.py`; a C99 smoke test in the gate.
 - Documentation: the source rule of the owner (2026-12-25) is in AGENTS.md; a paper gives the formula, not the right to copy its text, tables or figures. No result changes.
 - The rules of the library: settings with cited constants (`spec/settings.md`), uncertainty and exact numbers (`spec/uncertainty.md`), the first set of constants and the planner records of the calibrations.
 - Settings, cited constants (CODATA 2022) and the config text forms (`apply_yaml`, `apply_env_text`, `apply_env_var`, `yaml`, `fingerprint`); uncertainty types.
