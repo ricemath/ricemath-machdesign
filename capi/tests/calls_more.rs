@@ -22,7 +22,10 @@ struct Out {
 }
 
 fn out() -> Out {
-    Out { f: [SENT; 10], i: [SENT_I; 2] }
+    Out {
+        f: [SENT; 10],
+        i: [SENT_I; 2],
+    }
 }
 
 type Res = Result<(Vec<f64>, Vec<i32>), rm::Error>;
@@ -33,7 +36,13 @@ fn list(s: &str) -> Vec<f64> {
 
 fn rows(data: &str, prefix: &str) -> Vec<(Vec<f64>, f64)> {
     data.lines()
-        .filter(|l| l.split('\t').next().unwrap().trim_end_matches(|c: char| c.is_ascii_digit()) == prefix)
+        .filter(|l| {
+            l.split('\t')
+                .next()
+                .unwrap()
+                .trim_end_matches(|c: char| c.is_ascii_digit())
+                == prefix
+        })
         .map(|l| {
             let c: Vec<&str> = l.split('\t').collect();
             (list(c[1]), c[2].parse().unwrap())
@@ -66,13 +75,23 @@ fn replay(
         for (k, v) in ri.iter().enumerate() {
             assert_eq!(o.i[k], *v, "{prefix} int {k}");
         }
-        assert!((rf[at] - w).abs() <= 1e-9 * w.abs().max(1e-300), "{prefix}: {} vs {w}", rf[at]);
+        assert!(
+            (rf[at] - w).abs() <= 1e-9 * w.abs().max(1e-300),
+            "{prefix}: {} vs {w}",
+            rf[at]
+        );
         let mut bad = x.clone();
         bad[0] = f64::NAN;
         let mut o = out();
         let st = c(&bad, &mut o);
-        assert!(st == RM_MACHDESIGN_NOT_FINITE || st == RM_MACHDESIGN_OUT_OF_RANGE, "{prefix}: {st}");
-        assert!(o.f.iter().all(|v| *v == SENT) && o.i.iter().all(|v| *v == SENT_I), "{prefix}");
+        assert!(
+            st == RM_MACHDESIGN_NOT_FINITE || st == RM_MACHDESIGN_OUT_OF_RANGE,
+            "{prefix}: {st}"
+        );
+        assert!(
+            o.f.iter().all(|v| *v == SENT) && o.i.iter().all(|v| *v == SENT_I),
+            "{prefix}"
+        );
     }
 }
 
@@ -87,21 +106,84 @@ macro_rules! scalar {
 
 #[test]
 fn drive_calls_replay_reference_rows() {
-    scalar!(DRIVE, "shaft_goodman", rm_machdesign_shaft_diameter_de_goodman, rm::drive::shaft_diameter_de_goodman, [0, 1, 2, 3, 4, 5, 6, 7, 8]);
-    scalar!(DRIVE, "shaft_elliptic", rm_machdesign_shaft_diameter_de_elliptic, rm::drive::shaft_diameter_de_elliptic, [0, 1, 2, 3, 4, 5, 6, 7, 8]);
-    scalar!(DRIVE, "shaft_safety_goodman", rm_machdesign_shaft_safety_factor_de_goodman, rm::drive::shaft_safety_factor_de_goodman, [0, 1, 2, 3, 4, 5, 6, 7, 8]);
-    scalar!(DRIVE, "shaft_safety_elliptic", rm_machdesign_shaft_safety_factor_de_elliptic, rm::drive::shaft_safety_factor_de_elliptic, [0, 1, 2, 3, 4, 5, 6, 7, 8]);
-    scalar!(DRIVE, "gear_bending", rm_machdesign_gear_tooth_bending_stress, rm::drive::gear_tooth_bending_stress, [0, 1, 2, 3, 4]);
-    scalar!(DRIVE, "gear_contact", rm_machdesign_gear_tooth_contact_stress, rm::drive::gear_tooth_contact_stress, [0, 1, 2, 3, 4, 5, 6]);
-    scalar!(DRIVE, "elastic", rm_machdesign_elastic_coefficient, rm::drive::elastic_coefficient, [0, 1, 2, 3]);
-    scalar!(DRIVE, "bearing_life", rm_machdesign_bearing_l10_life, rm::drive::bearing_l10_life, [0, 1, 2]);
-    scalar!(DRIVE, "bearing_hours", rm_machdesign_bearing_l10_hours, rm::drive::bearing_l10_hours, [0, 1, 2, 3]);
+    scalar!(
+        DRIVE,
+        "shaft_goodman",
+        rm_machdesign_shaft_diameter_de_goodman,
+        rm::drive::shaft_diameter_de_goodman,
+        [0, 1, 2, 3, 4, 5, 6, 7, 8]
+    );
+    scalar!(
+        DRIVE,
+        "shaft_elliptic",
+        rm_machdesign_shaft_diameter_de_elliptic,
+        rm::drive::shaft_diameter_de_elliptic,
+        [0, 1, 2, 3, 4, 5, 6, 7, 8]
+    );
+    scalar!(
+        DRIVE,
+        "shaft_safety_goodman",
+        rm_machdesign_shaft_safety_factor_de_goodman,
+        rm::drive::shaft_safety_factor_de_goodman,
+        [0, 1, 2, 3, 4, 5, 6, 7, 8]
+    );
+    scalar!(
+        DRIVE,
+        "shaft_safety_elliptic",
+        rm_machdesign_shaft_safety_factor_de_elliptic,
+        rm::drive::shaft_safety_factor_de_elliptic,
+        [0, 1, 2, 3, 4, 5, 6, 7, 8]
+    );
+    scalar!(
+        DRIVE,
+        "gear_bending",
+        rm_machdesign_gear_tooth_bending_stress,
+        rm::drive::gear_tooth_bending_stress,
+        [0, 1, 2, 3, 4]
+    );
+    scalar!(
+        DRIVE,
+        "gear_contact",
+        rm_machdesign_gear_tooth_contact_stress,
+        rm::drive::gear_tooth_contact_stress,
+        [0, 1, 2, 3, 4, 5, 6]
+    );
+    scalar!(
+        DRIVE,
+        "elastic",
+        rm_machdesign_elastic_coefficient,
+        rm::drive::elastic_coefficient,
+        [0, 1, 2, 3]
+    );
+    scalar!(
+        DRIVE,
+        "bearing_life",
+        rm_machdesign_bearing_l10_life,
+        rm::drive::bearing_l10_life,
+        [0, 1, 2]
+    );
+    scalar!(
+        DRIVE,
+        "bearing_hours",
+        rm_machdesign_bearing_l10_hours,
+        rm::drive::bearing_l10_hours,
+        [0, 1, 2, 3]
+    );
     replay(
         DRIVE,
         "bearing_load",
         0,
         |x, o| unsafe {
-            rm_machdesign_bearing_equivalent_radial_load(x[0], x[1], x[2], x[3], x[4], &mut o.f[0], &mut o.i[0], null_mut())
+            rm_machdesign_bearing_equivalent_radial_load(
+                x[0],
+                x[1],
+                x[2],
+                x[3],
+                x[4],
+                &mut o.f[0],
+                &mut o.i[0],
+                null_mut(),
+            )
         },
         |x| {
             let r = rm::drive::bearing_equivalent_radial_load(x[0], x[1], x[2], x[3], x[4])?;
@@ -110,7 +192,21 @@ fn drive_calls_replay_reference_rows() {
     );
     // a load below V Fr is raised and flagged
     let (mut v, mut fl) = (SENT, SENT_I);
-    assert_eq!(unsafe { rm_machdesign_bearing_equivalent_radial_load(1000.0, 0.0, 0.1, 1.0, 1.0, &mut v, &mut fl, null_mut()) }, 0);
+    assert_eq!(
+        unsafe {
+            rm_machdesign_bearing_equivalent_radial_load(
+                1000.0,
+                0.0,
+                0.1,
+                1.0,
+                1.0,
+                &mut v,
+                &mut fl,
+                null_mut(),
+            )
+        },
+        0
+    );
     assert_eq!((v, fl), (1000.0, 1));
 }
 
@@ -125,45 +221,153 @@ fn bearing_with_calls_follow_the_settings_as_in_rust() {
     let mut s = Settings::DEFAULT;
     let (mut base, mut base_h, mut v, mut h) = (SENT, SENT, SENT, SENT);
     let kind = RM_MACHDESIGN_BEARING_BALL;
-    assert_eq!(unsafe { rm_machdesign_bearing_l10_life_with(blk, kind, 5000.0, 1000.0, &mut base, d) }, 0);
-    assert_eq!(unsafe { rm_machdesign_bearing_l10_hours_with(blk, kind, 5000.0, 1000.0, 25.0, &mut base_h, d) }, 0);
+    assert_eq!(
+        unsafe { rm_machdesign_bearing_l10_life_with(blk, kind, 5000.0, 1000.0, &mut base, d) },
+        0
+    );
+    assert_eq!(
+        unsafe {
+            rm_machdesign_bearing_l10_hours_with(blk, kind, 5000.0, 1000.0, 25.0, &mut base_h, d)
+        },
+        0
+    );
     let rust = rm::drive::bearing_l10_life_with(&s, BearingKind::Ball, 5000.0, 1000.0).unwrap();
     assert_eq!(base.to_bits(), rust.to_bits());
     let key = b"bearing_exponent_ball";
-    assert_eq!(unsafe { rm_machdesign_settings_set(blk, key.as_ptr(), key.len(), 3.5, 0.0, d) }, 0);
-    s.set("bearing_exponent_ball", Measured::exact(3.5)).unwrap();
-    assert_eq!(unsafe { rm_machdesign_bearing_l10_life_with(blk, kind, 5000.0, 1000.0, &mut v, d) }, 0);
-    assert_eq!(unsafe { rm_machdesign_bearing_l10_hours_with(blk, kind, 5000.0, 1000.0, 25.0, &mut h, d) }, 0);
+    assert_eq!(
+        unsafe { rm_machdesign_settings_set(blk, key.as_ptr(), key.len(), 3.5, 0.0, d) },
+        0
+    );
+    s.set("bearing_exponent_ball", Measured::exact(3.5))
+        .unwrap();
+    assert_eq!(
+        unsafe { rm_machdesign_bearing_l10_life_with(blk, kind, 5000.0, 1000.0, &mut v, d) },
+        0
+    );
+    assert_eq!(
+        unsafe { rm_machdesign_bearing_l10_hours_with(blk, kind, 5000.0, 1000.0, 25.0, &mut h, d) },
+        0
+    );
     let r = rm::drive::bearing_l10_life_with(&s, BearingKind::Ball, 5000.0, 1000.0).unwrap();
-    let rh = rm::drive::bearing_l10_hours_with(&s, BearingKind::Ball, 5000.0, 1000.0, 25.0).unwrap();
+    let rh =
+        rm::drive::bearing_l10_hours_with(&s, BearingKind::Ball, 5000.0, 1000.0, 25.0).unwrap();
     assert_eq!((v.to_bits(), h.to_bits()), (r.to_bits(), rh.to_bits()));
     assert!(v != base && h != base_h);
     // the roller exponent is not changed
     let mut roller = SENT;
-    assert_eq!(unsafe { rm_machdesign_bearing_l10_life_with(blk, RM_MACHDESIGN_BEARING_ROLLER, 5000.0, 1000.0, &mut roller, d) }, 0);
+    assert_eq!(
+        unsafe {
+            rm_machdesign_bearing_l10_life_with(
+                blk,
+                RM_MACHDESIGN_BEARING_ROLLER,
+                5000.0,
+                1000.0,
+                &mut roller,
+                d,
+            )
+        },
+        0
+    );
     let rr = rm::drive::bearing_l10_life_with(&s, BearingKind::Roller, 5000.0, 1000.0).unwrap();
     assert_eq!(roller.to_bits(), rr.to_bits());
     // invalid inputs: kind, settings, a number
     let mut u = SENT;
-    assert_eq!(unsafe { rm_machdesign_bearing_l10_life_with(blk, 9, 5000.0, 1000.0, &mut u, d) }, RM_MACHDESIGN_BAD_ARGUMENT);
-    assert_eq!(unsafe { rm_machdesign_bearing_l10_life_with(null(), kind, 5000.0, 1000.0, &mut u, d) }, RM_MACHDESIGN_NULL_POINTER);
-    assert_ne!(unsafe { rm_machdesign_bearing_l10_hours_with(blk, kind, 5000.0, 1000.0, f64::NAN, &mut u, d) }, 0);
+    assert_eq!(
+        unsafe { rm_machdesign_bearing_l10_life_with(blk, 9, 5000.0, 1000.0, &mut u, d) },
+        RM_MACHDESIGN_BAD_ARGUMENT
+    );
+    assert_eq!(
+        unsafe { rm_machdesign_bearing_l10_life_with(null(), kind, 5000.0, 1000.0, &mut u, d) },
+        RM_MACHDESIGN_NULL_POINTER
+    );
+    assert_ne!(
+        unsafe {
+            rm_machdesign_bearing_l10_hours_with(blk, kind, 5000.0, 1000.0, f64::NAN, &mut u, d)
+        },
+        0
+    );
     assert_eq!(u, SENT);
 }
 
 #[test]
 fn fracture_calls_replay_reference_rows() {
-    scalar!(FRACTURE, "notch_factor", rm_machdesign_fatigue_notch_factor, rm::fracture::fatigue_notch_factor, [0, 1]);
-    scalar!(FRACTURE, "peterson", rm_machdesign_notch_sensitivity_peterson, rm::fracture::notch_sensitivity_peterson, [0, 1]);
-    scalar!(FRACTURE, "neuber", rm_machdesign_notch_sensitivity_neuber, rm::fracture::notch_sensitivity_neuber, [0, 1]);
-    scalar!(FRACTURE, "intensity", rm_machdesign_mode_i_stress_intensity, rm::fracture::mode_i_stress_intensity, [0, 1, 2]);
-    scalar!(FRACTURE, "critical", rm_machdesign_critical_crack_length, rm::fracture::critical_crack_length, [0, 1, 2]);
-    scalar!(FRACTURE, "c_si", rm_machdesign_paris_c_to_si, rm::fracture::paris_c_to_si, [0, 1]);
-    scalar!(FRACTURE, "paris", rm_machdesign_paris_cycles, rm::fracture::paris_cycles, [0, 1, 2, 3, 4, 5]);
-    scalar!(FRACTURE, "sines", rm_machdesign_sines_criterion, rm::fracture::sines_criterion, [0, 1, 2, 3]);
-    scalar!(FRACTURE, "crossland", rm_machdesign_crossland_criterion, rm::fracture::crossland_criterion, [0, 1, 2, 3]);
-    scalar!(FRACTURE, "sines_beta", rm_machdesign_sines_beta, rm::fracture::sines_beta, [0]);
-    scalar!(FRACTURE, "crossland_alpha", rm_machdesign_crossland_alpha, rm::fracture::crossland_alpha, [0, 1]);
+    scalar!(
+        FRACTURE,
+        "notch_factor",
+        rm_machdesign_fatigue_notch_factor,
+        rm::fracture::fatigue_notch_factor,
+        [0, 1]
+    );
+    scalar!(
+        FRACTURE,
+        "peterson",
+        rm_machdesign_notch_sensitivity_peterson,
+        rm::fracture::notch_sensitivity_peterson,
+        [0, 1]
+    );
+    scalar!(
+        FRACTURE,
+        "neuber",
+        rm_machdesign_notch_sensitivity_neuber,
+        rm::fracture::notch_sensitivity_neuber,
+        [0, 1]
+    );
+    scalar!(
+        FRACTURE,
+        "intensity",
+        rm_machdesign_mode_i_stress_intensity,
+        rm::fracture::mode_i_stress_intensity,
+        [0, 1, 2]
+    );
+    scalar!(
+        FRACTURE,
+        "critical",
+        rm_machdesign_critical_crack_length,
+        rm::fracture::critical_crack_length,
+        [0, 1, 2]
+    );
+    scalar!(
+        FRACTURE,
+        "c_si",
+        rm_machdesign_paris_c_to_si,
+        rm::fracture::paris_c_to_si,
+        [0, 1]
+    );
+    scalar!(
+        FRACTURE,
+        "paris",
+        rm_machdesign_paris_cycles,
+        rm::fracture::paris_cycles,
+        [0, 1, 2, 3, 4, 5]
+    );
+    scalar!(
+        FRACTURE,
+        "sines",
+        rm_machdesign_sines_criterion,
+        rm::fracture::sines_criterion,
+        [0, 1, 2, 3]
+    );
+    scalar!(
+        FRACTURE,
+        "crossland",
+        rm_machdesign_crossland_criterion,
+        rm::fracture::crossland_criterion,
+        [0, 1, 2, 3]
+    );
+    scalar!(
+        FRACTURE,
+        "sines_beta",
+        rm_machdesign_sines_beta,
+        rm::fracture::sines_beta,
+        [0]
+    );
+    scalar!(
+        FRACTURE,
+        "crossland_alpha",
+        rm_machdesign_crossland_alpha,
+        rm::fracture::crossland_alpha,
+        [0, 1]
+    );
 }
 
 extern "C" fn y_const(_a: f64) -> f64 {
@@ -178,43 +382,188 @@ extern "C" fn y_edge(a: f64) -> f64 {
 fn paris_with_geometry_follows_the_callback_as_in_rust() {
     let d = null_mut();
     let (mut a, mut b) = (SENT, SENT);
-    let st = unsafe { rm_machdesign_paris_cycles_with_geometry(1e-3, 1e-2, 1e8, 1e-32, 3.0, null(), 64, Some(y_const), &mut a, d) };
+    let st = unsafe {
+        rm_machdesign_paris_cycles_with_geometry(
+            1e-3,
+            1e-2,
+            1e8,
+            1e-32,
+            3.0,
+            null(),
+            64,
+            Some(y_const),
+            &mut a,
+            d,
+        )
+    };
     assert_eq!(st, 0);
-    let r = rm::fracture::paris_cycles_with_geometry(1e-3, 1e-2, 1e8, 1e-32, 3.0, None, 64, |_| 1.12).unwrap();
+    let r =
+        rm::fracture::paris_cycles_with_geometry(1e-3, 1e-2, 1e8, 1e-32, 3.0, None, 64, |_| 1.12)
+            .unwrap();
     assert_eq!(a.to_bits(), r.to_bits());
-    let st = unsafe { rm_machdesign_paris_cycles_with_geometry(1e-3, 1e-2, 1e8, 1e-32, 3.0, null(), 64, Some(y_edge), &mut b, d) };
+    let st = unsafe {
+        rm_machdesign_paris_cycles_with_geometry(
+            1e-3,
+            1e-2,
+            1e8,
+            1e-32,
+            3.0,
+            null(),
+            64,
+            Some(y_edge),
+            &mut b,
+            d,
+        )
+    };
     assert_eq!(st, 0);
-    let r = rm::fracture::paris_cycles_with_geometry(1e-3, 1e-2, 1e8, 1e-32, 3.0, None, 64, |x| 1.12 + 2.0 * x).unwrap();
+    let r = rm::fracture::paris_cycles_with_geometry(1e-3, 1e-2, 1e8, 1e-32, 3.0, None, 64, |x| {
+        1.12 + 2.0 * x
+    })
+    .unwrap();
     assert_eq!(b.to_bits(), r.to_bits());
     assert!(a != b);
     // kic given: an end length at or above the critical length is refused as in Rust
     let kic = 5e7;
-    let rust = rm::fracture::paris_cycles_with_geometry(1e-3, 0.5, 1e8, 1e-32, 3.0, Some(kic), 64, |_| 1.12);
+    let rust =
+        rm::fracture::paris_cycles_with_geometry(1e-3, 0.5, 1e8, 1e-32, 3.0, Some(kic), 64, |_| {
+            1.12
+        });
     let mut c = SENT;
-    let st = unsafe { rm_machdesign_paris_cycles_with_geometry(1e-3, 0.5, 1e8, 1e-32, 3.0, &kic, 64, Some(y_const), &mut c, d) };
+    let st = unsafe {
+        rm_machdesign_paris_cycles_with_geometry(
+            1e-3,
+            0.5,
+            1e8,
+            1e-32,
+            3.0,
+            &kic,
+            64,
+            Some(y_const),
+            &mut c,
+            d,
+        )
+    };
     assert!(rust.is_err() && st != 0 && c == SENT);
     // null callback, bad number
-    let st = unsafe { rm_machdesign_paris_cycles_with_geometry(1e-3, 1e-2, 1e8, 1e-32, 3.0, null(), 64, None, &mut c, d) };
+    let st = unsafe {
+        rm_machdesign_paris_cycles_with_geometry(
+            1e-3,
+            1e-2,
+            1e8,
+            1e-32,
+            3.0,
+            null(),
+            64,
+            None,
+            &mut c,
+            d,
+        )
+    };
     assert_eq!(st, RM_MACHDESIGN_NULL_POINTER);
-    let st = unsafe { rm_machdesign_paris_cycles_with_geometry(f64::NAN, 1e-2, 1e8, 1e-32, 3.0, null(), 64, Some(y_const), &mut c, d) };
+    let st = unsafe {
+        rm_machdesign_paris_cycles_with_geometry(
+            f64::NAN,
+            1e-2,
+            1e8,
+            1e-32,
+            3.0,
+            null(),
+            64,
+            Some(y_const),
+            &mut c,
+            d,
+        )
+    };
     assert_ne!(st, 0);
     assert_eq!(c, SENT);
 }
 
 #[test]
 fn joint_calls_replay_reference_rows() {
-    scalar!(JOINT, "rect_rn", rm_machdesign_neutral_radius_rectangle, rm::joint::neutral_radius_rectangle, [0, 1]);
-    scalar!(JOINT, "circle_rn", rm_machdesign_neutral_radius_circle, rm::joint::neutral_radius_circle, [0, 1]);
-    scalar!(JOINT, "trap_rn", rm_machdesign_neutral_radius_trapezoid, rm::joint::neutral_radius_trapezoid, [0, 1, 2, 3]);
-    scalar!(JOINT, "t_rn", rm_machdesign_neutral_radius_t_section, rm::joint::neutral_radius_t_section, [0, 1, 2, 3, 4]);
-    scalar!(JOINT, "rect_e", rm_machdesign_curved_beam_eccentricity_rectangle, rm::joint::curved_beam_eccentricity_rectangle, [0, 1]);
-    scalar!(JOINT, "circle_e", rm_machdesign_curved_beam_eccentricity_circle, rm::joint::curved_beam_eccentricity_circle, [0, 1]);
-    scalar!(JOINT, "fit_p", rm_machdesign_interference_fit_pressure, rm::joint::interference_fit_pressure, [0, 1, 2, 3, 4, 5, 6, 7]);
-    scalar!(JOINT, "screw_raise", rm_machdesign_power_screw_raise_torque, rm::joint::power_screw_raise_torque, [0, 1, 2, 3, 4, 5, 6]);
-    scalar!(JOINT, "screw_lower", rm_machdesign_power_screw_lower_torque, rm::joint::power_screw_lower_torque, [0, 1, 2, 3, 4, 5, 6]);
-    scalar!(JOINT, "screw_eff", rm_machdesign_power_screw_efficiency, rm::joint::power_screw_efficiency, [0, 1, 2]);
-    scalar!(JOINT, "clutch_wear", rm_machdesign_clutch_torque_uniform_wear, rm::joint::clutch_torque_uniform_wear, [0, 1, 2, 3, 4]);
-    scalar!(JOINT, "clutch_pressure", rm_machdesign_clutch_torque_uniform_pressure, rm::joint::clutch_torque_uniform_pressure, [0, 1, 2, 3, 4]);
+    scalar!(
+        JOINT,
+        "rect_rn",
+        rm_machdesign_neutral_radius_rectangle,
+        rm::joint::neutral_radius_rectangle,
+        [0, 1]
+    );
+    scalar!(
+        JOINT,
+        "circle_rn",
+        rm_machdesign_neutral_radius_circle,
+        rm::joint::neutral_radius_circle,
+        [0, 1]
+    );
+    scalar!(
+        JOINT,
+        "trap_rn",
+        rm_machdesign_neutral_radius_trapezoid,
+        rm::joint::neutral_radius_trapezoid,
+        [0, 1, 2, 3]
+    );
+    scalar!(
+        JOINT,
+        "t_rn",
+        rm_machdesign_neutral_radius_t_section,
+        rm::joint::neutral_radius_t_section,
+        [0, 1, 2, 3, 4]
+    );
+    scalar!(
+        JOINT,
+        "rect_e",
+        rm_machdesign_curved_beam_eccentricity_rectangle,
+        rm::joint::curved_beam_eccentricity_rectangle,
+        [0, 1]
+    );
+    scalar!(
+        JOINT,
+        "circle_e",
+        rm_machdesign_curved_beam_eccentricity_circle,
+        rm::joint::curved_beam_eccentricity_circle,
+        [0, 1]
+    );
+    scalar!(
+        JOINT,
+        "fit_p",
+        rm_machdesign_interference_fit_pressure,
+        rm::joint::interference_fit_pressure,
+        [0, 1, 2, 3, 4, 5, 6, 7]
+    );
+    scalar!(
+        JOINT,
+        "screw_raise",
+        rm_machdesign_power_screw_raise_torque,
+        rm::joint::power_screw_raise_torque,
+        [0, 1, 2, 3, 4, 5, 6]
+    );
+    scalar!(
+        JOINT,
+        "screw_lower",
+        rm_machdesign_power_screw_lower_torque,
+        rm::joint::power_screw_lower_torque,
+        [0, 1, 2, 3, 4, 5, 6]
+    );
+    scalar!(
+        JOINT,
+        "screw_eff",
+        rm_machdesign_power_screw_efficiency,
+        rm::joint::power_screw_efficiency,
+        [0, 1, 2]
+    );
+    scalar!(
+        JOINT,
+        "clutch_wear",
+        rm_machdesign_clutch_torque_uniform_wear,
+        rm::joint::clutch_torque_uniform_wear,
+        [0, 1, 2, 3, 4]
+    );
+    scalar!(
+        JOINT,
+        "clutch_pressure",
+        rm_machdesign_clutch_torque_uniform_pressure,
+        rm::joint::clutch_torque_uniform_pressure,
+        [0, 1, 2, 3, 4]
+    );
     for (prefix, at) in [("curved_inner", 0), ("curved_outer", 1)] {
         replay(
             JOINT,
@@ -222,7 +571,18 @@ fn joint_calls_replay_reference_rows() {
             at,
             |x, o| unsafe {
                 let (a, b) = o.f.split_at_mut(1);
-                rm_machdesign_curved_beam_stress(x[0], x[1], x[2], x[3], x[4], x[5], x[6], &mut a[0], &mut b[0], null_mut())
+                rm_machdesign_curved_beam_stress(
+                    x[0],
+                    x[1],
+                    x[2],
+                    x[3],
+                    x[4],
+                    x[5],
+                    x[6],
+                    &mut a[0],
+                    &mut b[0],
+                    null_mut(),
+                )
             },
             |x| {
                 let r = rm::joint::curved_beam_stress(x[0], x[1], x[2], x[3], x[4], x[5], x[6])?;
@@ -230,40 +590,107 @@ fn joint_calls_replay_reference_rows() {
             },
         );
     }
-    replay(
-        JOINT,
-        "cap",
-        0,
-        |x, o| unsafe {
-            let (a, b) = o.f.split_at_mut(1);
-            rm_machdesign_interference_fit_capacity(x[0], x[1], x[2], x[3], &mut a[0], &mut b[0], null_mut())
-        },
-        |x| {
-            let r = rm::joint::interference_fit_capacity(x[0], x[1], x[2], x[3])?;
-            Ok((vec![r.axial_force, r.torque], vec![]))
-        },
-    );
-    replay(
-        JOINT,
-        "fit_s",
-        0,
-        |x, o| unsafe {
-            let p = o.f.as_mut_ptr();
-            rm_machdesign_interference_fit_stresses(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], p, p.add(1), p.add(2), p.add(3), p.add(4), null_mut())
-        },
-        |x| {
-            let r = rm::joint::interference_fit_stresses(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7])?;
-            Ok((vec![r.pressure, r.hub_contact_hoop, r.hub_outer_hoop, r.shaft_contact_hoop, r.shaft_bore_hoop], vec![]))
-        },
-    );
+    // cap0 holds the axial force and cap1 the torque
+    for (id, at) in [("cap0", 0), ("cap1", 1)] {
+        let data: String = JOINT
+            .lines()
+            .filter(|l| l.starts_with(id))
+            .map(|l| format!("{l}\n"))
+            .collect();
+        replay(
+            &data,
+            "cap",
+            at,
+            |x, o| unsafe {
+                let (a, b) = o.f.split_at_mut(1);
+                rm_machdesign_interference_fit_capacity(
+                    x[0],
+                    x[1],
+                    x[2],
+                    x[3],
+                    &mut a[0],
+                    &mut b[0],
+                    null_mut(),
+                )
+            },
+            |x| {
+                let r = rm::joint::interference_fit_capacity(x[0], x[1], x[2], x[3])?;
+                Ok((vec![r.axial_force, r.torque], vec![]))
+            },
+        );
+    }
+    // fit_s{k}{n}: output k of case n
+    for k in 0..5 {
+        let data: String = JOINT
+            .lines()
+            .filter(|l| l.starts_with(&format!("fit_s{k}")))
+            .map(|l| format!("{l}\n"))
+            .collect();
+        replay(
+            &data,
+            "fit_s",
+            k,
+            |x, o| unsafe {
+                let p = o.f.as_mut_ptr();
+                rm_machdesign_interference_fit_stresses(
+                    x[0],
+                    x[1],
+                    x[2],
+                    x[3],
+                    x[4],
+                    x[5],
+                    x[6],
+                    x[7],
+                    p,
+                    p.add(1),
+                    p.add(2),
+                    p.add(3),
+                    p.add(4),
+                    null_mut(),
+                )
+            },
+            |x| {
+                let r = rm::joint::interference_fit_stresses(
+                    x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7],
+                )?;
+                Ok((
+                    vec![
+                        r.pressure,
+                        r.hub_contact_hoop,
+                        r.hub_outer_hoop,
+                        r.shaft_contact_hoop,
+                        r.shaft_bore_hoop,
+                    ],
+                    vec![],
+                ))
+            },
+        );
+    }
 }
 
 fn welds_of(row: &[f64]) -> Vec<Weld> {
-    row[6..].chunks(5).map(|c| Weld { x1: c[0], y1: c[1], x2: c[2], y2: c[3], leg: c[4] }).collect()
+    row[6..]
+        .chunks(5)
+        .map(|c| Weld {
+            x1: c[0],
+            y1: c[1],
+            x2: c[2],
+            y2: c[3],
+            leg: c[4],
+        })
+        .collect()
 }
 
 fn c_welds(w: &[Weld]) -> Vec<rm_machdesign_weld> {
-    w.iter().map(|w| rm_machdesign_weld { x1_m: w.x1, y1_m: w.y1, x2_m: w.x2, y2_m: w.y2, leg_m: w.leg }).collect()
+    w.iter()
+        .map(|w| rm_machdesign_weld {
+            x1_m: w.x1,
+            y1_m: w.y1,
+            x2_m: w.x2,
+            y2_m: w.y2,
+            leg_m: w.leg,
+        })
+        .collect()
 }
 
 #[test]
@@ -272,16 +699,46 @@ fn weld_group_replays_reference_rows_and_refuses_bad_input() {
     for (x, w) in rows(JOINT, "weld") {
         let welds = welds_of(&x);
         let cw = c_welds(&welds);
-        let r = rm::joint::fillet_weld_group_stress(&welds, [x[0], x[1], x[2]], [x[3], x[4]], x[5]).unwrap();
+        let r = rm::joint::fillet_weld_group_stress(&welds, [x[0], x[1], x[2]], [x[3], x[4]], x[5])
+            .unwrap();
         let mut f = [SENT; 9];
         let mut idx = SENT_I;
         let p = f.as_mut_ptr();
         let st = unsafe {
-            rm_machdesign_fillet_weld_group_stress(cw.as_ptr(), cw.len(), x[0], x[1], x[2], x[3], x[4], x[5],
-                p, p.add(1), p.add(2), p.add(3), p.add(4), p.add(5), p.add(6), p.add(7), p.add(8), &mut idx, d)
+            rm_machdesign_fillet_weld_group_stress(
+                cw.as_ptr(),
+                cw.len(),
+                x[0],
+                x[1],
+                x[2],
+                x[3],
+                x[4],
+                x[5],
+                p,
+                p.add(1),
+                p.add(2),
+                p.add(3),
+                p.add(4),
+                p.add(5),
+                p.add(6),
+                p.add(7),
+                p.add(8),
+                &mut idx,
+                d,
+            )
         };
         assert_eq!(st, 0);
-        let want = [r.centroid.0, r.centroid.1, r.area, r.i_xx, r.i_yy, r.i_xy, r.max_stress, r.point.0, r.point.1];
+        let want = [
+            r.centroid.0,
+            r.centroid.1,
+            r.area,
+            r.i_xx,
+            r.i_yy,
+            r.i_xy,
+            r.max_stress,
+            r.point.0,
+            r.point.1,
+        ];
         for (a, b) in f.iter().zip(want) {
             assert_eq!(a.to_bits(), b.to_bits());
         }
@@ -292,12 +749,40 @@ fn weld_group_replays_reference_rows_and_refuses_bad_input() {
         let mut i2 = SENT_I;
         let q = g.as_mut_ptr();
         let call = |wp: *const rm_machdesign_weld, n: usize, fx: f64, q: *mut f64, i2: &mut i32| unsafe {
-            rm_machdesign_fillet_weld_group_stress(wp, n, fx, x[1], x[2], x[3], x[4], x[5],
-                q, q.add(1), q.add(2), q.add(3), q.add(4), q.add(5), q.add(6), q.add(7), q.add(8), i2, null_mut())
+            rm_machdesign_fillet_weld_group_stress(
+                wp,
+                n,
+                fx,
+                x[1],
+                x[2],
+                x[3],
+                x[4],
+                x[5],
+                q,
+                q.add(1),
+                q.add(2),
+                q.add(3),
+                q.add(4),
+                q.add(5),
+                q.add(6),
+                q.add(7),
+                q.add(8),
+                i2,
+                null_mut(),
+            )
         };
-        assert_eq!(call(cw.as_ptr(), cw.len(), f64::NAN, q, &mut i2), RM_MACHDESIGN_NOT_FINITE);
-        assert_eq!(call(cw.as_ptr(), 0, x[0], q, &mut i2), RM_MACHDESIGN_OUT_OF_RANGE);
-        assert_eq!(call(null(), 1, x[0], q, &mut i2), RM_MACHDESIGN_NULL_POINTER);
+        assert_eq!(
+            call(cw.as_ptr(), cw.len(), f64::NAN, q, &mut i2),
+            RM_MACHDESIGN_NOT_FINITE
+        );
+        assert_eq!(
+            call(cw.as_ptr(), 0, x[0], q, &mut i2),
+            RM_MACHDESIGN_OUT_OF_RANGE
+        );
+        assert_eq!(
+            call(null(), 1, x[0], q, &mut i2),
+            RM_MACHDESIGN_NULL_POINTER
+        );
         assert!(g.iter().all(|v| *v == SENT) && i2 == SENT_I);
     }
 }
@@ -309,11 +794,29 @@ fn self_locking_and_clutch_refuse_bad_input() {
     for (mu, want) in [(0.5, true), (0.001, false)] {
         let r = rm::joint::power_screw_self_locking(0.023, 0.004, mu, 0.2530727415391778).unwrap();
         assert_eq!(r, want);
-        assert_eq!(unsafe { rm_machdesign_power_screw_self_locking(0.023, 0.004, mu, 0.2530727415391778, &mut v, d) }, 0);
+        assert_eq!(
+            unsafe {
+                rm_machdesign_power_screw_self_locking(
+                    0.023,
+                    0.004,
+                    mu,
+                    0.2530727415391778,
+                    &mut v,
+                    d,
+                )
+            },
+            0
+        );
         assert_eq!(v, i32::from(r));
     }
     v = SENT_I;
-    assert_ne!(unsafe { rm_machdesign_power_screw_self_locking(f64::NAN, 0.004, 0.1, 0.25, &mut v, d) }, 0);
-    assert_eq!(unsafe { rm_machdesign_power_screw_self_locking(0.023, 0.004, 0.1, 0.25, null_mut(), d) }, RM_MACHDESIGN_NULL_POINTER);
+    assert_ne!(
+        unsafe { rm_machdesign_power_screw_self_locking(f64::NAN, 0.004, 0.1, 0.25, &mut v, d) },
+        0
+    );
+    assert_eq!(
+        unsafe { rm_machdesign_power_screw_self_locking(0.023, 0.004, 0.1, 0.25, null_mut(), d) },
+        RM_MACHDESIGN_NULL_POINTER
+    );
     assert_eq!(v, SENT_I);
 }
