@@ -1,0 +1,9 @@
+name: helical_spring_rate_batch
+signature: fn helical_spring_rate_batch(g: &[f64], d: &[f64], d_mean: &[f64], na: &[f64], out: &mut [f64]) -> Result<Option<(usize, Error)>, BatchError>
+formula: "element i is helical_spring_rate of the elements i of the input slices"
+units: "N/m"
+range: "the range of helical_spring_rate"
+errors: "BatchError::LengthMismatch for slices of different lengths; an invalid element gets NaN and its first index is returned with the error of helical_spring_rate"
+settings: none
+derivatives: none
+citation: "the plain function helical_spring_rate; see docs/expansion/batch-calls-rs.md"

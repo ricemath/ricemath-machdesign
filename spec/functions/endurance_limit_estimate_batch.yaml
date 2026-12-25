@@ -1,0 +1,9 @@
+name: endurance_limit_estimate_batch
+signature: fn endurance_limit_estimate_batch(settings: &Settings, sut: &[f64], out: &mut [f64]) -> Result<Option<(usize, Error)>, BatchError>
+formula: "element i is endurance_limit_estimate_with of the elements i of the input slices"
+units: "Pa"
+range: "the range of endurance_limit_estimate_with"
+errors: "BatchError::LengthMismatch for slices of different lengths; an invalid element gets NaN and its first index is returned with the error of endurance_limit_estimate_with"
+settings: endurance_limit (as the form with settings of the plain function)
+derivatives: none
+citation: "the plain function endurance_limit_estimate_with; see docs/expansion/batch-calls-rs.md"

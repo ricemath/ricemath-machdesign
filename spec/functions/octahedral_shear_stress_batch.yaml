@@ -1,0 +1,9 @@
+name: octahedral_shear_stress_batch
+signature: fn octahedral_shear_stress_batch(s1: &[f64], s2: &[f64], s3: &[f64], out: &mut [f64]) -> Result<Option<(usize, Error)>, BatchError>
+formula: "element i is octahedral_shear_stress of the elements i of the input slices"
+units: "Pa"
+range: "the range of octahedral_shear_stress"
+errors: "BatchError::LengthMismatch for slices of different lengths; an invalid element gets NaN and its first index is returned with the error of octahedral_shear_stress"
+settings: none
+derivatives: none
+citation: "the plain function octahedral_shear_stress; see docs/expansion/batch-calls-rs.md"

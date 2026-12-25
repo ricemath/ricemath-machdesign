@@ -1,0 +1,9 @@
+name: gear_tooth_bending_stress_batch
+signature: fn gear_tooth_bending_stress_batch(wt: &[f64], b: &[f64], m: &[f64], y: &[f64], k: &[f64], out: &mut [f64]) -> Result<Option<(usize, Error)>, BatchError>
+formula: "element i is gear_tooth_bending_stress of the elements i of the input slices"
+units: "Pa"
+range: "the range of gear_tooth_bending_stress"
+errors: "BatchError::LengthMismatch for slices of different lengths; an invalid element gets NaN and its first index is returned with the error of gear_tooth_bending_stress"
+settings: none
+derivatives: none
+citation: "the plain function gear_tooth_bending_stress; see docs/expansion/batch-calls-rs.md"

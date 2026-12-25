@@ -16,6 +16,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
+pub mod batch;
 pub mod bolt;
 pub mod config;
 pub mod contact;
@@ -31,6 +32,7 @@ pub mod spring;
 pub mod stress;
 pub mod uncertain;
 
+pub use batch::BatchError;
 pub use config::{ConfigError, ConfigErrorKind};
 pub use error::Error;
 pub use settings::{Constants, SettingInfo, Settings, named_set_value};

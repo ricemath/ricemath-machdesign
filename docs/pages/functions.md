@@ -213,3 +213,17 @@ let p = interference_fit_pressure_u(m(20e-6), m(0.025), x(0.0), m(0.05), m(200e9
 ```
 
 When not to use this: a weld with fatigue load or poor access, a fit that heats up or runs near yield, a thick curved beam with a large shear load, and a clutch with a thermal load: use the applicable code.
+
+## Module `batch`
+
+A batch call takes one slice for each input and writes the results into a slice of the caller. Each element has the same bits as the plain function. The call does not allocate memory. Slices of different lengths give `BatchError::LengthMismatch` and nothing is written. An invalid element gets NaN, and the call returns `Ok(Some((index, error)))` for the first one; otherwise `Ok(None)`. `batch_kernel()` returns `"scalar"`.
+
+```rust
+use ricemath_machdesign::batch::tresca_stress_batch;
+let mut out = [0.0; 2];
+let r = tresca_stress_batch(&[-10.0, 5.0], &[30.0, 1.0], &[5.0, 2.0], &mut out);
+assert_eq!(r, Ok(None));
+assert_eq!(out, [40.0, 4.0]);
+```
+
+Functions: `octahedral_shear_stress_batch`, `tresca_stress_batch`, `helical_spring_stress_batch`, `helical_spring_rate_batch`, `bolt_torque_batch`, `gear_tooth_bending_stress_batch`, `endurance_limit_estimate_batch` (takes `&Settings`).
