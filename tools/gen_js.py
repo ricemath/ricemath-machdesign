@@ -110,25 +110,15 @@ def build():
     for name, params in fns.items():
         if name.startswith("settings_") or name.endswith(("_u", "_propagate")) or name in OPEN:
             continue
-        if not (name.startswith("settings") or True):
-            continue
         ins, outs = classify(name, params)
         has_u = name + "_u" in fns
         if has_u != (name + "_propagate" in fns):
             raise SystemExit(f"gen_js: {name}: _u and _propagate differ")
-        if has_u and (any(k != "d" for k, _ in ins) or len(ins) != len(params_in(fns[name + "_u"], ins))):
+        if has_u and any(k != "d" for k, _ in ins):
             raise SystemExit(f"gen_js: {name}: _u form has another shape")
         flags = ("u" if has_u else "") + ("B" if name.endswith("_batch") else "")
         rows.append((name, ins, outs, flags))
     return rows
-
-
-def params_in(_params, ins):
-    return ins
-
-
-def js_name(name):
-    return camel(name)
 
 
 def key(kind, cname):
@@ -226,8 +216,7 @@ export class Settings {
 
 
 def ts_in(kind, cname):
-    if kind in ("d", "i", "l", "o", "t", "s", "a", "q", "L", "w"):
-        base = {"d": "number", "i": "number", "l": "number | bigint", "o": "number | null", "t": "string",
+    base = {"d": "number", "i": "number", "l": "number | bigint", "o": "number | null", "t": "string",
                 "s": "Settings", "a": "ArrayLike<number>", "q": "ArrayLike<number>", "L": "Layer[]",
                 "w": "Weld[]"}[kind]
     if kind == "i" and cname in ENUMS:
@@ -235,7 +224,7 @@ def ts_in(kind, cname):
     return base
 
 
-def ts_out(kind, cname):
+def ts_out(kind):
     return {"D": "number", "F": "boolean", "I": "number", "U": "string[]"}[kind]
 
 
@@ -258,7 +247,7 @@ def build_types(rows):
         elif len(outs) == 1 and outs[0][0] == "D":
             ret = "number"
         else:
-            body = "; ".join(f"{camel(strip(n))}: {ts_out(k, n)}" for k, n in outs)
+            body = "; ".join(f"{camel(strip(n))}: {ts_out(k)}" for k, n in outs)
             o.append(f"export interface {pas}Result {{ {body} }}")
             ret = pas + "Result"
         o.append(f"export interface {pas}Args {args}")
