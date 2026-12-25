@@ -40,7 +40,7 @@ def strip(name):
 def parse():
     text = HEADER.read_text()
     fns = {}
-    for m in re.finditer(r"^int32_t rm_machdesign_(\w+)\((.*)\);$", text, re.M):
+    for m in re.finditer(r"^int32_t rm_machdesign_(\w+)\((.*)\);$", text, re.MULTILINE):
         params = []
         for p in m.group(2).split(", "):
             t, _, n = p.rpartition(" ")
@@ -51,6 +51,42 @@ def parse():
     return fns
 
 
+BATCH_SKIP = ("len", "out", "out_len", "out_first_bad_index", "out_first_bad_status")
+
+
+def classify_out(name, t, n):
+    """Return the (kind, name) of an output parameter."""
+    o = n[4:]
+    if t == "double*":
+        return ("D", o)
+    if t != "int32_t*":
+        raise SystemExit(f"gen_js: {name}: output {n} of type {t}")
+    if o == "used":
+        return ("U", o)
+    return ("F", o) if o in FLAGS else ("I", o)
+
+
+def classify_in(name, t, n, nxt, batch):
+    """Return ((kind, name), extra parameters used) of an input parameter."""
+    paired = nxt[1] == n + "_len"
+    if t == "const uint8_t*" and n == "settings":
+        return ("s", n), 0
+    if t == "const uint8_t*" and paired:
+        return ("t", n), 1
+    if t == "const double*" and paired:
+        return ("a", n), 1
+    if t == "const double*" and n == "layer_thickness_m":
+        return ("L", "layers"), 2
+    if t == "const double*":
+        return (("q" if batch else "o"), n), 0
+    if t == "const rm_machdesign_weld*":
+        return ("w", "welds"), 1
+    simple = {"double": "d", "int32_t": "i", "uint32_t": "i", "int64_t": "l"}
+    if t in simple:
+        return (simple[t], n), 0
+    raise SystemExit(f"gen_js: {name}: input {n} of type {t}")
+
+
 def classify(name, params):
     """Return (inputs, outputs) as lists of (kind, c name)."""
     ins, outs = [], []
@@ -59,48 +95,14 @@ def classify(name, params):
     while i < len(params):
         t, n = params[i]
         nxt = params[i + 1] if i + 1 < len(params) else ("", "")
-        if n == "detail":
-            pass
-        elif batch and n in ("len", "out", "out_len", "out_first_bad_index", "out_first_bad_status"):
+        if n == "detail" or (batch and n in BATCH_SKIP):
             pass
         elif n.startswith("out_"):
-            o = n[4:]
-            if t == "double*":
-                outs.append(("D", o))
-            elif t == "int32_t*" and o == "used":
-                outs.append(("U", o))
-            elif t == "int32_t*" and o in FLAGS:
-                outs.append(("F", o))
-            elif t == "int32_t*":
-                outs.append(("I", o))
-            else:
-                raise SystemExit(f"gen_js: {name}: output {n} of type {t}")
-        elif t == "const uint8_t*" and n == "settings":
-            ins.append(("s", n))
-        elif t == "const uint8_t*" and nxt[1] == n + "_len":
-            ins.append(("t", n))
-            i += 1
-        elif t == "const double*" and nxt[1] == n + "_len":
-            ins.append(("a", n))
-            i += 1
-        elif t == "const double*" and n == "layer_thickness_m":
-            ins.append(("L", "layers"))
-            i += 2
-        elif t == "const double*" and batch:
-            ins.append(("q", n))
-        elif t == "const double*":
-            ins.append(("o", n))
-        elif t == "const rm_machdesign_weld*":
-            ins.append(("w", "welds"))
-            i += 1
-        elif t == "double":
-            ins.append(("d", n))
-        elif t in ("int32_t", "uint32_t"):
-            ins.append(("i", n))
-        elif t == "int64_t":
-            ins.append(("l", n))
+            outs.append(classify_out(name, t, n))
         else:
-            raise SystemExit(f"gen_js: {name}: input {n} of type {t}")
+            item, extra = classify_in(name, t, n, nxt, batch)
+            ins.append(item)
+            i += extra
         i += 1
     return ins, outs
 
