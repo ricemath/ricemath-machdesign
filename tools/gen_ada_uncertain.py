@@ -61,8 +61,8 @@ def spec() -> str:
     for name, module, args in FUNCTIONS:
         t.extend((f"\n   --  {module}: {name}\n",
                  f"   function {name}_U\n     ({params(args)}) return Uncertain_Result;\n",
-                 f"   function {name}_Propagate\n     (Values, Std_Devs : Vector;\n"
-                 f"      Correlation : Matrix := No_Correlation) return Propagated;\n"))
+                 (f"   function {name}_Propagate\n     (Values, Std_Devs : Vector;\n"
+                  f"      Correlation : Matrix := No_Correlation) return Propagated;\n")))
     t.append("\nend Ricemath_Machdesign.Forms;\n")
     return "".join(t)
 
@@ -70,12 +70,14 @@ def spec() -> str:
 def body() -> str:
     t = [FIRST, "with Ricemath_Machdesign.Evals;\n\n", "package body Ricemath_Machdesign.Forms is\n"]
     for name, module, args in FUNCTIONS:
-        t.extend((f"\n   function {name}_Propagate\n     (Values, Std_Devs : Vector;\n"
-                 f"      Correlation : Matrix := No_Correlation) return Propagated is\n"
-                 f"     (Finish (Evals.{name} (Values), Std_Devs, Correlation));\n",
-                 f"\n   function {name}_U\n     ({params(args)}) return Uncertain_Result is\n"
-                 f"     (Finish (Evals.{name} ([{parts(args, 'Value')}]),\n"
-                 f"              [{parts(args, 'Std_Dev')}]).Output);\n"))
+        t.extend((
+            (f"\n   function {name}_Propagate\n     (Values, Std_Devs : Vector;\n"
+             f"      Correlation : Matrix := No_Correlation) return Propagated is\n"
+             f"     (Finish (Evals.{name} (Values), Std_Devs, Correlation));\n"),
+            (f"\n   function {name}_U\n     ({params(args)}) return Uncertain_Result is\n"
+             f"     (Finish (Evals.{name} ([{parts(args, 'Value')}]),\n"
+             f"              [{parts(args, 'Std_Dev')}]).Output);\n"),
+        ))
     t.append("\nend Ricemath_Machdesign.Forms;\n")
     return "".join(t)
 
