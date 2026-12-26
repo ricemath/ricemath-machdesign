@@ -20,3 +20,9 @@ r/src/*.dll
 *.mexa64
 *.mexw64
 *.pyd
+
+# Ada library files (built by ada/gate.sh; compiler-specific, never tracked)
+*.ali
+
+# Fortran module files (not go/go.mod)
+/fortran/**/*.mod
