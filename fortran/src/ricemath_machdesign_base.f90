@@ -477,12 +477,12 @@ contains
         integer, intent(out), optional :: stat
         character(len=*), intent(out), optional :: errmsg
         type(detail_c) :: detail
-        integer(c_size_t) :: needed
+        integer(c_size_t) :: needed, written
         integer(c_int32_t) :: status
         character(kind=c_char) :: probe(1)
         status = c_settings_yaml(s%block, probe, 0_c_size_t, needed, detail)
         allocate (character(len=int(needed)) :: text)
-        status = c_settings_yaml(s%block, text, needed, needed, detail)
+        status = c_settings_yaml(s%block, text, needed, written, detail)
         call finish(status, detail, stat, errmsg)
     end subroutine settings_to_yaml
 

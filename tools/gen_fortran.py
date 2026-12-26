@@ -112,15 +112,15 @@ def classify(name, params):
 class Fn:
     def __init__(self, name, params, doc):
         self.name, self.params, self.doc = name, params, doc
-        self.args = classify(name, params)
+        self.args = [] if name.endswith(("_u", "_propagate")) else classify(name, params)
         self.batch = name.endswith("_batch")
 
 
 def iface_lines(fn):
     """The bind(c) interface of one C function."""
     names = [n for _, n in fn.params]
-    o = [f"    function c_{fn.name}({', '.join(names)}) result(status) &",
-         f"            bind(c, name='rm_machdesign_{fn.name}')"]
+    o = wrap(f"    function c_{fn.name}(", names, ") result(status) &")
+    o.append(f"            bind(c, name='rm_machdesign_{fn.name}')")
     o += ["        import", "        integer(c_int32_t) :: status"]
     for t, n in fn.params:
         if n == "detail":
@@ -302,6 +302,7 @@ def build_calls(fns, docs):
                 merged[plain.name] = w
     for p in merged:
         del base[p]
+        del base[p + "_with"]
     o = [MARK, "module ricemath_machdesign_calls",
          "    use, intrinsic :: iso_c_binding", "    use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan",
          "    use ricemath_machdesign_codes", "    use ricemath_machdesign_base",
@@ -309,12 +310,10 @@ def build_calls(fns, docs):
     pub, generics = [], {}
     specs = []
     # forms
-    for name, fn in base.items():
-        us = name + "_u"
-        has_u = us in fns
+    for name, fn in list(base.items()) + [(m, None) for m in merged]:
+        has_u = name + "_u" in fns
         if has_u != ((name + "_propagate") in fns):
             sys.exit(f"gen_fortran: {name}: _u and _propagate differ")
-        fns_u = fns.get(us)
         if has_u:
             generics[name] = fn
     for name, fn in list(base.items()):
