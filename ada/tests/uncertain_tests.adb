@@ -101,6 +101,52 @@ package body Uncertain_Tests is
          return Sines_Beta_Propagate (V, S);
       elsif Name = "crossland_alpha" then
          return Crossland_Alpha_Propagate (V, S);
+      elsif Name = "shaft_goodman" then
+         return Shaft_Diameter_De_Goodman_Propagate (V, S);
+      elsif Name = "shaft_elliptic" then
+         return Shaft_Diameter_De_Elliptic_Propagate (V, S);
+      elsif Name = "shaft_safety_goodman" then
+         return Shaft_Safety_Factor_De_Goodman_Propagate (V, S);
+      elsif Name = "shaft_safety_elliptic" then
+         return Shaft_Safety_Factor_De_Elliptic_Propagate (V, S);
+      elsif Name = "gear_bending" then
+         return Gear_Tooth_Bending_Stress_Propagate (V, S);
+      elsif Name = "gear_contact" then
+         return Gear_Tooth_Contact_Stress_Propagate (V, S);
+      elsif Name = "elastic" then
+         return Elastic_Coefficient_Propagate (V, S);
+      elsif Name = "bearing_load" then
+         return Bearing_Equivalent_Radial_Load_Propagate (V, S);
+      elsif Name = "bearing_life" then
+         return Bearing_L10_Life_Propagate (V, S);
+      elsif Name = "bearing_hours" then
+         return Bearing_L10_Hours_Propagate (V, S);
+      elsif Name = "rect_rn" then
+         return Neutral_Radius_Rectangle_Propagate (V, S);
+      elsif Name = "circle_rn" then
+         return Neutral_Radius_Circle_Propagate (V, S);
+      elsif Name = "trap_rn" then
+         return Neutral_Radius_Trapezoid_Propagate (V, S);
+      elsif Name = "t_rn" then
+         return Neutral_Radius_T_Section_Propagate (V, S);
+      elsif Name = "rect_e" then
+         return Curved_Beam_Eccentricity_Rectangle_Propagate (V, S);
+      elsif Name = "circle_e" then
+         return Curved_Beam_Eccentricity_Circle_Propagate (V, S);
+      elsif Name = "fit_p" then
+         return Interference_Fit_Pressure_Propagate (V, S);
+      elsif Name = "screw_raise" then
+         return Power_Screw_Raise_Torque_Propagate (V, S);
+      elsif Name = "screw_lower" then
+         return Power_Screw_Lower_Torque_Propagate (V, S);
+      elsif Name = "screw_eff" then
+         return Power_Screw_Efficiency_Propagate (V, S);
+      elsif Name = "clutch_wear" then
+         return Clutch_Torque_Uniform_Wear_Propagate (V, S);
+      elsif Name = "clutch_pressure" then
+         return Clutch_Torque_Uniform_Pressure_Propagate (V, S);
+      elsif Name = "clutch_pressure_equal" then
+         return Clutch_Torque_Uniform_Pressure_Propagate (V, S);
       end if;
       return (Output => (Status => Bad_Setting, others => <>), others => <>);
    end Prop;
@@ -197,6 +243,11 @@ package body Uncertain_Tests is
       Assert (Rows = 38 + 22, "fatigue reference rows read:" & Natural'Image (Rows));
       Replay ("../tests/data/mach_fracture.tsv", True, Rows);
       Assert (Rows = 38 + 22 + 24, "fracture reference rows read:" & Natural'Image (Rows));
+      --  The functions of drive and joint (tests/mach_drive.rs, tests/mach_joint.rs).
+      Replay ("../tests/data/mach_drive.tsv", True, Rows);
+      Assert (Rows = 38 + 22 + 24 + 19, "drive reference rows read:" & Natural'Image (Rows));
+      Replay ("../tests/data/mach_joint.tsv", True, Rows);
+      Assert (Rows = 38 + 22 + 24 + 19 + 23, "joint reference rows read:" & Natural'Image (Rows));
    end Reference;
 
    --  One invalid input for each function: the status and the argument.
@@ -249,6 +300,28 @@ package body Uncertain_Tests is
       Check_Invalid ("crossland", [-1.0, 1.0e8, 0.3, 1.0e8], Out_Of_Range, "sqrt_j2_a");
       Check_Invalid ("sines_beta", [0.0], Out_Of_Range, "f");
       Check_Invalid ("crossland_alpha", [1.0e8, 0.0], Out_Of_Range, "f");
+      Check_Invalid ("shaft_goodman", [1.0, 0.0, 0.0, 0.0, 2.0e8, 6.0e8, 1.8, 1.4, 0.0], Out_Of_Range, "n");
+      Check_Invalid ("shaft_elliptic", [0.0, 0.0, 0.0, 0.0, 2.0e8, 4.5e8, 1.8, 1.4, 2.0], Out_Of_Range, "loads");
+      Check_Invalid ("shaft_safety_goodman", [0.0, 1.0, 0.0, 0.0, 1.0, 2.0e8, 6.0e8, 1.8, 1.4], Out_Of_Range, "d");
+      Check_Invalid ("shaft_safety_elliptic", [0.03, 1.0, 0.0, 0.0, 1.0, 2.0e8, Nan, 1.8, 1.4], Not_Finite, "sy");
+      Check_Invalid ("gear_bending", [1000.0, 0.02, 0.0, 0.3, 1.0], Out_Of_Range, "m");
+      Check_Invalid ("gear_contact", [1000.0, 0.02, 0.05, 0.1, 2.0, 190.0e3, 1.0], Out_Of_Range, "pressure_angle");
+      Check_Invalid ("elastic", [2.0e11, 0.3, 2.0e11, 0.6], Out_Of_Range, "nu2");
+      Check_Invalid ("bearing_load", [-1.0, 0.0, 0.56, 1.5, 1.0], Out_Of_Range, "fr");
+      Check_Invalid ("bearing_life", [1.0e4, 0.0, 3.0], Out_Of_Range, "p");
+      Check_Invalid ("bearing_hours", [1.0e4, 2.0e3, 3.0, 0.0], Out_Of_Range, "speed");
+      Check_Invalid ("rect_rn", [0.05, 0.0], Out_Of_Range, "h");
+      Check_Invalid ("circle_rn", [0.05, 0.05], Out_Of_Range, "radius");
+      Check_Invalid ("trap_rn", [0.05, 0.02, 0.0, 0.0], Out_Of_Range, "b_i");
+      Check_Invalid ("t_rn", [0.05, 0.03, 0.01, 0.0, 0.02], Out_Of_Range, "web_thickness");
+      Check_Invalid ("rect_e", [Nan, 0.02], Not_Finite, "r_i");
+      Check_Invalid ("circle_e", [0.05, 0.06], Out_Of_Range, "radius");
+      Check_Invalid ("fit_p", [1.0e-5, 0.02, 0.03, 0.04, 2.0e11, 0.3, 2.0e11, 0.3], Out_Of_Range, "r_i");
+      Check_Invalid ("screw_raise", [1.0e4, 0.03, 0.005, 0.15, 1.6, 0.1, 0.05], Out_Of_Range, "alpha");
+      Check_Invalid ("screw_lower", [1.0e4, 0.03, 0.005, -0.1, 0.0, 0.1, 0.05], Out_Of_Range, "mu");
+      Check_Invalid ("screw_eff", [1.0e4, 0.005, 0.0], Out_Of_Range, "torque");
+      Check_Invalid ("clutch_wear", [2.0, 0.3, 1.0e3, 0.1, 0.05], Out_Of_Range, "r_i");
+      Check_Invalid ("clutch_pressure", [0.0, 0.3, 1.0e3, 0.05, 0.1], Out_Of_Range, "faces");
       --  No failure expected is unavailable; a range edge gives a warning.
       Assert (Basquin_Cycles_Propagate ([1.5e8, 6.0e8, 2.0e8, 0.9], [0.0, 0.0, 0.0, 0.0])
                 .Output.Status = Unavailable, "no failure expected");
