@@ -1,5 +1,143 @@
 <!-- user-page -->
-# placeholder
+# ricemath_machdesign for COBOL
+
+## What it does
+
+`ricemath_machdesign` has machine design calculations: stress, fatigue, contact, bolts, springs, drives, fracture and
+joints. In COBOL you call the functions of the C library of the same name, so the numbers are the same as in the Rust, C,
+Python, JavaScript and Fortran packages. All units are SI (m, kg, s, N, Pa, rad, K). A name that ends in `_pa`, `_m`,
+`_rad` and so on says the unit of the argument. Angles are in radians.
+
+Each call is `CALL "rm_machdesign_<name>"`. COBOL calls the C functions directly, so there is no wrapper to learn.
+
+## Install from the source folder
+
+You need GnuCOBOL (`cobc`, version 3.2 or later) and the C library. From the root of the source folder:
+
+```text
+cargo build --release -p ricemath-machdesign-capi
+cobc -x -free -fstatic-call -Wall -I cobol/copy my_program.cob -o my_program \
+    target/release/libricemath_machdesign_capi.a -lpthread -ldl -lm
+```
+
+The folder `cobol/copy/` has the copybooks. Write `COPY RMCODES.` for the status codes and the constants, and
+`COPY RMTYPES.` for the groups of the C structs (`RM-DETAIL`, `RM-MEASURED`, `RM-UNCERTAIN`, `RM-BUDGET`, `RM-WELD` and
+`RM-SETTING-INFO`). `COPY RMARGS.` gives working storage for the arguments that the tests use.
+
+## One complete example
+
+A `double` argument is a `COMP-2` item and you pass it `BY VALUE`. A result is a `COMP-2` item that you pass `BY REFERENCE`.
+The call gives the status code as `RETURNING`.
+
+```cobol
+>>SOURCE FORMAT IS FREE
+IDENTIFICATION DIVISION.
+PROGRAM-ID. README.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY RMCODES.
+COPY RMTYPES.
+01 SIGMA-XX COMP-2 VALUE 80000000.
+01 SIGMA-YY COMP-2 VALUE -20000000.
+01 SIGMA-ZZ COMP-2 VALUE 30000000.
+01 SIGMA-XY COMP-2 VALUE 25000000.
+01 SIGMA-YZ COMP-2 VALUE -10000000.
+01 SIGMA-ZX COMP-2 VALUE 15000000.
+01 VON-MISES COMP-2.
+01 BOLT-INPUTS.
+   05 BOLT-INPUT OCCURS 3.
+      10 INPUT-VALUE COMP-2.
+      10 INPUT-STD-DEV COMP-2.
+01 SHOWN PIC -(10)9.9(3).
+01 RC BINARY-LONG.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    *> A plain call: the von Mises stress of a stress state in Pa.
+    CALL "rm_machdesign_von_mises_stress" USING
+        BY VALUE SIGMA-XX SIGMA-YY SIGMA-ZZ SIGMA-XY SIGMA-YZ SIGMA-ZX
+        BY REFERENCE VON-MISES RM-DETAIL
+        RETURNING RC
+    COMPUTE SHOWN ROUNDED = VON-MISES
+    DISPLAY "von Mises stress: " SHOWN " Pa, status " RC
+    *> The same kind of call with a standard deviation: the tightening torque of a bolt in N m.
+    MOVE 0.2 TO INPUT-VALUE(1)
+    MOVE 0.02 TO INPUT-STD-DEV(1)
+    MOVE 0.01 TO INPUT-VALUE(2)
+    MOVE 0 TO INPUT-STD-DEV(2)
+    MOVE 10000 TO INPUT-VALUE(3)
+    MOVE 0 TO INPUT-STD-DEV(3)
+    CALL "rm_machdesign_bolt_torque_u" USING
+        BY REFERENCE BOLT-INPUTS RM-UNCERTAIN RM-DETAIL
+        RETURNING RC
+    COMPUTE SHOWN ROUNDED = RM-UNCERTAIN-VALUE
+    DISPLAY "torque: " SHOWN " N m, status " RC
+    COMPUTE SHOWN ROUNDED = RM-UNCERTAIN-STD-DEV
+    DISPLAY "standard deviation: " SHOWN " N m"
+    *> An error: a negative standard deviation. The status code is not 0.
+    MOVE -1 TO INPUT-STD-DEV(1)
+    CALL "rm_machdesign_bolt_torque_u" USING
+        BY REFERENCE BOLT-INPUTS RM-UNCERTAIN RM-DETAIL
+        RETURNING RC
+    IF RC = RM-BAD-STD-DEV
+        DISPLAY "error: bad standard deviation, status " RC
+    END-IF
+    STOP RUN.
+```
+
+Output:
+
+```text
+von Mises stress:   101734949.747 Pa, status +0000000000
+torque:          20.000 N m, status +0000000000
+standard deviation:           2.000 N m
+error: bad standard deviation, status +0000000020
+```
+
+## How to read an error
+
+Each call gives a status code. The code 0 (`RM-OK`) means success. After an error the results stay as they were.
+The copybook `RMCODES` names the codes: `RM-NULL-POINTER` (1), `RM-BAD-ARGUMENT` (4), `RM-OUT-OF-RANGE` (10),
+`RM-NOT-FINITE` (11), `RM-BAD-SETTING` (12), `RM-BAD-STD-DEV` (20), `RM-BAD-CORRELATION` (21), `RM-UNAVAILABLE` (22) and the
+codes of a settings text from 30 (`RM-CONFIG-UNKNOWN-KEY`). Give the group `RM-DETAIL` as the last argument to also get the code
+(`RM-DETAIL-KIND`), the line of a settings text (`RM-DETAIL-LINE`) and the name of the argument with the fault
+(`RM-DETAIL-ARGUMENT`, a pointer, and `RM-DETAIL-ARGUMENT-LEN`, its length in bytes).
+
+## How to give an uncertainty
+
+A function that has a `_u` form takes a table of `RM-MEASURED` groups (a value and a standard deviation, in the order of the
+plain call) and gives the group `RM-UNCERTAIN`: the value, the standard deviation and a warning. A standard deviation of 0
+means that the number is exact. A negative standard deviation gives `RM-BAD-STD-DEV`.
+
+A function that has a `_propagate` form takes three tables: the values, the standard deviations and the correlation matrix
+(`n` by `n`, by row). Give a null pointer (`POINTER VALUE NULL`, `BY VALUE`) for the correlation when the inputs are
+independent. The call also writes the gradient: the change of the result for a change of each input. A correlation entry that
+is not possible gives `RM-BAD-CORRELATION`. The rules are in `spec/uncertainty.md`.
+
+## Settings
+
+A function that uses a constant of a paper has a second form that ends in `_with` and takes a settings block first. The block is an
+area of bytes, `PIC X(8192)` at least; `rm_machdesign_settings_size` gives the size that the library needs. These calls
+are the same as in the Python package:
+
+- `rm_machdesign_settings_default`: write the defaults into the block.
+- `rm_machdesign_settings_apply_yaml`: apply the section `machdesign` of the text of a `.yml` file (read the file with COBOL).
+- `rm_machdesign_settings_apply_env_text` and `rm_machdesign_settings_apply_env_var`: apply the variables `RICEMATH_MACHDESIGN_*`.
+- `rm_machdesign_settings_set`, `rm_machdesign_settings_set_fraction`, `rm_machdesign_settings_set_named` and
+  `rm_machdesign_settings_get`: change or read one setting by its key.
+- `rm_machdesign_settings_yaml`: write the settings as YAML text. `rm_machdesign_settings_fingerprint`: a short number for the settings.
+- `rm_machdesign_settings_validate`: check the settings. `rm_machdesign_settings_info_count` and `rm_machdesign_settings_info`: describe each
+  setting (key, unit, citation, locator and text).
+
+A text argument is a pointer and a length in bytes (`BY REFERENCE` text, `BY VALUE` length as `BINARY-DOUBLE UNSIGNED`). The parser
+is the one of the C library; the same cases as in the other languages are in `spec/config_cases.tsv`. The page `docs/pages/settings.md` lists
+the settings and `docs/pages/calibrations.md` the calibration sets.
+
+## Functions
+
+Each entry gives the call, the names of the arguments and the result. The units are in the names of the arguments. An argument
+that starts with `out_` is a result that you pass `BY REFERENCE`. The meaning of each function is in `docs/pages/functions.md`.
+The function `rm_machdesign_paris_cycles_with_geometry` takes a pointer to a C function for the geometry factor; a COBOL
+program cannot give one, so use `rm_machdesign_paris_cycles` with a number for the factor.
 
 <!-- function-list:begin -->
 
@@ -217,3 +355,7 @@
 - `CALL "rm_machdesign_endurance_limit_estimate_batch"` with `settings, sut_pa, len, out, out_len, out_first_bad_index, out_first_bad_status, detail`: Endurance limit estimate of a test bar for each element, with a settings block.
 
 <!-- function-list:end -->
+
+## Release notes
+
+- First version. The package is not in a registry; install it from the source folder as above.
