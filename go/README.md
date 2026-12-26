@@ -1,8 +1,8 @@
 <!-- user-page -->
 # ricemath-machdesign for Go
 
-Machine design formulas for Go: contact pressure of curved bodies and the stress, rate, solid length and surge frequency of helical springs.
-Each function gives a value and an error. This version has the modules `spring` and `contact`. The other modules and the settings are not in the Go library yet (see "What is open").
+Machine design formulas for Go: contact pressure of curved bodies, helical springs, bolted joints and plane and 3D stress with the static failure criteria.
+Each function gives a value and an error. This version has the modules `spring`, `contact`, `bolt` and `stress`. The other modules are not in the Go library yet (see "What is open").
 
 The library uses the Go standard library only. It has no cgo code. All units are SI: m, kg, s, N, Pa, rad, K.
 
@@ -80,11 +80,11 @@ Make a number with a standard deviation with `machdesign.NewMeasured(value, stdD
 - A function with the end `Propagate` takes arrays `values` and `stdDevs` in the order of the inputs, and a correlation matrix (`[][]float64`, `nil` for independent inputs). It gives the `Output` and the `Gradient` (the derivative of the result for each input).
 - A correlation matrix must be square, symmetric, with 1 on the diagonal and positive semidefinite; if not, the error is `ErrBadCorrelation`.
 
-The `U` and `Propagate` forms exist for `HelicalSpringDirectShearFactor`, `HelicalSpringStress`, `HelicalSpringStressK` and `HelicalSpringRate`.
+The `U` and `Propagate` forms exist for `HelicalSpringDirectShearFactor`, `HelicalSpringStress`, `HelicalSpringStressK` and `HelicalSpringRate`, and for each function of the modules `bolt` and `stress` that has a number result or a group of results (see below). A `Field` of a `U` result holds either an `Uncertain` or an error of kind `ErrUnavailable` (for example, two equal principal stresses have no derivative).
 
 ## Settings
 
-A function that uses a constant of a paper takes settings. The functions of this version use no such constant, so they take no settings argument. Settings from a file, from the variables `RICEMATH_MACHDESIGN_*`, a default that you set, YAML output and `describe` are not in the Go library yet.
+A function that uses a constant of a paper takes settings. `DefaultSettings()` gives the `Settings` record with the defaults of the library (`ConeHalfAngle`, `BearingExponentBall`, `BearingExponentRoller` as `Measured` numbers, and the names of the calibration sets). `Validate()` checks it. The form `ClampedMemberStiffnessWith` takes the settings. Settings from a text, from a file, from the variables `RICEMATH_MACHDESIGN_*`, a default that you set, YAML output and `describe` are not in the Go library yet.
 
 ## Functions
 
