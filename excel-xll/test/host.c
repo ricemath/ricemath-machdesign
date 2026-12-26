@@ -484,6 +484,39 @@ static void settings_calls(const char *dir) {
     xlAutoFree12(ds);
 }
 
+/* The examples of excel-xll/README.md. */
+static void page_examples(void) {
+    const xl_fn *fn = find("helical_spring_stress");
+    const xl_ufn *uf = find_u("helical_spring_stress");
+    CHECK(fn && uf, "the example functions exist");
+    if (!fn || !uf) return;
+    XLOPER12 a[3];
+    LPXLOPER12 p[3] = {&a[0], &a[1], &a[2]};
+    num(&a[0], 100.0);
+    num(&a[1], 0.02);
+    num(&a[2], 0.002);
+    LPXLOPER12 r = xl_run(fn, p, 3);
+    CHECK(is_num(r) && fabs(r->val.num - 668450760.98596) < 1e-4, "page example value");
+    xlAutoFree12(r);
+    XLOPER12 vals, devs, vc[3], dc[3];
+    double v[3] = {100.0, 0.02, 0.002}, s[3] = {2.0, 0.0, 0.0};
+    for (int i = 0; i < 3; i++) {
+        num(&vc[i], v[i]);
+        num(&dc[i], s[i]);
+    }
+    memset(&vals, 0, sizeof vals);
+    memset(&devs, 0, sizeof devs);
+    vals.xltype = devs.xltype = xltypeMulti;
+    vals.val.array.lparray = vc;
+    devs.val.array.lparray = dc;
+    vals.val.array.rows = devs.val.array.rows = 1;
+    vals.val.array.columns = devs.val.array.columns = 3;
+    LPXLOPER12 ua[2] = {&vals, &devs};
+    r = xl_run_u(uf, ua, 2);
+    CHECK(r && r->val.array.columns == 3 && fabs(r->val.array.lparray[1].val.num - 13369015.2197192) < 1e-4, "page example std");
+    xlAutoFree12(r);
+}
+
 static void registration_and_exports(void) {
     int total = xl_registration_count();
     CHECK(total == xl_fn_count + xl_ufn_count + 7, "registration count %d", total);
@@ -522,6 +555,7 @@ int main(int argc, char **argv) {
     CHECK(cases > 30, "config cases: %d", cases);
     settings_calls(dir);
     registration_and_exports();
+    page_examples();
     printf("excel-xll host test: %d functions, %d uncertain forms, %d reference rows, %d uncertain rows, %d config cases, %d checks, %d failures\n",
            xl_fn_count, xl_ufn_count, rows, urows, cases, checks, failures);
     return failures ? 1 : 0;
