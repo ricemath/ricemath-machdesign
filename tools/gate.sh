@@ -122,5 +122,6 @@ if out not in page:
     sys.exit("go/README.md does not show the output of the example")
 PY
 )
+sh ada/gate.sh
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'

@@ -23,6 +23,8 @@ Reports and student projects write these formulas again, with the constants type
 
 A C library (`capi/`) has the same functions, including batch calls for arrays; see `docs/c-api.md`. A WebAssembly build (`wasm/`) exports the same calls; see `docs/wasm.md`. A Go package (`go/`, spring, contact and bolt modules so far) has the same results; see `go/README.md`.
 
+A C library (`capi/`) has the same functions, including batch calls for arrays; see `docs/c-api.md`. A WebAssembly build (`wasm/`) exports the same calls; see `docs/wasm.md`. An Ada library (`ada/`, spring functions so far) is described in `ada/README.md`.
+
 The library also runs on small processors without an operating system (tested build: ARM Cortex-M4F and M7, Rust target `thumbv7em-none-eabihf`).
 
 The library can write its full settings as text, with the citation of each value, and a short fingerprint of

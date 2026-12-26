@@ -33,3 +33,5 @@ The module `drive` ships no calibration set. Its two bearing exponents are setti
 ## In Go
 
 The Go package has no calibration sets yet. See `go/README.md`.
+
+Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.

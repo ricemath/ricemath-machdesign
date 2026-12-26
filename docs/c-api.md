@@ -116,3 +116,5 @@ length error status 5 (argument out), output unchanged: yes
 
 The Go package in `go/` does not call this library. It is a port of the Rust crate with the same function names in
 PascalCase; the test `go/spring_test.go` reads this header and lists the names that the port does not have yet.
+
+Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.

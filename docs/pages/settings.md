@@ -158,3 +158,5 @@ and then the variables `RICEMATH_MACHDESIGN_*`; a call without `settings=` uses 
 ## In Go
 
 The Go package has no settings yet. The spring functions need none. See `go/README.md`.
+
+Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.

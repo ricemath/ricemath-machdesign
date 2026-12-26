@@ -78,3 +78,5 @@ formulas, or a load that changes with time and is not in the fatigue formulas.
 Licence: MIT OR Apache-2.0.
 
 The Go package in `go/` has the same function names in PascalCase; see `go/README.md`.
+
+An Ada library with the same function names is in `ada/` (see `ada/README.md`).
