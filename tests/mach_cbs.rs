@@ -1,7 +1,8 @@
 //! Tests of the modules `contact`, `bolt` and `spring` against the fixtures of `tools/oracle/mach_cbs.py`.
 
+#![expect(clippy::std_instead_of_core, reason = "the test uses the standard library")]
+
 #![expect(clippy::cast_precision_loss, reason = "index to f64 conversion is exact for the sizes used")]
-#![expect(clippy::too_many_lines, reason = "long table-like function")]
 
 use ricemath_machdesign::bolt::*;
 use ricemath_machdesign::contact::*;

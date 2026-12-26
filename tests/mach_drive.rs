@@ -1,7 +1,7 @@
 //! Tests of the module `drive` against the fixtures of `tools/oracle/mach_drive.py`.
 
+
 #![expect(clippy::cast_precision_loss, reason = "index to f64 conversion is exact for the sizes used")]
-#![expect(clippy::too_many_lines, reason = "long table-like function")]
 
 use ricemath_machdesign::drive::*;
 use ricemath_machdesign::{Error, Measured, Propagated, Settings};
@@ -307,7 +307,7 @@ impl Rng {
     }
     fn normal(&mut self) -> f64 {
         let (u, v) = (self.uniform(), self.uniform());
-        (-2.0 * u.ln()).sqrt() * (2.0 * std::f64::consts::PI * v).cos()
+        (-2.0 * u.ln()).sqrt() * (2.0 * core::f64::consts::PI * v).cos()
     }
 }
 

@@ -1,4 +1,6 @@
 //! The block calls of the caller memory: a wrong length gives an error and not a trap.
+#![expect(clippy::undocumented_unsafe_blocks, reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules")]
+
 use ricemath_machdesign_wasm::*;
 
 #[test]

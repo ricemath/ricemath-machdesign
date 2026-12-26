@@ -6,6 +6,9 @@
 //! The header is `include/ricemath_machdesign.h`, written by `tools/gen_capi.py`.
 //! Text arguments are a pointer and a byte length; no NUL byte is needed.
 
+#![expect(clippy::cast_ptr_alignment, reason = "alignment of the pointer is checked before the cast")]
+#![expect(clippy::multiple_unsafe_ops_per_block, reason = "one block reads the pointers of a call together")]
+
 use core::mem::{align_of, size_of};
 use core::panic::AssertUnwindSafe;
 use ricemath_machdesign::{
@@ -77,7 +80,6 @@ pub const RM_MACHDESIGN_WARNING_OUTSIDE_CALIBRATION: i32 = 2;
 /// Detail of an error. Text fields point to static text (not NUL-terminated).
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
-#[expect(non_camel_case_types, reason = "C names of the C interface")]
 pub struct rm_machdesign_detail {
     /// The status code of the error.
     pub kind: i32,
@@ -100,7 +102,6 @@ pub struct rm_machdesign_detail {
 /// A measured number.
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[expect(non_camel_case_types, reason = "C names of the C interface")]
 pub struct rm_machdesign_measured {
     /// The value.
     pub value: f64,
@@ -111,7 +112,6 @@ pub struct rm_machdesign_measured {
 /// An uncertain result.
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
-#[expect(non_camel_case_types, reason = "C names of the C interface")]
 pub struct rm_machdesign_uncertain {
     /// The value.
     pub value: f64,
@@ -128,7 +128,6 @@ pub struct rm_machdesign_uncertain {
 /// An uncertainty budget.
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
-#[expect(non_camel_case_types, reason = "C names of the C interface")]
 pub struct rm_machdesign_budget {
     /// The nominal value.
     pub value: f64,
@@ -151,7 +150,6 @@ pub struct rm_machdesign_budget {
 /// The description of one setting. Text fields point to static text (not NUL-terminated).
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
-#[expect(non_camel_case_types, reason = "C names of the C interface")]
 pub struct rm_machdesign_setting_info {
     /// The key.
     pub key: *const u8,
