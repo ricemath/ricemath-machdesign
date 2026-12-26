@@ -4,8 +4,8 @@
 Machine design formulas for Ada 2022. Units are SI (Pa, m, N, rad). The Ada code is a port of the formulas of the
 Rust library `ricemath-machdesign`. It is not a binding: it needs no C library.
 
-This version has the spring functions only. The other modules (stress, fatigue, contact, bolt, drive, fracture,
-joint), settings and uncertain numbers are not in the Ada library yet.
+This version has the spring, contact and bolt functions, in their plain forms. The other modules (stress, fatigue,
+drive, fracture, joint), settings and uncertain numbers are not in the Ada library yet.
 
 ## Install
 
@@ -56,7 +56,7 @@ a plain sentence. When `Status` is not `Ok`, `Value` is 0.0.
 
 ## Uncertainty and settings
 
-Not available in this version.
+Not available in this version. The calls `_u` and `_propagate` are not in Ada yet. The array calls (`_batch`): Not in Ada: use a loop.
 
 ## Functions
 
@@ -66,7 +66,18 @@ Not available in this version.
 | `Helical_Spring_Stress (Force, D_Mean, D)` | force in N, mean coil diameter in m, wire diameter in m (both above 0) | shear stress in Pa |
 | `Helical_Spring_Stress_K (Force, D_Mean, D, K)` | as above, and a factor `K` above 0 | shear stress in Pa |
 | `Helical_Spring_Rate (G, D, D_Mean, Na)` | shear modulus in Pa, wire and mean diameter in m, active coils (all above 0) | spring rate in N/m |
+| `Helical_Spring_Active_Coils (End_Kind, Nt)` | end type (`Plain`, `Plain_Ground`, `Squared`, `Squared_Ground`), total coils | active coils `Nt` minus 0, 1, 2 or 2 |
+| `Helical_Spring_Solid_Length (End_Kind, D, Nt)` | end type, wire diameter in m (above 0), total coils | solid length in m |
+| `Helical_Spring_Surge_Frequency (Hold, G, D, D_Mean, Na, Rho)` | `Both_Held` or `One_Free`, shear modulus in Pa, wire and mean diameter in m, active coils, density in kg/m^3 (all above 0) | first surge frequency in Hz |
+| `Hertz_Sphere_Contact (Force, E1, Nu1, D1, E2, Nu2, D2)` | force in N, moduli in Pa, Poisson ratios in (-1, 0.5], diameters in m (`Curved (x)`, negative for a concave body, or `Flat_Surface`) | `Sphere_Result`: contact radius `A` in m, peak pressure `P_Max` in Pa, `Approach` in m |
+| `Hertz_Cylinder_Contact (Force, E1, Nu1, D1, E2, Nu2, D2, Length)` | as above, and contact length in m | `Cylinder_Result`: half width `B` in m, peak pressure `P_Max` in Pa |
+| `Bolt_Stiffness (Ad, A_T, E, L_T, L_D)` | areas of the unthreaded and threaded part in m^2, modulus in Pa, lengths in m | bolt stiffness in N/m |
+| `Clamped_Member_Stiffness (D, D_W, Layers)` | bolt and washer diameter in m (`D_W` above `D`), 1 to 8 layers (`Thickness` in m, `E` in Pa) | stiffness of the clamped members in N/m |
+| `Clamped_Member_Stiffness_With (Cone_Half_Angle, D, D_W, Layers)` | as above, with the cone half angle in rad (20 to 45 degrees) | stiffness in N/m |
+| `Bolted_Joint (Kb, Km, Fi, P, A_T, Sp, N_Bolts)` | stiffness of bolt and members in N/m, preload in N, external load in N, stress area in m^2, proof strength in Pa, number of bolts | `Joint_Result`: `C`, `Separation_Factor`, `Bolt_Stress` in Pa, `Proof_Factor`, `Load_Factor` |
+| `Bolt_Torque (K, D, Force)` | torque coefficient, bolt diameter in m, preload in N (all above 0) | tightening torque in N m |
 
 ## Release notes
 
 - 0.1.0: the four plain spring functions.
+- Unreleased: the other spring functions, the contact and the bolt functions.
