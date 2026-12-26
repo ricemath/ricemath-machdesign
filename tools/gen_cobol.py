@@ -151,16 +151,17 @@ def invalid_args(name, params):
     a, i = [], 0
     while i < len(params):
         t, n = params[i]
+        k = i + 1  # a distinct item for each argument (the compiler warns about a repeated item)
         if t == "double":
             a.append("BY VALUE W-NAN")
         elif t == "const double*":
-            a.append("BY VALUE W-NULL" if n == "correlation" else "BY REFERENCE W-NAN-TABLE")
+            a.append("BY VALUE W-NULL" if n == "correlation" else f"BY REFERENCE W-NAN-ENTRY({k})")
         elif t == "double*":
-            a.append("BY REFERENCE W-OUT-TABLE")
+            a.append(f"BY REFERENCE W-OUT({k})")
         elif t == "int32_t*":
-            a.append("BY REFERENCE W-I32-TABLE")
+            a.append(f"BY REFERENCE W-I32({k})")
         elif t == "size_t*":
-            a.append("BY REFERENCE W-SIZE-OUT")
+            a.append(f"BY REFERENCE W-SIZE-OUT-ENTRY({k})")
         elif t == "int32_t":
             a.append("BY VALUE W-BAD-INT")
         elif t == "uint32_t":
@@ -194,10 +195,11 @@ def build_invalid(fns):
          "*> One invalid call for each function of the C header (the `settings_` calls are in test_settings.cob).",
          "*> Each call must give a status that is not RM-OK.",
          "DATA DIVISION.", "WORKING-STORAGE SECTION.", "COPY RMCODES.", "COPY RMSTRUCT.",
-         "01 W-NAN-TABLE.", "   05 W-NAN-ENTRY USAGE COMP-2 OCCURS 24 TIMES.",
+         "01 W-NAN-TABLE.", "   05 W-NAN-ENTRY USAGE COMP-2 OCCURS 64 TIMES.",
          "01 W-NAN USAGE COMP-2.", "01 W-NAN-X REDEFINES W-NAN PIC X(8).",
-         "01 W-OUT-TABLE.", "   05 W-OUT USAGE COMP-2 OCCURS 24 TIMES.",
-         "01 W-I32-TABLE.", "   05 W-I32 USAGE BINARY-LONG OCCURS 8 TIMES.",
+         "01 W-OUT-TABLE.", "   05 W-OUT USAGE COMP-2 OCCURS 64 TIMES.",
+         "01 W-I32-TABLE.", "   05 W-I32 USAGE BINARY-LONG OCCURS 64 TIMES.",
+         "01 W-SIZE-OUT-TABLE.", "   05 W-SIZE-OUT-ENTRY USAGE BINARY-DOUBLE UNSIGNED OCCURS 64 TIMES.",
          "01 W-SIZE-OUT USAGE BINARY-DOUBLE UNSIGNED.", "01 W-BAD-INT USAGE BINARY-LONG VALUE 99.",
          "01 W-ZERO-U32 USAGE BINARY-LONG UNSIGNED VALUE 0.", "01 W-ONE USAGE BINARY-DOUBLE UNSIGNED VALUE 1.",
          "01 W-NULL USAGE POINTER VALUE NULL.", "01 W-SETTINGS USAGE POINTER VALUE NULL.",
@@ -207,7 +209,7 @@ def build_invalid(fns):
          "01 W-FAILED USAGE BINARY-LONG VALUE 0.", "01 W-K USAGE BINARY-LONG.",
          "PROCEDURE DIVISION.", "MAIN-PARA.",
          "    MOVE X\"000000000000F87F\" TO W-NAN-X",
-         "    PERFORM VARYING W-K FROM 1 BY 1 UNTIL W-K > 24",
+         "    PERFORM VARYING W-K FROM 1 BY 1 UNTIL W-K > 64",
          "        MOVE W-NAN TO W-NAN-ENTRY(W-K)", "    END-PERFORM",
          "    MOVE W-NAN TO RM-WELD-X1-M(1) RM-WELD-Y1-M(1) RM-WELD-X2-M(1) RM-WELD-Y2-M(1) RM-WELD-LEG-M(1)",
          "    PERFORM VARYING W-K FROM 1 BY 1 UNTIL W-K > 24",
@@ -224,7 +226,11 @@ def build_invalid(fns):
         args = invalid_args(name, params)
         o.append(f"    CALL \"rm_machdesign_{name}\" USING {args[0]}")
         o += [f"        {x}" for x in args[1:]]
-        o += ["        RETURNING W-STATUS", "    PERFORM CHECK-STATUS"]
+        o += ["        RETURNING W-STATUS"]
+        if name.endswith("_batch"):  # a batch call reports the first bad element in out_first_bad_status
+            k = [n for _, n in params].index("out_first_bad_status") + 1
+            o += ["    IF W-STATUS = RM-OK", f"        MOVE W-I32({k}) TO W-STATUS", "    END-IF"]
+        o += ["    PERFORM CHECK-STATUS"]
         count += 1
     o += ["    DISPLAY \"invalid calls: \" W-COUNT \" checked, \" W-FAILED \" failed\"",
           "    IF W-FAILED NOT = 0", "        MOVE 1 TO RETURN-CODE", "    END-IF", "    STOP RUN.", "",
