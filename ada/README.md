@@ -5,8 +5,8 @@ Machine design formulas for Ada 2022. Units are SI (Pa, m, N, rad). The Ada code
 Rust library `ricemath-machdesign`. It is not a binding: it needs no C library.
 
 This version has the spring, contact, bolt, joint, stress, drive, fracture and fatigue functions, in their plain forms, and
-the forms with a standard deviation (`_U` and `_Propagate`) of the spring, bolt, stress, fatigue and fracture functions.
-The calibration sets and the `_U` forms of the drive and joint functions are not in the Ada library yet.
+the forms with a standard deviation (`_U` and `_Propagate`) of all the spring, bolt, stress, fatigue, fracture, drive and joint functions that the C library lists with these endings.
+The calibration sets are not in the Ada library yet.
 
 ## Install
 
@@ -102,8 +102,8 @@ after an error. `Yaml` writes the settings as config text and `Fingerprint` give
 
 The forms with settings are `Clamped_Member_Stiffness_With` (Bolt), `Bearing_L10_Life_With` and
 `Bearing_L10_Hours_With` (Drive) and `Endurance_Limit_Estimate_With` (Fatigue): each takes a `Settings_Record`.
-The plain function of the same name uses the defaults. The forms with a standard deviation are in the package `Ricemath_Machdesign.Forms`, for the spring, bolt
-and stress functions: `Bolt_Torque_U (K, D, Force)` takes one `Measured` (`Value` and `Std_Dev`; `Exact (x)` has a
+The plain function of the same name uses the defaults. The forms with a standard deviation are in the package `Ricemath_Machdesign.Forms`, for the spring, bolt,
+stress, fatigue, fracture, drive and joint functions (for example `Shaft_Diameter_De_Goodman_U` and `Power_Screw_Raise_Torque_Propagate`): `Bolt_Torque_U (K, D, Force)` takes one `Measured` (`Value` and `Std_Dev`; `Exact (x)` has a
 standard deviation of 0) for each real input, in the order of the plain function, and gives an `Uncertain_Result`
 (`Status`, `Argument`, `Value`, `Std_Dev`, `Warning`). `Bolt_Torque_Propagate (Values, Std_Devs, Correlation)` takes one
 value and one standard deviation for each input, an optional correlation matrix (the inputs are independent when

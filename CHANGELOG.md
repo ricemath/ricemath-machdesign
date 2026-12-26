@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ada: the `_u` and `_propagate` forms of the drive and joint functions (`Ricemath_Machdesign.Forms`, from `tools/gen_ada_uncertain.py`), with a replay test of `tests/data/mach_drive.tsv` and `tests/data/mach_joint.tsv`; the coverage test has no open module for these forms.
 - Ada: the `_u` and `_propagate` forms of the fatigue and fracture functions (`Ricemath_Machdesign.Forms`, from `tools/gen_ada_uncertain.py`), with a replay test of `tests/data/fatigue.tsv` and `tests/data/mach_fracture.tsv`; the open list of the coverage test now has the drive and joint modules.
 - Ada: uncertain numbers (`Ricemath_Machdesign.Uncertain`) and the `_u` and `_propagate` forms of the spring, bolt and stress functions (`Ricemath_Machdesign.Forms`, from `tools/gen_ada_uncertain.py`), with a replay test of the reference gradients; the coverage test now checks these names, with an open list for drive, fatigue, fracture and joint.
 - Ada: the settings (`Ricemath_Machdesign.Settings`: settings record with the defaults, read from a text, a file and the variables `RICEMATH_MACHDESIGN_*`, write as YAML, describe) and the `_With` forms that take them are in `ada/`, with a replay test of `spec/config_cases.tsv`; the open list of the coverage test is empty.
