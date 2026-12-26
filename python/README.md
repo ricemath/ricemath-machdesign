@@ -16,7 +16,7 @@ pip install pyrmathmachdesign
 
 A wheel holds the C library for its platform. To use a build from the source tree, run
 `cargo build --release -p ricemath-machdesign-capi` and set `PYRMATHMACHDESIGN_LIB` to the library file.
-The package needs Python 3.10 or newer.
+The package needs Python 3.10 or newer. For Java, see `java/README.md`.
 
 ## A first call
 
@@ -198,6 +198,8 @@ Each function has the plain form, the form with `Measured` arguments and, when i
 - `endurance_limit_estimate_batch`: Endurance limit estimate (Pa) of a test bar for each element; `sut_pa` in Pa. Uses `settings=` or the module settings. Units: units as in the plain function.
 
 `calibrations()` lists the named calibration sets with their citations.
+
+The same library is also available for Fortran (`fortran/README.md`), C (`docs/c-api.md`), JavaScript (`wasm/js/README.md`) and Go (`go/README.md`, spring and contact functions so far).
 
 The same functions are in an Excel add-in (folder `excel-xll/`, see `excel-xll/README.md`).
 

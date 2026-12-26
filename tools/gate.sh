@@ -13,6 +13,7 @@ python3 -I tools/gen_capi_uncertain.py --check
 python3 -I tools/gen_capi_batch.py --check
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_js.py --check
+python3 -I tools/gen_java.py --check
 python3 -I tools/gen_python.py --check
 python3 -I tools/gen_csharp.py --check
 python3 -I tools/gen_matlab.py --check
@@ -73,6 +74,8 @@ echo "== Python package: settings tests (the package loads the library that was 
 CARGO_TARGET_DIR="$smoke_dir" python3 -I -m unittest discover -s python/tests
 echo "== Python user page: text and examples (python/README.md)"
 CARGO_TARGET_DIR="$smoke_dir" python3 -I tools/gen_python_readme.py --check
+echo "== Java package: javac -Werror, javadoc doclint, replay, coverage, errors, threads, user page example"
+CARGO_TARGET_DIR="$smoke_dir" sh java/build_and_test.sh "$smoke_dir/debug/libricemath_machdesign_capi.so"
 echo "== C example: output compared with capi/examples/batch.expected"
 cc -std=c99 -Wall -Wextra -Werror -Icapi/include capi/examples/batch.c \
     "$smoke_dir/debug/libricemath_machdesign_capi.a" -lpthread -ldl -lm -o "$smoke_dir/capi_example"
@@ -118,14 +121,45 @@ export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
 dotnet format csharp/Ricemath.Machdesign --verify-no-changes
 dotnet format csharp/tests/Ricemath.Machdesign.Tests --verify-no-changes
 CARGO_TARGET_DIR="$smoke_dir" dotnet run --project csharp/tests/Ricemath.Machdesign.Tests
-echo "== MATLAB package: MEX build and Octave tests (replay, settings, coverage of the C header, user page)"
-echo "== Excel XLL add-in: host replay of the reference data, Windows build, exports and registration text"
-for tool in octave-cli mkoctfile x86_64-w64-mingw32-gcc x86_64-w64-mingw32-objdump; do
+echo "== Go library: gofmt, go vet, golangci-lint, tests with the race detector, user page example"
+for tool in go gofmt golangci-lint; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         echo "gate: missing tool: $tool" >&2
         exit 1
     fi
 done
+(
+    cd go
+    unformatted=$(gofmt -l .)
+    if [ -n "$unformatted" ]; then
+        echo "gate: gofmt differs for: $unformatted" >&2
+        exit 1
+    fi
+    go vet ./...
+    golangci-lint run --config .golangci.yml ./...
+    go test -race -count=1 ./...
+)
+echo "== Fortran package: generator, build, tests (gfortran -std=f2018 -Wall -Wextra -Werror), user page example"
+python3 -I tools/gen_fortran.py --check
+echo "== MATLAB package: MEX build and Octave tests (replay, settings, coverage of the C header, user page)"
+echo "== Excel XLL add-in: host replay of the reference data, Windows build, exports and registration text"
+for tool in gfortran fpm octave-cli mkoctfile x86_64-w64-mingw32-gcc x86_64-w64-mingw32-objdump; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool" >&2
+        exit 1
+    fi
+done
+case "$smoke_dir" in
+    /*) fortran_lib="$smoke_dir/debug" ;;
+    *) fortran_lib="$(pwd)/$smoke_dir/debug" ;;
+esac
+fortran_flags="-std=f2018 -Wall -Wextra -Werror"
+fortran_link="-L$fortran_lib -Wl,-rpath,$fortran_lib"
+(
+    cd fortran
+    RICEMATH_MACHDESIGN_CONSTANTS__SPEED_OF_LIGHT=3e8 fpm test --compiler gfortran --flag "$fortran_flags" --link-flag "$fortran_link"
+    fpm run --example readme --compiler gfortran --flag "$fortran_flags" --link-flag "$fortran_link" | diff - example/readme.expected
+)
 matlab_mex="$smoke_dir/matlab_mex"
 sh matlab/build.sh "$matlab_mex" "$smoke_dir/debug"
 RICEMATH_MEX_DIR="$matlab_mex" octave-cli --no-gui matlab/tests/run_tests.m

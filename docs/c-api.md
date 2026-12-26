@@ -102,6 +102,12 @@ Rules:
 - Each result has the same bits as the plain call (`rm_machdesign_tresca_stress` and so on).
 - The call is thread-safe; each thread uses its own settings block.
 
+## Other languages
+
+The Java package in `java/` (`com.ricemath.machdesign`) calls this library with the Foreign Function and Memory API.
+`tools/gen_java.py` writes its calls from the header. The Python package in `python/` and the JavaScript package in
+`wasm/js/` use the same header. A call that needs a function pointer (`paris_cycles_with_geometry`) is not in the Java package.
+
 ## Example
 
 `capi/examples/batch.c` builds a block, applies a `.yml` text, runs a batch call with one invalid element,
@@ -116,6 +122,10 @@ se[2] = invalid
 se[3] = 700.0 MPa
 length error status 5 (argument out), output unchanged: yes
 ```
+
+The Fortran package (`fortran/`) calls these functions through `iso_c_binding`; `tools/gen_fortran.py` writes its calls from this header. See `fortran/README.md`.
+
+The Go library (`go/`) is a pure Go port and does not call this library. It has the same function names in PascalCase and the same error kinds; `go/coverage_test.go` reads this header to find the functions that a ported module must have. See `go/README.md`.
 
 ## MATLAB and GNU Octave
 

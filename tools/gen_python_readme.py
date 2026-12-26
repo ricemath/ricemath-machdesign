@@ -39,7 +39,7 @@ pip install pyrmathmachdesign
 
 A wheel holds the C library for its platform. To use a build from the source tree, run
 `cargo build --release -p ricemath-machdesign-capi` and set `PYRMATHMACHDESIGN_LIB` to the library file.
-The package needs Python 3.10 or newer.
+The package needs Python 3.10 or newer. For Java, see `java/README.md`.
 
 ## A first call
 
@@ -163,7 +163,7 @@ def functions() -> list[str]:
 
 
 def generate() -> str:
-    return HEAD + "\n".join(functions()) + "\n\n`calibrations()` lists the named calibration sets with their citations.\n\nThe same functions are in an Excel add-in (folder `excel-xll/`, see `excel-xll/README.md`).\n\nAn Ada library with the same function names is in `ada/` (see `ada/README.md`).\n"
+    return HEAD + "\n".join(functions()) + "\n\n`calibrations()` lists the named calibration sets with their citations.\n\nThe same library is also available for Fortran (`fortran/README.md`), C (`docs/c-api.md`), JavaScript (`wasm/js/README.md`) and Go (`go/README.md`, spring and contact functions so far).\n\nThe same functions are in an Excel add-in (folder `excel-xll/`, see `excel-xll/README.md`).\n\nAn Ada library with the same function names is in `ada/` (see `ada/README.md`).\n"
 
 
 def examples(text: str):

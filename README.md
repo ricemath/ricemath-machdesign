@@ -21,7 +21,7 @@ Reports and student projects write these formulas again, with the constants type
 3. **It is small.** Rust, `no_std`, no memory allocation, one dependency (`libm`). Packages for Python and other
    languages use the same core, so each language gives the same numbers.
 
-A C library (`capi/`) has the same functions, including batch calls for arrays; see `docs/c-api.md`. A WebAssembly build (`wasm/`) exports the same calls; see `docs/wasm.md`. The C# assembly `Ricemath.Machdesign` (folder `csharp/`) calls the C library; see `csharp/README.md`. A MATLAB and GNU Octave package (`matlab/`) calls the C library through one MEX file; see `matlab/README.md`. An add-in for Excel (`excel-xll/`) has the same functions as worksheet functions; see `excel-xll/README.md`. An Ada library (`ada/`, spring functions so far) is described in `ada/README.md`.
+A C library (`capi/`) has the same functions, including batch calls for arrays; see `docs/c-api.md`. A WebAssembly build (`wasm/`) exports the same calls; see `docs/wasm.md`. The C# assembly `Ricemath.Machdesign` (folder `csharp/`) calls the C library; see `csharp/README.md`. The Java package `com.ricemath.machdesign` (`java/`) calls the C library with the Foreign Function and Memory API (Java 22 or later); see `java/README.md`. A MATLAB and GNU Octave package (`matlab/`) calls the C library through one MEX file; see `matlab/README.md`. An add-in for Excel (`excel-xll/`) has the same functions as worksheet functions; see `excel-xll/README.md`. An Ada library (`ada/`, spring functions so far) is described in `ada/README.md`. A Go library (`go/`, spring and contact functions so far; standard library only) is described in `go/README.md`.
 
 The library also runs on small processors without an operating system (tested build: ARM Cortex-M4F and M7, Rust target `thumbv7em-none-eabihf`).
 
@@ -29,7 +29,7 @@ The library can write its full settings as text, with the citation of each value
 them. You can print the fingerprint in a paper or attach the text, so that a reader can repeat the calculation.
 
 The Python package `pyrmathmachdesign` (folder `python/`) reads the settings from `ricemath.yml`, `.env` and the
-environment variables `RICEMATH_CONFIG` and `RICEMATH_MACHDESIGN_*`; see `python/README.md`. The C# `Settings` class does the same from a file, `.env` text and variables; see `csharp/README.md`.
+environment variables `RICEMATH_CONFIG` and `RICEMATH_MACHDESIGN_*`; see `python/README.md`. The Fortran package (folder `fortran/`, built with `fpm`) has a subroutine for each call; see `fortran/README.md`. The C# `Settings` class does the same from a file, `.env` text and variables; see `csharp/README.md`.
 
 ## When not to use this library
 
