@@ -7,3 +7,4 @@ Tests pass (replay, config_cases, coverage, errors, settings, uncertain). Next: 
 Committed perl pkg+tests+README. Next: gate.sh step, docs mentions, CHANGELOG, Cargo include check.
 Docs + gate step done, committed; running tools/gate.sh now.
 - 2026-12-26T00:05:12Z launcher: no commit for 60 s; 498 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, Cargo.toml, PLAN.md, README.md, docs/c-api.md, docs/pages/calibrations.md, docs/pages/functions.md, docs/pages/settings.md, docs/wasm.md, docs/worker-notes/demand-b2dc0c8126a447b7a915dfa5bfc41d62.md, perl/.perlcriticrc.
+- 2026-12-26T00:06:12Z launcher: no commit for 60 s; 559 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, Cargo.toml, PLAN.md, README.md, docs/c-api.md, docs/pages/calibrations.md, docs/pages/functions.md, docs/pages/settings.md, docs/wasm.md, docs/worker-notes/demand-b2dc0c8126a447b7a915dfa5bfc41d62.md, perl/.perlcriticrc.
