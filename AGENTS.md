@@ -70,3 +70,12 @@ they differ. `runtime.js` is the only hand-written code that calls the wasm file
 The package reads no file and no environment. Every call gives its memory back, also after an error. The gate runs
 `tsc -p wasm/js` (strict) and `node wasm/js/test/run.mjs`, which also runs the example of `wasm/js/README.md`
 (the page has the mark `<!-- user-page -->`) and compares its output with the page.
+
+## COBOL package (cobol/)
+
+`cobol/` has copybooks (`cobol/copy`), test programs (`cobol/tests`), one example (`cobol/examples`) and generated files
+(`cobol/generated`). COBOL calls the C functions directly (`cobc -x -free -fstatic-call -Wall`); there is no C wrapper.
+`tools/gen_cobol.py` writes `RMCONST.cpy`, `RMTYPES.cpy`, `RMWORK.cpy`, `RMDISP.cpy`, `rm_invalid.cob` and the function
+list of `cobol/README.md` from `capi/include/ricemath_machdesign.h`; the gate fails when they differ. The gate (`tools/cobol_build.sh`)
+fails when `cobc` is missing, runs the tests (`rm_replay` reads tests/data, `rm_settings` reads spec/config_cases.tsv,
+`rm_coverage` reads the header) and `tools/check_cobol_readme.py` checks the user page (`<!-- user-page -->`).

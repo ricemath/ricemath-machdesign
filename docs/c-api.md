@@ -111,3 +111,8 @@ se[2] = invalid
 se[3] = 700.0 MPa
 length error status 5 (argument out), output unchanged: yes
 ```
+
+## COBOL
+
+A COBOL program calls these functions directly with `CALL "rm_machdesign_..."` (GnuCOBOL, `cobc -x -fstatic-call`).
+The copybooks in `cobol/copy` have the status codes and one group for each structure. See `cobol/README.md`.

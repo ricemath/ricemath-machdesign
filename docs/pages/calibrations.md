@@ -29,3 +29,5 @@ This part has no calibration set: each formula is a definition or a derivation. 
 (`cone_half_angle`, see `settings.md`), a choice and not a fit.
 
 The module `drive` ships no calibration set. Its two bearing exponents are settings (see `settings.md`).
+
+In COBOL, a calibration set is chosen with the `rm_machdesign_settings_set_named` call or the key of a `_with` function; see `cobol/README.md`.

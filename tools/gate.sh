@@ -14,6 +14,7 @@ python3 -I tools/gen_capi_batch.py --check
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_js.py --check
 python3 -I tools/gen_python.py --check
+python3 -I tools/gen_cobol.py --check
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
 """crates.io package: only the crate files, the required files, and a small archive."""
@@ -74,6 +75,18 @@ cc -std=c99 -Wall -Wextra -Werror -Icapi/include capi/examples/batch.c \
     "$smoke_dir/debug/libricemath_machdesign_capi.a" -lpthread -ldl -lm -o "$smoke_dir/capi_example"
 "$smoke_dir/capi_example" | diff - capi/examples/batch.expected
 "$smoke_dir/capi_smoke"
+echo "== COBOL package: generated files, tests (GnuCOBOL, static calls, -Wall), example, user page"
+cobol_dir="$smoke_dir/cobol"
+sh tools/cobol_build.sh "$smoke_dir/debug/libricemath_machdesign_capi.a" "$cobol_dir" \
+    cobol/generated/rm_invalid.cob cobol/tests/rm_replay.cob cobol/tests/rm_settings.cob \
+    cobol/tests/rm_uncertain.cob cobol/tests/rm_coverage.cob cobol/examples/example.cob
+"$cobol_dir/rm_invalid"
+"$cobol_dir/rm_replay"
+RICEMATH_MACHDESIGN_CONSTANTS__SPEED_OF_LIGHT=3e8 "$cobol_dir/rm_settings" > /dev/null
+"$cobol_dir/rm_uncertain"
+"$cobol_dir/rm_coverage"
+"$cobol_dir/example" | diff - cobol/examples/example.expected
+python3 -I tools/check_cobol_readme.py
 nice -n 10 cargo build --offline --locked -j 2 --no-default-features
 echo "== microcontroller: the library builds without the standard library"
 if ! rustup target list --installed | grep -qx thumbv7em-none-eabihf; then
