@@ -45,7 +45,7 @@ def camel(s):
 
 
 def single(rust, ev, args, doc):
-    n, go, k = len(args), pascal(rust), None
+    n, go = len(args), pascal(rust)
     pa = ", ".join(camel(a) for a in args)
     return f"""// {go} gives {doc}.
 func {go}({pa} float64) (float64, error) {{
@@ -73,7 +73,6 @@ def multi(rust, ev, args, typ, fields, doc):
     fl = ", ".join(fields)
     vals = ", ".join(f"res[{i}].value" for i in range(len(fields)))
     pr = ", ".join(f"p[{i}]" for i in range(len(fields)))
-    us = ", ".join(f"p[{i}].Output" for i in range(len(fields)))
     vv = ", ".join(camel(a) + ".value" for a in args)
     ss = ", ".join(camel(a) + ".stdDev" for a in args)
     return f"""// {typ} is the result of {go}.
