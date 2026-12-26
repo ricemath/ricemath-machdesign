@@ -128,7 +128,7 @@ def build_replay(fns):
         if name + "_u" not in fns or name + "_propagate" not in fns:
             continue
         n_in = sum(1 for t, _ in params if t == "double")
-        if n_in != sum(1 for t, _ in params if t != "rm_machdesign_detail*" and not t.startswith("double*")):
+        if n_in != sum(1 for t, n in params if t != "rm_machdesign_detail*" and not n.startswith("out_")):
             sys.exit(f"gen_cobol: {name} has an input that is not a double; its uncertain form needs a rule")
         o += [f"        WHEN \"{name}\"", f"            IF L-NX NOT = {n_in}", "                CONTINUE", "            ELSE",
               "                IF L-KIND = 1",
