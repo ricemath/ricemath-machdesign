@@ -7,8 +7,8 @@ use Math::RiceMath::Machdesign::Generated;
 use Math::RiceMath::Machdesign::Native;
 use Math::RiceMath::Machdesign::Settings;
 
-our $VERSION = '0.1.0';
-our @EXPORT_OK = @Math::RiceMath::Machdesign::FUNCTIONS;
+our $VERSION     = '0.1.0';
+our @EXPORT_OK   = @Math::RiceMath::Machdesign::FUNCTIONS;
 our %EXPORT_TAGS = ( all => [@EXPORT_OK] );
 
 my %OPTION = map { $_ => 1 } qw(settings std_dev correlation);
@@ -48,14 +48,15 @@ sub _uncertain {
     my ( $name, $ins, $arg, $options ) = @_;
     my @names = map { ( split /:/, $_, 2 )[1] } split / /, $ins;
     my @kinds = map { ( split /:/, $_, 2 )[0] } split / /, $ins;
-    !grep { $_ ne 'd' } @kinds or _bad( 'std_dev', 'this function has no form for uncertain numbers' );
-    !defined $options->{settings} or _bad( 'settings', 'the form for uncertain numbers has no settings argument' );
+    _bad( 'std_dev', 'this function has no form for uncertain numbers' ) if grep { $_ ne 'd' } @kinds;
+    !defined $options->{settings} || _bad( 'settings', 'the form for uncertain numbers has no settings argument' );
     @{$arg} == @names or _bad( 'inputs', 'expected ' . scalar(@names) . ' inputs' );
-    my @value = map { Math::RiceMath::Machdesign::Native::number( $arg->[$_], $names[$_] ) } 0 .. $#names;
+    my @value   = map { Math::RiceMath::Machdesign::Native::number( $arg->[$_], $names[$_] ) } 0 .. $#names;
     my $std_dev = _std_dev( $options->{std_dev}, \@names, scalar @names );
-    return exists $options->{correlation}
-        ? Math::RiceMath::Machdesign::Native::propagate( $name, \@value, $std_dev, $options->{correlation} )
-        : Math::RiceMath::Machdesign::Native::uncertain( $name, \@value, $std_dev );
+    return
+      exists $options->{correlation}
+      ? Math::RiceMath::Machdesign::Native::propagate( $name, \@value, $std_dev, $options->{correlation} )
+      : Math::RiceMath::Machdesign::Native::uncertain( $name, \@value, $std_dev );
 }
 
 # The name of an output: the name in the C header without `out_`.
@@ -71,7 +72,7 @@ sub _result {
 sub _invoke {
     my ( $name, @arg ) = @_;
     my $options = _options( \@arg );
-    my $row = Math::RiceMath::Machdesign::call_row($name) or _bad( 'name', "no function named $name" );
+    my $row     = Math::RiceMath::Machdesign::call_row($name) or _bad( 'name', "no function named $name" );
     my ( $ins, $outs, $flags ) = @{$row};
     return _uncertain( $name, $ins, \@arg, $options ) if exists $options->{std_dev} || exists $options->{correlation};
     my $settings = $options->{settings} // Math::RiceMath::Machdesign::Settings->get_default;

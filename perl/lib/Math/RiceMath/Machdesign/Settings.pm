@@ -19,7 +19,7 @@ sub _run {
     my ( $buffer, $address, $offset ) = Math::RiceMath::Machdesign::Native::aligned( $self->{bytes} );
     my $detail = Math::RiceMath::Machdesign::Native::zeros(56);
     my $status = Math::RiceMath::Machdesign::Native::function( $cname, 'opaque', @{$types}, 'opaque' )
-        ->call( $address, @{$values}, Math::RiceMath::Machdesign::Native::pointer($detail) );
+      ->call( $address, @{$values}, Math::RiceMath::Machdesign::Native::pointer($detail) );
     Math::RiceMath::Machdesign::Native::check( $status, $detail );
     if ($change) {
         $self->{bytes} = substr $buffer, $offset, Math::RiceMath::Machdesign::Native::size_call('settings_size');
@@ -35,7 +35,7 @@ sub new {
     my ( $buffer, $address, $offset ) = Math::RiceMath::Machdesign::Native::aligned(undef);
     my $detail = Math::RiceMath::Machdesign::Native::zeros(56);
     my $status = Math::RiceMath::Machdesign::Native::function( 'settings_default', 'opaque', 'opaque' )
-        ->call( $address, Math::RiceMath::Machdesign::Native::pointer($detail) );
+      ->call( $address, Math::RiceMath::Machdesign::Native::pointer($detail) );
     Math::RiceMath::Machdesign::Native::check( $status, $detail );
     my $size = Math::RiceMath::Machdesign::Native::size_call('settings_size');
     return bless { bytes => substr $buffer, $offset, $size }, $class;
@@ -58,7 +58,7 @@ sub from_env_text {
 sub from_file {
     my ( $class, $path ) = @_;
     open my $handle, '<:raw', $path
-        or Math::RiceMath::Machdesign::Error->throw( argument => 'path', reason => "cannot read $path: $!" );
+      or Math::RiceMath::Machdesign::Error->throw( argument => 'path', reason => "cannot read $path: $!" );
     my $text = do { local $/ = undef; <$handle> };
     close $handle or Math::RiceMath::Machdesign::Error->throw( argument => 'path', reason => "cannot read $path: $!" );
     return $class->from_yaml( Encode::decode( 'UTF-8', $text ) );
@@ -98,8 +98,8 @@ sub _apply_text {
     my $applied = Math::RiceMath::Machdesign::Native::zeros(8);
     $self->_run(
         1, $cname,
-        [ 'opaque', 'size_t', 'opaque' ],
-        [ Math::RiceMath::Machdesign::Native::pointer($bytes), $length, Math::RiceMath::Machdesign::Native::pointer($applied) ],
+        [ 'opaque',                                            'size_t', 'opaque' ],
+        [ Math::RiceMath::Machdesign::Native::pointer($bytes), $length,  Math::RiceMath::Machdesign::Native::pointer($applied) ],
     );
     return unpack 'Q', $applied;
 }
@@ -113,13 +113,14 @@ sub apply_environment {
     my $used = 0;
     for my $name ( sort keys %{$environment} ) {
         next if $name !~ /\ARICEMATH_MACHDESIGN_/;
-        my ( $name_bytes, $name_length )   = Math::RiceMath::Machdesign::Native::utf8_buffer( $name, 'name' );
+        my ( $name_bytes,  $name_length )  = Math::RiceMath::Machdesign::Native::utf8_buffer( $name,                 'name' );
         my ( $value_bytes, $value_length ) = Math::RiceMath::Machdesign::Native::utf8_buffer( $environment->{$name}, 'value' );
         my $flag = Math::RiceMath::Machdesign::Native::zeros(4);
         $self->_run(
             1, 'settings_apply_env_var',
             [ 'opaque', 'size_t', 'opaque', 'size_t', 'opaque' ],
-            [   Math::RiceMath::Machdesign::Native::pointer($name_bytes), $name_length,
+            [
+                Math::RiceMath::Machdesign::Native::pointer($name_bytes),  $name_length,
                 Math::RiceMath::Machdesign::Native::pointer($value_bytes), $value_length,
                 Math::RiceMath::Machdesign::Native::pointer($flag),
             ],
@@ -132,11 +133,13 @@ sub apply_environment {
 # ---- read and change ------------------------------------------------------------------------------------------
 
 sub get {
-    my ( $self, $key ) = @_;
+    my ( $self,  $key )    = @_;
     my ( $bytes, $length ) = Math::RiceMath::Machdesign::Native::utf8_buffer( $key, 'key' );
     my $out = Math::RiceMath::Machdesign::Native::zeros(16);
-    $self->_run( 0, 'settings_get', [ 'opaque', 'size_t', 'opaque' ],
-        [ Math::RiceMath::Machdesign::Native::pointer($bytes), $length, Math::RiceMath::Machdesign::Native::pointer($out) ] );
+    $self->_run(
+        0, 'settings_get', [ 'opaque', 'size_t', 'opaque' ],
+        [ Math::RiceMath::Machdesign::Native::pointer($bytes), $length, Math::RiceMath::Machdesign::Native::pointer($out) ]
+    );
     my ( $value, $std_dev ) = unpack 'd d', $out;
     return { value => $value, std_dev => $std_dev };
 }
@@ -147,8 +150,9 @@ sub set {
     $self->_run(
         1, 'settings_set',
         [ 'opaque', 'size_t', 'double', 'double' ],
-        [   Math::RiceMath::Machdesign::Native::pointer($bytes), $length,
-            Math::RiceMath::Machdesign::Native::number( $value, 'value' ),
+        [
+            Math::RiceMath::Machdesign::Native::pointer($bytes), $length,
+            Math::RiceMath::Machdesign::Native::number( $value,        'value' ),
             Math::RiceMath::Machdesign::Native::number( $std_dev // 0, 'std_dev' ),
         ],
     );
@@ -161,7 +165,8 @@ sub set_fraction {
     $self->_run(
         1, 'settings_set_fraction',
         [ 'opaque', 'size_t', 'sint64', 'sint64' ],
-        [   Math::RiceMath::Machdesign::Native::pointer($bytes), $length,
+        [
+            Math::RiceMath::Machdesign::Native::pointer($bytes), $length,
             Math::RiceMath::Machdesign::Native::integer( $num, 'num' ),
             Math::RiceMath::Machdesign::Native::integer( $den, 'den' ),
         ],
@@ -171,12 +176,13 @@ sub set_fraction {
 
 sub set_named {
     my ( $self, $key, $set_key ) = @_;
-    my ( $bytes, $length )     = Math::RiceMath::Machdesign::Native::utf8_buffer( $key, 'key' );
+    my ( $bytes,     $length )     = Math::RiceMath::Machdesign::Native::utf8_buffer( $key,     'key' );
     my ( $set_bytes, $set_length ) = Math::RiceMath::Machdesign::Native::utf8_buffer( $set_key, 'set_key' );
     $self->_run(
         1, 'settings_set_named',
         [ 'opaque', 'size_t', 'opaque', 'size_t' ],
-        [   Math::RiceMath::Machdesign::Native::pointer($bytes), $length,
+        [
+            Math::RiceMath::Machdesign::Native::pointer($bytes),     $length,
             Math::RiceMath::Machdesign::Native::pointer($set_bytes), $set_length,
         ],
     );
@@ -198,8 +204,8 @@ sub yaml {
     my $buffer = Math::RiceMath::Machdesign::Native::zeros($length);
     $self->_run(
         0, 'settings_yaml',
-        [ 'opaque', 'size_t', 'opaque' ],
-        [ Math::RiceMath::Machdesign::Native::pointer($buffer), $length, Math::RiceMath::Machdesign::Native::pointer($need) ],
+        [ 'opaque',                                             'size_t', 'opaque' ],
+        [ Math::RiceMath::Machdesign::Native::pointer($buffer), $length,  Math::RiceMath::Machdesign::Native::pointer($need) ],
     );
     return Encode::decode( 'UTF-8', substr $buffer, 0, $length );
 }
@@ -222,7 +228,7 @@ sub info {
         my $out    = Math::RiceMath::Machdesign::Native::zeros(88);
         my $detail = Math::RiceMath::Machdesign::Native::zeros(56);
         my $status = Math::RiceMath::Machdesign::Native::function( 'settings_info', 'size_t', 'opaque', 'opaque' )
-            ->call( $index, Math::RiceMath::Machdesign::Native::pointer($out), Math::RiceMath::Machdesign::Native::pointer($detail) );
+          ->call( $index, Math::RiceMath::Machdesign::Native::pointer($out), Math::RiceMath::Machdesign::Native::pointer($detail) );
         Math::RiceMath::Machdesign::Native::check( $status, $detail );
         my @field = unpack 'Q Q Q Q Q Q Q Q Q Q l', $out;
         my %item  = ( exact => $field[10] ? 1 : 0 );

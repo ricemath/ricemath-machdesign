@@ -7,7 +7,7 @@ use TestHelper;
 use Math::RiceMath::Machdesign ();
 
 # One invalid input for each function (NaN in each number): an exception object, or a first bad batch element.
-my $nan = 9**9**9 / 9**9**9;
+my $nan     = 9**9**9 / 9**9**9;
 my %invalid = (
     d => sub { return $nan },
     i => sub { return 0 },
@@ -21,10 +21,10 @@ my %invalid = (
     w => sub { return [ [ $nan, 0, 1, 0, $nan ] ] },
 );
 my $count = 0;
-for my $name ( @Math::RiceMath::Machdesign::FUNCTIONS ) {
-    my $row  = Math::RiceMath::Machdesign::call_row($name);
-    my @arg  = map { $invalid{ ( split /:/, $_, 2 )[0] }->() } split / /, $row->[0];
-    my $call = Math::RiceMath::Machdesign->can($name);
+for my $name (@Math::RiceMath::Machdesign::FUNCTIONS) {
+    my $row    = Math::RiceMath::Machdesign::call_row($name);
+    my @arg    = map { $invalid{ ( split /:/, $_, 2 )[0] }->() } split / /, $row->[0];
+    my $call   = Math::RiceMath::Machdesign->can($name);
     my $result = eval { $call->(@arg) };
     my $error  = $@;
     if ( $row->[2] =~ /B/ ) {

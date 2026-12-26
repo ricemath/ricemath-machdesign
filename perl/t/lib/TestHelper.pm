@@ -29,7 +29,8 @@ sub lines {
 
 # The names of the calls in the C header, without the prefix. The test stops when none is found.
 sub header_names {
-    my @name = map { /\Aint32_t rm_machdesign_(\w+)\(/ ? ($1) : () } lines( path(qw(capi include ricemath_machdesign.h)), ':encoding(UTF-8)' );
+    my @name =
+      map { /\Aint32_t rm_machdesign_(\w+)\(/ ? ($1) : () } lines( path(qw(capi include ricemath_machdesign.h)), ':encoding(UTF-8)' );
     BAIL_OUT('no function name found in the C header') if !@name;
     return @name;
 }

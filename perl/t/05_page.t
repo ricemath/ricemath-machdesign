@@ -20,6 +20,6 @@ my $lib = File::Spec->catdir( TestHelper::root(), 'perl', 'lib' );
 open my $run, '-|', $^X, "-I$lib", $file->filename or BAIL_OUT("cannot run the example: $!");
 my $output = do { local $/ = undef; <$run> };
 close $run;
-is( $?, 0, 'the example ends without an error' );
+is( $?,      0,         'the example ends without an error' );
 is( $output, $expected, 'the output is the text of the page' );
 done_testing;

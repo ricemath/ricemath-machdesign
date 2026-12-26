@@ -2,11 +2,11 @@ package Math::RiceMath::Machdesign::Native;
 use strict;
 use warnings;
 use Config;
-use Encode ();
+use Encode        ();
 use FFI::CheckLib ();
 use FFI::Platypus 2.00;
 use FFI::Platypus::Buffer qw(scalar_to_buffer buffer_to_scalar);
-use Scalar::Util qw(looks_like_number);
+use Scalar::Util          qw(looks_like_number);
 use Math::RiceMath::Machdesign::Error;
 use Math::RiceMath::Machdesign::Generated;
 
@@ -36,7 +36,7 @@ sub _ffi {
         $path = FFI::CheckLib::find_lib( lib => 'ricemath_machdesign_capi' );
     }
     defined $path
-        or die "machdesign: set PLRMATHMACHDESIGN_LIB to the library file of ricemath-machdesign-capi\n";
+      or die "machdesign: set PLRMATHMACHDESIGN_LIB to the library file of ricemath-machdesign-capi\n";
     $ffi = FFI::Platypus->new( api => 2, lib => $path );
     return $ffi;
 }
@@ -54,7 +54,7 @@ sub size_call {
 }
 
 sub pointer {
-    my ($buffer) = @_;
+    my ($buffer)  = @_;
     my ($address) = scalar_to_buffer($buffer);
     return $address;
 }
@@ -88,7 +88,7 @@ sub text_at {
 # The bytes of a text for a call, with a NUL byte after them.
 sub utf8_buffer {
     my ( $text, $key ) = @_;
-    defined $text && !ref $text or _fail( $key, 'not a text' );
+    defined $text && !ref $text || _fail( $key, 'not a text' );
     my $bytes = Encode::encode( 'UTF-8', $text );
     return ( $bytes . "\0", length $bytes );
 }
@@ -123,7 +123,7 @@ sub integer {
     my ( $value, $key ) = @_;
     my $named = ref $value ? undef : Math::RiceMath::Machdesign::enum_value( $key, $value // q{} );
     return $named if defined $named;
-    defined $value && $value =~ /\A-?[0-9]+\z/ or _fail( $key, 'not an integer or a known name' );
+    defined $value && $value =~ /\A-?[0-9]+\z/ || _fail( $key, 'not an integer or a known name' );
     return $value + 0;
 }
 
@@ -173,7 +173,7 @@ my %INPUT = (
     s => sub {
         my ( $c, $v, $k ) = @_;
         Scalar::Util::blessed($v) && $v->isa('Math::RiceMath::Machdesign::Settings')
-            or _fail( $k, 'not a settings object' );
+          || _fail( $k, 'not a settings object' );
         my ( $buffer, $address ) = aligned( $v->_bytes );
         push @{ $c->{keep} }, \$buffer;
         _add( $c, 'opaque', $address );
@@ -233,13 +233,13 @@ my %OUTPUT = (
 # each output (a number, 0 or 1, an integer, or a list of names), or one hash for a batch call.
 sub call {
     my ( $name, $in, $out, @arg ) = @_;
-    my @in    = length $in  ? split / /, $in  : ();
-    my @out   = length $out ? split / /, $out : ();
-    my $batch = $name =~ /_batch\z/;
+    my @in      = length $in  ? split / /, $in  : ();
+    my @out     = length $out ? split / /, $out : ();
+    my $batch   = $name =~ /_batch\z/;
     my $context = { types => [], values => [], keep => [], optional => [] };
     for my $i ( 0 .. $#in ) {
         my ( $kind, $key ) = split /:/, $in[$i], 2;
-        defined $arg[$i] || $kind eq 'o' or _fail( $key, 'missing argument' );
+        defined $arg[$i] || $kind eq 'o' || _fail( $key, 'missing argument' );
         $INPUT{$kind}->( $context, $arg[$i], $key );
     }
     my $detail = zeros($DETAIL_SIZE);
@@ -247,7 +247,7 @@ sub call {
     my @slot;
     for my $row (@out) {
         my ($kind) = split /:/, $row, 2;
-        my $slot = zeros( $kind eq 'U' ? 4 * ( @{ $context->{optional} } || 1 ) : 8 );
+        my $slot   = zeros( $kind eq 'U' ? 4 * ( @{ $context->{optional} } || 1 ) : 8 );
         push @slot, \$slot;
         _add( $context, 'opaque', pointer($slot) );
     }
@@ -298,8 +298,7 @@ sub uncertain {
     my $inputs = pack( 'd*', map { ( $value->[$_], $std_dev->[$_] ) } 0 .. $#{$value} ) . pack 'd', 0;
     my $out    = zeros($UNCERTAIN_LEN);
     my $detail = zeros($DETAIL_SIZE);
-    my $status = function( "${name}_u", 'opaque', 'opaque', 'opaque' )
-        ->call( pointer($inputs), pointer($out), pointer($detail) );
+    my $status = function( "${name}_u", 'opaque', 'opaque', 'opaque' )->call( pointer($inputs), pointer($out), pointer($detail) );
     check( $status, $detail );
     return _read_uncertain($out);
 }
@@ -309,14 +308,14 @@ sub propagate {
     my ( $name, $value, $std_dev, $correlation ) = @_;
     my $n      = @{$value};
     my @matrix = _matrix( $correlation, $n );
-    my $values = pack( 'd*', @{$value} ) . pack 'd', 0;
+    my $values = pack( 'd*', @{$value} ) . pack 'd',   0;
     my $sds    = pack( 'd*', @{$std_dev} ) . pack 'd', 0;
     my $corr   = pack( 'd*', @matrix ) . pack 'd', 0;
     my $out    = zeros($UNCERTAIN_LEN);
     my $grad   = zeros( 8 * $n );
     my $detail = zeros($DETAIL_SIZE);
     my $status = function( "${name}_propagate", ('opaque') x 6 )
-        ->call( pointer($values), pointer($sds), pointer($corr), pointer($out), pointer($grad), pointer($detail) );
+      ->call( pointer($values), pointer($sds), pointer($corr), pointer($out), pointer($grad), pointer($detail) );
     check( $status, $detail );
     my $result = _read_uncertain($out);
     $result->{gradient} = [ $n ? unpack( "d$n", $grad ) : () ];
@@ -328,10 +327,10 @@ sub _matrix {
     my @matrix = (0) x ( $n * $n );
     $matrix[ $_ * ( $n + 1 ) ] = 1 for 0 .. $n - 1;
     return @matrix if !defined $correlation;
-    ref $correlation eq 'ARRAY' && @{$correlation} == $n or _fail( 'correlation', "expected $n rows" );
+    ref $correlation eq 'ARRAY' && @{$correlation} == $n || _fail( 'correlation', "expected $n rows" );
     for my $i ( 0 .. $n - 1 ) {
         my $row = $correlation->[$i];
-        ref $row eq 'ARRAY' && @{$row} == $n or _fail( 'correlation', "expected $n entries in each row" );
+        ref $row eq 'ARRAY' && @{$row} == $n || _fail( 'correlation', "expected $n entries in each row" );
         @matrix[ $i * $n .. $i * $n + $n - 1 ] = numbers( $row, 'correlation' );
     }
     return @matrix;

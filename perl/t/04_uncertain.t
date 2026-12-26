@@ -12,7 +12,7 @@ sub near {
 }
 
 my $u = bolt_torque( 0.2, 0.01, 10000, { std_dev => [ 0.02, 0, 100 ] } );
-near( $u->{value}, bolt_torque( 0.2, 0.01, 10000 ), 'the value of the uncertain call is the plain value' );
+near( $u->{value},   bolt_torque( 0.2, 0.01, 10000 ),                              'the value of the uncertain call is the plain value' );
 near( $u->{std_dev}, sqrt( ( 0.01 * 10000 * 0.02 )**2 + ( 0.2 * 0.01 * 100 )**2 ), 'standard deviation of a product' );
 ok( !defined $u->{warning}, 'no warning' );
 my $named = bolt_torque( 0.2, 0.01, 10000, { std_dev => { k => 0.02, force_n => 100 } } );
@@ -46,8 +46,10 @@ $e = failure( sub { bolt_torque( 0.2, 0.01, 10000, { std_dev => { nothing => 1 }
 is( $e->kind, 'BadArgument', 'a name that is not an input' );
 $e = failure( sub { bolt_torque( 0.2, 0.01, 10000, { std_dev => [ 0, 0, 0 ], correlation => [ [1] ] } ) } );
 is( $e->kind, 'BadArgument', 'a correlation of the wrong size' );
-$e = failure( sub { bolt_torque( 0.2, 0.01, 10000, { std_dev => [ 0, 0, 0 ], correlation => [ [ 1, 2, 0 ], [ 2, 1, 0 ], [ 0, 0, 1 ] ] } ) } );
+$e =
+  failure( sub { bolt_torque( 0.2, 0.01, 10000, { std_dev => [ 0, 0, 0 ], correlation => [ [ 1, 2, 0 ], [ 2, 1, 0 ], [ 0, 0, 1 ] ] } ) } );
 is( $e->kind, 'BadCorrelation', 'a correlation outside -1 and 1' );
-$e = failure( sub { Math::RiceMath::Machdesign::marin_endurance_limit( 3e8, undef, undef, undef, undef, undef, undef, { std_dev => [0] } ) } );
+$e =
+  failure( sub { Math::RiceMath::Machdesign::marin_endurance_limit( 3e8, undef, undef, undef, undef, undef, undef, { std_dev => [0] } ) } );
 is( $e->kind, 'BadArgument', 'no uncertain form for a function with optional inputs' );
 done_testing;

@@ -6,9 +6,9 @@ use Math::RiceMath::Machdesign::Generated;
 our $VERSION = '0.1.0';
 
 use overload
-    '""'     => \&message,
-    'bool'   => sub { return 1 },
-    fallback => 1;
+  '""'     => \&message,
+  'bool'   => sub { return 1 },
+  fallback => 1;
 
 sub new {
     my ( $class, %field ) = @_;
@@ -41,8 +41,8 @@ sub end      { return $_[0]{end} }
 sub message {
     my ($self) = @_;
     my $text = $self->{kind};
-    $text .= " $self->{argument}" if defined $self->{argument} && length $self->{argument};
-    $text .= ": $self->{reason}"  if defined $self->{reason}   && length $self->{reason};
+    $text .= " $self->{argument}"    if defined $self->{argument} && length $self->{argument};
+    $text .= ": $self->{reason}"     if defined $self->{reason}   && length $self->{reason};
     $text .= " (line $self->{line})" if $self->{line};
     return $text . "\n";
 }
