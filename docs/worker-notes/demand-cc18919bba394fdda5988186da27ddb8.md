@@ -6,3 +6,5 @@ Wrote generator + settings_data.ads. Now writing settings.ads/.adb (turn ~24).
 settings.adb written; compiling (turn ~28)
 consumer overloads done, compiles. Next: tests/settings_tests (turn ~32)
 tests pass except file path; next docs/README/CHANGELOG/gate (turn ~38)
+docs done; running full gate (turn ~41)
+untracked build outputs (index only) so the gate check passes; dependency MACH-ADA-BUILD-OUTPUT-LEAVES-GIT does the same
