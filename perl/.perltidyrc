@@ -1,0 +1,6 @@
+# perltidy configuration of the Perl package
+--indent-columns=4
+--maximum-line-length=140
+--break-at-old-comma-breakpoints
+--no-outdent-long-comments
+--format-skipping

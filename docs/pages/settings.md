@@ -143,6 +143,14 @@ defaults; `Settings.fromYaml(text)`, `Settings.fromFile(path)`, `Settings.fromEn
 settings as its first argument (`enduranceLimitEstimateWith(settings, sut)`); `Settings.setDefault(settings)` sets the
 settings of the calls without that argument. See `java/README.md`.
 
+## In Perl
+
+The package `Math::RiceMath::Machdesign` has the class `Math::RiceMath::Machdesign::Settings`; the C library parses the
+text. `new` has the defaults; `from_yaml($text)`, `from_file($path)`, `from_env_text($text)` and `from_environment(\%ENV)` read
+config text and the variables `RICEMATH_MACHDESIGN_*`. The methods are `get`, `set`, `set_fraction`, `set_named`, `yaml`,
+`describe`, `validate` and `fingerprint`. A function takes the option `settings` (`endurance_limit_estimate($sut, { settings => $s })`),
+and `Settings->set_default($settings)` sets the settings of the calls without it. See `perl/README.md`.
+
 ## In Excel
 
 The add-in in `excel-xll/` takes the settings as YAML text in an optional last argument. The functions

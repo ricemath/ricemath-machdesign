@@ -88,3 +88,13 @@ output `readme.expected`); a missing `gfortran` or `fpm` is an error.
 when they differ. `excel-xll/src/engine.c` is portable and has no call to Excel; `addin_win.c` is the only Windows code. The gate replays the
 reference data and `spec/config_cases.tsv` with `excel-xll/test/host.c`, builds the file with the mingw cross compiler (`excel-xll/build.sh`) and
 checks its exports and registration text with `tools/check_excel_xll.py`. A missing tool is an error. `tests/excel_xll_coverage.rs` reads the header.
+
+## Perl package (perl/)
+
+`perl/` is the distribution `Math::RiceMath::Machdesign` (Makefile.PL, MANIFEST, `lib/`, `t/`; never published). It calls the C library
+with `FFI::Platypus`; `lib/Math/RiceMath/Machdesign/Native.pm` is the only code that calls the library, and it has no code for a single
+function. `tools/gen_perl.py` writes `lib/Math/RiceMath/Machdesign/Generated.pm` (the call table, the functions and the error names) and the
+function list of `perl/README.md` (the page has the mark `<!-- user-page -->`) from `capi/include/ricemath_machdesign.h`; the gate fails when
+they differ. The settings parser is the one of the C library. The gate runs perlcritic and perltidy with `perl/.perlcriticrc` and
+`perl/.perltidyrc`, then `prove perl/t` (reference data, `spec/config_cases.tsv`, one invalid input for each function, a coverage test of
+the header, and the example of the page). A missing tool or Perl module (`FFI::Platypus`, `FFI::CheckLib`) is an error.
