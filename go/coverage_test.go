@@ -20,6 +20,9 @@ func pascal(name string) string {
 		if p == "" {
 			continue
 		}
+		if strings.Trim(p[:len(p)-1], "0123456789") == "" && p[len(p)-1] == 'd' {
+			p = strings.ToUpper(p) // a name part such as 2d or 3d gives 2D or 3D
+		}
 		b.WriteString(strings.ToUpper(p[:1]) + p[1:])
 	}
 	return b.String()
@@ -49,10 +52,17 @@ func goFunctions(t *testing.T) map[string]bool {
 	return out
 }
 
-// TestCoverageOfHeader reads the C header and the Rust modules. For each module
-// that has a Go file go/<module>.go, each function of the header that belongs to
-// the module (also its _u and _propagate forms) must exist in Go. A module with no
-// Go file is named in the log as open.
+// openModules is the one list of the modules of src/ that are not ported yet.
+// A module leaves this list when its last function is ported; the test fails
+// when a complete module stays on the list.
+var openModules = map[string]bool{
+	"batch": true, "drive": true, "fatigue": true, "fracture": true, "joint": true,
+}
+
+// TestCoverageOfHeader reads the C header and the Rust modules. Each function of
+// the header that belongs to a module (also its _u and _propagate forms) must
+// exist in Go, unless the module is on the list openModules. A module on the
+// list that has no missing function fails too.
 func TestCoverageOfHeader(t *testing.T) {
 	head, err := os.ReadFile(fixture.Path("capi", "include", "ricemath_machdesign.h"))
 	if err != nil {
@@ -72,8 +82,8 @@ func TestCoverageOfHeader(t *testing.T) {
 	}
 	pubFn := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	have := goFunctions(t)
+	seen := map[string]bool{}
 	var open []string
-	found := 0
 	for _, src := range srcs {
 		mod := strings.TrimSuffix(filepath.Base(src), ".rs")
 		text, err := os.ReadFile(src)
@@ -84,11 +94,7 @@ func TestCoverageOfHeader(t *testing.T) {
 		for _, m := range pubFn.FindAllStringSubmatch(string(text), -1) {
 			fns[m[1]] = true
 		}
-		if len(fns) == 0 {
-			continue
-		}
-		_, goErr := os.Stat(fixture.Path("go", mod+".go"))
-		ported := goErr == nil
+		var missing []string
 		count := 0
 		for _, n := range names {
 			base, suffix := n, ""
@@ -102,18 +108,29 @@ func TestCoverageOfHeader(t *testing.T) {
 				continue
 			}
 			count++
-			if ported && !have[pascal(base)+suffix] {
-				t.Errorf("module %s: Go function %s is missing for rm_machdesign_%s", mod, pascal(base)+suffix, n)
+			if !have[pascal(base)+suffix] {
+				missing = append(missing, pascal(base)+suffix)
 			}
 		}
-		if count > 0 && ported {
-			found += count
-		} else if count > 0 {
+		if count == 0 {
+			continue
+		}
+		seen[mod] = true
+		switch {
+		case openModules[mod] && len(missing) == 0:
+			t.Errorf("module %s is complete: remove it from openModules", mod)
+		case openModules[mod]:
 			open = append(open, mod)
+		default:
+			for _, m := range missing {
+				t.Errorf("module %s: Go function %s is missing", mod, m)
+			}
 		}
 	}
-	if found == 0 {
-		t.Fatal("no function of the header was matched with a ported module")
+	for mod := range openModules {
+		if !seen[mod] {
+			t.Errorf("module %s of openModules has no function in the C header", mod)
+		}
 	}
 	sort.Strings(open)
 	t.Logf("modules not ported yet: %s", strings.Join(open, ", "))

@@ -144,8 +144,14 @@ func finish(ev eval, stdDevs []float64, correlation [][]float64) (Propagated, er
 		}
 	}
 	sd := variance(ev.grad, stdDevs, correlation)
+	var warning *Warning
+	for _, s := range ev.seams {
+		if !math.IsInf(s.dist, 0) && !math.IsNaN(s.dist) && math.Abs(s.dist) <= 2*variance(s.grad, stdDevs, correlation) {
+			warning = &Warning{Kind: WarningNearLimit, Input: s.name}
+		}
+	}
 	return Propagated{
-		Output:   Uncertain{Value: ev.value, StdDev: sd},
+		Output:   Uncertain{Value: ev.value, StdDev: sd, Warning: warning},
 		Gradient: append([]float64(nil), ev.grad...),
 	}, nil
 }
