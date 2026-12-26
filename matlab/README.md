@@ -120,7 +120,7 @@ The page `docs/pages/settings.md` of the source folder lists the keys and the so
 ## Functions
 
 Each function is `ricemath.machdesign.<name>`. The unit of each argument is in its name; "1" means no unit. Arguments
-that give a kind or a calibration set come first: a kind is a number or a name (for example `'ball'`).
+that give a kind or a calibration set come first: a kind is a number or a name. The names are: `end_type`: `'plain'`, `'plain_ground'`, `'squared'`, `'squared_ground'`; `hold`: `'both_held'`, `'one_free'`; `kind`: `'ball'`, `'roller'`.
 
 - `basquin_cycles(sa_reversed_pa, sut_pa, se_pa, f)`: Cycles to failure; `out_no_failure` is 1 when no failure is expected (cycles are then infinity). Units: sa_reversed_pa: Pa; sut_pa: Pa; se_pa: Pa; f: 1. Result: cycles. Uncertain form.
 - `basquin_strength(cycles, sut_pa, se_pa, f)`: Fatigue strength at `cycles` (plain call). Units: cycles: 1; sut_pa: Pa; se_pa: Pa; f: 1. Result: strength_pa. Uncertain form.
@@ -147,13 +147,13 @@ that give a kind or a calibration set come first: a kind is a number or a name (
 - `gear_tooth_bending_stress(wt_n, b_m, m_m, y, k)`: Bending stress of a gear tooth in Pa (plain call). Units: wt_n: N; b_m: m; m_m: m; y: 1; k: 1. Result: sigma_pa. Uncertain form.
 - `gear_tooth_contact_stress(wt_n, b_m, d1_m, d2_m, pressure_angle_rad, ze_sqrt_pa, k)`: Contact stress of a gear tooth in Pa; an internal gear has a negative `d2_m` (plain call). Units: wt_n: N; b_m: m; d1_m: m; d2_m: m; pressure_angle_rad: rad; ze_sqrt_pa: Pa^0.5; k: 1. Result: sigma_pa. Uncertain form.
 - `gerber(sa_pa, sm_pa, se_pa, sut_pa)`: Safety factor of the Gerber line; `out_no_load` is 1 when the stress is 0. Units: sa_pa: Pa; sm_pa: Pa; se_pa: Pa; sut_pa: Pa. Result: safety_factor. Uncertain form.
-- `helical_spring_active_coils(end_type, nt)`: Active coils from the total coils (`end_type`: RM_MACHDESIGN_END_*). Units: end_type: end type of a helical spring; nt: 1. Result: na.
+- `helical_spring_active_coils(end_type, nt)`: Active coils from the total coils. Units: end_type: end type of a helical spring; nt: 1. Result: na.
 - `helical_spring_direct_shear_factor(c)`: Direct shear factor of a helical spring (plain call). Units: c: 1. Result: ks. Uncertain form.
 - `helical_spring_rate(g_pa, d_m, d_mean_m, na)`: Spring rate in N/m (plain call). Units: g_pa: Pa; d_m: m; d_mean_m: m; na: 1. Result: rate_n_per_m. Uncertain form.
-- `helical_spring_solid_length(end_type, d_m, nt)`: Solid length in m (`end_type`: RM_MACHDESIGN_END_*). Units: end_type: end type of a helical spring; d_m: m; nt: 1. Result: length_m.
+- `helical_spring_solid_length(end_type, d_m, nt)`: Solid length in m. Units: end_type: end type of a helical spring; d_m: m; nt: 1. Result: length_m.
 - `helical_spring_stress(force_n, d_mean_m, d_m)`: Shear stress of a helical spring (plain call). Units: force_n: N; d_mean_m: m; d_m: m. Result: tau_pa. Uncertain form.
 - `helical_spring_stress_k(force_n, d_mean_m, d_m, k)`: Shear stress of a helical spring with the factor `k` (plain call). Units: force_n: N; d_mean_m: m; d_m: m; k: 1. Result: tau_pa. Uncertain form.
-- `helical_spring_surge_frequency(hold, g_pa, d_m, d_mean_m, na, rho_kg_per_m3)`: Surge frequency in Hz (`hold`: RM_MACHDESIGN_HOLD_*). Units: hold: how the ends of a spring are held; g_pa: Pa; d_m: m; d_mean_m: m; na: 1; rho_kg_per_m3: kg/m^3. Result: frequency_hz.
+- `helical_spring_surge_frequency(hold, g_pa, d_m, d_mean_m, na, rho_kg_per_m3)`: Surge frequency in Hz. Units: hold: how the ends of a spring are held; g_pa: Pa; d_m: m; d_mean_m: m; na: 1; rho_kg_per_m3: kg/m^3. Result: frequency_hz.
 - `interference_fit_capacity(pressure_pa, mu, r_m, length_m)`: Axial force in N and torque in N m that a press fit holds (plain call). Units: pressure_pa: Pa; mu: 1; r_m: m; length_m: m. Result: axial_force_n, torque_n_m.
 - `interference_fit_pressure(delta_m, r_m, r_i_m, r_o_m, e_i_pa, nu_i, e_o_pa, nu_o)`: Pressure of a press fit in Pa (plain call). Units: delta_m: m; r_m: m; r_i_m: m; r_o_m: m; e_i_pa: Pa; nu_i: 1; e_o_pa: Pa; nu_o: 1. Result: pressure_pa. Uncertain form.
 - `interference_fit_stresses(delta_m, r_m, r_i_m, r_o_m, e_i_pa, nu_i, e_o_pa, nu_o)`: Pressure and hoop stresses of a press fit in Pa (plain call). Units: delta_m: m; r_m: m; r_i_m: m; r_o_m: m; e_i_pa: Pa; nu_i: 1; e_o_pa: Pa; nu_o: 1. Result: pressure_pa, hub_contact_hoop_pa, hub_outer_hoop_pa, shaft_contact_hoop_pa, shaft_bore_hoop_pa.
@@ -183,7 +183,7 @@ that give a kind or a calibration set come first: a kind is a number or a name (
 - `shaft_safety_factor_de_goodman(d_m, ma_n_m, mm_n_m, ta_n_m, tm_n_m, se_pa, sut_pa, kf, kfs)`: Safety factor of a given shaft diameter, Goodman line (plain call). Units: d_m: m; ma_n_m: N m; mm_n_m: N m; ta_n_m: N m; tm_n_m: N m; se_pa: Pa; sut_pa: Pa; kf: 1; kfs: 1. Result: safety_factor. Uncertain form.
 - `sines_beta(f_pa)`: Coefficient `beta` of the Sines criterion from the bending limit. Units: f_pa: Pa. Result: beta_pa. Uncertain form.
 - `sines_criterion(tau_oct_a_pa, sigma_h_mean_pa, alpha, beta_pa)`: Safety factor of the Sines criterion (plain call). Units: tau_oct_a_pa: Pa; sigma_h_mean_pa: Pa; alpha: 1; beta_pa: Pa. Result: n. Uncertain form.
-- `size_factor(set_key, diameter_m)`: Size factor of a named set (`nasa_rp1123`); an unknown key gives RM_MACHDESIGN_CONFIG_UNKNOWN_SET. Units: set_key: key of a calibration set; diameter_m: m. Result: kb.
+- `size_factor(set_key, diameter_m)`: Size factor of a named set (`nasa_rp1123`); an unknown key gives `config_unknown_set`. Units: set_key: key of a calibration set; diameter_m: m. Result: kb.
 - `soderberg(sa_pa, sm_pa, se_pa, sy_pa)`: Safety factor of the Soderberg line; `out_no_load` is 1 when the stress is 0. Units: sa_pa: Pa; sm_pa: Pa; se_pa: Pa; sy_pa: Pa. Result: safety_factor. Uncertain form.
 - `stress_invariants_3d(sigma_xx_pa, sigma_yy_pa, sigma_zz_pa, sigma_xy_pa, sigma_yz_pa, sigma_zx_pa)`: The three invariants of a stress tensor (plain call). Units: sigma_xx_pa: Pa; sigma_yy_pa: Pa; sigma_zz_pa: Pa; sigma_xy_pa: Pa; sigma_yz_pa: Pa; sigma_zx_pa: Pa. Result: i1_pa, i2_pa2, i3_pa3.
 - `stress_transform_2d(sigma_x_pa, sigma_y_pa, tau_xy_pa, theta_rad)`: Stresses on axes turned by `theta_rad` (plain call). Units: sigma_x_pa: Pa; sigma_y_pa: Pa; tau_xy_pa: Pa; theta_rad: rad. Result: sigma_x_pa, sigma_y_pa, tau_pa.

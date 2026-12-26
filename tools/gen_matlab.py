@@ -275,7 +275,7 @@ The page `docs/pages/settings.md` of the source folder lists the keys and the so
 ## Functions
 
 Each function is `ricemath.machdesign.<name>`. The unit of each argument is in its name; "1" means no unit. Arguments
-that give a kind or a calibration set come first: a kind is a number or a name (for example `'ball'`).
+that give a kind or a calibration set come first: a kind is a number or a name. The names are: @@ENUMS@@.
 
 @@FUNCTIONS@@
 
@@ -286,6 +286,12 @@ that give a kind or a calibration set come first: a kind is a number or a name (
 - Version 0.1.0: the first version. It has one function for each scalar form of the C library, the uncertain forms,
   the settings calls and `describe`.
 """
+
+
+def clean(text: str) -> str:
+    """Header comment as plain words: no C names."""
+    text = re.sub(r" \(`\w+`: RM_MACHDESIGN_[A-Z_]+\*\)", "", text)
+    return re.sub(r"RM_MACHDESIGN_CONFIG_([A-Z_]+)", lambda m: "`config_" + m.group(1).lower() + "`", text)
 
 
 def readme_text(funcs, table) -> str:
@@ -301,10 +307,12 @@ def readme_text(funcs, table) -> str:
         results = [o[4:] for o in outs] or [a.split("* ")[1][4:] for a in table[cname][1] if a.startswith("int32_t* out_")]
         extra = (" Uncertain form." if has_u else "") + (" Optional argument `'settings'`." if gp.SETTINGS in lead else "")
         lines.append(f"- `{pyname}({', '.join(a for _k, a in lead if _k != 'settings')}{', ' if lead and ins else ''}{', '.join(ins)})`: "
-                     f"{re.sub(r' \(`kind`: RM_MACHDESIGN_[A-Z_]+\*\)', '', comment or pyname).rstrip('.')}. Units: {'; '.join(units)}. Result: {', '.join(results)}.{extra}")
+                     f"{clean(comment or pyname).rstrip('.')}. Units: {'; '.join(units)}. Result: {', '.join(results)}.{extra}")
     open_text = ("## Not in the package\n\nThese functions of the C library take arrays, a callback or a record. The package does not wrap them yet: "
                  + ", ".join(f"`{n}`" for n in gp.OPEN_FORMS) + ".")
-    text = README_HEAD.replace("@@KINDS@@", kinds_text).replace("@@FUNCTIONS@@", "\n".join(lines)).replace("@@OPEN@@", open_text)
+    enums = "; ".join(f"`{arg}`: " + ", ".join(f"`'{n.lower()}'`" for n, _v in gp.enum_values(prefix))
+                      for arg, (_c, prefix, _t) in gp.ENUMS.items())
+    text = README_HEAD.replace("@@ENUMS@@", enums).replace("@@KINDS@@", kinds_text).replace("@@FUNCTIONS@@", "\n".join(lines)).replace("@@OPEN@@", open_text)
     out = README_OUTPUT.read_text().rstrip("\n") if README_OUTPUT.is_file() else "(run matlab/tests/run_readme.m)"
     return text.replace("@@OUTPUT@@", out)
 
