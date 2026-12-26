@@ -29,7 +29,7 @@ OK Uncertain : uncertain: _u and correlation
 OK Coverage : coverage: header names
 
 FAIL Uncertain : uncertain: replay reference gradients
-    bolt_stiffness1 gradient 1
+    modified_goodman1 gradient 2
     at uncertain_tests.adb:159
 
 Total Tests Run:   28
