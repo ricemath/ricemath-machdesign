@@ -11,4 +11,19 @@ package Ricemath_Machdesign.Defaults is
    Bearing_Exponent_Roller_Min     : constant Long_Float := 3.0;
    Bearing_Exponent_Roller_Max     : constant Long_Float := 4.0;
 
+   --  Coefficients of the shipped calibration sets (spec/calibrations/shipped.tsv).
+   Nasa_Rp1123_Reference_Diameter : constant Long_Float := 0.0076;
+   Nasa_Rp1123_Exponent : constant Long_Float := -0.068;
+   Nasa_Rp1123_Boundary : constant Long_Float := 0.05;
+   Nasa_Rp1123_Large_Coefficient : constant Long_Float := 1.85;
+   Nasa_Rp1123_Large_Exponent : constant Long_Float := -0.19;
+   Nasa_Rp1123_Scatter : constant Long_Float := 0.0;
+   Nasa_Rp1123_Valid_Min_Diameter : constant Long_Float := 0.0;
+   Nasa_Rp1123_Valid_Max_Diameter : constant Long_Float := 0.25;
+   Nasa_Rp1123_Endurance_Ratio : constant Long_Float := 0.5;
+   Nasa_Rp1123_Endurance_Sut_Limit : constant Long_Float := 1400000000.0;
+   Nasa_Rp1123_Endurance_Cap : constant Long_Float := 700000000.0;
+   Nasa_Rp1123_Endurance_Scatter : constant Long_Float := 0.0;
+   Nasa_Rp1123_Endurance_Valid_Min_Sut : constant Long_Float := 0.0;
+
 end Ricemath_Machdesign.Defaults;
