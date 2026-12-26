@@ -5,3 +5,464 @@ capi batch: up to date
 capi header: up to date
 gen_js: 86 calls, files are current
 gen_java: 86 calls, files are current
+gen_excel_xll: 70 functions, 55 uncertain forms, 16 open: ok
+== crates.io package: file list and size
+crates.io package: 50 files, 120047 bytes
+   Compiling libm v0.2.16
+    Checking ricemath-machdesign v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-177742-517e5389bfd54c81baeb6f14375c43a4/demand-ecd44d8afc1b47b09193459a1997bb2a-20261226-023443/work)
+    Checking ricemath-machdesign-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-177742-517e5389bfd54c81baeb6f14375c43a4/demand-ecd44d8afc1b47b09193459a1997bb2a-20261226-023443/work/capi)
+    Checking ricemath-machdesign-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-177742-517e5389bfd54c81baeb6f14375c43a4/demand-ecd44d8afc1b47b09193459a1997bb2a-20261226-023443/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.80s
+   Compiling libm v0.2.16
+   Compiling ricemath-machdesign v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-177742-517e5389bfd54c81baeb6f14375c43a4/demand-ecd44d8afc1b47b09193459a1997bb2a-20261226-023443/work)
+   Compiling ricemath-machdesign-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-177742-517e5389bfd54c81baeb6f14375c43a4/demand-ecd44d8afc1b47b09193459a1997bb2a-20261226-023443/work/capi)
+   Compiling ricemath-machdesign-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-177742-517e5389bfd54c81baeb6f14375c43a4/demand-ecd44d8afc1b47b09193459a1997bb2a-20261226-023443/work/wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.69s
+     Running unittests src/lib.rs (target/debug/build/ricemath-machdesign/3db857940e88b005/out/ricemath_machdesign-3db857940e88b005)
+
+running 2 tests
+test exact::tests::limits ... ok
+test exact::tests::ratio_in_a_const_has_the_bits_of_the_fixture ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/batch.rs (target/debug/build/ricemath-machdesign/a2e015eb50a9e66e/out/batch-a2e015eb50a9e66e)
+
+running 6 tests
+test a_bad_setting_gives_an_error_for_each_element ... ok
+test a_short_result_slice_is_a_length_error ... ok
+test the_kernel_is_scalar ... ok
+test a_wrong_length_is_a_typed_error ... ok
+test each_element_has_the_bits_of_the_plain_function ... ok
+test a_bad_element_gets_nan_and_the_others_stay ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/ci_workflows.rs (target/debug/build/ricemath-machdesign/2dbba8707236c1df/out/ci_workflows-2dbba8707236c1df)
+
+running 5 tests
+test copies_match_the_pinned_sources ... ok
+test every_listed_workflow_file_exists ... ok
+test package_names_match_the_cargo_files ... ok
+test no_workflow_calls_another_repository_or_old_macos ... ok
+test every_action_has_a_full_commit_id ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cobol_coverage.rs (target/debug/build/ricemath-machdesign/33795363aca8543b/out/cobol_coverage-33795363aca8543b)
+
+running 4 tests
+test the_user_page_has_its_mark ... ok
+test generated_files_say_that_they_are_generated ... ok
+test each_uncertain_form_has_its_partner_and_its_plain_call ... ok
+test each_call_of_the_header_is_called_from_cobol ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/exact_numbers.rs (target/debug/build/ricemath-machdesign/55c1ca66fbe433f1/out/exact_numbers-55c1ca66fbe433f1)
+
+running 7 tests
+test fraction_refuses_what_the_rule_says ... ok
+test default_constant_has_the_bits_of_its_line ... ok
+test fraction_gives_the_bits_of_each_line ... ok
+test set_fraction_cases ... ok
+test written_text_uses_short_fractions ... ok
+test written_text_keeps_decimals_and_standard_deviations ... ok
+test check_script_names_file_line_and_literal ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/excel_xll_coverage.rs (target/debug/build/ricemath-machdesign/439b1801218787ca/out/excel_xll_coverage-439b1801218787ca)
+
+running 4 tests
+test the_header_has_functions ... ok
+test each_uncertain_form_of_the_header_is_in_the_add_in ... ok
+test each_plain_call_is_in_the_add_in_or_open ... ok
+test the_user_page_names_each_function ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fatigue.rs (target/debug/build/ricemath-machdesign/d29e6aa2fa518d43/out/fatigue-d29e6aa2fa518d43)
+
+running 19 tests
+test basquin_limits_and_outcomes ... ok
+test gerber_keeps_its_digits_for_a_small_mean_stress ... ok
+test compression_gets_no_credit_except_for_langer ... ok
+test endurance_rule_has_a_seam_and_settings_variance ... ok
+test miner_damage_sums_and_checks ... ok
+test marin_matches_oracle_and_lists_the_factors ... ok
+test no_load_and_errors_of_the_lines ... ok
+test basquin_matches_oracle ... ok
+test endurance_limit_estimate_matches_oracle ... ok
+test planner_numbers_of_the_basquin_line ... ok
+test safety_factors_match_oracle ... ok
+test size_factor_matches_oracle ... ok
+test planner_numbers_of_the_safety_factors ... ok
+test surface_factor_is_limited_to_one ... ok
+test size_factor_ranges_and_settings ... ok
+test surface_factor_matches_oracle ... ok
+test the_seam_at_zero_mean_stress_gives_near_limit ... ok
+test monte_carlo_gerber_with_correlation ... ok
+test monte_carlo_basquin_cycles_and_size_factor ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/mach_cbs.rs (target/debug/build/ricemath-machdesign/6d2bb48440dc353a/out/mach_cbs-6d2bb48440dc353a)
+
+running 13 tests
+test clamped_layer_cut_in_two_gives_the_same_stiffness ... ok
+test bolt_stiffness_and_torque ... ok
+test contact_errors ... ok
+test bolted_joint_values_and_derivatives ... ok
+test cylinder_values_and_derivatives ... ok
+test spring_ends ... ok
+test clamped_settings_and_errors ... ok
+test clamped_members_against_integration ... ok
+test spring_values_and_derivatives ... ok
+test sphere_values_and_derivatives ... ok
+test monte_carlo_spring ... ok
+test monte_carlo_bolt ... ok
+test monte_carlo_contact ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/mach_drive.rs (target/debug/build/ricemath-machdesign/42775bb8cc492630/out/mach_drive-42775bb8cc492630)
+
+running 8 tests
+test bearing_load_floor_and_settings ... ok
+test gear_errors ... ok
+test bearing_values_and_derivatives ... ok
+test shaft_errors_and_zero_loads ... ok
+test shaft_given_numbers_and_round_trip ... ok
+test gear_values_and_derivatives ... ok
+test shaft_values_and_derivatives ... ok
+test monte_carlo_drive ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+
+     Running tests/mach_fracture.rs (target/debug/build/ricemath-machdesign/af1ff1b41d78802b/out/mach_fracture-af1ff1b41d78802b)
+
+running 11 tests
+test crossland_and_sines_calibrate_to_one ... ok
+test given_numbers ... ok
+test crack_values_and_derivatives ... ok
+test geometry_form ... ok
+test errors ... ok
+test neuber_zero_length_gradient_is_zero ... ok
+test geometry_refuses_critical_length ... ok
+test multiaxial_values_and_derivatives ... ok
+test paris_is_stable_near_two ... ok
+test notch_values_and_derivatives ... ok
+test monte_carlo_fracture ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/mach_joint.rs (target/debug/build/ricemath-machdesign/93572ed9d236a785/out/mach_joint-93572ed9d236a785)
+
+running 10 tests
+test curved_beam_stress_values_and_limit ... ok
+test clutches ... ok
+test uncertainty_forms_report_errors ... ok
+test interference_fit_values ... ok
+test neutral_radius_and_eccentricity ... ok
+test power_screws ... ok
+test weld_groups ... ok
+test monte_carlo_clutch_correlated ... ok
+test monte_carlo_screw_independent ... ok
+test monte_carlo_fit_independent ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/settings_api.rs (target/debug/build/ricemath-machdesign/8f6ddb7a2301446b/out/settings_api-8f6ddb7a2301446b)
+
+running 7 tests
+test env_var_and_env_text ... ok
+test error_ranges_name_the_key_or_the_value ... ok
+test errors_leave_the_settings_unchanged ... ok
+test get_set_and_validate ... ok
+test yaml_accepts_blocks_and_in_any_order ... ok
+test written_text_gives_the_same_settings_back ... ok
+test fingerprint_follows_the_values ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/settings_data.rs (target/debug/build/ricemath-machdesign/07c9fdfe4185beb5/out/settings_data-07c9fdfe4185beb5)
+
+running 5 tests
+test measured_constant_is_not_exact ... ok
+test constants_equal_their_lines ... ok
+test shipped_sets_equal_their_lines ... ok
+test config_cases_give_the_stated_result ... ok
+test settings_info_equals_settings_lines ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/stress.rs (target/debug/build/ricemath-machdesign/c013f0019c36dc89/out/stress-c013f0019c36dc89)
+
+running 14 tests
+test mohr_theta_derivative_is_exact ... ok
+test invariants_match_oracle ... ok
+test no_load_and_errors ... ok
+test principal_example_of_the_task ... ok
+test principal_stresses_u_equal_roots_unavailable ... ok
+test octahedral_tresca_and_factors ... ok
+test seam_gives_near_limit_and_bad_correlation_is_refused ... ok
+test principal_stresses_match_oracle_and_the_stated_numbers ... ok
+test stated_numbers_and_continuity_of_the_modified_mohr_parts ... ok
+test principal_stresses_u_gradient_matches_von_mises_identity ... ok
+test von_mises_and_gradient ... ok
+test static_criteria_match_oracle_with_gradients ... ok
+test transform_and_mohr_circle ... ok
+test monte_carlo_von_mises_with_correlation ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/uncertain_types.rs (target/debug/build/ricemath-machdesign/06825c42c251988a/out/uncertain_types-06825c42c251988a)
+
+running 5 tests
+test display_forms ... ok
+test error_types_are_std_errors ... ok
+test measured_checks_the_standard_deviation ... ok
+test log10_helpers ... ok
+test propagated_and_budget_hold_their_parts ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-machdesign-capi/5eec596923d41b95/out/ricemath_machdesign_capi-5eec596923d41b95)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/batch.rs (target/debug/build/ricemath-machdesign-capi/414c93b15b4cf57b/out/batch-414c93b15b4cf57b)
+
+running 4 tests
+test bad_element_is_reported ... ok
+test length_error_leaves_output ... ok
+test batch_equals_plain_calls ... ok
+test four_threads_get_the_single_thread_result ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/c_api.rs (target/debug/build/ricemath-machdesign-capi/06488b4800f9d6ab/out/c_api-06488b4800f9d6ab)
+
+running 5 tests
+test each_null_pointer_gives_its_status ... ok
+test env_var_and_uncertain_structs ... ok
+test set_get_fraction_named_validate_and_errors ... ok
+test config_cases_give_the_same_result_through_c ... ok
+test yaml_buffer_fingerprint_and_info_match_rust ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/calls.rs (target/debug/build/ricemath-machdesign-capi/5cfa70d46d202eb6/out/calls-5cfa70d46d202eb6)
+
+running 6 tests
+test a_changed_setting_changes_a_with_call_as_in_rust ... ok
+test contact_calls_replay_reference_rows ... ok
+test spring_calls_replay_reference_rows ... ok
+test fatigue_calls_replay_reference_rows ... ok
+test stress_calls_replay_reference_rows ... ok
+test bolt_calls_replay_reference_rows ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/calls_more.rs (target/debug/build/ricemath-machdesign-capi/5fe85e47dae06572/out/calls_more-5fe85e47dae06572)
+
+running 7 tests
+test bearing_with_calls_follow_the_settings_as_in_rust ... ok
+test self_locking_and_clutch_refuse_bad_input ... ok
+test weld_group_replays_reference_rows_and_refuses_bad_input ... ok
+test drive_calls_replay_reference_rows ... ok
+test fracture_calls_replay_reference_rows ... ok
+test joint_calls_replay_reference_rows ... ok
+test paris_with_geometry_follows_the_callback_as_in_rust ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/uncertain.rs (target/debug/build/ricemath-machdesign-capi/81e17eae30b4965a/out/uncertain-81e17eae30b4965a)
+
+running 10 tests
+test a_seam_gives_a_warning_field_and_no_error ... ok
+test an_exact_input_gives_the_value_of_the_plain_call ... ok
+test an_output_that_is_not_available_has_its_status_and_reason ... ok
+test bad_standard_deviation_bad_correlation_and_null_pointers_have_statuses ... ok
+test the_unused_modules_are_linked ... ok
+test stress_rows_have_the_bits_of_the_rust_call ... ok
+test fracture_rows_have_the_bits_of_the_rust_call ... ok
+test joint_rows_have_the_bits_of_the_rust_call ... ok
+test drive_rows_have_the_bits_of_the_rust_call ... ok
+test the_table_equals_the_public_forms_of_the_crate ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-machdesign-wasm/6b0ef1167de2d23c/out/ricemath_machdesign_wasm-6b0ef1167de2d23c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/memory.rs (target/debug/build/ricemath-machdesign-wasm/6f608626f21c6940/out/memory-6f608626f21c6940)
+
+running 4 tests
+test block_goes_out_and_comes_back ... ok
+test null_and_zero_length_and_huge_length ... ok
+test settings_block_works_in_an_allocated_block ... ok
+test wrong_length_is_an_error_and_block_stays_valid ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_machdesign
+
+running 129 tests
+test src/batch.rs - batch::batch_kernel (line 60) ... ok
+test src/batch.rs - batch (line 9) ... ok
+test src/batch.rs - batch::gear_tooth_bending_stress_batch (line 184) ... ok
+test src/batch.rs - batch::helical_spring_rate_batch (line 139) ... ok
+test src/batch.rs - batch::octahedral_shear_stress_batch (line 73) ... ok
+test src/batch.rs - batch::bolt_torque_batch (line 162) ... ok
+test src/batch.rs - batch::endurance_limit_estimate_batch (line 211) ... ok
+test src/batch.rs - batch::helical_spring_stress_batch (line 117) ... ok
+test src/bolt.rs - bolt::bolt_stiffness (line 68) ... ok
+test src/bolt.rs - bolt::bolt_torque (line 393) ... ok
+test src/batch.rs - batch::tresca_stress_batch (line 95) ... ok
+test src/bolt.rs - bolt::bolted_joint (line 291) ... ok
+test src/config.rs - config::ConfigErrorKind (line 25) ... ok
+test src/config.rs - config::Settings::apply_env_text (line 689) ... ok
+test src/config.rs - config::ConfigError (line 74) ... ok
+test src/bolt.rs - bolt::clamped_member_stiffness (line 186) ... ok
+test src/config.rs - config::Settings::apply_env_var (line 714) ... ok
+test src/config.rs - config::Settings::apply_yaml (line 662) ... ok
+test src/config.rs - config::Settings::from_yaml (line 749) ... ok
+test src/contact.rs - contact::hertz_cylinder_contact (line 221) ... ok
+test src/contact.rs - contact::hertz_sphere_contact (line 128) ... ok
+test src/drive.rs - drive::bearing_equivalent_radial_load (line 436) ... ok
+test src/drive.rs - drive::bearing_l10_life (line 511) ... ok
+test src/drive.rs - drive::bearing_l10_hours (line 589) ... ok
+test src/drive.rs - drive::bearing_l10_life_with (line 547) ... ok
+test src/drive.rs - drive::elastic_coefficient (line 373) ... ok
+test src/drive.rs - drive::gear_tooth_bending_stress (line 282) ... ok
+test src/drive.rs - drive::gear_tooth_contact_stress (line 327) ... ok
+test src/drive.rs - drive::shaft_diameter_de_elliptic (line 171) ... ok
+test src/drive.rs - drive::shaft_diameter_de_goodman (line 136) ... ok
+test src/exact.rs - exact::ratio (line 27) ... ignored
+test src/drive.rs - drive::shaft_safety_factor_de_goodman (line 204) ... ok
+test src/exact.rs - exact::fraction (line 9) ... ok
+test src/error.rs - error::Error (line 9) ... ok
+test src/drive.rs - drive::shaft_safety_factor_de_elliptic (line 238) ... ok
+test src/fatigue.rs - fatigue::MarinFactors (line 336) ... ok
+test src/fatigue.rs - fatigue::basquin_cycles (line 664) ... ok
+test src/fatigue.rs - fatigue::basquin_strength (line 584) ... ok
+test src/fatigue.rs - fatigue::elliptic (line 864) ... ok
+test src/fatigue.rs - fatigue::endurance_limit_estimate (line 116) ... ok
+test src/fatigue.rs - fatigue::gerber (line 845) ... ok
+test src/fatigue.rs - fatigue::langer_first_cycle (line 881) ... ok
+test src/fatigue.rs - fatigue::marin_endurance_limit (line 440) ... ok
+test src/fatigue.rs - fatigue::modified_goodman (line 806) ... ok
+test src/fatigue.rs - fatigue::palmgren_miner_damage (line 987) ... ok
+test src/fatigue.rs - fatigue::size_factor (line 212) ... ok
+test src/fatigue.rs - fatigue::soderberg (line 825) ... ok
+test src/fatigue.rs - fatigue::surface_factor (line 282) ... ok
+test src/fracture.rs - fracture::crossland_alpha (line 556) ... ok
+test src/fracture.rs - fracture::critical_crack_length (line 197) ... ok
+test src/fracture.rs - fracture::crossland_criterion (line 486) ... ok
+test src/fracture.rs - fracture::fatigue_notch_factor (line 59) ... ok
+test src/fracture.rs - fracture::mode_i_stress_intensity (line 163) ... ok
+test src/fracture.rs - fracture::notch_sensitivity_peterson (line 91) ... ok
+test src/fracture.rs - fracture::notch_sensitivity_neuber (line 130) ... ok
+test src/fracture.rs - fracture::paris_c_to_si (line 234) ... ok
+test src/fracture.rs - fracture::paris_cycles (line 286) ... ok
+test src/fracture.rs - fracture::paris_cycles_with_geometry (line 352) ... ok
+test src/fracture.rs - fracture::sines_criterion (line 452) ... ok
+test src/fracture.rs - fracture::sines_beta (line 524) ... ok
+test src/joint.rs - joint::clutch_torque_uniform_pressure (line 974) ... ok
+test src/joint.rs - joint::clutch_torque_uniform_wear (line 943) ... ok
+test src/joint.rs - joint::curved_beam_eccentricity_circle (line 380) ... ok
+test src/joint.rs - joint::curved_beam_eccentricity_rectangle (line 344) ... ok
+test src/joint.rs - joint::curved_beam_stress (line 108) ... ok
+test src/joint.rs - joint::interference_fit_capacity (line 583) ... ok
+test src/joint.rs - joint::fillet_weld_group_stress (line 665) ... ok
+test src/joint.rs - joint::interference_fit_pressure (line 464) ... ok
+test src/joint.rs - joint::interference_fit_stresses (line 521) ... ok
+test src/joint.rs - joint::neutral_radius_rectangle (line 154) ... ok
+test src/joint.rs - joint::neutral_radius_circle (line 190) ... ok
+test src/joint.rs - joint::neutral_radius_t_section (line 275) ... ok
+test src/joint.rs - joint::neutral_radius_trapezoid (line 229) ... ok
+test src/joint.rs - joint::power_screw_efficiency (line 874) ... ok
+test src/joint.rs - joint::power_screw_lower_torque (line 836) ... ok
+test src/joint.rs - joint::power_screw_self_locking (line 899) ... ok
+test src/joint.rs - joint::power_screw_raise_torque (line 803) ... ok
+test src/settings.rs - settings::Constants (line 21) ... ok
+test src/settings.rs - settings::Constants::CODATA2022 (line 53) ... ok
+test src/settings.rs - settings::Constants::by_key (line 70) ... ok
+test src/settings.rs - settings::SettingInfo (line 246) ... ok
+test src/settings.rs - settings::EnduranceLimit (line 152) ... ok
+test src/settings.rs - settings::Settings (line 204) ... ok
+test src/settings.rs - settings::Settings::set (line 557) ... ok
+test src/settings.rs - settings::Settings::get (line 538) ... ok
+test src/settings.rs - settings::Settings::set_fraction (line 590) ... ok
+test src/settings.rs - settings::Settings::info (line 526) ... ok
+test src/settings.rs - settings::Settings::validate (line 637) ... ok
+test src/settings.rs - settings::Settings::set_named (line 617) ... ok
+test src/settings.rs - settings::SizeFactor (line 92) ... ok
+test src/spring.rs - spring::helical_spring_direct_shear_factor (line 58) ... ok
+test src/spring.rs - spring::helical_spring_rate (line 153) ... ok
+test src/spring.rs - spring::helical_spring_solid_length (line 241) ... ok
+test src/spring.rs - spring::helical_spring_active_coils (line 188) ... ok
+test src/settings.rs - settings::named_set_value (line 662) ... ok
+test src/spring.rs - spring::helical_spring_surge_frequency (line 300) ... ok
+test src/spring.rs - spring::helical_spring_stress (line 89) ... ok
+test src/stress.rs - stress::SafetyFactor (line 60) ... ok
+test src/spring.rs - spring::helical_spring_stress_k (line 119) ... ok
+test src/stress.rs - stress::StressTensor3D (line 31) ... ok
+test src/stress.rs - stress::coulomb_mohr_safety_factor (line 987) ... ok
+test src/stress.rs - stress::max_normal_stress_safety_factor (line 939) ... ok
+test src/stress.rs - stress::modified_mohr_safety_factor (line 1044) ... ok
+test src/stress.rs - stress::mohr_circle_2d (line 352) ... ok
+test src/stress.rs - stress::octahedral_shear_stress (line 647) ... ok
+test src/stress.rs - stress::stress_transform_2d (line 290) ... ok
+test src/stress.rs - stress::stress_invariants_3d (line 465) ... ok
+test src/stress.rs - stress::tresca_safety_factor (line 880) ... ok
+test src/stress.rs - stress::principal_stresses_3d (line 564) ... ok
+test src/stress.rs - stress::von_mises_safety_factor (line 826) ... ok
+test src/uncertain.rs - uncertain::Measured (line 9) ... ok
+test src/uncertain.rs - uncertain::Budget (line 245) ... ok
+test src/uncertain.rs - uncertain::Field (line 170) ... ok
+test src/stress.rs - stress::von_mises_stress (line 692) ... ok
+test src/stress.rs - stress::tresca_stress (line 749) ... ok
+test src/uncertain.rs - uncertain::Measured<f64>::exact (line 42) ... ok
+test src/uncertain.rs - uncertain::Measured<f64>::new (line 28) ... ok
+test src/uncertain.rs - uncertain::Unavailable (line 152) ... ok
+test src/uncertain.rs - uncertain::Measured<f64>::std_dev (line 68) ... ok
+test src/uncertain.rs - uncertain::Measured<f64>::value (line 57) ... ok
+test src/uncertain.rs - uncertain::Propagated (line 230) ... ok
+test src/uncertain.rs - uncertain::Uncertain (line 124) ... ok
+test src/uncertain.rs - uncertain::UncertainError (line 179) ... ok
+test src/config.rs - config::Settings::yaml (line 763) ... ok
+test src/uncertain.rs - uncertain::Warning (line 100) ... ok
+test src/uncertain.rs - uncertain::WarningKind (line 85) ... ok
+test src/uncertain.rs - uncertain::linear_from_log10 (line 270) ... ok
+test src/uncertain.rs - uncertain::log10_from_linear (line 292) ... ok
+test src/config.rs - config::Settings::fingerprint (line 776) ... ok
+
+test result: ok. 128 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+all doctests ran in 0.72s; merged doctests compilation took 0.64s
+   Doc-tests ricemath_machdesign_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_machdesign_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== C smoke test
+   Compiling ricemath-machdesign v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-177742-517e5389bfd54c81baeb6f14375c43a4/demand-ecd44d8afc1b47b09193459a1997bb2a-20261226-023443/work)
+   Compiling ricemath-machdesign-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-177742-517e5389bfd54c81baeb6f14375c43a4/demand-ecd44d8afc1b47b09193459a1997bb2a-20261226-023443/work/capi)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.85s
+== Python package: settings tests (the package loads the library that was just built)
+...
