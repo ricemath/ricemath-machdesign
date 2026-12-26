@@ -1,0 +1,23 @@
+name: wheels
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    uses: ./.github/workflows/platform-wheels.yml
+    with:
+      package-kind: ctypes
+      python-package: pyrmathmachdesign
+      library-stem: ricemath_machdesign_capi
+      c-library-package: ricemath-machdesign-capi
+      c-library-dir: capi
+      # Inputs that only the maturin kind reads; the shared file requires them.
+      replay-package: ricemath-machdesign
+      replay-results-variable: RM_MACHDESIGN_FIXTURE_RESULTS
+      test-command: python -m unittest discover -s python/tests -v
