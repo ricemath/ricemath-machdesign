@@ -1,6 +1,7 @@
 with Spring_Tests;
 with Coverage_Tests;
 with Port_Tests;
+with Drive_Tests;
 with Joint_Tests;
 with Stress_Tests;
 
@@ -8,6 +9,7 @@ package body Suite is
    Spring_Case   : aliased Spring_Tests.Test_Case;
    Coverage_Case : aliased Coverage_Tests.Test_Case;
    Port_Case     : aliased Port_Tests.Test_Case;
+   Drive_Case    : aliased Drive_Tests.Test_Case;
    Joint_Case    : aliased Joint_Tests.Test_Case;
    Stress_Case   : aliased Stress_Tests.Test_Case;
 
@@ -17,6 +19,7 @@ package body Suite is
    begin
       S.Add_Test (Spring_Case'Access);
       S.Add_Test (Port_Case'Access);
+      S.Add_Test (Drive_Case'Access);
       S.Add_Test (Joint_Case'Access);
       S.Add_Test (Stress_Case'Access);
       S.Add_Test (Coverage_Case'Access);
