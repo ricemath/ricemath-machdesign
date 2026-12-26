@@ -2,7 +2,8 @@
 
 Each form is a thin call of the function of ricemath_machdesign-evals.adb followed by
 Uncertain.Finish. The list below is the list of the C header
-capi/include/ricemath_machdesign.h for spring, bolt and stress. Use --check to compare the
+capi/include/ricemath_machdesign.h for the modules spring, bolt, stress, fatigue
+and fracture. Use --check to compare the
 files on disk with the output (the gate does this).
 """
 import pathlib
@@ -32,6 +33,25 @@ FUNCTIONS = [
     ("Max_Normal_Stress_Safety_Factor", "stress", ["S1", "S3", "Sut", "Suc"]),
     ("Coulomb_Mohr_Safety_Factor", "stress", ["S1", "S3", "Sut", "Suc"]),
     ("Modified_Mohr_Safety_Factor", "stress", ["S1", "S3", "Sut", "Suc"]),
+    ("Modified_Goodman", "fatigue", ["Sa", "Sm", "Se", "Sut"]),
+    ("Soderberg", "fatigue", ["Sa", "Sm", "Se", "Sy"]),
+    ("Gerber", "fatigue", ["Sa", "Sm", "Se", "Sut"]),
+    ("Elliptic", "fatigue", ["Sa", "Sm", "Se", "Sy"]),
+    ("Langer_First_Cycle", "fatigue", ["Sa", "Sm", "Sy"]),
+    ("Surface_Factor", "fatigue", ["Sut", "A", "B"]),
+    ("Basquin_Strength", "fatigue", ["Cycles", "Sut", "Se", "F"]),
+    ("Basquin_Cycles", "fatigue", ["Sa_Reversed", "Sut", "Se", "F"]),
+    ("Fatigue_Notch_Factor", "fracture", ["Kt", "Q"]),
+    ("Notch_Sensitivity_Peterson", "fracture", ["R", "A"]),
+    ("Notch_Sensitivity_Neuber", "fracture", ["R", "Rho"]),
+    ("Mode_I_Stress_Intensity", "fracture", ["Sigma", "A", "Y"]),
+    ("Critical_Crack_Length", "fracture", ["Kic", "Sigma", "Y"]),
+    ("Paris_C_To_SI", "fracture", ["C", "M"]),
+    ("Paris_Cycles", "fracture", ["A0", "Af", "Delta_Sigma", "Y", "C", "M"]),
+    ("Sines_Criterion", "fracture", ["Tau_Oct_A", "Sigma_H_Mean", "Alpha", "Beta"]),
+    ("Crossland_Criterion", "fracture", ["Sqrt_J2_A", "Sigma_H_Max", "Alpha", "Beta"]),
+    ("Sines_Beta", "fracture", ["F"]),
+    ("Crossland_Alpha", "fracture", ["Tau", "F"]),
 ]
 
 
@@ -52,7 +72,8 @@ def params(args):
 
 
 def spec() -> str:
-    t = [FIRST, "--  The forms with a standard deviation of spring, bolt and stress functions\n",
+    t = [FIRST, "--  The forms with a standard deviation of the functions of the modules spring, bolt, stress,\n",
+         "--  fatigue and fracture\n",
          "--  (spec/uncertainty.md section 2). `_U`: independent inputs. `_Propagate`: one\n",
          "--  value, one standard deviation for each input, a correlation matrix (optional),\n",
          "--  and the gradient. The inputs are in the order of the plain function.\n",

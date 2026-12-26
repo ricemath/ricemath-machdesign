@@ -24,4 +24,30 @@ package Ricemath_Machdesign.Evals is
    function Coulomb_Mohr_Safety_Factor (V : Vector) return Eval;
    function Modified_Mohr_Safety_Factor (V : Vector) return Eval;
 
+   --  fatigue module
+   function Modified_Goodman (V : Vector) return Eval;  --  sa, sm, se, sut
+   function Soderberg (V : Vector) return Eval;  --  sa, sm, se, sy
+   function Gerber (V : Vector) return Eval;  --  sa, sm, se, sut
+   function Elliptic (V : Vector) return Eval;  --  sa, sm, se, sy
+   function Langer_First_Cycle (V : Vector) return Eval;  --  sa, sm, sy
+   function Surface_Factor (V : Vector) return Eval;  --  sut, a, b
+   function Basquin_Strength (V : Vector) return Eval;  --  cycles, sut, se, f
+   function Basquin_Cycles (V : Vector) return Eval;  --  sa, sut, se, f
+
+   --  fracture module
+   function Fatigue_Notch_Factor (V : Vector) return Eval;  --  kt, q
+   function Notch_Sensitivity_Peterson (V : Vector) return Eval;  --  r, a
+   function Notch_Sensitivity_Neuber (V : Vector) return Eval;  --  r, rho
+   function Mode_I_Stress_Intensity (V : Vector) return Eval;  --  sigma, a, y
+   function Critical_Crack_Length (V : Vector) return Eval;  --  kic, sigma, y
+   function Paris_C_To_SI (V : Vector) return Eval;  --  c, m
+   function Paris_Cycles (V : Vector) return Eval;
+   --  a0, af, delta_sigma, y, c, m
+   function Sines_Criterion (V : Vector) return Eval;
+   --  tau_oct_a, sigma_h_mean, alpha, beta
+   function Crossland_Criterion (V : Vector) return Eval;
+   --  sqrt_j2_a, sigma_h_max, alpha, beta
+   function Sines_Beta (V : Vector) return Eval;  --  f
+   function Crossland_Alpha (V : Vector) return Eval;  --  t, f
+
 end Ricemath_Machdesign.Evals;

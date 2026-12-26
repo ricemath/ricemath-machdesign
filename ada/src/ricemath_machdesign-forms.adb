@@ -143,4 +143,194 @@ package body Ricemath_Machdesign.Forms is
      (Finish (Evals.Modified_Mohr_Safety_Factor ([S1.Value, S3.Value, Sut.Value, Suc.Value]),
               [S1.Std_Dev, S3.Std_Dev, Sut.Std_Dev, Suc.Std_Dev]).Output);
 
+   function Modified_Goodman_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Modified_Goodman (Values), Std_Devs, Correlation));
+
+   function Modified_Goodman_U
+     (Sa : Measured; Sm : Measured; Se : Measured; Sut : Measured) return Uncertain_Result is
+     (Finish (Evals.Modified_Goodman ([Sa.Value, Sm.Value, Se.Value, Sut.Value]),
+              [Sa.Std_Dev, Sm.Std_Dev, Se.Std_Dev, Sut.Std_Dev]).Output);
+
+   function Soderberg_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Soderberg (Values), Std_Devs, Correlation));
+
+   function Soderberg_U
+     (Sa : Measured; Sm : Measured; Se : Measured; Sy : Measured) return Uncertain_Result is
+     (Finish (Evals.Soderberg ([Sa.Value, Sm.Value, Se.Value, Sy.Value]),
+              [Sa.Std_Dev, Sm.Std_Dev, Se.Std_Dev, Sy.Std_Dev]).Output);
+
+   function Gerber_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Gerber (Values), Std_Devs, Correlation));
+
+   function Gerber_U
+     (Sa : Measured; Sm : Measured; Se : Measured; Sut : Measured) return Uncertain_Result is
+     (Finish (Evals.Gerber ([Sa.Value, Sm.Value, Se.Value, Sut.Value]),
+              [Sa.Std_Dev, Sm.Std_Dev, Se.Std_Dev, Sut.Std_Dev]).Output);
+
+   function Elliptic_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Elliptic (Values), Std_Devs, Correlation));
+
+   function Elliptic_U
+     (Sa : Measured; Sm : Measured; Se : Measured; Sy : Measured) return Uncertain_Result is
+     (Finish (Evals.Elliptic ([Sa.Value, Sm.Value, Se.Value, Sy.Value]),
+              [Sa.Std_Dev, Sm.Std_Dev, Se.Std_Dev, Sy.Std_Dev]).Output);
+
+   function Langer_First_Cycle_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Langer_First_Cycle (Values), Std_Devs, Correlation));
+
+   function Langer_First_Cycle_U
+     (Sa : Measured; Sm : Measured; Sy : Measured) return Uncertain_Result is
+     (Finish (Evals.Langer_First_Cycle ([Sa.Value, Sm.Value, Sy.Value]),
+              [Sa.Std_Dev, Sm.Std_Dev, Sy.Std_Dev]).Output);
+
+   function Surface_Factor_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Surface_Factor (Values), Std_Devs, Correlation));
+
+   function Surface_Factor_U
+     (Sut : Measured; A : Measured; B : Measured) return Uncertain_Result is
+     (Finish (Evals.Surface_Factor ([Sut.Value, A.Value, B.Value]),
+              [Sut.Std_Dev, A.Std_Dev, B.Std_Dev]).Output);
+
+   function Basquin_Strength_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Basquin_Strength (Values), Std_Devs, Correlation));
+
+   function Basquin_Strength_U
+     (Cycles : Measured; Sut : Measured; Se : Measured; F : Measured) return Uncertain_Result is
+     (Finish (Evals.Basquin_Strength ([Cycles.Value, Sut.Value, Se.Value, F.Value]),
+              [Cycles.Std_Dev, Sut.Std_Dev, Se.Std_Dev, F.Std_Dev]).Output);
+
+   function Basquin_Cycles_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Basquin_Cycles (Values), Std_Devs, Correlation));
+
+   function Basquin_Cycles_U
+     (Sa_Reversed : Measured; Sut : Measured; Se : Measured; F : Measured) return Uncertain_Result is
+     (Finish (Evals.Basquin_Cycles ([Sa_Reversed.Value, Sut.Value, Se.Value, F.Value]),
+              [Sa_Reversed.Std_Dev, Sut.Std_Dev, Se.Std_Dev, F.Std_Dev]).Output);
+
+   function Fatigue_Notch_Factor_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Fatigue_Notch_Factor (Values), Std_Devs, Correlation));
+
+   function Fatigue_Notch_Factor_U
+     (Kt : Measured; Q : Measured) return Uncertain_Result is
+     (Finish (Evals.Fatigue_Notch_Factor ([Kt.Value, Q.Value]),
+              [Kt.Std_Dev, Q.Std_Dev]).Output);
+
+   function Notch_Sensitivity_Peterson_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Notch_Sensitivity_Peterson (Values), Std_Devs, Correlation));
+
+   function Notch_Sensitivity_Peterson_U
+     (R : Measured; A : Measured) return Uncertain_Result is
+     (Finish (Evals.Notch_Sensitivity_Peterson ([R.Value, A.Value]),
+              [R.Std_Dev, A.Std_Dev]).Output);
+
+   function Notch_Sensitivity_Neuber_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Notch_Sensitivity_Neuber (Values), Std_Devs, Correlation));
+
+   function Notch_Sensitivity_Neuber_U
+     (R : Measured; Rho : Measured) return Uncertain_Result is
+     (Finish (Evals.Notch_Sensitivity_Neuber ([R.Value, Rho.Value]),
+              [R.Std_Dev, Rho.Std_Dev]).Output);
+
+   function Mode_I_Stress_Intensity_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Mode_I_Stress_Intensity (Values), Std_Devs, Correlation));
+
+   function Mode_I_Stress_Intensity_U
+     (Sigma : Measured; A : Measured; Y : Measured) return Uncertain_Result is
+     (Finish (Evals.Mode_I_Stress_Intensity ([Sigma.Value, A.Value, Y.Value]),
+              [Sigma.Std_Dev, A.Std_Dev, Y.Std_Dev]).Output);
+
+   function Critical_Crack_Length_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Critical_Crack_Length (Values), Std_Devs, Correlation));
+
+   function Critical_Crack_Length_U
+     (Kic : Measured; Sigma : Measured; Y : Measured) return Uncertain_Result is
+     (Finish (Evals.Critical_Crack_Length ([Kic.Value, Sigma.Value, Y.Value]),
+              [Kic.Std_Dev, Sigma.Std_Dev, Y.Std_Dev]).Output);
+
+   function Paris_C_To_SI_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Paris_C_To_SI (Values), Std_Devs, Correlation));
+
+   function Paris_C_To_SI_U
+     (C : Measured; M : Measured) return Uncertain_Result is
+     (Finish (Evals.Paris_C_To_SI ([C.Value, M.Value]),
+              [C.Std_Dev, M.Std_Dev]).Output);
+
+   function Paris_Cycles_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Paris_Cycles (Values), Std_Devs, Correlation));
+
+   function Paris_Cycles_U
+     (A0 : Measured; Af : Measured; Delta_Sigma : Measured; Y : Measured; C : Measured; M : Measured) return Uncertain_Result is
+     (Finish (Evals.Paris_Cycles ([A0.Value, Af.Value, Delta_Sigma.Value, Y.Value, C.Value, M.Value]),
+              [A0.Std_Dev, Af.Std_Dev, Delta_Sigma.Std_Dev, Y.Std_Dev, C.Std_Dev, M.Std_Dev]).Output);
+
+   function Sines_Criterion_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Sines_Criterion (Values), Std_Devs, Correlation));
+
+   function Sines_Criterion_U
+     (Tau_Oct_A : Measured; Sigma_H_Mean : Measured; Alpha : Measured; Beta : Measured) return Uncertain_Result is
+     (Finish (Evals.Sines_Criterion ([Tau_Oct_A.Value, Sigma_H_Mean.Value, Alpha.Value, Beta.Value]),
+              [Tau_Oct_A.Std_Dev, Sigma_H_Mean.Std_Dev, Alpha.Std_Dev, Beta.Std_Dev]).Output);
+
+   function Crossland_Criterion_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Crossland_Criterion (Values), Std_Devs, Correlation));
+
+   function Crossland_Criterion_U
+     (Sqrt_J2_A : Measured; Sigma_H_Max : Measured; Alpha : Measured; Beta : Measured) return Uncertain_Result is
+     (Finish (Evals.Crossland_Criterion ([Sqrt_J2_A.Value, Sigma_H_Max.Value, Alpha.Value, Beta.Value]),
+              [Sqrt_J2_A.Std_Dev, Sigma_H_Max.Std_Dev, Alpha.Std_Dev, Beta.Std_Dev]).Output);
+
+   function Sines_Beta_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Sines_Beta (Values), Std_Devs, Correlation));
+
+   function Sines_Beta_U
+     (F : Measured) return Uncertain_Result is
+     (Finish (Evals.Sines_Beta ([F.Value]),
+              [F.Std_Dev]).Output);
+
+   function Crossland_Alpha_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Crossland_Alpha (Values), Std_Devs, Correlation));
+
+   function Crossland_Alpha_U
+     (Tau : Measured; F : Measured) return Uncertain_Result is
+     (Finish (Evals.Crossland_Alpha ([Tau.Value, F.Value]),
+              [Tau.Std_Dev, F.Std_Dev]).Output);
+
 end Ricemath_Machdesign.Forms;
