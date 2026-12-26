@@ -201,7 +201,7 @@ The calls `settings`, `settings_from_file`, `settings_from_env`, `settings_apply
 
 The R package `ricemathmachdesign` (`r/`) reads the file of `RICEMATH_CONFIG` and the variables `RICEMATH_MACHDESIGN_*` when it is loaded, and no other file. `settings()`, `settings_from_file()`, `settings_from_env()`, `set_default_settings()`, `settings_yaml()` and `describe_settings()` work as in Python; a settings object is never changed in place. The parser is the one of the C library. An error is a condition of class `ricemath_machdesign_error` with `kind`, `argument` and `reason`.
 
-Ada: the spring, contact, bolt and joint functions (plain forms) are in `ada/` (see `ada/README.md`). Settings, calibrations, uncertain numbers and the other modules (stress, fatigue, drive, fracture) are not in the Ada library yet.
+Ada: the spring, contact, bolt, joint and stress functions (plain forms) are in `ada/` (see `ada/README.md`). Settings, calibrations, uncertain numbers and the other modules (fatigue, drive, fracture) are not in the Ada library yet.
 
 ## In Go
 
