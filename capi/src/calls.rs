@@ -2,7 +2,26 @@
 //! The calls of the modules stress, fatigue, contact, bolt and spring.
 //! Each call returns a status; the output arguments change only when the status is 0.
 
-use super::*;
+#![expect(clippy::doc_markdown, reason = "the docs name C identifiers")]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "array indices are checked or fixed by the formula"
+)]
+#![expect(
+    clippy::multiple_unsafe_ops_per_block,
+    reason = "one block reads the pointers of a call together"
+)]
+#![expect(clippy::similar_names, reason = "formula symbols differ by one letter")]
+#![expect(
+    clippy::undocumented_unsafe_blocks,
+    reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules"
+)]
+
+use super::{
+    Error, RM_MACHDESIGN_BAD_ARGUMENT, RM_MACHDESIGN_CONFIG_UNKNOWN_SET,
+    RM_MACHDESIGN_NULL_POINTER, err, guard, out_ref, plain_status, rm_machdesign_detail,
+    settings_ref, text,
+};
 use core::mem::align_of;
 use ricemath_machdesign::fatigue::{Life, MarinFactors};
 use ricemath_machdesign::settings::SizeFactor;

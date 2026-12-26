@@ -18,5 +18,5 @@ ricemath-machdesign = { path = "..", default-features = false }
 # The SIMD feature of the root crate; the results have the same bits.
 simd = ["ricemath-machdesign/simd"]
 
-[lints.rust]
-missing_docs = "deny"
+[lints]
+workspace = true

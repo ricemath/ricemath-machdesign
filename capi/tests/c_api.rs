@@ -1,10 +1,26 @@
 //! The C calls give the same results as the Rust calls: each line of `spec/config_cases.tsv`,
 //! each null pointer, and the buffer and info calls.
 
+#![expect(
+    clippy::cognitive_complexity,
+    reason = "the form of the formula is kept"
+)]
+#![expect(
+    clippy::multiple_unsafe_ops_per_block,
+    reason = "one block reads the pointers of a call together"
+)]
+#![expect(clippy::panic, reason = "the form of the formula is kept")]
+#![expect(clippy::too_many_lines, reason = "long test function")]
+#![expect(
+    clippy::undocumented_unsafe_blocks,
+    reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules"
+)]
+#![expect(clippy::unwrap_used, reason = "the form of the formula is kept")]
+
+use core::mem::MaybeUninit;
 use ricemath_machdesign::Settings;
 use ricemath_machdesign_capi::*;
 use std::fs;
-use std::mem::MaybeUninit;
 
 #[repr(C, align(16))]
 struct Block([u8; 512]);
@@ -13,7 +29,7 @@ fn block() -> Block {
     assert!(rm_machdesign_settings_size() <= 512);
     assert!(rm_machdesign_settings_align() <= 16);
     let mut b = Block([0; 512]);
-    let st = unsafe { rm_machdesign_settings_default(b.0.as_mut_ptr(), std::ptr::null_mut()) };
+    let st = unsafe { rm_machdesign_settings_default(b.0.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(st, RM_MACHDESIGN_OK);
     b
 }
@@ -51,9 +67,9 @@ fn kind_code(name: &str) -> i32 {
 fn detail() -> rm_machdesign_detail {
     rm_machdesign_detail {
         kind: -1,
-        argument: std::ptr::null(),
+        argument: core::ptr::null(),
         argument_len: 0,
-        reason: std::ptr::null(),
+        reason: core::ptr::null(),
         reason_len: 0,
         line: 0,
         start: 0,
@@ -83,16 +99,16 @@ fn config_cases_give_the_same_result_through_c() {
                     b.0.as_mut_ptr(),
                     text.as_ptr(),
                     text.len(),
-                    &mut applied,
-                    &mut d,
+                    &raw mut applied,
+                    &raw mut d,
                 )
             } else {
                 rm_machdesign_settings_apply_env_text(
                     b.0.as_mut_ptr(),
                     text.as_ptr(),
                     text.len(),
-                    &mut applied,
-                    &mut d,
+                    &raw mut applied,
+                    &raw mut d,
                 )
             }
         };
@@ -121,8 +137,8 @@ fn config_cases_give_the_same_result_through_c() {
                     b.0.as_ptr(),
                     key.as_ptr(),
                     key.len(),
-                    &mut m,
-                    std::ptr::null_mut(),
+                    &raw mut m,
+                    core::ptr::null_mut(),
                 )
             };
             assert_eq!(st, RM_MACHDESIGN_OK, "{id}: {key}");
@@ -139,7 +155,7 @@ fn config_cases_give_the_same_result_through_c() {
 fn each_null_pointer_gives_its_status() {
     let mut b = block();
     let p = b.0.as_mut_ptr();
-    let null = std::ptr::null_mut::<u8>();
+    let null = core::ptr::null_mut::<u8>();
     let key = "constants.speed_of_light";
     let mut m = rm_machdesign_measured {
         value: 7.0,
@@ -149,16 +165,16 @@ fn each_null_pointer_gives_its_status() {
     let mut d = detail();
     unsafe {
         assert_eq!(
-            rm_machdesign_settings_default(null, &mut d),
+            rm_machdesign_settings_default(null, &raw mut d),
             RM_MACHDESIGN_NULL_POINTER
         );
         assert_eq!(d.kind, RM_MACHDESIGN_NULL_POINTER);
         assert_eq!(
-            rm_machdesign_settings_get(null, key.as_ptr(), key.len(), &mut m, null.cast()),
+            rm_machdesign_settings_get(null, key.as_ptr(), key.len(), &raw mut m, null.cast()),
             1
         );
         assert_eq!(
-            rm_machdesign_settings_get(p, null, key.len(), &mut m, null.cast()),
+            rm_machdesign_settings_get(p, null, key.len(), &raw mut m, null.cast()),
             1
         );
         assert_eq!(
@@ -166,7 +182,7 @@ fn each_null_pointer_gives_its_status() {
                 p,
                 key.as_ptr(),
                 key.len(),
-                std::ptr::null_mut(),
+                core::ptr::null_mut(),
                 null.cast()
             ),
             1
@@ -189,7 +205,13 @@ fn each_null_pointer_gives_its_status() {
             1
         );
         assert_eq!(
-            rm_machdesign_settings_apply_yaml(null, key.as_ptr(), key.len(), &mut n, null.cast()),
+            rm_machdesign_settings_apply_yaml(
+                null,
+                key.as_ptr(),
+                key.len(),
+                &raw mut n,
+                null.cast()
+            ),
             1
         );
         assert_eq!(
@@ -197,7 +219,7 @@ fn each_null_pointer_gives_its_status() {
                 p,
                 key.as_ptr(),
                 key.len(),
-                std::ptr::null_mut(),
+                core::ptr::null_mut(),
                 null.cast()
             ),
             1
@@ -207,7 +229,7 @@ fn each_null_pointer_gives_its_status() {
                 null,
                 key.as_ptr(),
                 key.len(),
-                &mut n,
+                &raw mut n,
                 null.cast()
             ),
             1
@@ -220,7 +242,7 @@ fn each_null_pointer_gives_its_status() {
                 1,
                 key.as_ptr(),
                 1,
-                &mut u,
+                &raw mut u,
                 null.cast()
             ),
             1
@@ -232,35 +254,35 @@ fn each_null_pointer_gives_its_status() {
                 1,
                 key.as_ptr(),
                 1,
-                std::ptr::null_mut(),
+                core::ptr::null_mut(),
                 null.cast()
             ),
             1
         );
         assert_eq!(
-            rm_machdesign_settings_yaml(null, null, 0, &mut n, null.cast()),
+            rm_machdesign_settings_yaml(null, null, 0, &raw mut n, null.cast()),
             1
         );
         assert_eq!(
-            rm_machdesign_settings_yaml(p, null, 0, std::ptr::null_mut(), null.cast()),
+            rm_machdesign_settings_yaml(p, null, 0, core::ptr::null_mut(), null.cast()),
             1
         );
         assert_eq!(
-            rm_machdesign_settings_yaml(p, null, 5, &mut n, null.cast()),
+            rm_machdesign_settings_yaml(p, null, 5, &raw mut n, null.cast()),
             1
         );
         let mut f = 3u64;
         assert_eq!(
-            rm_machdesign_settings_fingerprint(null, &mut f, null.cast()),
+            rm_machdesign_settings_fingerprint(null, &raw mut f, null.cast()),
             1
         );
         assert_eq!(
-            rm_machdesign_settings_fingerprint(p, std::ptr::null_mut(), null.cast()),
+            rm_machdesign_settings_fingerprint(p, core::ptr::null_mut(), null.cast()),
             1
         );
         assert_eq!(rm_machdesign_settings_validate(null, null.cast()), 1);
         assert_eq!(
-            rm_machdesign_settings_info(0, std::ptr::null_mut(), null.cast()),
+            rm_machdesign_settings_info(0, core::ptr::null_mut(), null.cast()),
             1
         );
     }
@@ -275,12 +297,12 @@ fn set_get_fraction_named_validate_and_errors() {
     let mut d = detail();
     unsafe {
         assert_eq!(
-            rm_machdesign_settings_set(p, key.as_ptr(), key.len(), 6.7e-11, 1e-14, &mut d),
+            rm_machdesign_settings_set(p, key.as_ptr(), key.len(), 6.7e-11, 1e-14, &raw mut d),
             0
         );
         let mut m = MaybeUninit::<rm_machdesign_measured>::uninit();
         assert_eq!(
-            rm_machdesign_settings_get(p, key.as_ptr(), key.len(), m.as_mut_ptr(), &mut d),
+            rm_machdesign_settings_get(p, key.as_ptr(), key.len(), m.as_mut_ptr(), &raw mut d),
             0
         );
         assert_eq!(
@@ -292,27 +314,41 @@ fn set_get_fraction_named_validate_and_errors() {
         );
         // a negative standard deviation is an UncertainError
         assert_eq!(
-            rm_machdesign_settings_set(p, key.as_ptr(), key.len(), 6.7e-11, -1.0, &mut d),
+            rm_machdesign_settings_set(p, key.as_ptr(), key.len(), 6.7e-11, -1.0, &raw mut d),
             RM_MACHDESIGN_BAD_STD_DEV
         );
         assert_eq!(
-            rm_machdesign_settings_set_fraction(p, key.as_ptr(), key.len(), 1, 3, &mut d),
+            rm_machdesign_settings_set_fraction(p, key.as_ptr(), key.len(), 1, 3, &raw mut d),
             0
         );
         assert_eq!(
-            rm_machdesign_settings_set_fraction(p, key.as_ptr(), key.len(), 1, 0, &mut d),
+            rm_machdesign_settings_set_fraction(p, key.as_ptr(), key.len(), 1, 0, &raw mut d),
             RM_MACHDESIGN_CONFIG_BAD_NUMBER
         );
         let (k, v) = ("constants", "codata2022");
         assert_eq!(
-            rm_machdesign_settings_set_named(p, k.as_ptr(), k.len(), v.as_ptr(), v.len(), &mut d),
+            rm_machdesign_settings_set_named(
+                p,
+                k.as_ptr(),
+                k.len(),
+                v.as_ptr(),
+                v.len(),
+                &raw mut d
+            ),
             0
         );
         assert_eq!(
-            rm_machdesign_settings_set_named(p, k.as_ptr(), k.len(), k.as_ptr(), k.len(), &mut d),
+            rm_machdesign_settings_set_named(
+                p,
+                k.as_ptr(),
+                k.len(),
+                k.as_ptr(),
+                k.len(),
+                &raw mut d
+            ),
             RM_MACHDESIGN_CONFIG_UNKNOWN_SET
         );
-        assert_eq!(rm_machdesign_settings_validate(p, &mut d), 0);
+        assert_eq!(rm_machdesign_settings_validate(p, &raw mut d), 0);
         let bad = [0xffu8, 0xfe];
         assert_eq!(
             rm_machdesign_settings_get(
@@ -323,20 +359,17 @@ fn set_get_fraction_named_validate_and_errors() {
                     value: 0.0,
                     std_dev: 0.0
                 },
-                &mut d
+                &raw mut d
             ),
             RM_MACHDESIGN_BAD_UTF8
         );
         // misaligned block
         assert_eq!(
-            rm_machdesign_settings_validate(p.add(1), &mut d),
+            rm_machdesign_settings_validate(p.add(1), &raw mut d),
             RM_MACHDESIGN_BAD_ARGUMENT
         );
     }
-    assert_eq!(
-        rm_machdesign_settings_size(),
-        core::mem::size_of::<Settings>()
-    );
+    assert_eq!(rm_machdesign_settings_size(), size_of::<Settings>());
 }
 
 #[test]
@@ -349,10 +382,10 @@ fn yaml_buffer_fingerprint_and_info_match_rust() {
         assert_eq!(
             rm_machdesign_settings_yaml(
                 p,
-                std::ptr::null_mut(),
+                core::ptr::null_mut(),
                 0,
-                &mut needed,
-                std::ptr::null_mut()
+                &raw mut needed,
+                core::ptr::null_mut()
             ),
             0
         );
@@ -363,8 +396,8 @@ fn yaml_buffer_fingerprint_and_info_match_rust() {
                 p,
                 buf.as_mut_ptr(),
                 needed,
-                &mut needed,
-                std::ptr::null_mut()
+                &raw mut needed,
+                core::ptr::null_mut()
             ),
             0
         );
@@ -375,8 +408,8 @@ fn yaml_buffer_fingerprint_and_info_match_rust() {
                 p,
                 small.as_mut_ptr(),
                 4,
-                &mut needed,
-                std::ptr::null_mut()
+                &raw mut needed,
+                core::ptr::null_mut()
             ),
             0
         );
@@ -384,7 +417,7 @@ fn yaml_buffer_fingerprint_and_info_match_rust() {
         assert_eq!(&small, &want.as_bytes()[..4]);
         let mut f = 0u64;
         assert_eq!(
-            rm_machdesign_settings_fingerprint(p, &mut f, std::ptr::null_mut()),
+            rm_machdesign_settings_fingerprint(p, &raw mut f, core::ptr::null_mut()),
             0
         );
         assert_eq!(f, Settings::DEFAULT.fingerprint());
@@ -392,18 +425,18 @@ fn yaml_buffer_fingerprint_and_info_match_rust() {
         for (i, want) in Settings::info().iter().enumerate() {
             let mut o = MaybeUninit::<rm_machdesign_setting_info>::uninit();
             assert_eq!(
-                rm_machdesign_settings_info(i, o.as_mut_ptr(), std::ptr::null_mut()),
+                rm_machdesign_settings_info(i, o.as_mut_ptr(), core::ptr::null_mut()),
                 0
             );
             let o = o.assume_init();
-            let got = std::str::from_utf8(std::slice::from_raw_parts(o.key, o.key_len)).unwrap();
+            let got = core::str::from_utf8(core::slice::from_raw_parts(o.key, o.key_len)).unwrap();
             assert_eq!(got, want.key);
             assert_eq!(o.exact, i32::from(want.exact));
             assert_eq!(o.text_len, want.text.len());
         }
         let mut o = MaybeUninit::<rm_machdesign_setting_info>::uninit();
         assert_eq!(
-            rm_machdesign_settings_info(99, o.as_mut_ptr(), std::ptr::null_mut()),
+            rm_machdesign_settings_info(99, o.as_mut_ptr(), core::ptr::null_mut()),
             RM_MACHDESIGN_BAD_ARGUMENT
         );
     }
@@ -423,8 +456,8 @@ fn env_var_and_uncertain_structs() {
                 n.len(),
                 v.as_ptr(),
                 v.len(),
-                &mut used,
-                std::ptr::null_mut()
+                &raw mut used,
+                core::ptr::null_mut()
             ),
             0
         );
@@ -436,8 +469,8 @@ fn env_var_and_uncertain_structs() {
                 4,
                 v.as_ptr(),
                 v.len(),
-                &mut used,
-                std::ptr::null_mut()
+                &raw mut used,
+                core::ptr::null_mut()
             ),
             0
         );

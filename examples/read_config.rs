@@ -3,6 +3,9 @@
 //!
 //! Run with `cargo run --example read_config`.
 
+#![expect(clippy::print_stderr, reason = "the form of the formula is kept")]
+#![expect(clippy::print_stdout, reason = "the form of the formula is kept")]
+
 use ricemath_machdesign::Settings;
 
 fn main() {

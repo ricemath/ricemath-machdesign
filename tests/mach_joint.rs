@@ -1,11 +1,12 @@
 //! Tests of the module `joint` against the fixtures of `tools/oracle/mach_joint.py`.
 
-#![allow(
+#![expect(
     clippy::unreadable_literal,
-    clippy::many_single_char_names,
+    reason = "digits are copied from the source"
+)]
+#![expect(
     clippy::cast_precision_loss,
-    clippy::too_many_lines,
-    clippy::similar_names
+    reason = "index to f64 conversion is exact for the sizes used"
 )]
 
 use ricemath_machdesign::joint::*;
@@ -423,7 +424,7 @@ impl Rng {
     }
     fn normal(&mut self) -> f64 {
         let (u, v) = (self.uniform(), self.uniform());
-        (-2.0 * u.ln()).sqrt() * (2.0 * std::f64::consts::PI * v).cos()
+        (-2.0 * u.ln()).sqrt() * (2.0 * core::f64::consts::PI * v).cos()
     }
 }
 

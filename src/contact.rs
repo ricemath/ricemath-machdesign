@@ -8,11 +8,13 @@
 //! When not to use this module: plastic contact (the pressure is near the yield strength of the softer body),
 //! rough or lubricated surfaces with a thin film, and contact patches that are not small against the bodies.
 
-#![allow(
-    clippy::many_single_char_names,
-    clippy::similar_names,
-    clippy::too_many_arguments,
-    clippy::needless_pass_by_value
+#![expect(
+    clippy::indexing_slicing,
+    reason = "array indices are checked or fixed by the formula"
+)]
+#![expect(
+    clippy::needless_pass_by_value,
+    reason = "the form of the formula is kept"
 )]
 
 use crate::dual::{Dual, all_positive};

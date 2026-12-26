@@ -1,10 +1,53 @@
 # ricemath-machdesign
 
+**Languages:** [Rust](https://github.com/ricemath/ricemath-machdesign/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-machdesign/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-machdesign/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-machdesign/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-machdesign/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-machdesign/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-machdesign/blob/main/perl/README.md) | [Java](https://github.com/ricemath/ricemath-machdesign/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-machdesign/blob/main/ada/README.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-machdesign/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-machdesign/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-machdesign/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-machdesign/blob/main/matlab/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-machdesign/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-machdesign/blob/main/excel/README.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-machdesign/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-machdesign/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-machdesign/blob/main/docs/pages/under-construction.md#vb)
+
 Formulas for machine design: failure criteria, fatigue, contact, bolts, springs, shafts and joints with uncertainty.
 
 This library holds the short formulas of machine design: stress states and failure criteria, fatigue life, Hertz contact, bolted joints, springs, shafts, gears, bearings, cracks, press fits, welds, power screws and clutches.
 
-Status: in development. No version is published yet.
+## Install
+
+There is no release yet, so `cargo add ricemath-machdesign` does not work yet. Until the first release, use the source folder: add a `path` dependency on it.
+
+```toml
+[dependencies]
+ricemath-machdesign = { path = "../ricemath-machdesign" }
+```
+
+## Quick start
+
+This program gives the first natural frequency of a helical spring (surge), with the standard deviation of the result.
+Each input of 1 % standard deviation is a `Measured` number. An exact input has no standard deviation.
+
+```rust
+use ricemath_machdesign::Measured;
+use ricemath_machdesign::spring::{EndHold, helical_spring_surge_frequency_u};
+
+fn main() {
+    let m = |v: f64| Measured::new(v, 0.01 * v).unwrap();
+    let f = helical_spring_surge_frequency_u(
+        EndHold::BothHeld,
+        Measured::exact(80e9),
+        m(0.002),
+        m(0.016),
+        Measured::exact(10.0),
+        Measured::exact(7850.0),
+    )
+    .unwrap();
+    println!("surge = {f} Hz");
+}
+```
+
+It prints:
+
+```text
+surge = 280.6760327332779 +/- 6.276106888465654 Hz
+```
+
+## Functions
+
+The list of the functions, with their units, is in [docs/pages/functions.md](docs/pages/functions.md).
 
 ## Why
 
@@ -36,7 +79,20 @@ environment variables `RICEMATH_CONFIG` and `RICEMATH_MACHDESIGN_*`; see `python
 These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer. Do not use
 these results as the only basis for the safety of people.
 
+## Release notes
+
+No version is published yet. The first release will have the stress, fatigue, contact, bolt, spring, shaft, gear,
+bearing, fracture, drive and joint functions, with settings and uncertain numbers, and packages for other languages.
+The full list of changes is in [CHANGELOG.md](CHANGELOG.md).
+
 ## Licence
 
 MIT OR Apache-2.0, at your option; see LICENSE-MIT and LICENSE-APACHE.
 Copyright (c) 2026 Kevin J. Rice.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-machdesign/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-machdesign/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

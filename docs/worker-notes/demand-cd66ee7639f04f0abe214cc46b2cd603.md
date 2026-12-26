@@ -1,0 +1,1 @@
+- Notes: resolve CHANGELOG merge; ada/tests/bin already removed from index and gitignored; verify gate ada step and run gate.
