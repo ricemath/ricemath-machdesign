@@ -5,8 +5,7 @@ Machine design formulas for JavaScript and TypeScript: failure criteria, fatigue
 shafts, gears, bearings, fracture and joints. Each call takes plain numbers and gives plain numbers, or an
 uncertain result when you give a number with a standard deviation. The mathematics is the Rust crate
 `ricemath-machdesign`, built to WebAssembly; the results have the same bits. Units are SI (Pa, m, N, rad).
-The same functions are in Excel (Office.js) as custom functions; see `excel/README.md`.
-For Java, see `java/README.md`.
+The same functions are in C# (`csharp/README.md`), in Excel (Office.js) as custom functions (`excel/README.md`), in Java (`java/README.md`) and in Python (`python/README.md`).
 
 ## Start
 

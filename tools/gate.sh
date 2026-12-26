@@ -18,6 +18,7 @@ python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_js.py --check
 python3 -I tools/gen_java.py --check
 python3 -I tools/gen_python.py --check
+python3 -I tools/gen_csharp.py --check
 python3 -I tools/gen_excel.py --check
 python3 -I tools/gen_matlab.py --check
 python3 -I tools/gen_excel_xll.py --check
@@ -143,6 +144,15 @@ if ! command -v tsc >/dev/null 2>&1; then
 fi
 tsc -p wasm/js
 node wasm/js/test/run.mjs "$wasm_file" "$wasm_bits"
+echo "== C# assembly: format, build (warnings are errors, no package source), tests, user page example"
+if ! command -v dotnet >/dev/null 2>&1; then
+    echo "gate: missing tool: dotnet" >&2
+    exit 1
+fi
+export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
+dotnet format csharp/Ricemath.Machdesign --verify-no-changes
+dotnet format csharp/tests/Ricemath.Machdesign.Tests --verify-no-changes
+CARGO_TARGET_DIR="$smoke_dir" dotnet run --project csharp/tests/Ricemath.Machdesign.Tests
 echo "== Excel package: strict types, eslint, Node tests, user page example"
 if ! command -v eslint >/dev/null 2>&1; then
     echo "gate: missing tool: eslint" >&2

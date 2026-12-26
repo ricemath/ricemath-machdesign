@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Ricemath.Machdesign</AssemblyName>
+    <RootNamespace>Ricemath.Machdesign</RootNamespace>
+    <Description>Machine design formulas over the ricemath-machdesign C library.</Description>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../generated/*.cs" />
+  </ItemGroup>
+</Project>

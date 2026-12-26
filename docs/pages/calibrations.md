@@ -30,6 +30,7 @@ This part has no calibration set: each formula is a definition or a derivation. 
 
 The module `drive` ships no calibration set. Its two bearing exponents are settings (see `settings.md`).
 
+In C#, `Machdesign.Calibrations()` gives the keys of these sets with their citations; a call that takes a set has the argument `setKey` (see `csharp/README.md`).
 In Excel the calibration sets are the same; a set is chosen with `SETTINGS_FROM_YAML` (see `excel/README.md`).
 
 The Python, JavaScript and Java packages read the same calibration sets and settings; see `java/README.md` for Java.

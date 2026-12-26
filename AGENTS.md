@@ -71,6 +71,15 @@ The package reads no file and no environment. Every call gives its memory back, 
 `tsc -p wasm/js` (strict) and `node wasm/js/test/run.mjs`, which also runs the example of `wasm/js/README.md`
 (the page has the mark `<!-- user-page -->`) and compares its output with the page.
 
+## C# assembly (csharp/)
+
+`csharp/` holds the assembly `Ricemath.Machdesign` (net10.0, nullable on, warnings as errors, no package source, `LibraryImport` over the
+C library; version of Cargo.toml; never published from here). `tools/gen_csharp.py` writes `csharp/generated/*.g.cs` and the function list
+of `csharp/README.md` from `capi/include/ricemath_machdesign.h`; the gate fails when they differ. The hand-written code is `Types.cs`,
+`Settings.cs` and `Loader.cs`; it parses no text (the C library does). The gate runs `dotnet format --verify-no-changes` and the test
+program `csharp/tests/Ricemath.Machdesign.Tests`, which also runs the example of `csharp/README.md` (the page has the mark
+`<!-- user-page -->`) and compares its output with the page. A missing `dotnet` is an error.
+
 ## Fortran package (fortran/)
 
 `fortran/` is an fpm package `ricemath_machdesign` (module in `fortran/src/ricemath_machdesign.f90`; never published). It calls the

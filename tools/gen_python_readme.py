@@ -30,7 +30,7 @@ Formulas for machine design: stress, springs, bolts, gears, bearings, fatigue an
 measured or a designer chose is a setting with a citation, and each function can give the standard deviation of its
 result. The package calls a C library with `ctypes`. It has no dependency (NumPy works with it but is not needed).
 All units are SI (m, kg, s, N, Pa, rad, K); an argument in another unit has the unit in its name.
-The same functions are in JavaScript (`wasm/js/README.md`) and in Excel (`excel/README.md`).
+The same functions are in C# (`csharp/README.md`), in JavaScript (`wasm/js/README.md`) and in Excel (`excel/README.md`).
 
 ## Install
 
