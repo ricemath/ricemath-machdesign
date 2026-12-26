@@ -25,7 +25,8 @@ package body Ricemath_Machdesign.Drive is
 
    function Elliptic_Sum
      (Ma, Mm, Ta, Tm, Se, Sy, Kf, Kfs : Long_Float) return Long_Float is
-     (Root4 (Kf * Ma / Se, Kfs * Ta / Se, Kf * Mm / Sy, Kfs * Tm / Sy));
+     (Fn.Sqrt (4.0 * (Kf * Ma / Se) ** 2 + 3.0 * (Kfs * Ta / Se) ** 2
+               + 4.0 * (Kf * Mm / Sy) ** 2 + 3.0 * (Kfs * Tm / Sy) ** 2));
 
    function Cube_Root (D3 : Long_Float) return Result is
    begin
@@ -76,13 +77,17 @@ package body Ricemath_Machdesign.Drive is
    is
       C : constant Result := Checks.Check_List
         ([D, Ma, Mm, Ta, Tm, Se, Sut, Kf, Kfs],
-         "d,ma,mm,ta,tm,se,sut,kf,kfs", 6);
+         "d,ma,mm,ta,tm,se,sut,kf,kfs", 10);
       C0 : constant Result := Checks.Check_List ([D], "d");
+      C1 : constant Result := Checks.Check_List
+        ([Se, Sut, Kf, Kfs], "se,sut,kf,kfs");
    begin
       if not Ok_Check (C) then
          return C;
       elsif not Ok_Check (C0) then
          return C0;
+      elsif not Ok_Check (C1) then
+         return C1;
       end if;
       return Safety (D, Goodman_Sum (Ma, Mm, Ta, Tm, Se, Sut, Kf, Kfs));
    end Shaft_Safety_Factor_De_Goodman;
@@ -92,13 +97,17 @@ package body Ricemath_Machdesign.Drive is
    is
       C : constant Result := Checks.Check_List
         ([D, Ma, Mm, Ta, Tm, Se, Sy, Kf, Kfs],
-         "d,ma,mm,ta,tm,se,sy,kf,kfs", 6);
+         "d,ma,mm,ta,tm,se,sy,kf,kfs", 10);
       C0 : constant Result := Checks.Check_List ([D], "d");
+      C1 : constant Result := Checks.Check_List
+        ([Se, Sy, Kf, Kfs], "se,sy,kf,kfs");
    begin
       if not Ok_Check (C) then
          return C;
       elsif not Ok_Check (C0) then
          return C0;
+      elsif not Ok_Check (C1) then
+         return C1;
       end if;
       return Safety (D, Elliptic_Sum (Ma, Mm, Ta, Tm, Se, Sy, Kf, Kfs));
    end Shaft_Safety_Factor_De_Elliptic;
