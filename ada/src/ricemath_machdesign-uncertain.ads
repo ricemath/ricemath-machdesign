@@ -7,7 +7,7 @@ package Ricemath_Machdesign.Uncertain is
 
    package Texts is new Ada.Strings.Bounded.Generic_Bounded_Length (Max => 48);
 
-   Max_Inputs : constant := 8;
+   Max_Inputs : constant := 9;
    --  The largest number of inputs of one function.
 
    type Vector is array (Positive range <>) of Long_Float;
@@ -65,7 +65,7 @@ package Ricemath_Machdesign.Uncertain is
       Grad   : Vector (1 .. Max_Inputs) := [others => 0.0];
       Name   : Texts.Bounded_String := Texts.Null_Bounded_String;
    end record;
-   type Seam_List is array (1 .. 2) of Seam;
+   type Seam_List is array (1 .. 4) of Seam;
 
    --  The value and the derivatives of a function at one point.
    type Eval is record
@@ -73,6 +73,7 @@ package Ricemath_Machdesign.Uncertain is
       Argument : Names.Bounded_String := Names.Null_Bounded_String;
       Count    : Natural := 0;
       No_Load  : Boolean := False;
+      No_Failure : Boolean := False;  --  no failure expected: no result
       Value    : Long_Float := 0.0;
       Grad     : Vector (1 .. Max_Inputs) := [others => 0.0];
       Seams    : Seam_List;
@@ -100,6 +101,16 @@ package Ricemath_Machdesign.Uncertain is
    function "-" (A, B : Dual) return Dual;
    function "*" (A, B : Dual) return Dual;
    function "/" (A, B : Dual) return Dual;
+   function Ln (A : Dual) return Dual;
+   function Exp (A : Dual) return Dual;
+   function Sqrt (A : Dual) return Dual;
+   function Sin (A : Dual) return Dual;
+   function Cos (A : Dual) return Dual;
+   function Pow (A : Dual; P : Long_Float) return Dual;
+   function Pow_D (A, E : Dual) return Dual;
+   --  A to the power E (both with derivatives); A above 0.
+   function Expm1_Over_X (A : Dual) return Dual;
+   --  expm1 (x) / x (1 at 0) with its exact derivative; stable near 0.
    function To_Eval (D : Dual; Count : Positive) return Eval;
 
 end Ricemath_Machdesign.Uncertain;

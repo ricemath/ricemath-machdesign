@@ -17,9 +17,15 @@ procedure Spring_Example is
    U : constant Uncertain_Result := Forms.Bolt_Torque_U
      (K => (Value => 0.2, Std_Dev => 0.02), D => (Value => 0.01, Std_Dev => 0.001),
       Force => Exact (1.0e4));
+   --  Safety factor on the Gerber line, with a standard deviation for the stresses.
+   G : constant Uncertain_Result := Forms.Gerber_U
+     (Sa => (Value => 100.0e6, Std_Dev => 5.0e6), Sm => (Value => 150.0e6, Std_Dev => 5.0e6),
+      Se => Exact (200.0e6), Sut => Exact (600.0e6));
 begin
    Ada.Text_IO.Put_Line
      ("torque:" & Long_Float'Image (U.Value) & " +/-" & Long_Float'Image (U.Std_Dev));
+   Ada.Text_IO.Put_Line
+     ("gerber:" & Long_Float'Image (G.Value) & " +/-" & Long_Float'Image (G.Std_Dev));
    if Succeeded (R) then
       Ada.Text_IO.Put_Line ("rate:" & Long_Float'Image (R.Value));
    end if;

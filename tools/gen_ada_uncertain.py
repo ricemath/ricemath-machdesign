@@ -2,7 +2,8 @@
 
 Each form is a thin call of the function of ricemath_machdesign-evals.adb followed by
 Uncertain.Finish. The list below is the list of the C header
-capi/include/ricemath_machdesign.h for spring, bolt and stress. Use --check to compare the
+capi/include/ricemath_machdesign.h for the modules spring, bolt, stress, fatigue,
+fracture, drive and joint. Use --check to compare the
 files on disk with the output (the gate does this).
 """
 import pathlib
@@ -32,6 +33,47 @@ FUNCTIONS = [
     ("Max_Normal_Stress_Safety_Factor", "stress", ["S1", "S3", "Sut", "Suc"]),
     ("Coulomb_Mohr_Safety_Factor", "stress", ["S1", "S3", "Sut", "Suc"]),
     ("Modified_Mohr_Safety_Factor", "stress", ["S1", "S3", "Sut", "Suc"]),
+    ("Modified_Goodman", "fatigue", ["Sa", "Sm", "Se", "Sut"]),
+    ("Soderberg", "fatigue", ["Sa", "Sm", "Se", "Sy"]),
+    ("Gerber", "fatigue", ["Sa", "Sm", "Se", "Sut"]),
+    ("Elliptic", "fatigue", ["Sa", "Sm", "Se", "Sy"]),
+    ("Langer_First_Cycle", "fatigue", ["Sa", "Sm", "Sy"]),
+    ("Surface_Factor", "fatigue", ["Sut", "A", "B"]),
+    ("Basquin_Strength", "fatigue", ["Cycles", "Sut", "Se", "F"]),
+    ("Basquin_Cycles", "fatigue", ["Sa_Reversed", "Sut", "Se", "F"]),
+    ("Fatigue_Notch_Factor", "fracture", ["Kt", "Q"]),
+    ("Notch_Sensitivity_Peterson", "fracture", ["R", "A"]),
+    ("Notch_Sensitivity_Neuber", "fracture", ["R", "Rho"]),
+    ("Mode_I_Stress_Intensity", "fracture", ["Sigma", "A", "Y"]),
+    ("Critical_Crack_Length", "fracture", ["Kic", "Sigma", "Y"]),
+    ("Paris_C_To_SI", "fracture", ["C", "M"]),
+    ("Paris_Cycles", "fracture", ["A0", "Af", "Delta_Sigma", "Y", "C", "M"]),
+    ("Sines_Criterion", "fracture", ["Tau_Oct_A", "Sigma_H_Mean", "Alpha", "Beta"]),
+    ("Crossland_Criterion", "fracture", ["Sqrt_J2_A", "Sigma_H_Max", "Alpha", "Beta"]),
+    ("Sines_Beta", "fracture", ["F"]),
+    ("Crossland_Alpha", "fracture", ["Tau", "F"]),
+    ("Shaft_Diameter_De_Goodman", "drive", ["Ma", "Mm", "Ta", "Tm", "Se", "Sut", "Kf", "Kfs", "N"]),
+    ("Shaft_Diameter_De_Elliptic", "drive", ["Ma", "Mm", "Ta", "Tm", "Se", "Sy", "Kf", "Kfs", "N"]),
+    ("Shaft_Safety_Factor_De_Goodman", "drive", ["D", "Ma", "Mm", "Ta", "Tm", "Se", "Sut", "Kf", "Kfs"]),
+    ("Shaft_Safety_Factor_De_Elliptic", "drive", ["D", "Ma", "Mm", "Ta", "Tm", "Se", "Sy", "Kf", "Kfs"]),
+    ("Gear_Tooth_Bending_Stress", "drive", ["Wt", "B", "M", "Y", "K"]),
+    ("Gear_Tooth_Contact_Stress", "drive", ["Wt", "B", "D1", "D2", "Pressure_Angle", "Ze", "K"]),
+    ("Elastic_Coefficient", "drive", ["E1", "Nu1", "E2", "Nu2"]),
+    ("Bearing_Equivalent_Radial_Load", "drive", ["Fr", "Fa", "X", "Y", "V"]),
+    ("Bearing_L10_Life", "drive", ["C10", "P", "Exponent"]),
+    ("Bearing_L10_Hours", "drive", ["C10", "P", "Exponent", "Speed"]),
+    ("Neutral_Radius_Rectangle", "joint", ["R_I", "H"]),
+    ("Neutral_Radius_Circle", "joint", ["R_C", "Radius"]),
+    ("Neutral_Radius_Trapezoid", "joint", ["R_I", "H", "B_I", "B_O"]),
+    ("Neutral_Radius_T_Section", "joint", ["R_I", "Flange_Width", "Flange_Thickness", "Web_Thickness", "Web_Height"]),
+    ("Curved_Beam_Eccentricity_Rectangle", "joint", ["R_I", "H"]),
+    ("Curved_Beam_Eccentricity_Circle", "joint", ["R_C", "Radius"]),
+    ("Interference_Fit_Pressure", "joint", ["Interference", "R", "R_I", "R_O", "E_I", "Nu_I", "E_O", "Nu_O"]),
+    ("Power_Screw_Raise_Torque", "joint", ["Force", "D", "Lead", "Mu", "Alpha", "Collar_Mu", "Collar_D"]),
+    ("Power_Screw_Lower_Torque", "joint", ["Force", "D", "Lead", "Mu", "Alpha", "Collar_Mu", "Collar_D"]),
+    ("Power_Screw_Efficiency", "joint", ["Force", "Lead", "Torque"]),
+    ("Clutch_Torque_Uniform_Wear", "joint", ["Faces", "Mu", "Force", "R_I", "R_O"]),
+    ("Clutch_Torque_Uniform_Pressure", "joint", ["Faces", "Mu", "Force", "R_I", "R_O"]),
 ]
 
 
@@ -52,7 +94,8 @@ def params(args):
 
 
 def spec() -> str:
-    t = [FIRST, "--  The forms with a standard deviation of spring, bolt and stress functions\n",
+    t = [FIRST, "--  The forms with a standard deviation of the functions of the modules spring, bolt, stress,\n",
+         "--  fatigue, fracture, drive and joint\n",
          "--  (spec/uncertainty.md section 2). `_U`: independent inputs. `_Propagate`: one\n",
          "--  value, one standard deviation for each input, a correlation matrix (optional),\n",
          "--  and the gradient. The inputs are in the order of the plain function.\n",

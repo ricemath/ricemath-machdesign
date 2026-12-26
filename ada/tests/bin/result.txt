@@ -1,4 +1,4 @@
-coverage: 120 of 202 functions ported
+coverage: 202 of 202 functions ported
 
 OK Spring : spring: replay reference rows
 OK Spring : spring: invalid inputs give a status
