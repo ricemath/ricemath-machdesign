@@ -196,6 +196,15 @@ sub yaml {
     return $text;
 }
 
+# validate() dies with an error when the numbers of the settings are not usable together.
+sub validate {
+    my ($self) = @_;
+    my $detail = Math::RiceMath::Machdesign::new_detail();
+    my $status = _native( 'settings_validate', 'opaque', 'opaque' )->( $self->{ptr}, scalar_to_pointer($detail) );
+    Math::RiceMath::Machdesign::check_status( $status, $detail );
+    return 1;
+}
+
 sub fingerprint {
     my ($self) = @_;
     my $out    = pack 'Q', 0;

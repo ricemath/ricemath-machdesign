@@ -4,6 +4,7 @@ use Test::More;
 use FindBin qw($Bin);
 require "$Bin/lib_header.pl";    ## no critic (RequireBarewordIncludes)
 use Math::RiceMath::Machdesign qw(:all);
+use Math::RiceMath::Machdesign::Settings;
 
 my $header = header_functions();
 my @names  = sort keys %{$header};
@@ -19,7 +20,7 @@ my %method = (
     settings_set => 'set', settings_set_fraction => 'set_fraction', settings_set_named => 'set',
     settings_apply_yaml => 'apply_yaml', settings_apply_env_text => 'apply_env_text',
     settings_apply_env_var => 'apply_environ', settings_yaml => 'yaml', settings_fingerprint => 'fingerprint',
-    settings_validate => 'new', settings_info_count => 'describe', settings_info => 'describe',
+    settings_validate => 'validate', settings_info_count => 'describe', settings_info => 'describe',
 );
 for my $name (@names) {
     if ( $name =~ /^settings_/ ) {
