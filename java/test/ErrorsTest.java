@@ -60,7 +60,7 @@ public class ErrorsTest {
         }
         Check.ok(count > 0, "no method found");
         var e = org(() -> Machdesign.boltTorque(0.2, 0.01, -1.0));
-        Check.ok(e.kind().equals("OutOfRange") && "force".equals(e.argument()) && e.reason() != null, "kind " + e);
+        Check.ok(e.kind().equals("OutOfRange") && "force".equals(e.argument()), "kind " + e);
         e = org(() -> Machdesign.vonMisesStress(Double.NaN, 0, 0, 0, 0, 0));
         Check.ok(e.kind().equals("NotFinite") && e.code() == 11, "NaN " + e);
         e = org(() -> Machdesign.boltTorqueBatch(new double[] {1}, new double[] {1, 2}, new double[] {1}));

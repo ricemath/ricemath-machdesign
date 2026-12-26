@@ -93,12 +93,20 @@ public final class Settings {
         DEFAULT.set(settings == null ? null : settings.copy());
     }
 
-    /** @return the settings that were given to {@link #setDefault}, or null when none */
+    /**
+     * Gives a value of this object.
+     *
+     * @return the settings that were given to {@link #setDefault}, or null when none
+     */
     public static Settings getDefault() {
         return DEFAULT.get();
     }
 
-    /** @return a copy of these settings */
+    /**
+     * Gives a value of this object.
+     *
+     * @return a copy of these settings
+     */
     public synchronized Settings copy() {
         Settings s = new Settings();
         s.bytes = bytes.clone();
@@ -271,7 +279,11 @@ public final class Settings {
         });
     }
 
-    /** @return the settings as config text (YAML) */
+    /**
+     * Gives a value of this object.
+     *
+     * @return the settings as config text (YAML)
+     */
     public String yaml() {
         return run(false, (arena, block, detail) -> {
             MemorySegment need = arena.allocate(8, 8);
@@ -285,7 +297,11 @@ public final class Settings {
         });
     }
 
-    /** @return the fingerprint (FNV-1a, 64 bit) of the settings text */
+    /**
+     * Gives a value of this object.
+     *
+     * @return the fingerprint (FNV-1a, 64 bit) of the settings text
+     */
     public long fingerprint() {
         return run(false, (arena, block, detail) -> {
             MemorySegment out = arena.allocate(8, 8);
@@ -294,7 +310,11 @@ public final class Settings {
         });
     }
 
-    /** @return the description of each setting: key, unit, citation, locator and text */
+    /**
+     * Gives a value of this object.
+     *
+     * @return the description of each setting: key, unit, citation, locator and text
+     */
     public static List<SettingInfo> info() {
         long count = Native.callSize("settings_info_count");
         List<SettingInfo> list = new ArrayList<>();

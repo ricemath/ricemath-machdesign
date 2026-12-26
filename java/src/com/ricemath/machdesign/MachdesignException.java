@@ -7,10 +7,10 @@ public final class MachdesignException extends RuntimeException {
     private final transient String kind;
     private final transient String argument;
     private final transient String reason;
-    private final int code;
-    private final int line;
-    private final int start;
-    private final int end;
+    private final transient int code;
+    private final transient int line;
+    private final transient int start;
+    private final transient int end;
 
     /**
      * Make an error.
@@ -34,37 +34,65 @@ public final class MachdesignException extends RuntimeException {
         this.end = end;
     }
 
-    /** @return the name of the kind, for example {@code NotFinite} or {@code ConfigUnknownKey} */
+    /**
+     * Gives a value of this object.
+     *
+     * @return the name of the kind, for example {@code NotFinite} or {@code ConfigUnknownKey}
+     */
     public String kind() {
         return kind;
     }
 
-    /** @return the name of the argument, or null */
+    /**
+     * Gives a value of this object.
+     *
+     * @return the name of the argument, or null
+     */
     public String argument() {
         return argument;
     }
 
-    /** @return the reason, or null */
+    /**
+     * Gives a value of this object.
+     *
+     * @return the reason, or null
+     */
     public String reason() {
         return reason;
     }
 
-    /** @return the status code of the C library */
+    /**
+     * Gives a value of this object.
+     *
+     * @return the status code of the C library
+     */
     public int code() {
         return code;
     }
 
-    /** @return the line of a config text error (1-based), or 0 */
+    /**
+     * Gives a value of this object.
+     *
+     * @return the line of a config text error (1-based), or 0
+     */
     public int line() {
         return line;
     }
 
-    /** @return the first byte of the fault of a config text error */
+    /**
+     * Gives a value of this object.
+     *
+     * @return the first byte of the fault of a config text error
+     */
     public int start() {
         return start;
     }
 
-    /** @return the byte after the fault of a config text error */
+    /**
+     * Gives a value of this object.
+     *
+     * @return the byte after the fault of a config text error
+     */
     public int end() {
         return end;
     }
