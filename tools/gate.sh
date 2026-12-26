@@ -75,6 +75,28 @@ echo "== Python user page: text and examples (python/README.md)"
 CARGO_TARGET_DIR="$smoke_dir" python3 -I tools/gen_python_readme.py --check
 echo "== Java package: javac -Werror, javadoc doclint, replay, coverage, errors, threads, user page example"
 CARGO_TARGET_DIR="$smoke_dir" sh java/build_and_test.sh "$smoke_dir/debug/libricemath_machdesign_capi.so"
+echo "== Perl package: generator, perlcritic, perltidy, prove (replay, settings, errors, coverage, user page example)"
+python3 -I tools/gen_perl.py --check
+for tool in perl prove perlcritic perltidy; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool" >&2
+        exit 1
+    fi
+done
+for module in FFI::Platypus FFI::CheckLib; do
+    if ! perl "-M$module" -e 1 >/dev/null 2>&1; then
+        echo "gate: missing Perl module: $module" >&2
+        exit 1
+    fi
+done
+(cd perl && find . -type f | sed 's|^\./||' | LC_ALL=C sort | diff - MANIFEST)
+perlcritic --profile perl/.perlcriticrc perl/lib perl/t/lib perl/Makefile.PL
+perlcritic --profile perl/.perlcriticrc --exclude Modules:: perl/t/*.t
+for file in perl/Makefile.PL perl/lib/Math/RiceMath/Machdesign.pm perl/lib/Math/RiceMath/Machdesign/Error.pm \
+    perl/lib/Math/RiceMath/Machdesign/Native.pm perl/lib/Math/RiceMath/Machdesign/Settings.pm perl/t/*.t perl/t/lib/*.pm; do
+    perltidy --profile=perl/.perltidyrc -st "$file" | diff - "$file"
+done
+PLRMATHMACHDESIGN_LIB="$smoke_dir/debug/libricemath_machdesign_capi.so" prove perl/t
 echo "== C example: output compared with capi/examples/batch.expected"
 cc -std=c99 -Wall -Wextra -Werror -Icapi/include capi/examples/batch.c \
     "$smoke_dir/debug/libricemath_machdesign_capi.a" -lpthread -ldl -lm -o "$smoke_dir/capi_example"
