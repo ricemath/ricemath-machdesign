@@ -293,7 +293,7 @@ package body Settings_Tests is
 
    procedure File_Form (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Path : constant String := "bin/settings_test.yml";
+      Path : constant String := "tests/bin/settings_test.yml";
       File : Ada.Text_IO.File_Type;
       S    : Settings_Record := Default;
       R    : Config_Result;
@@ -305,7 +305,7 @@ package body Settings_Tests is
       Load_File (S, Path, R);
       Assert (Succeeded (R) and then R.Applied = 1
               and then Value (S, "bearing_exponent_ball") = 3.5, "file");
-      Load_File (S, "bin/no_such_file.yml", R);
+      Load_File (S, "tests/bin/no_such_file.yml", R);
       Assert (R.Error.Kind = Bad_Syntax, "missing file");
       Apply_Environment (S, R);
       Assert (Succeeded (R), "process environment");

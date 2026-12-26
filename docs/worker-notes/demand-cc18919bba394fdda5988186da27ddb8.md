@@ -5,3 +5,4 @@ Wrote generator + settings_data.ads. Now writing settings.ads/.adb (turn ~24).
 - 2026-12-26T12:02:27Z launcher: no commit for 61 s; 244 s elapsed. Files changed so far: CHANGELOG.md, README.md, ada/README.md, ada/lib/ricemath_machdesign-spring.ali, ada/lib/ricemath_machdesign.ali, ada/src/ricemath_machdesign-settings.ads, ada/src/ricemath_machdesign-settings_data.ads, ada/src/ricemath_machdesign-stress.adb, ada/src/ricemath_machdesign-stress.ads, ada/tests/bin/result.txt, ada/tests/bin/test_runner, ada/tests/coverage_tests.adb.
 settings.adb written; compiling (turn ~28)
 consumer overloads done, compiles. Next: tests/settings_tests (turn ~32)
+tests pass except file path; next docs/README/CHANGELOG/gate (turn ~38)
