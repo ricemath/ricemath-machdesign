@@ -111,3 +111,5 @@ se[2] = invalid
 se[3] = 700.0 MPa
 length error status 5 (argument out), output unchanged: yes
 ```
+
+The Fortran package (`fortran/`) calls these functions through `iso_c_binding`; `tools/gen_fortran.py` writes its calls from this header. See `fortran/README.md`.

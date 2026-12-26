@@ -163,7 +163,7 @@ def functions() -> list[str]:
 
 
 def generate() -> str:
-    return HEAD + "\n".join(functions()) + "\n\n`calibrations()` lists the named calibration sets with their citations.\n"
+    return HEAD + "\n".join(functions()) + "\n\n`calibrations()` lists the named calibration sets with their citations.\n\nThe same library is also available for Fortran (`fortran/README.md`), C (`docs/c-api.md`) and JavaScript (`wasm/js/README.md`).\n"
 
 
 def examples(text: str):

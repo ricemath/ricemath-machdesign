@@ -29,3 +29,5 @@ This part has no calibration set: each formula is a definition or a derivation. 
 (`cone_half_angle`, see `settings.md`), a choice and not a fit.
 
 The module `drive` ships no calibration set. Its two bearing exponents are settings (see `settings.md`).
+
+In Fortran, a calibration set is a text argument (for example `size_factor('nasa_rp1123', diameter_m, kb)`) or a call of `settings_set_named`; see `fortran/README.md`.
