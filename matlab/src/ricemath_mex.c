@@ -373,12 +373,21 @@ static void op_environ(mxArray* plhs[]) {
 
 void mexFunction(int nlhs, mxArray* plhs[], int nrhs, const mxArray* prhs[]) {
     char* op;
+    /* The caller may ask for fewer outputs than an operation makes: work in a local array, then copy. */
+    mxArray* local[16];
+    int i, keep = nlhs > 0 ? nlhs : 1;
+    mxArray** real_plhs = plhs;
     if (nrhs < 1) mexErrMsgIdAndTxt("ricemath:machdesign:bad_argument", "operation expected");
     op = text_of(prhs[0], "operation");
+    for (i = 0; i < 16; i++) local[i] = NULL;
+    plhs = local;
     if (strcmp(op, "call") == 0) op_call(nlhs, plhs, nrhs, prhs);
     else if (strcmp(op, "unc") == 0) op_unc(nlhs, plhs, prhs);
     else if (strcmp(op, "info") == 0) op_info(nlhs, plhs, nrhs, prhs);
     else if (strcmp(op, "enum") == 0) op_enum(plhs, prhs);
     else if (strcmp(op, "environ") == 0) op_environ(plhs);
     else op_settings(nlhs, plhs, nrhs, prhs, op);
+    for (i = 0; i < keep; i++) real_plhs[i] = local[i];
+    for (i = keep; i < 16; i++)
+        if (local[i]) mxDestroyArray(local[i]);
 }

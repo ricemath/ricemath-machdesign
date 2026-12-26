@@ -88,7 +88,13 @@ def table_inc(funcs, table) -> str:
         out.append(f"static int32_t w_{pyname}(const void* s, const int32_t* e, const uint8_t* k, size_t kl, "
                    "const double* in, double* out, int32_t* fl, rm_machdesign_detail* d) {")
         out.append("    (void)s; (void)e; (void)k; (void)kl; (void)in; (void)out; (void)fl;")
-        out.append(f"    return {c_call(cname, args)};")
+        flag_outs = [a.split("* ")[1] for a in args if a.startswith("int32_t* out_")] if not outs else []
+        if flag_outs:  # a function with only flags (for example a yes/no result): the flags are the outputs
+            out.append(f"    int32_t status = {c_call(cname, args)};")
+            out.extend(f"    out[{i}] = (double)fl[{i}];" for i in range(len(flag_outs)))
+            out.append("    return status;")
+        else:
+            out.append(f"    return {c_call(cname, args)};")
         out.append("}")
     out.append("static const entry TABLE[] = {")
     for pyname, cname, lead, ins, outs, has_u, _comment, flags in funcs:
@@ -97,7 +103,7 @@ def table_inc(funcs, table) -> str:
         p = f"rm_machdesign_{pyname}_propagate" if has_u else "0"
         names = " ".join(a for k, a in lead if k != "settings")
         letters = "".join("e" if k == "enum" else "k" for k, _ in lead if k != "settings")
-        out.append(f'    {{"{pyname}", w_{pyname}, {u}, {p}, {uses}, "{letters}", "{names}", {len(ins)}, {len(outs)}, {flags}}},')
+        out.append(f'    {{"{pyname}", w_{pyname}, {u}, {p}, {uses}, "{letters}", "{names}", {len(ins)}, {len(outs) or flags}, {flags}}},')
     out.append("};")
     out.append("#define N_TABLE (sizeof TABLE / sizeof TABLE[0])")
     out.append("static const enum_entry ENUMS[] = {")

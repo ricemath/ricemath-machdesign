@@ -134,7 +134,8 @@ function test_arrays_and_uncertainty()
 
   t = ricemath.machdesign.bolt_torque(0.2, 0.01, [1000 2000; 3000 4000]);
   check(isequal(size(t), [2 2]) && abs(t(2, 1) - 6) < 1e-12, 'array: element by element');
-  check(abs(ricemath.machdesign.bolt_torque([0.2 0.2], [0.01 0.02], 1000)(2) - 4) < 1e-12, 'array: two arrays');
+  two = ricemath.machdesign.bolt_torque([0.2 0.2], [0.01 0.02], 1000);
+  check(abs(two(2) - 4) < 1e-12, 'array: two arrays');
   res = caught(@() ricemath.machdesign.bolt_torque([0.2 0.2], [0.01 0.02 0.03], 1000));
   check(~isempty(strfind(res, 'ricemath:machdesign:length_mismatch')), 'array: different sizes (%s)', res);
   res = caught(@() ricemath.machdesign.bolt_torque(0.2, 0.01, [1000 -1]));

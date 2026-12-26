@@ -213,7 +213,9 @@ static int32_t w_power_screw_raise_torque(const void* s, const int32_t* e, const
 }
 static int32_t w_power_screw_self_locking(const void* s, const int32_t* e, const uint8_t* k, size_t kl, const double* in, double* out, int32_t* fl, rm_machdesign_detail* d) {
     (void)s; (void)e; (void)k; (void)kl; (void)in; (void)out; (void)fl;
-    return rm_machdesign_power_screw_self_locking(in[0], in[1], in[2], in[3], &fl[0], d);
+    int32_t status = rm_machdesign_power_screw_self_locking(in[0], in[1], in[2], in[3], &fl[0], d);
+    out[0] = (double)fl[0];
+    return status;
 }
 static int32_t w_principal_stresses_3d(const void* s, const int32_t* e, const uint8_t* k, size_t kl, const double* in, double* out, int32_t* fl, rm_machdesign_detail* d) {
     (void)s; (void)e; (void)k; (void)kl; (void)in; (void)out; (void)fl;
@@ -333,7 +335,7 @@ static const entry TABLE[] = {
     {"power_screw_efficiency", w_power_screw_efficiency, rm_machdesign_power_screw_efficiency_u, rm_machdesign_power_screw_efficiency_propagate, 0, "", "", 3, 1, 0},
     {"power_screw_lower_torque", w_power_screw_lower_torque, rm_machdesign_power_screw_lower_torque_u, rm_machdesign_power_screw_lower_torque_propagate, 0, "", "", 7, 1, 0},
     {"power_screw_raise_torque", w_power_screw_raise_torque, rm_machdesign_power_screw_raise_torque_u, rm_machdesign_power_screw_raise_torque_propagate, 0, "", "", 7, 1, 0},
-    {"power_screw_self_locking", w_power_screw_self_locking, 0, 0, 0, "", "", 4, 0, 1},
+    {"power_screw_self_locking", w_power_screw_self_locking, 0, 0, 0, "", "", 4, 1, 1},
     {"principal_stresses_3d", w_principal_stresses_3d, 0, 0, 0, "", "", 6, 3, 0},
     {"shaft_diameter_de_elliptic", w_shaft_diameter_de_elliptic, rm_machdesign_shaft_diameter_de_elliptic_u, rm_machdesign_shaft_diameter_de_elliptic_propagate, 0, "", "", 9, 1, 0},
     {"shaft_diameter_de_goodman", w_shaft_diameter_de_goodman, rm_machdesign_shaft_diameter_de_goodman_u, rm_machdesign_shaft_diameter_de_goodman_propagate, 0, "", "", 9, 1, 0},
