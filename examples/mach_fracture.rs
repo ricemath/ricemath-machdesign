@@ -1,5 +1,8 @@
 //! Crack growth life with a standard deviation: each input has 0.1 % standard deviation.
 
+#![expect(clippy::print_stdout, reason = "the form of the formula is kept")]
+#![expect(clippy::unwrap_used, reason = "the form of the formula is kept")]
+
 use ricemath_machdesign::Measured;
 use ricemath_machdesign::fracture::{critical_crack_length, paris_c_to_si, paris_cycles_u};
 

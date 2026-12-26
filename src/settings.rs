@@ -5,11 +5,15 @@
 //! access by name. A task that adds a setting adds the field, one entry of the table and one line of
 //! `spec/settings.tsv`; the parser of the module `config` does not change.
 
-#![allow(
-    clippy::module_name_repetitions,
-    clippy::unreadable_literal,
-    clippy::doc_markdown
+#![expect(
+    clippy::indexing_slicing,
+    reason = "array indices are checked or fixed by the formula"
 )]
+#![expect(
+    clippy::unreadable_literal,
+    reason = "digits are copied from the source"
+)]
+#![expect(clippy::doc_markdown, reason = "the form of the formula is kept")]
 
 use crate::config::{ConfigError, ConfigErrorKind};
 use crate::uncertain::Measured;

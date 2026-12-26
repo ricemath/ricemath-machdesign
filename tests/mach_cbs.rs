@@ -1,9 +1,8 @@
 //! Tests of the modules `contact`, `bolt` and `spring` against the fixtures of `tools/oracle/mach_cbs.py`.
 
-#![allow(
-    clippy::many_single_char_names,
+#![expect(
     clippy::cast_precision_loss,
-    clippy::too_many_lines
+    reason = "index to f64 conversion is exact for the sizes used"
 )]
 
 use ricemath_machdesign::bolt::*;
@@ -357,7 +356,7 @@ impl Rng {
     }
     fn normal(&mut self) -> f64 {
         let (u, v) = (self.uniform(), self.uniform());
-        (-2.0 * u.ln()).sqrt() * (2.0 * std::f64::consts::PI * v).cos()
+        (-2.0 * u.ln()).sqrt() * (2.0 * core::f64::consts::PI * v).cos()
     }
 }
 

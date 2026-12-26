@@ -79,7 +79,7 @@ fn display_forms() {
 
 #[test]
 fn error_types_are_std_errors() {
-    fn is_error<E: std::error::Error>(_: &E) {}
+    fn is_error<E: core::error::Error>(_: &E) {}
     is_error(&Error::OutOfRange { argument: "a" });
     is_error(&UncertainError::BadStdDev { input: "" });
 }

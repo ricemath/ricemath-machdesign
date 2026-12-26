@@ -53,7 +53,7 @@ impl fmt::Display for BatchError {
 }
 
 #[cfg(feature = "std")]
-impl std::error::Error for BatchError {}
+impl core::error::Error for BatchError {}
 
 /// Name of the kernel that the batch calls use: `"scalar"`.
 ///

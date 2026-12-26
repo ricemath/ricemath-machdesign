@@ -7,11 +7,24 @@
 //! [`rm_wasm_alloc`] and gives it back with [`rm_wasm_free`]. No `wasm-bindgen` is used.
 //!
 //! A wrong length or a wrong pointer in [`rm_wasm_free`] gives an error status and not a trap.
+#![expect(
+    clippy::cast_ptr_alignment,
+    reason = "alignment of the pointer is checked before the cast"
+)]
+#![expect(
+    clippy::multiple_unsafe_ops_per_block,
+    reason = "one block reads the pointers of a call together"
+)]
+#![expect(
+    clippy::undocumented_unsafe_blocks,
+    reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules"
+)]
 #![deny(unsafe_op_in_unsafe_fn)]
 
 pub use ricemath_machdesign_capi::*;
 
-use std::alloc::{Layout, alloc, dealloc};
+use core::alloc::Layout;
+use std::alloc::{alloc, dealloc};
 
 /// Size and alignment of the header before each block.
 const HEADER: usize = 16;

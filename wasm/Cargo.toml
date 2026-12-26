@@ -15,5 +15,5 @@ crate-type = ["cdylib", "rlib"]
 ricemath-machdesign = { path = "..", default-features = false }
 ricemath-machdesign-capi = { path = "../capi" }
 
-[lints.rust]
-missing_docs = "deny"
+[lints]
+workspace = true

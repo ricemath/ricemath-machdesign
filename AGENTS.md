@@ -43,6 +43,13 @@ User documentation: docs/pages/functions.md, docs/pages/settings.md and docs/pag
 A task writes docs/expansion/<topic>-rs.md: its new signatures, the measured accuracy, what it left out.
 README.md is for users of the library: plain words, examples that run, nothing about the development work.
 
+## Lint
+
+The crate has lint standard v1 (tools/lint/: clippy.toml, ruff.toml, check_lints.py, baseline.txt, ruff-baseline.toml).
+New code in src/ has no `[i]` index, unwrap, panic or `#[allow]`.
+An exception is an `expect` with a reason and its line in tools/lint/baseline.txt (`python3 tools/lint/check_lints.py --write` makes it).
+A new Python file has no ruff finding.
+
 ## Sources
 
 Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard or code (ISO, IEC, ASTM, ASME, AGMA and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.

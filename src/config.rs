@@ -5,11 +5,15 @@
 //! lines does not matter: (0) check every line and select named sets, (1) set the values (their standard
 //! deviation becomes 0), (2) set the standard deviations.
 
-#![allow(
-    clippy::module_name_repetitions,
-    clippy::too_many_lines,
-    clippy::many_single_char_names
+#![expect(
+    clippy::indexing_slicing,
+    reason = "array indices are checked or fixed by the formula"
 )]
+#![expect(
+    clippy::module_name_repetitions,
+    reason = "the form of the formula is kept"
+)]
+#![expect(clippy::too_many_lines, reason = "long table-like function")]
 
 use crate::settings::{COEFS, SETS, Settings, find_coef, find_set};
 use crate::uncertain::Measured;
@@ -96,7 +100,7 @@ impl fmt::Display for ConfigError {
 }
 
 #[cfg(feature = "std")]
-impl std::error::Error for ConfigError {}
+impl core::error::Error for ConfigError {}
 
 fn u(n: usize) -> u32 {
     u32::try_from(n).unwrap_or(u32::MAX)
@@ -821,11 +825,15 @@ fn significant_digits(v: f64) -> usize {
 
 /// An exact value is written as `p/q` when its decimal text is long and a short fraction gives the same bits
 /// (spec/exact.md section 4 rule 5). Each other value is written as a decimal.
-#[allow(
+#[expect(
     clippy::cast_precision_loss,
-    clippy::cast_possible_truncation,
-    clippy::float_cmp
+    reason = "index to f64 conversion is exact for the sizes used"
 )]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "checked value fits the target type"
+)]
+#[expect(clippy::float_cmp, reason = "exact comparison is the intended test")]
 fn write_value(f: &mut fmt::Formatter<'_>, v: f64, sd: f64) -> fmt::Result {
     if sd == 0.0 && v.is_finite() && v != libm::trunc(v) {
         let significant = significant_digits(v);
