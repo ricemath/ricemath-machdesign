@@ -5,8 +5,7 @@ The header is the only input. Output:
   excel-xll/src/udf_list.h     one list of the functions (X macros)
   excel-xll/src/udf_u_list.h   one list of the uncertain forms (X macros)
   excel-xll/generated/udf_glue.c   a call function and an export for each entry, and the tables
-  excel-xll/generated/functions.md the function list of the user page (included by tools/gen_excel_readme.py is not
-                                   needed: the page text is written by hand in excel-xll/README.md)
+  excel-xll/generated/open.tsv     the calls of the header that are not in the add-in, with the reason
 A call that needs a list, text or a function pointer is not in the add-in; OPEN names it with the reason.
 """
 import re
@@ -44,7 +43,7 @@ def classify(params):
             continue
         if t == "const uint8_t*" and n == "settings" and i == 0:
             settings = True
-        elif t in ("double", "int32_t") and not outs:
+        elif t in ("double", "int32_t", "uint32_t") and not outs:
             ins.append((t, n))
         elif t == "double*" and n.startswith("out_"):
             outs.append(("double", n[4:]))
@@ -106,7 +105,7 @@ def build():
             raise SystemExit(f"gen_excel_xll: {name}: count differs from the names")
         if base not in entries:
             raise SystemExit(f"gen_excel_xll: {name}: the plain call {base} is not in the add-in")
-        if len([1 for t, _ in entries[base]["ins"] if t == "double"]) != len(names):
+        if len(entries[base]["ins"]) != len(names):
             raise SystemExit(f"gen_excel_xll: {name}: input count differs from {base}")
         uforms[base] = dict(name=base, n=len(names), names=names, comment=fns[base + "_u"][1])
     return fns, [entries[k] for k in sorted(entries)], [uforms[k] for k in sorted(uforms)], open_
@@ -154,19 +153,19 @@ def gen_u(uforms):
 
 
 def gen_glue(entries, uforms):
-    o = [FIRST, '#include "../src/engine.h"\n#include "ricemath_machdesign.h"\n\n']
+    o = [FIRST, '#include <math.h>\n\n#include "../src/engine.h"\n#include "ricemath_machdesign.h"\n\n']
     for i, e in enumerate(entries):
         args = []
         k = 0
         for t, n in e["ins"]:
-            if t == "int32_t":
-                args.append(f"(int32_t)in[{k}]")
+            if t in ("int32_t", "uint32_t"):
+                args.append(f"({t})in[{k}]")
             else:
                 args.append(f"in[{k}]")
             k += 1
         guards = "".join(
-            f"    if (in[{j}] != (double)(int32_t)in[{j}]) return RM_MACHDESIGN_BAD_ARGUMENT;\n"
-            for j, (t, _) in enumerate(e["ins"]) if t == "int32_t")
+            f"    if (!(in[{j}] >= {'0' if t == 'uint32_t' else '-2147483648.0'} && in[{j}] <= {'4294967295.0' if t == 'uint32_t' else '2147483647.0'}) || in[{j}] != floor(in[{j}])) return RM_MACHDESIGN_BAD_ARGUMENT;\n"
+            for j, (t, _) in enumerate(e["ins"]) if t in ("int32_t", "uint32_t"))
         decl, outargs, copy = "", [], ""
         for j, (t, n) in enumerate(e["outs"]):
             if t == "int32_t":
@@ -197,7 +196,7 @@ def gen_glue(entries, uforms):
         o.append(f"XLL_EXPORT LPXLOPER12 mmd_{e['name']}({params}) {{\n    LPXLOPER12 v[{n}] = {{{vals}}};\n    return xl_run(&xl_fns[{i}], v, {n});\n}}\n")
     for i, u in enumerate(uforms):
         o.append(f"XLL_EXPORT LPXLOPER12 mmd_{u['name']}_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2) {{\n    LPXLOPER12 v[3] = {{a0, a1, a2}};\n    return xl_run_u(&xl_ufns[{i}], v, 3);\n}}\n")
-    for n, args, req, h in SETTINGS_CALLS:
+    for n, args, _req, _h in SETTINGS_CALLS:
         params = ", ".join(f"LPXLOPER12 a{j}" for j in range(args)) or "void"
         vals = ", ".join(f"a{j}" for j in range(args))
         arr = f"v[{args}] = {{{vals}}}" if args else "*v = NULL"
