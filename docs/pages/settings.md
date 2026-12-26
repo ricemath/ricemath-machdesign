@@ -134,6 +134,13 @@ The origin of a value is `default`, `file <path>, line <n>`, `.env file <path>, 
 `environment variable <name>` or `program`. At import the module object `settings` reads the file of `RICEMATH_CONFIG`
 and then the variables `RICEMATH_MACHDESIGN_*`; a call without `settings=` uses it. See `python/README.md`.
 
+## In C#
+
+The class `Settings` of the assembly `Ricemath.Machdesign` has the same keys: `Settings.FromFile(path)`, `FromYaml(text)`,
+`FromEnvText(text)`, `FromEnvironment(variables)`, `Get`, `Set`, `SetFraction`, `SetNamed`, `Yaml()`, `Describe()` and
+`Machdesign.SetDefaultSettings(settings)`. A call takes an optional last argument `Settings? settings`. The C library
+parses the text. See `csharp/README.md`.
+
 ## Fatigue settings
 
 - `size_factor` (set field, default `nasa_rp1123`): the size factor relations of a shaft. Keys: `size_factor.reference_diameter`,

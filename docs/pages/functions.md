@@ -2,6 +2,8 @@
 
 This page lists the types of the library. Later tasks add the functions of machine design here.
 
+The same functions are in C#: `csharp/README.md` lists each one with its inputs and units (the name is the Rust name in PascalCase).
+
 ## Types
 
 - `Error`: the plain error of a function. `OutOfRange { argument }`, `NotFinite { argument }`, `BadSetting { key }`.

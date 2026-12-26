@@ -6,6 +6,8 @@ measured or a designer chose is a setting with a citation, and each function can
 result. The package calls a C library with `ctypes`. It has no dependency (NumPy works with it but is not needed).
 All units are SI (m, kg, s, N, Pa, rad, K); an argument in another unit has the unit in its name.
 
+The same functions are in C# (`csharp/README.md`) and in JavaScript (`wasm/js/README.md`).
+
 ## Install
 
 ```

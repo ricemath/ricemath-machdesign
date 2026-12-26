@@ -5,6 +5,11 @@ uncertainty (`_u`, `_propagate`) and the batch calls (`_batch`). The header is
 `capi/include/ricemath_machdesign.h`; it is written by `tools/gen_capi.py` and lists every function with its
 arguments. The Rust functions are the reference: each C call gives the same bits.
 
+## Other languages
+
+The C# assembly `Ricemath.Machdesign` (`csharp/`) calls this library with `LibraryImport`. `tools/gen_csharp.py` reads the
+header and writes its calls (`csharp/generated/`); the gate fails when a file differs. See `csharp/README.md`.
+
 ## Build and link
 
 ```sh
