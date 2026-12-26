@@ -155,6 +155,16 @@ package body Uncertain_Tests is
                            Scale := Long_Float'Max (Scale, abs Grad (I));
                         end loop;
                         for I in Grad'Range loop
+                           --  An entry that is exactly 0 can come out as a rounding residue.
+                           Assert
+                             (abs (P.Gradient (I) - Grad (I))
+                              <= (if abs Grad (I) < 1.0e-14 * abs Want then 1.0e-12 * abs Want
+                                  elsif Per_Entry and then abs Grad (I) >= 1.0e-12 * Scale
+                                  then 1.0e-8 * abs Grad (I) else 1.0e-9 * Scale),
+                              Key & " gradient" & Integer'Image (I));
+                           Var_Sum := Var_Sum + (Grad (I) * U (I)) ** 2;
+                        end loop;
+                        for I in 1 .. 0 loop
                            Assert
                              (abs (P.Gradient (I) - Grad (I))
                               <= (if Per_Entry and then abs Grad (I) >= 1.0e-12 * Scale
