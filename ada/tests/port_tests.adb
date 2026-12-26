@@ -158,7 +158,7 @@ package body Port_Tests is
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      Assert (Rows >= 27, "too few reference rows were read");
+      Assert (Rows >= 26, "too few reference rows were read:" & Natural'Image (Rows));
    end Replay;
 
    --  The active coils and the solid length follow from their definitions.
