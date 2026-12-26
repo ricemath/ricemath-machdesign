@@ -31,3 +31,4 @@ This part has no calibration set: each formula is a definition or a derivation. 
 The module `drive` ships no calibration set. Its two bearing exponents are settings (see `settings.md`).
 
 The Python, JavaScript and Java packages read the same calibration sets and settings; see `java/README.md` for Java.
+Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.
