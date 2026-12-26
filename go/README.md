@@ -75,9 +75,19 @@ Lengths are in m, forces in N, stresses and moduli in Pa, density in kg/m^3, fre
 | `HelicalSpringActiveCoils(end, nt)` | end form; total coils | active coils |
 | `HelicalSpringSolidLength(end, d, nt)` | end form; wire diameter m; total coils | solid length, m |
 | `HelicalSpringSurgeFrequency(hold, g, d, dMean, na, rho)` | hold form; as above; density kg/m^3 | frequency, Hz |
+| `FatigueNotchFactor(kt, q)` | `kt` at least 1; `q` from 0 to 1 | Kf = 1 + q (Kt - 1), no unit |
+| `NotchSensitivityPeterson(r, a)` | notch radius `r` m above 0; material length `a` m, 0 or more | q from 0 to 1 |
+| `NotchSensitivityNeuber(r, rho)` | notch radius `r` m above 0; material length `rho` m, 0 or more | q from 0 to 1 |
+| `ModeIStressIntensity(sigma, a, y)` | stress Pa; crack length m; geometry factor; all above 0 | K, Pa sqrt(m) |
+| `CriticalCrackLength(kic, sigma, y)` | toughness Pa sqrt(m); stress Pa; geometry factor; all above 0 | crack length, m |
+| `ParisCToSI(c, m)` | `c` in mm per cycle and MPa sqrt(m), above 0; exponent `m` | `c` in SI units |
+| `SinesCriterion(tauOctA, sigmaHMean, alpha, beta)` | stresses Pa; `alpha`; `beta` above 0 | safety factor |
+| `CrosslandCriterion(sqrtJ2A, sigmaHMax, alpha, beta)` | stresses Pa; `alpha`; `beta` above 0 | safety factor |
+| `SinesBeta(f)` | bending limit Pa, above 0 | coefficient `beta`, Pa |
+| `CrosslandAlpha(t, f)` | torsion limit `t` and bending limit `f`, Pa, above 0 | coefficient `alpha` |
 
-The first four have the forms `U` and `Propagate`.
+The spring functions up to `HelicalSpringRate`, and all the fracture functions, have the forms `U` and `Propagate`.
 
 ## Release notes
 
-- First release: errors, uncertain numbers and the helical spring module.
+- First release: errors, uncertain numbers, the helical spring module and the fracture module (without the Paris cycle functions).
