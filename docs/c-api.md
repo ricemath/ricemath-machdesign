@@ -114,6 +114,10 @@ length error status 5 (argument out), output unchanged: yes
 
 The Fortran package (`fortran/`) calls these functions through `iso_c_binding`; `tools/gen_fortran.py` writes its calls from this header. See `fortran/README.md`.
 
+## MATLAB and GNU Octave
+
+The folder `matlab/` has a package `ricemath.machdesign` over this library. One MEX file (`matlab/src/ricemath_mex.c`) calls the functions; `tools/gen_matlab.py` reads this header and writes the table of the MEX file and one .m file for each scalar function. See `matlab/README.md`.
+
 ## C archives
 
 A tag `v*` builds one archive for each platform (workflow `c-release.yml`); only a tag publishes it. To use one:

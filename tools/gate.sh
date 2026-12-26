@@ -14,6 +14,7 @@ python3 -I tools/gen_capi_batch.py --check
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_js.py --check
 python3 -I tools/gen_python.py --check
+python3 -I tools/gen_matlab.py --check
 python3 -I tools/gen_excel_xll.py --check
 python3 -I tools/gen_r.py --check
 echo "== crates.io package: file list and size"
@@ -109,8 +110,9 @@ tsc -p wasm/js
 node wasm/js/test/run.mjs "$wasm_file" "$wasm_bits"
 echo "== Fortran package: generator, build, tests (gfortran -std=f2018 -Wall -Wextra -Werror), user page example"
 python3 -I tools/gen_fortran.py --check
+echo "== MATLAB package: MEX build and Octave tests (replay, settings, coverage of the C header, user page)"
 echo "== Excel XLL add-in: host replay of the reference data, Windows build, exports and registration text"
-for tool in gfortran fpm x86_64-w64-mingw32-gcc x86_64-w64-mingw32-objdump; do
+for tool in gfortran fpm octave-cli mkoctfile x86_64-w64-mingw32-gcc x86_64-w64-mingw32-objdump; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         echo "gate: missing tool: $tool" >&2
         exit 1
@@ -127,6 +129,10 @@ fortran_link="-L$fortran_lib -Wl,-rpath,$fortran_lib"
     RICEMATH_MACHDESIGN_CONSTANTS__SPEED_OF_LIGHT=3e8 fpm test --compiler gfortran --flag "$fortran_flags" --link-flag "$fortran_link"
     fpm run --example readme --compiler gfortran --flag "$fortran_flags" --link-flag "$fortran_link" | diff - example/readme.expected
 )
+matlab_mex="$smoke_dir/matlab_mex"
+sh matlab/build.sh "$matlab_mex" "$smoke_dir/debug"
+RICEMATH_MEX_DIR="$matlab_mex" octave-cli --no-gui matlab/tests/run_tests.m
+RICEMATH_MEX_DIR="$matlab_mex" octave-cli --no-gui matlab/tests/run_readme.m
 xll_host="$smoke_dir/excel_xll_host"
 cc -std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -Icapi/include excel-xll/test/host.c excel-xll/src/engine.c \
     excel-xll/generated/udf_glue.c "$smoke_dir/debug/libricemath_machdesign_capi.a" -lpthread -ldl -lm -o "$xll_host"

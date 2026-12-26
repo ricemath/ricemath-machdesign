@@ -32,5 +32,7 @@ The module `drive` ships no calibration set. Its two bearing exponents are setti
 
 In Fortran, a calibration set is a text argument (for example `size_factor('nasa_rp1123', diameter_m, kb)`) or a call of `settings_set_named`; see `fortran/README.md`.
 
+In MATLAB and GNU Octave, `ricemath.machdesign.calibrations()` gives the keys of these sets with their citations, and a function that takes a calibration set has the argument `set_key`. See `matlab/README.md`.
+
 The Excel add-in (`excel-xll/`) uses the same sets; a settings text selects a set in the same way as in the other languages.
 Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.

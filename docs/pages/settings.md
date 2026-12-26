@@ -165,6 +165,10 @@ show the settings. The C library parses the text. See `excel-xll/README.md`.
 
 The Fortran package has the same calls as the Python package: `settings_init` (the defaults), `settings_from_file`, `settings_from_env` (the variables `RICEMATH_MACHDESIGN_*`), `settings_set_default`, `settings_to_yaml` and `settings_describe`. The parser is the one of the C library. See `fortran/README.md`.
 
+## In MATLAB and GNU Octave
+
+The calls `settings`, `settings_from_file`, `settings_from_env`, `settings_apply_yaml`, `settings_set`, `settings_get`, `settings_yaml`, `describe`, `default_settings` and `set_default_settings` of the package `ricemath.machdesign` use the same config text, the same keys and the same order of the sources as the Python package. A call takes `'settings', block`. See `matlab/README.md`.
+
 ## R
 
 The R package `ricemathmachdesign` (`r/`) reads the file of `RICEMATH_CONFIG` and the variables `RICEMATH_MACHDESIGN_*` when it is loaded, and no other file. `settings()`, `settings_from_file()`, `settings_from_env()`, `set_default_settings()`, `settings_yaml()` and `describe_settings()` work as in Python; a settings object is never changed in place. The parser is the one of the C library. An error is a condition of class `ricemath_machdesign_error` with `kind`, `argument` and `reason`.
