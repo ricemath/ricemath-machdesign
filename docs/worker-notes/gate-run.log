@@ -590,3 +590,48 @@ config cases: 41 replayed, 0 failed
 settings: file, environment, default, yaml and describe ok
 uncertain numbers ok
 Project is up to date
+662 checks, 0 failed
+README example: ok
+excel-xll host test: 70 functions, 55 uncertain forms, 90 reference rows, 86 uncertain rows, 41 config cases, 10289 checks, 0 failures
+check_excel_xll: 132 registered functions, 136 exports: ok
+== COBOL package: generator, GnuCOBOL build with -Wall, replay, settings, invalid-call tests, user page example
+gen_cobol: 4 files match
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+invalid calls: +0000000197 checked, +0000000000 failed
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+reference rows: +0000000034 replayed, +0000000038 uncertain, +0000000119 skipped, +0000000000 failed
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+config cases: +0000000041 replayed, +0000000000 failed
+settings tests done: +0000000000 failed in all
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+coverage: 4 of 92 plain functions ported
+
+OK Spring : spring: replay reference rows
+OK Spring : spring: invalid inputs give a status
+OK Coverage : coverage: header names
+
+Total Tests Run:   3
+Successful Tests:  3
+Failed Assertions: 0
+Unexpected Errors: 0
+ada gate ok
+ Documenting ricemath-machdesign v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-177742-517e5389bfd54c81baeb6f14375c43a4/demand-ecd44d8afc1b47b09193459a1997bb2a-20261226-023443/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.45s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-177742-517e5389bfd54c81baeb6f14375c43a4/demand-ecd44d8afc1b47b09193459a1997bb2a-20261226-023443/work/target/doc/ricemath_machdesign/index.html
+
+GATE GREEN
+GATE EXIT 0
