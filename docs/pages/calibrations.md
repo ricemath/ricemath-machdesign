@@ -43,6 +43,6 @@ The Excel add-in (`excel-xll/`) uses the same sets; a settings text selects a se
 
 Ada: the spring, contact, bolt and joint functions (plain forms) are in `ada/` (see `ada/README.md`). Settings, calibrations, uncertain numbers and the other modules (stress, fatigue, drive, fracture) are not in the Ada library yet.
 
-In Go, calibration sets are open: no function of the ported modules uses one yet. See `go/README.md`.
+In Go, calibration sets are open: no function of the ported modules (spring, contact, bolt, stress) uses one yet. The `Settings` record holds the names of the sets. See `go/README.md`.
 
 In COBOL, a calibration set is a text argument with its length (for example `rm_machdesign_size_factor` with `"nasa_rp1123"`) or a call of `rm_machdesign_settings_set_named`; see `cobol/README.md`.
