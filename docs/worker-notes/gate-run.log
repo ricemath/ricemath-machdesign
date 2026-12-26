@@ -528,3 +528,7 @@ settings: ......................................................................
 == JavaScript package: types in strict mode, Node tests, user page example
 machdesign js: 10 tests passed
 == C# assembly: format, build (warnings are errors, no package source), tests, user page example
+machdesign csharp: 9 tests passed, 0 failed
+== Excel package: strict types, eslint, Node tests, user page example
+machdesign excel: 13 tests passed
+== Go library: gofmt, go vet, golangci-lint, tests with the race detector, user page example
