@@ -35,7 +35,10 @@ fn open_names() -> BTreeSet<String> {
         .map(|l| {
             let mut c = l.split('\t');
             let name = c.next().unwrap().to_string();
-            assert!(c.next().is_some_and(|r| !r.is_empty()), "{name}: open without a reason");
+            assert!(
+                c.next().is_some_and(|r| !r.is_empty()),
+                "{name}: open without a reason"
+            );
             name
         })
         .collect()
@@ -59,7 +62,10 @@ fn each_plain_call_is_in_the_add_in_or_open() {
             continue;
         }
         let merged = name.strip_suffix("_with").is_some_and(|b| list.contains(b));
-        assert!(list.contains(name) || open.contains(name) || merged, "{name} is neither in the add-in nor open");
+        assert!(
+            list.contains(name) || open.contains(name) || merged,
+            "{name} is neither in the add-in nor open"
+        );
     }
     for name in list.iter().chain(open.iter()) {
         assert!(header.contains(name), "{name} is not in the header");
@@ -76,10 +82,16 @@ fn each_uncertain_form_of_the_header_is_in_the_add_in() {
         .filter_map(|n| n.strip_suffix("_propagate"))
         .map(str::to_string)
         .collect();
-    assert!(!with_form.is_empty(), "no _propagate form found in the C header");
+    assert!(
+        !with_form.is_empty(),
+        "no _propagate form found in the C header"
+    );
     assert_eq!(list, with_form);
     for name in &with_form {
-        assert!(header.contains(&format!("{name}_u")), "{name} has _propagate but no _u");
+        assert!(
+            header.contains(&format!("{name}_u")),
+            "{name} has _propagate but no _u"
+        );
     }
 }
 
@@ -87,7 +99,10 @@ fn each_uncertain_form_of_the_header_is_in_the_add_in() {
 fn the_user_page_names_each_function() {
     let page = read("excel-xll/README.md");
     assert!(page.starts_with("<!-- user-page -->"));
-    for l in read("excel-xll/src/udf_list.h").lines().chain(read("excel-xll/src/udf_u_list.h").lines()) {
+    for l in read("excel-xll/src/udf_list.h")
+        .lines()
+        .chain(read("excel-xll/src/udf_u_list.h").lines())
+    {
         if let Some(x) = l.split('"').nth(1).filter(|_| l.starts_with("RM_")) {
             assert!(page.contains(x), "the page does not name {x}");
         }
