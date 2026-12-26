@@ -1,3 +1,4 @@
+coverage: 158 of 202 functions ported
 
 OK Spring : spring: replay reference rows
 OK Spring : spring: invalid inputs give a status
@@ -25,15 +26,13 @@ OK Settings : settings: file and environment
 OK Settings : settings: the _with forms read the settings
 OK Uncertain : uncertain: invalid inputs give a status
 OK Uncertain : uncertain: _u and correlation
+OK Coverage : coverage: header names
 
 FAIL Uncertain : uncertain: replay reference gradients
-    basquin_strength1 gradient 4
-    at uncertain_tests.adb:158
-FAIL Coverage : coverage: header names
-    module fatigue is complete: remove it from the open list
-    at coverage_tests.adb:110
+    bolt_stiffness1 gradient 1
+    at uncertain_tests.adb:159
 
 Total Tests Run:   28
-Successful Tests:  26
-Failed Assertions: 2
+Successful Tests:  27
+Failed Assertions: 1
 Unexpected Errors: 0

@@ -22,9 +22,9 @@ package body Coverage_Tests is
    Open_Modules : constant String := " ";
 
    --  The same for the names that end in _u and _propagate (the forms with a
-   --  standard deviation). The modules spring, bolt and stress are complete.
+   --  standard deviation). The modules spring, bolt, stress, fatigue and fracture are complete.
    --  The names that end in _batch are not checked.
-   Open_Form_Modules : constant String := " drive fatigue fracture joint ";
+   Open_Form_Modules : constant String := " drive joint ";
 
    function Ends_With (S, Suffix : String) return Boolean is
      (S'Length >= Suffix'Length
