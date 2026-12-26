@@ -233,4 +233,8 @@ Functions: `octahedral_shear_stress_batch`, `tresca_stress_batch`, `helical_spri
 The helical spring functions of this page are in the Go package under the names `HelicalSpring...`, with the same
 inputs, units and results. See `go/README.md`. The other functions are not in the Go package yet.
 
+## In MATLAB and GNU Octave
+
+The package `ricemath.machdesign` (folder `matlab/`) has each function of this page that takes numbers, with the same name and argument names. Arrays work element by element. With two outputs, or with a `measured` input, a function that has the `_u` form gives the uncertain result. See `matlab/README.md`.
+
 Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.
