@@ -73,6 +73,13 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, {size} bytes")
 EOF
 nice -n 10 cargo fmt --all --check
+echo "== lint standard v1: tables, exceptions and ruff"
+python3 -I tools/lint/check_lints.py
+if ! command -v ruff >/dev/null 2>&1; then
+    echo "gate: missing tool: ruff" >&2
+    exit 1
+fi
+ruff check --no-cache --config tools/lint/ruff-baseline.toml tools tests
 nice -n 10 cargo clippy --offline --locked -j 2 --workspace --all-targets -- -D warnings
 nice -n 10 cargo test --offline --locked -j 2 --workspace
 echo "== C smoke test"
