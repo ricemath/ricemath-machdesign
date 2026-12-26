@@ -53,7 +53,7 @@ public class SettingsTest {
         s.setFraction("constants.gravitational_constant", 1, 4);
         Check.ok(s.get("constants.gravitational_constant").value() == 0.25, "setFraction");
         Check.ok(Settings.fromYaml(s.yaml()).get("constants.gravitational_constant").value() == 0.25, "yaml round trip");
-        Check.ok(s.describe().contains("constants.speed_of_light"), "describe");
+        Check.ok(s.describe().contains("cone_half_angle"), "describe");
         s.validate();
 
         var file = Files.createTempFile("machdesign", ".yml");
