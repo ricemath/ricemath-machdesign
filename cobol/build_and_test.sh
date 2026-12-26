@@ -28,6 +28,9 @@ for src in $programs; do
     echo "== $name"
     if [ "$name" = "README" ]; then
         "$out/$name" | diff - cobol/example/README.expected
+        # the page has the program in its first cobol block and the output in its first text block marked "Output"
+        awk '/^```cobol$/ {f = 1; next} /^```$/ {f = 0} f' cobol/README.md | diff - cobol/example/README.cob
+        awk '/^Output:$/ {o = 1} o && /^```text$/ {f = 1; next} /^```$/ {if (f) exit} f' cobol/README.md | diff - cobol/example/README.expected
     else
         "$out/$name"
     fi

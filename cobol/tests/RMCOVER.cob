@@ -1,0 +1,103 @@
+>>SOURCE FORMAT IS FREE
+*> Coverage: each function of capi/include/ricemath_machdesign.h (read in place) is called by name in a COBOL test file.
+*> The test fails when the header gives no function, and when a function is not called in the files that are listed below.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. RMCOVER.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT HEADER-FILE ASSIGN TO "capi/include/ricemath_machdesign.h" ORGANIZATION IS LINE SEQUENTIAL FILE STATUS IS W-FS.
+    SELECT SRC-FILE ASSIGN TO W-PATH ORGANIZATION IS LINE SEQUENTIAL FILE STATUS IS W-FS.
+DATA DIVISION.
+FILE SECTION.
+FD HEADER-FILE.
+01 HEADER-LINE PIC X(1200).
+FD SRC-FILE.
+01 SRC-REC PIC X(200).
+WORKING-STORAGE SECTION.
+01 W-FS PIC XX.
+01 W-PATH PIC X(64).
+01 W-FILES.
+   05 FILLER PIC X(64) VALUE "cobol/generated/RMINVALID.cob".
+   05 FILLER PIC X(64) VALUE "cobol/generated/RMDISPATCH.cpy".
+   05 FILLER PIC X(64) VALUE "cobol/tests/RMSETTINGS.cob".
+   05 FILLER PIC X(64) VALUE "cobol/tests/RMCONFIG.cob".
+   05 FILLER PIC X(64) VALUE "cobol/tests/RMUNCERT.cob".
+01 W-FILE-TABLE REDEFINES W-FILES.
+   05 W-FILE-NAME PIC X(64) OCCURS 5.
+01 W-F BINARY-LONG.
+01 W-NLINES BINARY-LONG VALUE 0.
+01 SRC-TABLE.
+   05 SRC-LINE PIC X(200) OCCURS 6000.
+01 W-J BINARY-LONG.
+01 W-NAME PIC X(100).
+01 W-REST PIC X(1200).
+01 W-LEN BINARY-LONG.
+01 W-NEEDLE PIC X(120).
+01 W-TALLY BINARY-LONG.
+01 W-FOUND BINARY-LONG.
+01 W-FUNCS BINARY-LONG VALUE 0.
+01 W-MISSING BINARY-LONG VALUE 0.
+01 W-UNC BINARY-LONG VALUE 0.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    PERFORM VARYING W-F FROM 1 BY 1 UNTIL W-F > 5
+        MOVE W-FILE-NAME(W-F) TO W-PATH
+        OPEN INPUT SRC-FILE
+        IF W-FS NOT = "00"
+            DISPLAY "cannot read " W-PATH
+            MOVE 1 TO RETURN-CODE
+            STOP RUN
+        END-IF
+        PERFORM UNTIL W-FS NOT = "00"
+            READ SRC-FILE
+                AT END MOVE "10" TO W-FS
+                NOT AT END
+                    IF W-NLINES < 6000
+                        ADD 1 TO W-NLINES
+                        MOVE SRC-REC TO SRC-LINE(W-NLINES)
+                    END-IF
+            END-READ
+        END-PERFORM
+        CLOSE SRC-FILE
+    END-PERFORM
+    OPEN INPUT HEADER-FILE
+    IF W-FS NOT = "00"
+        DISPLAY "cannot read the header"
+        MOVE 1 TO RETURN-CODE
+        STOP RUN
+    END-IF
+    PERFORM UNTIL W-FS NOT = "00"
+        READ HEADER-FILE
+            AT END MOVE "10" TO W-FS
+            NOT AT END PERFORM ONE-LINE
+        END-READ
+    END-PERFORM
+    CLOSE HEADER-FILE
+    DISPLAY "coverage: " W-FUNCS " functions in the header, " W-UNC " uncertain forms, " W-MISSING " not called"
+    IF W-FUNCS = 0 OR W-UNC = 0 OR W-MISSING NOT = 0 MOVE 1 TO RETURN-CODE END-IF
+    STOP RUN.
+
+ONE-LINE.
+    MOVE SPACES TO W-NAME W-REST
+    IF HEADER-LINE(1:21) = "int32_t rm_machdesign" OR HEADER-LINE(1:20) = "size_t rm_machdesign"
+        UNSTRING HEADER-LINE DELIMITED BY "rm_machdesign_" INTO W-REST W-NAME
+        UNSTRING W-NAME DELIMITED BY "(" INTO W-NAME
+        MOVE FUNCTION LENGTH(FUNCTION TRIM(W-NAME)) TO W-LEN
+        ADD 1 TO W-FUNCS
+        IF W-LEN > 2 AND (W-NAME(W-LEN - 1:2) = "_u" OR W-NAME(W-LEN - 9:10) = "_propagate")
+            ADD 1 TO W-UNC
+        END-IF
+        MOVE SPACES TO W-NEEDLE
+        STRING '"rm_machdesign_' FUNCTION TRIM(W-NAME) '"' DELIMITED BY SIZE INTO W-NEEDLE
+        MOVE 0 TO W-FOUND
+        PERFORM VARYING W-J FROM 1 BY 1 UNTIL W-J > W-NLINES OR W-FOUND = 1
+            MOVE 0 TO W-TALLY
+            INSPECT SRC-LINE(W-J) TALLYING W-TALLY FOR ALL FUNCTION TRIM(W-NEEDLE)
+            IF W-TALLY > 0 MOVE 1 TO W-FOUND END-IF
+        END-PERFORM
+        IF W-FOUND = 0
+            ADD 1 TO W-MISSING
+            DISPLAY "not called in a test: " FUNCTION TRIM(W-NAME)
+        END-IF
+    END-IF.
