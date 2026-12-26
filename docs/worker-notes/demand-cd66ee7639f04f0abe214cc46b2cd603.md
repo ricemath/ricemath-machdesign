@@ -1,1 +1,2 @@
 - Notes: resolve CHANGELOG merge; ada/tests/bin already removed from index and gitignored; verify gate ada step and run gate.
+- 2026-12-26T21:19:42Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: .cargo/config.toml, AGENTS.md, CHANGELOG.md, Cargo.toml, README.md, ada/README.md, capi/Cargo.toml, capi/src/batch.rs, capi/src/calls.rs, capi/src/calls_more.rs, capi/src/calls_u.rs, capi/src/lib.rs.
