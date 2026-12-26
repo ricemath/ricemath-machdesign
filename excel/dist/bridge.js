@@ -73,8 +73,7 @@ function check(spec, args, max) {
 }
 /** Call a function of the table with the arguments of Excel. A range in an input gives a range. */
 export function call(spec, args) {
-    var _a;
-    var _b;
+    var _a, _b;
     check(spec, args, spec.inputs.length);
     const settingsArg = spec.inputs.some((p) => p.kind === "s") ? args[spec.inputs.length - 1] : undefined;
     const useWith = spec.with !== undefined && (!blank(first(settingsArg)) || hasDefault());
