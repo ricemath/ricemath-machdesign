@@ -250,8 +250,8 @@ The COBOL package in `cobol/` calls each function of this page as `CALL "rm_mach
 
 The package `ricemath.machdesign` (folder `matlab/`) has each function of this page that takes numbers, with the same name and argument names. Arrays work element by element. With two outputs, or with a `measured` input, a function that has the `_u` form gives the uncertain result. See `matlab/README.md`.
 
-Ada: the spring, contact, bolt and joint functions (plain forms) are in `ada/` (see `ada/README.md`). Settings, calibrations, uncertain numbers and the other modules (stress, fatigue, drive, fracture) are not in the Ada library yet.
+Ada: the spring, contact, bolt, joint, drive and fracture functions (plain forms, and the `_with` forms of the bearing exponent) are in `ada/` (see `ada/README.md`). Calibrations, uncertain numbers and the other modules (stress, fatigue) are not in the Ada library yet.
 
 ## Go
 
-The Go library in `go/` has the functions of the modules `spring`, `contact`, `bolt`, `stress` and `fatigue` as PascalCase functions with the same SI units (for example `HelicalSpringStress`, `BoltTorque`, `VonMisesStress`). Each gives a value and an error. The forms with a standard deviation are the `U` and `Propagate` functions. The `_with` form of a function with settings is the `With` function. A diameter that is `nil` means a flat surface. The other modules and the array calls (`_batch`) are not in Go: use a loop. See `go/README.md`.
+The Go library in `go/` has the functions of the modules `spring`, `contact`, `bolt`, `stress`, `fatigue`, `drive`, `fracture` and `joint` as PascalCase functions with the same SI units (for example `HelicalSpringStress`, `BoltTorque`, `VonMisesStress`, `ShaftDiameterDeGoodman`, `ParisCycles`). Each gives a value and an error. The forms with a standard deviation are the `U` and `Propagate` functions. The `_with` form of a function with settings is the `With` function. A diameter that is `nil` means a flat surface. The array calls (`_batch`) are not in Go: use a loop. See `go/README.md`.
