@@ -183,7 +183,7 @@ my %INPUT = (
         my ( $c, $v, $k ) = @_;
         push @{ $c->{optional} }, $k;
         return _add( $c, 'opaque', undef ) if !defined $v;
-        return _add_list( $c, number( $v, $k ) ) if 1;
+        return _add_list( $c, number( $v, $k ) );
     },
     a => sub {
         my ( $c, $v, $k ) = @_;
