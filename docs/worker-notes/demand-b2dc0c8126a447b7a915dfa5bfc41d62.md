@@ -2,3 +2,4 @@ Start: plan perl/ package via FFI::Platypus, generator tools/gen_perl.py, gate s
 Read header, gen_python, python bindings. Next: ref data format, gate.sh, then write gen_perl.py + Machdesign.pm. FFI::Platypus found in ~/perl5 (need PERL5LIB).
 - 2026-12-25T23:58:24Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, PLAN.md, docs/wasm.md, docs/worker-notes/demand-b2dc0c8126a447b7a915dfa5bfc41d62.md, tools/gate.sh, tools/gen_js.py, wasm/js/LICENSE-APACHE, wasm/js/LICENSE-MIT, wasm/js/README.md, wasm/js/calls.js, wasm/js/functions.js.
 Built capi lib. Writing tools/gen_perl.py (reuses gen_python parse/collect), then perl/ modules, t/, README, gate.
+Runtime works (Machdesign.pm, Settings.pm, Error.pm, generated Functions.pm). Next: t/*.t, Makefile.PL, MANIFEST, critic/tidy rc, README, gate, docs.
