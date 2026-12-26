@@ -29,3 +29,5 @@ This part has no calibration set: each formula is a definition or a derivation. 
 (`cone_half_angle`, see `settings.md`), a choice and not a fit.
 
 The module `drive` ships no calibration set. Its two bearing exponents are settings (see `settings.md`).
+
+Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.
