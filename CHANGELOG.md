@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Go library `github.com/ricemath/ricemath-machdesign/go` in `go/` (pure Go, standard library only, not published), PARTIAL: modules spring and contact, `errors.Is` and `errors.As` errors with kind and argument, the forms `U` and `Propagate` of the functions that have them in the C header, tests that replay `tests/data/mach_cbs.tsv`, a coverage test that reads the C header, a gate step and the user page `go/README.md`. Open: the modules stress, fatigue, bolt, drive, fracture and joint, and settings. No result changes.
 - Fortran package `ricemath_machdesign` in `fortran/` (fpm, not published): a subroutine for each call of the C header with `stat` and `errmsg`, generic forms with `measured`, `_propagate` forms, `md_settings` with the settings calls, `tools/gen_fortran.py` (checked by the gate), and tests that replay the reference rows and `spec/config_cases.tsv`.
 - MATLAB and GNU Octave package `ricemath.machdesign` in `matlab/` (not published): one .m file for each scalar function over one MEX gateway, arrays element by element, uncertain results with two outputs, settings calls, `describe`, `tools/gen_matlab.py` (the gate checks it) and Octave tests that replay the reference data and `spec/config_cases.tsv`.
 - Excel add-in `excel-xll/` (not published): worksheet functions `MACHDESIGN_<NAME>` and `MACHDESIGN_<NAME>_U` over the C library, settings functions, `tools/gen_excel_xll.py` (checked by the gate), a host replay test of the reference data, and the user page `excel-xll/README.md`.

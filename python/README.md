@@ -197,7 +197,7 @@ Each function has the plain form, the form with `Measured` arguments and, when i
 
 `calibrations()` lists the named calibration sets with their citations.
 
-The same library is also available for Fortran (`fortran/README.md`), C (`docs/c-api.md`) and JavaScript (`wasm/js/README.md`).
+The same library is also available for Fortran (`fortran/README.md`), C (`docs/c-api.md`) and JavaScript (`wasm/js/README.md`) and Go (`go/README.md`, spring and contact functions so far).
 
 The same functions are in an Excel add-in (folder `excel-xll/`, see `excel-xll/README.md`).
 

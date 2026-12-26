@@ -38,14 +38,6 @@ func (a dual) add(b dual) dual {
 	return dual{a.v + b.v, g}
 }
 
-func (a dual) sub(b dual) dual {
-	g := make([]float64, len(a.g))
-	for i := range g {
-		g[i] = a.g[i] - b.g[i]
-	}
-	return dual{a.v - b.v, g}
-}
-
 func (a dual) mul(b dual) dual {
 	g := make([]float64, len(a.g))
 	for i := range g {
@@ -65,10 +57,6 @@ func (a dual) div(b dual) dual {
 func (a dual) sqrt() dual {
 	r := math.Sqrt(a.v)
 	return a.chain(r, 0.5/r)
-}
-
-func (a dual) pow(p float64) dual {
-	return a.chain(math.Pow(a.v, p), p*math.Pow(a.v, p-1))
 }
 
 // eval is the result of a formula: the value and its gradient.
