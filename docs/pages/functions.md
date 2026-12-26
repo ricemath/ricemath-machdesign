@@ -229,3 +229,5 @@ assert_eq!(out, [40.0, 4.0]);
 ```
 
 Functions: `octahedral_shear_stress_batch`, `tresca_stress_batch`, `helical_spring_stress_batch`, `helical_spring_rate_batch`, `bolt_torque_batch`, `gear_tooth_bending_stress_batch`, `endurance_limit_estimate_batch` (takes `&Settings`).
+
+Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.

@@ -31,3 +31,4 @@ This part has no calibration set: each formula is a definition or a derivation. 
 The module `drive` ships no calibration set. Its two bearing exponents are settings (see `settings.md`).
 
 In C#, `Machdesign.Calibrations()` gives the keys of these sets with their citations; a call that takes a set has the argument `setKey` (see `csharp/README.md`).
+Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.

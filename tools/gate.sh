@@ -104,5 +104,6 @@ export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
 dotnet format csharp/Ricemath.Machdesign --verify-no-changes
 dotnet format csharp/tests/Ricemath.Machdesign.Tests --verify-no-changes
 CARGO_TARGET_DIR="$smoke_dir" dotnet run --project csharp/tests/Ricemath.Machdesign.Tests
+sh ada/gate.sh
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'
