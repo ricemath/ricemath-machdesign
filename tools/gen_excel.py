@@ -5,7 +5,6 @@ Files: excel/src/functions.generated.ts (the table of the functions), excel/gene
 excel/generated/manifest.xml and excel/README.md (the user page). The header is the only list of
 functions: a header with no function stops the run. The settings functions are fixed (SETTINGS).
 """
-import importlib.util
 import json
 import re
 import sys
@@ -19,10 +18,9 @@ OUT_JSON = ROOT / "excel" / "generated" / "functions.json"
 OUT_MANIFEST = ROOT / "excel" / "generated" / "manifest.xml"
 OUT_README = ROOT / "excel" / "README.md"
 NAMESPACE = "RICEMATH.MACHDESIGN"
-MODULES = ["stress", "fatigue", "contact", "bolt", "spring", "drive", "fracture", "joint"]
 
 sys.path.insert(0, str(ROOT / "tools"))
-import gen_js  # noqa: E402
+import gen_js
 
 # The settings functions of Excel: id, description, parameters (name, description, optional), result shape.
 SETTINGS = [
