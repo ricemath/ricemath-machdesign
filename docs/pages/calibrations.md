@@ -31,12 +31,16 @@ This part has no calibration set: each formula is a definition or a derivation. 
 The module `drive` ships no calibration set. Its two bearing exponents are settings (see `settings.md`).
 
 In C#, `Machdesign.Calibrations()` gives the keys of these sets with their citations; a call that takes a set has the argument `setKey` (see `csharp/README.md`).
+In Excel the calibration sets are the same; a set is chosen with `SETTINGS_FROM_YAML` (see `excel/README.md`).
+
 The Python, JavaScript and Java packages read the same calibration sets and settings; see `java/README.md` for Java.
+The Perl package reads the same sets: a function with the argument `set_key` takes the key as a text, and `set_named` selects a set in a settings object; see `perl/README.md`.
 In Fortran, a calibration set is a text argument (for example `size_factor('nasa_rp1123', diameter_m, kb)`) or a call of `settings_set_named`; see `fortran/README.md`.
 
 In MATLAB and GNU Octave, `ricemath.machdesign.calibrations()` gives the keys of these sets with their citations, and a function that takes a calibration set has the argument `set_key`. See `matlab/README.md`.
 
 The Excel add-in (`excel-xll/`) uses the same sets; a settings text selects a set in the same way as in the other languages.
+
 Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.
 
 In Go, calibration sets are open: no function of the ported modules uses one yet. See `go/README.md`.

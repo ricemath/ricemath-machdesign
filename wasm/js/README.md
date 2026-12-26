@@ -4,7 +4,8 @@
 Machine design formulas for JavaScript and TypeScript: failure criteria, fatigue, contact, bolts, springs,
 shafts, gears, bearings, fracture and joints. Each call takes plain numbers and gives plain numbers, or an
 uncertain result when you give a number with a standard deviation. The mathematics is the Rust crate
-`ricemath-machdesign`, built to WebAssembly; the results have the same bits. Units are SI (Pa, m, N, rad). The same functions are in C# (`csharp/README.md`), in Java (`java/README.md`) and in Python (`python/README.md`).
+`ricemath-machdesign`, built to WebAssembly; the results have the same bits. Units are SI (Pa, m, N, rad).
+The same functions are in C# (`csharp/README.md`), in Excel (Office.js) as custom functions (`excel/README.md`), in Java (`java/README.md`) and in Python (`python/README.md`).
 
 ## Start
 
@@ -79,6 +80,6 @@ formulas, or a load that changes with time and is not in the fatigue formulas.
 
 Licence: MIT OR Apache-2.0.
 
-The same library is also available for Python (`python/README.md`), Fortran (`fortran/README.md`) and MATLAB and GNU Octave (`matlab/README.md`) and Go (`go/README.md`, spring and contact functions so far).
+The same library is also available for Python (`python/README.md`), Fortran (`fortran/README.md`), Perl (`perl/README.md`), MATLAB and GNU Octave (`matlab/README.md`) and Go (`go/README.md`, spring and contact functions so far).
 
 An Ada library with the same function names is in `ada/` (see `ada/README.md`).

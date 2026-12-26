@@ -150,6 +150,14 @@ defaults; `Settings.fromYaml(text)`, `Settings.fromFile(path)`, `Settings.fromEn
 settings as its first argument (`enduranceLimitEstimateWith(settings, sut)`); `Settings.setDefault(settings)` sets the
 settings of the calls without that argument. See `java/README.md`.
 
+## In Perl
+
+The package `Math::RiceMath::Machdesign` has the class `Math::RiceMath::Machdesign::Settings`; the C library parses the
+text. `new` has the defaults; `from_yaml($text)`, `from_file($path)`, `from_env_text($text)` and `from_environment(\%ENV)` read
+config text and the variables `RICEMATH_MACHDESIGN_*`. The methods are `get`, `set`, `set_fraction`, `set_named`, `yaml`,
+`describe`, `validate` and `fingerprint`. A function takes the option `settings` (`endurance_limit_estimate($sut, { settings => $s })`),
+and `Settings->set_default($settings)` sets the settings of the calls without it. See `perl/README.md`.
+
 ## In Excel
 
 The add-in in `excel-xll/` takes the settings as YAML text in an optional last argument. The functions
@@ -176,6 +184,10 @@ show the settings. The C library parses the text. See `excel-xll/README.md`.
   Source: NASA TP-2013-215305 REV1 equation 8. `bearing_l10_life_with(&settings, BearingKind::Ball, ...)` uses it.
 - `bearing_exponent_roller` (numeric field, default 10/3, exact; range 3 to 4): the exponent for a roller bearing. The source reports
   10/3 (Lundberg and Palmgren, 1952) and says that computer codes use 4. It is a choice, not a measurement. `_sd` adds its standard deviation.
+
+## In Excel
+
+A function that uses a constant of a paper takes an optional last argument `settings` (config text). `SETTINGS_DEFAULT`, `SETTINGS_FROM_YAML`, `SETTINGS_FROM_ENV`, `SETTINGS_SET_DEFAULT`, `SETTINGS_YAML`, `SETTINGS_GET` and `SETTINGS_DESCRIBE` are the same calls as in Python. See `excel/README.md`.
 
 ## In Fortran
 

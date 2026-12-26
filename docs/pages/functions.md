@@ -23,7 +23,7 @@ let (value, lower, upper) = linear_from_log10(Measured::new(2.0, 0.30103).unwrap
 assert!((value - 100.0).abs() < 1e-9 && lower < value && value < upper);
 ```
 
-The units are SI. The C library and the packages for Python, JavaScript and Java have these functions with the same names (in `camelCase` for Java and JavaScript; see `java/README.md`). The Excel add-in (`excel-xll/`) gives these functions as `MACHDESIGN_<NAME>` and `MACHDESIGN_<NAME>_U`; see `excel-xll/README.md`. A function has the forms `name`, `name_with`, `name_u`, `name_propagate` and, for a calibrated estimate, `name_budget`.
+The units are SI. The C library and the packages for Python, JavaScript, Java and Perl have these functions with the same names (in `camelCase` for Java and JavaScript; see `java/README.md`). The Excel add-in (`excel-xll/`) gives these functions as `MACHDESIGN_<NAME>` and `MACHDESIGN_<NAME>_U`; see `excel-xll/README.md`. A function has the forms `name`, `name_with`, `name_u`, `name_propagate` and, for a calibrated estimate, `name_budget`.
 
 ## Module `exact`
 
@@ -229,6 +229,14 @@ assert_eq!(out, [40.0, 4.0]);
 ```
 
 Functions: `octahedral_shear_stress_batch`, `tresca_stress_batch`, `helical_spring_stress_batch`, `helical_spring_rate_batch`, `bolt_torque_batch`, `gear_tooth_bending_stress_batch`, `endurance_limit_estimate_batch` (takes `&Settings`).
+
+## Perl
+
+The Perl package in `perl/` has each function of this page with the same name and the same SI units. A function with one number as its result returns the number; another returns a hash reference. The option `std_dev` gives an uncertain result. See `perl/README.md` for the list of the inputs and results.
+
+## Excel
+
+The Excel functions (`excel/README.md`) have the same names in capital letters, for example `RICEMATH.MACHDESIGN.BOLT_TORQUE`, and the form `_U` with a standard deviation for each input.
 
 ## Fortran
 

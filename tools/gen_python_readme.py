@@ -29,7 +29,8 @@ HEAD = '''<!-- user-page -->
 Formulas for machine design: stress, springs, bolts, gears, bearings, fatigue and more. Each number that a paper
 measured or a designer chose is a setting with a citation, and each function can give the standard deviation of its
 result. The package calls a C library with `ctypes`. It has no dependency (NumPy works with it but is not needed).
-All units are SI (m, kg, s, N, Pa, rad, K); an argument in another unit has the unit in its name.\n\nThe same functions are in C# (`csharp/README.md`) and in JavaScript (`wasm/js/README.md`).
+All units are SI (m, kg, s, N, Pa, rad, K); an argument in another unit has the unit in its name.
+The same functions are in C# (`csharp/README.md`), in JavaScript (`wasm/js/README.md`) and in Excel (`excel/README.md`).
 
 ## Install
 
@@ -163,7 +164,7 @@ def functions() -> list[str]:
 
 
 def generate() -> str:
-    return HEAD + "\n".join(functions()) + "\n\n`calibrations()` lists the named calibration sets with their citations.\n\nThe same library is also available for Fortran (`fortran/README.md`), C (`docs/c-api.md`), JavaScript (`wasm/js/README.md`) and Go (`go/README.md`, spring and contact functions so far).\n\nThe same functions are in an Excel add-in (folder `excel-xll/`, see `excel-xll/README.md`).\n\nAn Ada library with the same function names is in `ada/` (see `ada/README.md`).\n"
+    return HEAD + "\n".join(functions()) + "\n\n`calibrations()` lists the named calibration sets with their citations.\n\nThe same library is also available for Fortran (`fortran/README.md`), C (`docs/c-api.md`), JavaScript (`wasm/js/README.md`), Perl (`perl/README.md`) and Go (`go/README.md`, spring and contact functions so far).\n\nThe same functions are in an Excel add-in (folder `excel-xll/`, see `excel-xll/README.md`).\n\nAn Ada library with the same function names is in `ada/` (see `ada/README.md`).\n"
 
 
 def examples(text: str):

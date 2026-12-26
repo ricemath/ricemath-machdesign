@@ -1,0 +1,8 @@
+# perlcritic configuration of the Perl package
+severity = 4
+verbose = 8
+
+# The generated functions pass @_ on to one internal function.
+[-Subroutines::RequireArgUnpacking]
+# The internal functions of one package are used by the other files of the package.
+[-Subroutines::ProhibitUnusedPrivateSubroutines]

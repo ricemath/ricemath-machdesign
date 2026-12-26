@@ -5,6 +5,9 @@ cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 export RUSTUP_AUTO_INSTALL=0
 export PATH="$HOME/.cargo/bin:$PATH"
+# Shared JS tool directory (eslint, tsc); same default as the sibling projects.
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py --self-test
 python3 -I tools/check_exact_numbers.py
@@ -16,6 +19,7 @@ python3 -I tools/gen_js.py --check
 python3 -I tools/gen_java.py --check
 python3 -I tools/gen_python.py --check
 python3 -I tools/gen_csharp.py --check
+python3 -I tools/gen_excel.py --check
 python3 -I tools/gen_matlab.py --check
 python3 -I tools/gen_excel_xll.py --check
 python3 -I tools/gen_r.py --check
@@ -76,6 +80,34 @@ echo "== Python user page: text and examples (python/README.md)"
 CARGO_TARGET_DIR="$smoke_dir" python3 -I tools/gen_python_readme.py --check
 echo "== Java package: javac -Werror, javadoc doclint, replay, coverage, errors, threads, user page example"
 CARGO_TARGET_DIR="$smoke_dir" sh java/build_and_test.sh "$smoke_dir/debug/libricemath_machdesign_capi.so"
+echo "== Perl package: generator, perlcritic, perltidy, prove (replay, settings, errors, coverage, user page example)"
+python3 -I tools/gen_perl.py --check
+for tool in perl prove perlcritic perltidy; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool" >&2
+        exit 1
+    fi
+done
+# Perl modules of a user without root rights are in the folder $HOME/perl5 (the layout of local::lib).
+if [ -d "$HOME/perl5/lib/perl5" ]; then
+    perl_arch=$(perl -MConfig -e 'print $Config{archname}')
+    PERL5LIB="$HOME/perl5/lib/perl5:$HOME/perl5/lib/perl5/$perl_arch${PERL5LIB:+:$PERL5LIB}"
+    export PERL5LIB
+fi
+for module in FFI::Platypus FFI::CheckLib; do
+    if ! perl "-M$module" -e 1 >/dev/null 2>&1; then
+        echo "gate: missing Perl module: $module" >&2
+        exit 1
+    fi
+done
+(cd perl && find . -type f | sed 's|^\./||' | LC_ALL=C sort | diff - MANIFEST)
+perlcritic --profile perl/.perlcriticrc perl/lib perl/t/lib perl/Makefile.PL
+perlcritic --profile perl/.perlcriticrc --exclude Modules:: perl/t/*.t
+for file in perl/Makefile.PL perl/lib/Math/RiceMath/Machdesign.pm perl/lib/Math/RiceMath/Machdesign/Error.pm \
+    perl/lib/Math/RiceMath/Machdesign/Native.pm perl/lib/Math/RiceMath/Machdesign/Settings.pm perl/t/*.t perl/t/lib/*.pm; do
+    perltidy --profile=perl/.perltidyrc -st "$file" | diff - "$file"
+done
+PLRMATHMACHDESIGN_LIB="$smoke_dir/debug/libricemath_machdesign_capi.so" prove perl/t
 echo "== C example: output compared with capi/examples/batch.expected"
 cc -std=c99 -Wall -Wextra -Werror -Icapi/include capi/examples/batch.c \
     "$smoke_dir/debug/libricemath_machdesign_capi.a" -lpthread -ldl -lm -o "$smoke_dir/capi_example"
@@ -121,6 +153,14 @@ export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
 dotnet format csharp/Ricemath.Machdesign --verify-no-changes
 dotnet format csharp/tests/Ricemath.Machdesign.Tests --verify-no-changes
 CARGO_TARGET_DIR="$smoke_dir" dotnet run --project csharp/tests/Ricemath.Machdesign.Tests
+echo "== Excel package: strict types, eslint, Node tests, user page example"
+if ! command -v eslint >/dev/null 2>&1; then
+    echo "gate: missing tool: eslint" >&2
+    exit 1
+fi
+tsc -p excel
+eslint --config excel/eslint.config.mjs excel/dist
+node excel/test/run.mjs "$wasm_file" "$wasm_bits"
 echo "== Go library: gofmt, go vet, golangci-lint, tests with the race detector, user page example"
 for tool in go gofmt golangci-lint; do
     if ! command -v "$tool" >/dev/null 2>&1; then
