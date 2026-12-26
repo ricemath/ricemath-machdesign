@@ -163,7 +163,11 @@ def functions() -> list[str]:
 
 
 def generate() -> str:
+<<<<<<< HEAD
     return HEAD + "\n".join(functions()) + "\n\n`calibrations()` lists the named calibration sets with their citations.\n\nThe same library is also available for Fortran (`fortran/README.md`), C (`docs/c-api.md`) and JavaScript (`wasm/js/README.md`).\n"
+=======
+    return HEAD + "\n".join(functions()) + "\n\n`calibrations()` lists the named calibration sets with their citations.\n\nAn Ada library with the same function names is in `ada/` (see `ada/README.md`).\n"
+>>>>>>> origin/dev-001
 
 
 def examples(text: str):

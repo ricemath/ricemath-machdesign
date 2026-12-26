@@ -30,4 +30,8 @@ This part has no calibration set: each formula is a definition or a derivation. 
 
 The module `drive` ships no calibration set. Its two bearing exponents are settings (see `settings.md`).
 
+<<<<<<< HEAD
 In Fortran, a calibration set is a text argument (for example `size_factor('nasa_rp1123', diameter_m, kb)`) or a call of `settings_set_named`; see `fortran/README.md`.
+=======
+Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.
+>>>>>>> origin/dev-001

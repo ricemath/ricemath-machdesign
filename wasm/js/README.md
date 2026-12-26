@@ -77,4 +77,8 @@ formulas, or a load that changes with time and is not in the fatigue formulas.
 
 Licence: MIT OR Apache-2.0.
 
+<<<<<<< HEAD
 The same library is also available for Python (`python/README.md`) and Fortran (`fortran/README.md`).
+=======
+An Ada library with the same function names is in `ada/` (see `ada/README.md`).
+>>>>>>> origin/dev-001

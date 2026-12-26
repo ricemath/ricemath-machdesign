@@ -197,4 +197,8 @@ Each function has the plain form, the form with `Measured` arguments and, when i
 
 `calibrations()` lists the named calibration sets with their citations.
 
+<<<<<<< HEAD
 The same library is also available for Fortran (`fortran/README.md`), C (`docs/c-api.md`) and JavaScript (`wasm/js/README.md`).
+=======
+An Ada library with the same function names is in `ada/` (see `ada/README.md`).
+>>>>>>> origin/dev-001
