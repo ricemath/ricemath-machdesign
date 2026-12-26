@@ -18,7 +18,7 @@ package body Uncertain_Tests is
    Nan : constant Long_Float := To_Float (16#7FF8_0000_0000_0000#);
 
    function Split (Text : String) return Vector is
-      Result_V : Vector (1 .. 8);
+      Result_V : Vector (1 .. 9);
       N        : Natural := 0;
       First    : Positive := Text'First;
    begin
