@@ -117,6 +117,19 @@ length error status 5 (argument out), output unchanged: yes
 The Go package in `go/` does not call this library. It is a port of the Rust crate with the same function names in
 PascalCase; the test `go/spring_test.go` reads this header and lists the names that the port does not have yet.
 
+## C archives
+
+A tag `v*` builds one archive for each platform (workflow `c-release.yml`); only a tag publishes it. To use one:
+
+```sh
+tar xzf ricemath-machdesign-capi-<version>-<target>.tar.gz     # .zip on Windows
+cc -std=c99 -I ricemath-machdesign-capi-<version>-<target>/include prog.c \
+   -L ricemath-machdesign-capi-<version>-<target>/lib -lricemath_machdesign_capi -lpthread -ldl -lm -o prog
+```
+
+The `include/` folder holds `ricemath_machdesign.h`; `lib/` holds the static and the shared library. On
+Windows link `ricemath_machdesign_capi.dll.lib` and keep the `.dll` next to the program.
+
 ## Excel add-in
 
 The folder `excel-xll/` has an Excel add-in (an XLL file) over the static C library. Each plain call that takes numbers
