@@ -21,9 +21,8 @@ OUT_README = ROOT / "excel" / "README.md"
 NAMESPACE = "RICEMATH.MACHDESIGN"
 MODULES = ["stress", "fatigue", "contact", "bolt", "spring", "drive", "fracture", "joint"]
 
-spec = importlib.util.spec_from_file_location("gen_js", ROOT / "tools" / "gen_js.py")
-gen_js = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(gen_js)
+sys.path.insert(0, str(ROOT / "tools"))
+import gen_js  # noqa: E402
 
 # The settings functions of Excel: id, description, parameters (name, description, optional), result shape.
 SETTINGS = [
@@ -76,7 +75,6 @@ def build_rows():
         inputs = [{"kind": k, "name": gen_js.strip(c), "c": c, "key": gen_js.key(k, c), "unit": unit_of(c)}
                   for k, c in ins]
         outputs = [{"kind": k, "key": gen_js.camel(gen_js.strip(c)), "unit": unit_of(c)} for k, c in outs]
-        module = next((m for m in MODULES if name.split("_")[0] == m), "")
         rows.append({"id": name.upper(), "name": name, "js": gen_js.camel(name), "u": "u" in flags,
                      "inputs": inputs, "outputs": outputs,
                      "doc": comments.get(name, "").replace(" (plain call)", "")})
@@ -185,7 +183,10 @@ MANIFEST = """<?xml version="1.0" encoding="UTF-8"?>
 
 
 def version():
-    return re.search(r'^version = "(.+)"$', (ROOT / "Cargo.toml").read_text(), re.MULTILINE).group(1)
+    found = re.search(r'^version = "(.+)"$', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
+    if found is None:
+        sys.exit("gen_excel: no version in Cargo.toml")
+    return found.group(1)
 
 
 def build_manifest():

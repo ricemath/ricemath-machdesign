@@ -34,7 +34,7 @@ def _doubles(values: Any, name: str) -> array.array:
 
 
 def _run(cname: str, names: tuple[str, ...], columns: tuple[Any, ...], settings: Settings | None, uses_settings: bool) -> array.array:
-    cols = [_doubles(c, n) for c, n in zip(columns, names, strict=False)]
+    cols = list(map(_doubles, columns, names))
     length = len(cols[0])
     if any(len(c) != length for c in cols):
         raise ValueError("the arguments " + ", ".join(names) + " must have the same length")
