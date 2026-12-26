@@ -14,7 +14,9 @@ import re
 import sys
 from pathlib import Path
 
-from gen_python import calibrations, enum_values, unit_of
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from gen_python import calibrations, enum_values, unit_of  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "csharp" / "generated"
@@ -156,8 +158,8 @@ def native_file(table) -> str:
         out.extend([f'    [LibraryImport(Lib, EntryPoint = "rm_machdesign_{m.group(1)}")]',
                     f"    internal static partial nuint rm_machdesign_{m.group(1)}();", ""])
     for name, (_, args) in sorted(table.items()):
-        mapped = [native_arg(a) for a in args]
-        if any(x is None for x in mapped):
+        mapped = [m for m in map(native_arg, args) if m is not None]
+        if len(mapped) != len(args):
             if name not in OPEN_FORMS and not name.startswith("settings"):
                 OPEN_FORMS.append(name)
             continue
@@ -210,10 +212,8 @@ def function_lines(func):
     if len(outs) > 1:
         ret = pn + "Result"
         fields = ", ".join(f"double {pascal(o[4:])}" for o in outs)
-        out.extend([f"    /// <summary>Results of <see cref=\"{pn}\" />.</summary>",
-                    f"    public record struct_PLACEHOLDER", ""])
-        out.pop(-2)
-        out.insert(len(out) - 1, f"    public readonly record struct {ret}({fields});")
+        out.extend([f"    /// <summary>Results of <see cref=\"{pn}()\" />.</summary>",
+                    f"    public readonly record struct {ret}({fields});", ""])
     params, call, pre, doc = _params(lead, ins)
     if SETTINGS in lead:
         params.append("Settings? settings = null")
