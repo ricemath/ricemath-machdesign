@@ -242,6 +242,7 @@ done
 while IFS= read -r line; do
     grep -qF -- "$line" cobol/README.md || { echo "gate: COBOL user page lacks the example output: $line" >&2; exit 1; }
 done < cobol/example/readme.expected
+python3 -I tools/gen_ada_defaults.py --check
 sh ada/gate.sh
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'
