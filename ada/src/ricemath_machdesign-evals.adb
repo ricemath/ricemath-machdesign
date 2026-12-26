@@ -862,4 +862,520 @@ package body Ricemath_Machdesign.Evals is
       end;
    end Crossland_Alpha;
 
+   --  ------------------------------------------------- drive and joint
+
+   --  Finite values, then a rule for each value: '0' none, '1' not below 0,
+   --  '2' above 0. Names are a comma list.
+   function Rule_Eval (V : Vector; Names : String; Rules : String) return Eval is
+      Start : Positive := Names'First;
+      Pos   : Natural := 0;
+      type Text_List is array (1 .. Rules'Length) of Positive;
+      First, Last : Text_List := [others => 1];
+   begin
+      if V'Length /= Rules'Length then
+         return Failed (Make_Error (Out_Of_Range, "values"));
+      end if;
+      for I in Names'Range loop
+         if Names (I) = ',' or else I = Names'Last then
+            Pos := Pos + 1;
+            First (Pos) := Start;
+            Last (Pos) := (if Names (I) = ',' then I - 1 else I);
+            Start := I + 1;
+         end if;
+      end loop;
+      for I in 1 .. V'Length loop
+         if not Is_Finite (V (V'First + I - 1)) then
+            return Failed (Make_Error
+              (Not_Finite, Names (First (I) .. Last (I))));
+         end if;
+      end loop;
+      for I in 1 .. V'Length loop
+         declare
+            X : constant Long_Float := V (V'First + I - 1);
+            R : constant Character := Rules (Rules'First + I - 1);
+         begin
+            if (R = '1' and then X < 0.0) or else (R = '2' and then X <= 0.0) then
+               return Failed (Make_Error
+                 (Out_Of_Range, Names (First (I) .. Last (I))));
+            end if;
+         end;
+      end loop;
+      return (Count => V'Length, others => <>);
+   end Rule_Eval;
+
+   function Root2 (A, B, C, D : Dual) return Dual is
+      R : constant Dual := K (4.0) * A * A + K (3.0) * B * B
+                           + K (4.0) * C * C + K (3.0) * D * D;
+   begin
+      return (if R.V = 0.0 then K (0.0) else Sqrt (R));
+   end Root2;
+
+   function Root1 (A, B : Dual) return Dual is
+      R : constant Dual := K (4.0) * A * A + K (3.0) * B * B;
+   begin
+      return (if R.V = 0.0 then K (0.0) else Sqrt (R));
+   end Root1;
+
+   --  Inputs in the order of the plain call; Safety puts d first.
+   function Shaft (V : Vector; Elliptic_Line, Safety : Boolean) return Eval is
+      Names : constant String :=
+        (if Safety
+         then (if Elliptic_Line then "d,ma,mm,ta,tm,se,sy,kf,kfs"
+               else "d,ma,mm,ta,tm,se,sut,kf,kfs")
+         else (if Elliptic_Line then "ma,mm,ta,tm,se,sy,kf,kfs,n"
+               else "ma,mm,ta,tm,se,sut,kf,kfs,n"));
+      Bad : constant Eval :=
+        Rule_Eval (V, Names, (if Safety then "200002222" else "000022222"));
+   begin
+      if Bad.Status /= Ok then
+         return Bad;
+      end if;
+      declare
+         X : Vector (1 .. 9);
+         Ma, Mm, Ta, Tm, Se, St, Kf, Kfs, N, D : Dual;
+         S, Q : Dual;
+      begin
+         for I in 1 .. 9 loop
+            X (I) := V (V'First + I - 1);
+         end loop;
+         if Safety then
+            D := Var (1, X (1));
+            Ma := Var (2, X (2)); Mm := Var (3, X (3));
+            Ta := Var (4, X (4)); Tm := Var (5, X (5));
+            Se := Var (6, X (6)); St := Var (7, X (7));
+            Kf := Var (8, X (8)); Kfs := Var (9, X (9));
+         else
+            Ma := Var (1, X (1)); Mm := Var (2, X (2));
+            Ta := Var (3, X (3)); Tm := Var (4, X (4));
+            Se := Var (5, X (5)); St := Var (6, X (6));
+            Kf := Var (7, X (7)); Kfs := Var (8, X (8));
+            N := Var (9, X (9));
+         end if;
+         if Elliptic_Line then
+            S := Root2 (Kf * Ma / Se, Kfs * Ta / Se, Kf * Mm / St, Kfs * Tm / St);
+         else
+            S := Root1 (Kf * Ma, Kfs * Ta) / Se + Root1 (Kf * Mm, Kfs * Tm) / St;
+         end if;
+         if Safety then
+            if S.V <= 0.0 then
+               return Failed (Make_Error (Out_Of_Range, "loads"));
+            end if;
+            Q := D * D * D * K (Pi) / K (16.0) / S;
+         else
+            Q := K (16.0) * N / K (Pi) * S;
+            if Q.V <= 0.0 then
+               return Failed (Make_Error (Out_Of_Range, "loads"));
+            end if;
+            Q := Pow (Q, 1.0 / 3.0);
+         end if;
+         return To_Eval (Q, 9);
+      end;
+   end Shaft;
+
+   function Shaft_Diameter_De_Goodman (V : Vector) return Eval is
+     (Shaft (V, False, False));
+   function Shaft_Diameter_De_Elliptic (V : Vector) return Eval is
+     (Shaft (V, True, False));
+   function Shaft_Safety_Factor_De_Goodman (V : Vector) return Eval is
+     (Shaft (V, False, True));
+   function Shaft_Safety_Factor_De_Elliptic (V : Vector) return Eval is
+     (Shaft (V, True, True));
+
+   function Gear_Tooth_Bending_Stress (V : Vector) return Eval is
+      Bad : constant Eval := Rule_Eval (V, "wt,b,m,y,k", "22222");
+   begin
+      if Bad.Status /= Ok then
+         return Bad;
+      end if;
+      return To_Eval
+        (Var (5, V (V'First + 4)) * Var (1, V (V'First))
+         / (Var (2, V (V'First + 1)) * Var (3, V (V'First + 2))
+            * Var (4, V (V'First + 3))), 5);
+   end Gear_Tooth_Bending_Stress;
+
+   function Gear_Tooth_Contact_Stress (V : Vector) return Eval is
+      Bad : constant Eval :=
+        Rule_Eval (V, "wt,b,d1,d2,pressure_angle,ze,k", "2220022");
+   begin
+      if Bad.Status /= Ok then
+         return Bad;
+      end if;
+      declare
+         X : constant Vector (1 .. 7) := V;
+         Angle_Ok : constant Boolean :=
+           X (5) > 0.0 and then X (5) < Pi / 2.0;
+      begin
+         if X (4) = 0.0 or else not Angle_Ok
+           or else 1.0 / X (3) + 1.0 / X (4) <= 0.0
+         then
+            return Failed (Make_Error
+              (Out_Of_Range, (if Angle_Ok then "d2" else "pressure_angle")));
+         end if;
+         declare
+            W    : constant Dual := Var (1, X (1));
+            B    : constant Dual := Var (2, X (2));
+            D1   : constant Dual := Var (3, X (3));
+            D2   : constant Dual := Var (4, X (4));
+            A    : constant Dual := Var (5, X (5));
+            Ze   : constant Dual := Var (6, X (6));
+            Kk   : constant Dual := Var (7, X (7));
+            Curv : constant Dual := K (1.0) / D1 + K (1.0) / D2;
+            R    : constant Dual :=
+              K (2.0) * Kk * W * Curv / (B * Sin (A) * Cos (A));
+         begin
+            return To_Eval (Ze * Sqrt (R), 7);
+         end;
+      end;
+   end Gear_Tooth_Contact_Stress;
+
+   function Elastic_Coefficient (V : Vector) return Eval is
+      Bad : constant Eval := Rule_Eval (V, "e1,nu1,e2,nu2", "2020");
+   begin
+      if Bad.Status /= Ok then
+         return Bad;
+      elsif V (V'First + 1) <= -1.0 or else V (V'First + 1) > 0.5 then
+         return Failed (Make_Error (Out_Of_Range, "nu1"));
+      elsif V (V'First + 3) <= -1.0 or else V (V'First + 3) > 0.5 then
+         return Failed (Make_Error (Out_Of_Range, "nu2"));
+      end if;
+      declare
+         E1  : constant Dual := Var (1, V (V'First));
+         Nu1 : constant Dual := Var (2, V (V'First + 1));
+         E2  : constant Dual := Var (3, V (V'First + 2));
+         Nu2 : constant Dual := Var (4, V (V'First + 3));
+         C   : constant Dual :=
+           (K (1.0) - Nu1 * Nu1) / E1 + (K (1.0) - Nu2 * Nu2) / E2;
+      begin
+         return To_Eval (Sqrt (K (1.0) / (K (Pi) * C)), 4);
+      end;
+   end Elastic_Coefficient;
+
+   function Bearing_Equivalent_Radial_Load (V : Vector) return Eval is
+      Ev : Eval := Rule_Eval (V, "fr,fa,x,y,v", "11112");
+   begin
+      if Ev.Status /= Ok then
+         return Ev;
+      end if;
+      declare
+         Fr  : constant Long_Float := V (V'First);
+         Fa  : constant Long_Float := V (V'First + 1);
+         X   : constant Long_Float := V (V'First + 2);
+         Y   : constant Long_Float := V (V'First + 3);
+         Rot : constant Long_Float := V (V'First + 4);
+         Formula : constant Long_Float := X * Rot * Fr + Y * Fa;
+         Floor   : constant Long_Float := Rot * Fr;
+      begin
+         if Floor > Formula then
+            Ev.Value := Floor;
+            Ev.Grad (1 .. 5) := [Rot, 0.0, 0.0, 0.0, Fr];
+         else
+            Ev.Value := Formula;
+            Ev.Grad (1 .. 5) := [X * Rot, Y, Rot * Fr, Fa, X * Fr];
+         end if;
+         if Fr > 0.0 then
+            Ev.Seams (1) :=
+              (True, Formula - Floor,
+               [(X - 1.0) * Rot, Y, Rot * Fr, Fa, (X - 1.0) * Fr, others => 0.0],
+               Texts.To_Bounded_String ("X V Fr + Y Fa equals V Fr (lower bound)"));
+         end if;
+         return Ev;
+      end;
+   end Bearing_Equivalent_Radial_Load;
+
+   function Bearing_L10_Life (V : Vector) return Eval is
+      Bad : constant Eval := Rule_Eval (V, "c10,p,exponent", "222");
+   begin
+      if Bad.Status /= Ok then
+         return Bad;
+      end if;
+      return To_Eval
+        (Pow_D (Var (1, V (V'First)) / Var (2, V (V'First + 1)),
+                Var (3, V (V'First + 2))), 3);
+   end Bearing_L10_Life;
+
+   function Bearing_L10_Hours (V : Vector) return Eval is
+      Bad : constant Eval := Rule_Eval (V, "c10,p,exponent,speed", "2222");
+   begin
+      if Bad.Status /= Ok then
+         return Bad;
+      end if;
+      declare
+         L : constant Dual :=
+           Pow_D (Var (1, V (V'First)) / Var (2, V (V'First + 1)),
+                  Var (3, V (V'First + 2)));
+      begin
+         return To_Eval (L * K (2500.0 / 9.0) / Var (4, V (V'First + 3)), 4);
+      end;
+   end Bearing_L10_Hours;
+
+   function Neutral_Radius_Rectangle (V : Vector) return Eval is
+      Bad : constant Eval := Rule_Eval (V, "r_i,h", "22");
+   begin
+      if Bad.Status /= Ok then
+         return Bad;
+      end if;
+      declare
+         Ri : constant Dual := Var (1, V (V'First));
+         H  : constant Dual := Var (2, V (V'First + 1));
+      begin
+         return To_Eval (H / Ln ((Ri + H) / Ri), 2);
+      end;
+   end Neutral_Radius_Rectangle;
+
+   function Neutral_Radius_Circle (V : Vector) return Eval is
+      Bad : constant Eval := Rule_Eval (V, "r_c,radius", "22");
+   begin
+      if Bad.Status /= Ok then
+         return Bad;
+      elsif V (V'First + 1) >= V (V'First) then
+         return Failed (Make_Error (Out_Of_Range, "radius"));
+      end if;
+      declare
+         Rc : constant Dual := Var (1, V (V'First));
+         R  : constant Dual := Var (2, V (V'First + 1));
+      begin
+         return To_Eval ((Rc + Sqrt (Rc * Rc - R * R)) / K (2.0), 2);
+      end;
+   end Neutral_Radius_Circle;
+
+   function Neutral_Radius_Trapezoid (V : Vector) return Eval is
+      Bad : constant Eval := Rule_Eval (V, "r_i,h,b_i,b_o", "2211");
+   begin
+      if Bad.Status /= Ok then
+         return Bad;
+      elsif V (V'First + 2) + V (V'First + 3) <= 0.0 then
+         return Failed (Make_Error (Out_Of_Range, "b_i"));
+      end if;
+      declare
+         Ri : constant Dual := Var (1, V (V'First));
+         H  : constant Dual := Var (2, V (V'First + 1));
+         Bi : constant Dual := Var (3, V (V'First + 2));
+         Bo : constant Dual := Var (4, V (V'First + 3));
+         S  : constant Dual := (Bo - Bi) / H;
+         Area : constant Dual := H * (Bi + Bo) / K (2.0);
+         Integral : constant Dual :=
+           (Bi - S * Ri) * Ln ((Ri + H) / Ri) + S * H;
+      begin
+         return To_Eval (Area / Integral, 4);
+      end;
+   end Neutral_Radius_Trapezoid;
+
+   function Neutral_Radius_T_Section (V : Vector) return Eval is
+      Bad : constant Eval :=
+        Rule_Eval (V, "r_i,flange_width,flange_thickness,web_thickness,web_height",
+                   "22222");
+   begin
+      if Bad.Status /= Ok then
+         return Bad;
+      end if;
+      declare
+         Ri : constant Dual := Var (1, V (V'First));
+         Bf : constant Dual := Var (2, V (V'First + 1));
+         Tf : constant Dual := Var (3, V (V'First + 2));
+         Tw : constant Dual := Var (4, V (V'First + 3));
+         Hw : constant Dual := Var (5, V (V'First + 4));
+         R1 : constant Dual := Ri + Tf;
+         Area : constant Dual := Bf * Tf + Tw * Hw;
+         Integral : constant Dual :=
+           Bf * Ln (R1 / Ri) + Tw * Ln ((R1 + Hw) / R1);
+      begin
+         return To_Eval (Area / Integral, 5);
+      end;
+   end Neutral_Radius_T_Section;
+
+   function Curved_Beam_Eccentricity_Rectangle (V : Vector) return Eval is
+      Bad : constant Eval := Rule_Eval (V, "r_i,h", "22");
+   begin
+      if Bad.Status /= Ok then
+         return Bad;
+      end if;
+      declare
+         Ri : constant Dual := Var (1, V (V'First));
+         H  : constant Dual := Var (2, V (V'First + 1));
+         Rc : constant Dual := Ri + H / K (2.0);
+         T  : constant Dual := H / (K (2.0) * Rc);
+      begin
+         if T.V < 0.3 then
+            declare
+               T2    : constant Dual := T * T;
+               Power : Dual := T * T2;
+               W     : Dual := K (0.0);
+            begin
+               for Term in 1 .. 24 loop
+                  W := W + Power / K (Long_Float (2 * Term + 1));
+                  Power := Power * T2;
+               end loop;
+               return To_Eval (Rc * W / (T + W), 2);
+            end;
+         else
+            return To_Eval (Rc - H / Ln ((Ri + H) / Ri), 2);
+         end if;
+      end;
+   end Curved_Beam_Eccentricity_Rectangle;
+
+   function Curved_Beam_Eccentricity_Circle (V : Vector) return Eval is
+      Bad : constant Eval := Rule_Eval (V, "r_c,radius", "22");
+   begin
+      if Bad.Status /= Ok then
+         return Bad;
+      elsif V (V'First + 1) >= V (V'First) then
+         return Failed (Make_Error (Out_Of_Range, "radius"));
+      end if;
+      declare
+         Rc : constant Dual := Var (1, V (V'First));
+         R  : constant Dual := Var (2, V (V'First + 1));
+         S  : constant Dual := Sqrt (Rc * Rc - R * R);
+      begin
+         return To_Eval (R * R / (K (2.0) * (Rc + S)), 2);
+      end;
+   end Curved_Beam_Eccentricity_Circle;
+
+   function Interference_Fit_Pressure (V : Vector) return Eval is
+      Bad : constant Eval :=
+        Rule_Eval (V, "delta,r,r_i,r_o,e_i,nu_i,e_o,nu_o", "22122020");
+   begin
+      if Bad.Status /= Ok then
+         return Bad;
+      end if;
+      declare
+         X : constant Vector (1 .. 8) := V;
+      begin
+         if X (3) >= X (2) then
+            return Failed (Make_Error (Out_Of_Range, "r_i"));
+         elsif X (4) <= X (2) then
+            return Failed (Make_Error (Out_Of_Range, "r_o"));
+         elsif X (6) <= -1.0 or else X (6) > 0.5 then
+            return Failed (Make_Error (Out_Of_Range, "nu_i"));
+         elsif X (8) <= -1.0 or else X (8) > 0.5 then
+            return Failed (Make_Error (Out_Of_Range, "nu_o"));
+         end if;
+         declare
+            Delta : constant Dual := Var (1, X (1));
+            R   : constant Dual := Var (2, X (2));
+            Ri  : constant Dual := Var (3, X (3));
+            Ro  : constant Dual := Var (4, X (4));
+            Ei  : constant Dual := Var (5, X (5));
+            Nui : constant Dual := Var (6, X (6));
+            Eo  : constant Dual := Var (7, X (7));
+            Nuo : constant Dual := Var (8, X (8));
+            R2  : constant Dual := R * R;
+            Ri2 : constant Dual := Ri * Ri;
+            Ro2 : constant Dual := Ro * Ro;
+            Hub : constant Dual := ((Ro2 + R2) / (Ro2 - R2) + Nuo) / Eo;
+            Shaft_C : constant Dual := ((R2 + Ri2) / (R2 - Ri2) - Nui) / Ei;
+         begin
+            return To_Eval (Delta / (R * (Hub + Shaft_C)), 8);
+         end;
+      end;
+   end Interference_Fit_Pressure;
+
+   function Screw_Bad (V : Vector) return Eval is
+      Bad : constant Eval :=
+        Rule_Eval (V, "force,d,lead,mu,alpha,collar_mu,collar_d", "2221111");
+   begin
+      if Bad.Status = Ok and then V (V'First + 4) >= Pi / 2.0 then
+         return Failed (Make_Error (Out_Of_Range, "alpha"));
+      end if;
+      return Bad;
+   end Screw_Bad;
+
+   function Power_Screw_Raise_Torque (V : Vector) return Eval is
+      Bad : constant Eval := Screw_Bad (V);
+   begin
+      if Bad.Status /= Ok then
+         return Bad;
+      end if;
+      declare
+         F  : constant Dual := Var (1, V (V'First));
+         D  : constant Dual := Var (2, V (V'First + 1));
+         L  : constant Dual := Var (3, V (V'First + 2));
+         Mu : constant Dual := Var (4, V (V'First + 3));
+         Al : constant Dual := Var (5, V (V'First + 4));
+         Mc : constant Dual := Var (6, V (V'First + 5));
+         Dc : constant Dual := Var (7, V (V'First + 6));
+         S  : constant Dual := K (1.0) / Cos (Al);
+         Den : constant Dual := K (Pi) * D - Mu * L * S;
+      begin
+         if Den.V <= 0.0 then
+            return Failed (Make_Error (Out_Of_Range, "mu"));
+         end if;
+         return To_Eval
+           (F * D / K (2.0) * (L + K (Pi) * Mu * D * S) / Den
+            + F * Mc * Dc / K (2.0), 7);
+      end;
+   end Power_Screw_Raise_Torque;
+
+   function Power_Screw_Lower_Torque (V : Vector) return Eval is
+      Bad : constant Eval := Screw_Bad (V);
+   begin
+      if Bad.Status /= Ok then
+         return Bad;
+      end if;
+      declare
+         F  : constant Dual := Var (1, V (V'First));
+         D  : constant Dual := Var (2, V (V'First + 1));
+         L  : constant Dual := Var (3, V (V'First + 2));
+         Mu : constant Dual := Var (4, V (V'First + 3));
+         Al : constant Dual := Var (5, V (V'First + 4));
+         Mc : constant Dual := Var (6, V (V'First + 5));
+         Dc : constant Dual := Var (7, V (V'First + 6));
+         S  : constant Dual := K (1.0) / Cos (Al);
+         Den : constant Dual := K (Pi) * D + Mu * L * S;
+      begin
+         return To_Eval
+           (F * D / K (2.0) * (K (Pi) * Mu * D * S - L) / Den
+            + F * Mc * Dc / K (2.0), 7);
+      end;
+   end Power_Screw_Lower_Torque;
+
+   function Power_Screw_Efficiency (V : Vector) return Eval is
+      Bad : constant Eval := Rule_Eval (V, "force,lead,torque", "222");
+   begin
+      if Bad.Status /= Ok then
+         return Bad;
+      end if;
+      return To_Eval
+        (Var (1, V (V'First)) * Var (2, V (V'First + 1))
+         / (K (2.0 * Pi) * Var (3, V (V'First + 2))), 3);
+   end Power_Screw_Efficiency;
+
+   function Clutch_Bad (V : Vector) return Eval is
+      Bad : constant Eval :=
+        Rule_Eval (V, "faces,mu,force,r_i,r_o", "21212");
+   begin
+      if Bad.Status = Ok and then V (V'First + 3) > V (V'First + 4) then
+         return Failed (Make_Error (Out_Of_Range, "r_i"));
+      end if;
+      return Bad;
+   end Clutch_Bad;
+
+   function Clutch_Torque_Uniform_Wear (V : Vector) return Eval is
+      Bad : constant Eval := Clutch_Bad (V);
+   begin
+      if Bad.Status /= Ok then
+         return Bad;
+      end if;
+      return To_Eval
+        (Var (1, V (V'First)) * Var (2, V (V'First + 1))
+         * Var (3, V (V'First + 2))
+         * (Var (4, V (V'First + 3)) + Var (5, V (V'First + 4))) / K (2.0), 5);
+   end Clutch_Torque_Uniform_Wear;
+
+   function Clutch_Torque_Uniform_Pressure (V : Vector) return Eval is
+      Bad : constant Eval := Clutch_Bad (V);
+   begin
+      if Bad.Status /= Ok then
+         return Bad;
+      end if;
+      declare
+         Ri : constant Dual := Var (4, V (V'First + 3));
+         Ro : constant Dual := Var (5, V (V'First + 4));
+         Shape : constant Dual := (Ro * Ro + Ro * Ri + Ri * Ri) / (Ro + Ri);
+      begin
+         return To_Eval
+           (K (2.0) / K (3.0) * Var (1, V (V'First)) * Var (2, V (V'First + 1))
+            * Var (3, V (V'First + 2)) * Shape, 5);
+      end;
+   end Clutch_Torque_Uniform_Pressure;
+
 end Ricemath_Machdesign.Evals;

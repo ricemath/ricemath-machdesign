@@ -50,4 +50,44 @@ package Ricemath_Machdesign.Evals is
    function Sines_Beta (V : Vector) return Eval;  --  f
    function Crossland_Alpha (V : Vector) return Eval;  --  t, f
 
+   --  drive module
+   function Shaft_Diameter_De_Goodman (V : Vector) return Eval;
+   --  ma, mm, ta, tm, se, sut, kf, kfs, n
+   function Shaft_Diameter_De_Elliptic (V : Vector) return Eval;
+   --  ma, mm, ta, tm, se, sy, kf, kfs, n
+   function Shaft_Safety_Factor_De_Goodman (V : Vector) return Eval;
+   --  d, ma, mm, ta, tm, se, sut, kf, kfs
+   function Shaft_Safety_Factor_De_Elliptic (V : Vector) return Eval;
+   --  d, ma, mm, ta, tm, se, sy, kf, kfs
+   function Gear_Tooth_Bending_Stress (V : Vector) return Eval;
+   --  wt, b, m, y, k
+   function Gear_Tooth_Contact_Stress (V : Vector) return Eval;
+   --  wt, b, d1, d2, pressure_angle, ze, k
+   function Elastic_Coefficient (V : Vector) return Eval;  --  e1, nu1, e2, nu2
+   function Bearing_Equivalent_Radial_Load (V : Vector) return Eval;
+   --  fr, fa, x, y, v
+   function Bearing_L10_Life (V : Vector) return Eval;  --  c10, p, exponent
+   function Bearing_L10_Hours (V : Vector) return Eval;
+   --  c10, p, exponent, speed
+
+   --  joint module
+   function Neutral_Radius_Rectangle (V : Vector) return Eval;  --  r_i, h
+   function Neutral_Radius_Circle (V : Vector) return Eval;  --  r_c, radius
+   function Neutral_Radius_Trapezoid (V : Vector) return Eval;
+   --  r_i, h, b_i, b_o
+   function Neutral_Radius_T_Section (V : Vector) return Eval;
+   --  r_i, flange_width, flange_thickness, web_thickness, web_height
+   function Curved_Beam_Eccentricity_Rectangle (V : Vector) return Eval;
+   function Curved_Beam_Eccentricity_Circle (V : Vector) return Eval;
+   function Interference_Fit_Pressure (V : Vector) return Eval;
+   --  delta, r, r_i, r_o, e_i, nu_i, e_o, nu_o
+   function Power_Screw_Raise_Torque (V : Vector) return Eval;
+   --  force, d, lead, mu, alpha, collar_mu, collar_d
+   function Power_Screw_Lower_Torque (V : Vector) return Eval;
+   function Power_Screw_Efficiency (V : Vector) return Eval;
+   --  force, lead, torque
+   function Clutch_Torque_Uniform_Wear (V : Vector) return Eval;
+   --  faces, mu, force, r_i, r_o
+   function Clutch_Torque_Uniform_Pressure (V : Vector) return Eval;
+
 end Ricemath_Machdesign.Evals;

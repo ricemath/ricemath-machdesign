@@ -7,7 +7,7 @@ package Ricemath_Machdesign.Uncertain is
 
    package Texts is new Ada.Strings.Bounded.Generic_Bounded_Length (Max => 48);
 
-   Max_Inputs : constant := 8;
+   Max_Inputs : constant := 9;
    --  The largest number of inputs of one function.
 
    type Vector is array (Positive range <>) of Long_Float;
@@ -104,6 +104,8 @@ package Ricemath_Machdesign.Uncertain is
    function Ln (A : Dual) return Dual;
    function Exp (A : Dual) return Dual;
    function Sqrt (A : Dual) return Dual;
+   function Sin (A : Dual) return Dual;
+   function Cos (A : Dual) return Dual;
    function Pow (A : Dual; P : Long_Float) return Dual;
    function Pow_D (A, E : Dual) return Dual;
    --  A to the power E (both with derivatives); A above 0.

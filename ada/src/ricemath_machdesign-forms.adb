@@ -333,4 +333,224 @@ package body Ricemath_Machdesign.Forms is
      (Finish (Evals.Crossland_Alpha ([Tau.Value, F.Value]),
               [Tau.Std_Dev, F.Std_Dev]).Output);
 
+   function Shaft_Diameter_De_Goodman_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Shaft_Diameter_De_Goodman (Values), Std_Devs, Correlation));
+
+   function Shaft_Diameter_De_Goodman_U
+     (Ma : Measured; Mm : Measured; Ta : Measured; Tm : Measured; Se : Measured; Sut : Measured; Kf : Measured; Kfs : Measured; N : Measured) return Uncertain_Result is
+     (Finish (Evals.Shaft_Diameter_De_Goodman ([Ma.Value, Mm.Value, Ta.Value, Tm.Value, Se.Value, Sut.Value, Kf.Value, Kfs.Value, N.Value]),
+              [Ma.Std_Dev, Mm.Std_Dev, Ta.Std_Dev, Tm.Std_Dev, Se.Std_Dev, Sut.Std_Dev, Kf.Std_Dev, Kfs.Std_Dev, N.Std_Dev]).Output);
+
+   function Shaft_Diameter_De_Elliptic_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Shaft_Diameter_De_Elliptic (Values), Std_Devs, Correlation));
+
+   function Shaft_Diameter_De_Elliptic_U
+     (Ma : Measured; Mm : Measured; Ta : Measured; Tm : Measured; Se : Measured; Sy : Measured; Kf : Measured; Kfs : Measured; N : Measured) return Uncertain_Result is
+     (Finish (Evals.Shaft_Diameter_De_Elliptic ([Ma.Value, Mm.Value, Ta.Value, Tm.Value, Se.Value, Sy.Value, Kf.Value, Kfs.Value, N.Value]),
+              [Ma.Std_Dev, Mm.Std_Dev, Ta.Std_Dev, Tm.Std_Dev, Se.Std_Dev, Sy.Std_Dev, Kf.Std_Dev, Kfs.Std_Dev, N.Std_Dev]).Output);
+
+   function Shaft_Safety_Factor_De_Goodman_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Shaft_Safety_Factor_De_Goodman (Values), Std_Devs, Correlation));
+
+   function Shaft_Safety_Factor_De_Goodman_U
+     (D : Measured; Ma : Measured; Mm : Measured; Ta : Measured; Tm : Measured; Se : Measured; Sut : Measured; Kf : Measured; Kfs : Measured) return Uncertain_Result is
+     (Finish (Evals.Shaft_Safety_Factor_De_Goodman ([D.Value, Ma.Value, Mm.Value, Ta.Value, Tm.Value, Se.Value, Sut.Value, Kf.Value, Kfs.Value]),
+              [D.Std_Dev, Ma.Std_Dev, Mm.Std_Dev, Ta.Std_Dev, Tm.Std_Dev, Se.Std_Dev, Sut.Std_Dev, Kf.Std_Dev, Kfs.Std_Dev]).Output);
+
+   function Shaft_Safety_Factor_De_Elliptic_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Shaft_Safety_Factor_De_Elliptic (Values), Std_Devs, Correlation));
+
+   function Shaft_Safety_Factor_De_Elliptic_U
+     (D : Measured; Ma : Measured; Mm : Measured; Ta : Measured; Tm : Measured; Se : Measured; Sy : Measured; Kf : Measured; Kfs : Measured) return Uncertain_Result is
+     (Finish (Evals.Shaft_Safety_Factor_De_Elliptic ([D.Value, Ma.Value, Mm.Value, Ta.Value, Tm.Value, Se.Value, Sy.Value, Kf.Value, Kfs.Value]),
+              [D.Std_Dev, Ma.Std_Dev, Mm.Std_Dev, Ta.Std_Dev, Tm.Std_Dev, Se.Std_Dev, Sy.Std_Dev, Kf.Std_Dev, Kfs.Std_Dev]).Output);
+
+   function Gear_Tooth_Bending_Stress_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Gear_Tooth_Bending_Stress (Values), Std_Devs, Correlation));
+
+   function Gear_Tooth_Bending_Stress_U
+     (Wt : Measured; B : Measured; M : Measured; Y : Measured; K : Measured) return Uncertain_Result is
+     (Finish (Evals.Gear_Tooth_Bending_Stress ([Wt.Value, B.Value, M.Value, Y.Value, K.Value]),
+              [Wt.Std_Dev, B.Std_Dev, M.Std_Dev, Y.Std_Dev, K.Std_Dev]).Output);
+
+   function Gear_Tooth_Contact_Stress_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Gear_Tooth_Contact_Stress (Values), Std_Devs, Correlation));
+
+   function Gear_Tooth_Contact_Stress_U
+     (Wt : Measured; B : Measured; D1 : Measured; D2 : Measured; Pressure_Angle : Measured; Ze : Measured; K : Measured) return Uncertain_Result is
+     (Finish (Evals.Gear_Tooth_Contact_Stress ([Wt.Value, B.Value, D1.Value, D2.Value, Pressure_Angle.Value, Ze.Value, K.Value]),
+              [Wt.Std_Dev, B.Std_Dev, D1.Std_Dev, D2.Std_Dev, Pressure_Angle.Std_Dev, Ze.Std_Dev, K.Std_Dev]).Output);
+
+   function Elastic_Coefficient_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Elastic_Coefficient (Values), Std_Devs, Correlation));
+
+   function Elastic_Coefficient_U
+     (E1 : Measured; Nu1 : Measured; E2 : Measured; Nu2 : Measured) return Uncertain_Result is
+     (Finish (Evals.Elastic_Coefficient ([E1.Value, Nu1.Value, E2.Value, Nu2.Value]),
+              [E1.Std_Dev, Nu1.Std_Dev, E2.Std_Dev, Nu2.Std_Dev]).Output);
+
+   function Bearing_Equivalent_Radial_Load_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Bearing_Equivalent_Radial_Load (Values), Std_Devs, Correlation));
+
+   function Bearing_Equivalent_Radial_Load_U
+     (Fr : Measured; Fa : Measured; X : Measured; Y : Measured; V : Measured) return Uncertain_Result is
+     (Finish (Evals.Bearing_Equivalent_Radial_Load ([Fr.Value, Fa.Value, X.Value, Y.Value, V.Value]),
+              [Fr.Std_Dev, Fa.Std_Dev, X.Std_Dev, Y.Std_Dev, V.Std_Dev]).Output);
+
+   function Bearing_L10_Life_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Bearing_L10_Life (Values), Std_Devs, Correlation));
+
+   function Bearing_L10_Life_U
+     (C10 : Measured; P : Measured; Exponent : Measured) return Uncertain_Result is
+     (Finish (Evals.Bearing_L10_Life ([C10.Value, P.Value, Exponent.Value]),
+              [C10.Std_Dev, P.Std_Dev, Exponent.Std_Dev]).Output);
+
+   function Bearing_L10_Hours_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Bearing_L10_Hours (Values), Std_Devs, Correlation));
+
+   function Bearing_L10_Hours_U
+     (C10 : Measured; P : Measured; Exponent : Measured; Speed : Measured) return Uncertain_Result is
+     (Finish (Evals.Bearing_L10_Hours ([C10.Value, P.Value, Exponent.Value, Speed.Value]),
+              [C10.Std_Dev, P.Std_Dev, Exponent.Std_Dev, Speed.Std_Dev]).Output);
+
+   function Neutral_Radius_Rectangle_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Neutral_Radius_Rectangle (Values), Std_Devs, Correlation));
+
+   function Neutral_Radius_Rectangle_U
+     (R_I : Measured; H : Measured) return Uncertain_Result is
+     (Finish (Evals.Neutral_Radius_Rectangle ([R_I.Value, H.Value]),
+              [R_I.Std_Dev, H.Std_Dev]).Output);
+
+   function Neutral_Radius_Circle_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Neutral_Radius_Circle (Values), Std_Devs, Correlation));
+
+   function Neutral_Radius_Circle_U
+     (R_C : Measured; Radius : Measured) return Uncertain_Result is
+     (Finish (Evals.Neutral_Radius_Circle ([R_C.Value, Radius.Value]),
+              [R_C.Std_Dev, Radius.Std_Dev]).Output);
+
+   function Neutral_Radius_Trapezoid_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Neutral_Radius_Trapezoid (Values), Std_Devs, Correlation));
+
+   function Neutral_Radius_Trapezoid_U
+     (R_I : Measured; H : Measured; B_I : Measured; B_O : Measured) return Uncertain_Result is
+     (Finish (Evals.Neutral_Radius_Trapezoid ([R_I.Value, H.Value, B_I.Value, B_O.Value]),
+              [R_I.Std_Dev, H.Std_Dev, B_I.Std_Dev, B_O.Std_Dev]).Output);
+
+   function Neutral_Radius_T_Section_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Neutral_Radius_T_Section (Values), Std_Devs, Correlation));
+
+   function Neutral_Radius_T_Section_U
+     (R_I : Measured; Flange_Width : Measured; Flange_Thickness : Measured; Web_Thickness : Measured; Web_Height : Measured) return Uncertain_Result is
+     (Finish (Evals.Neutral_Radius_T_Section ([R_I.Value, Flange_Width.Value, Flange_Thickness.Value, Web_Thickness.Value, Web_Height.Value]),
+              [R_I.Std_Dev, Flange_Width.Std_Dev, Flange_Thickness.Std_Dev, Web_Thickness.Std_Dev, Web_Height.Std_Dev]).Output);
+
+   function Curved_Beam_Eccentricity_Rectangle_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Curved_Beam_Eccentricity_Rectangle (Values), Std_Devs, Correlation));
+
+   function Curved_Beam_Eccentricity_Rectangle_U
+     (R_I : Measured; H : Measured) return Uncertain_Result is
+     (Finish (Evals.Curved_Beam_Eccentricity_Rectangle ([R_I.Value, H.Value]),
+              [R_I.Std_Dev, H.Std_Dev]).Output);
+
+   function Curved_Beam_Eccentricity_Circle_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Curved_Beam_Eccentricity_Circle (Values), Std_Devs, Correlation));
+
+   function Curved_Beam_Eccentricity_Circle_U
+     (R_C : Measured; Radius : Measured) return Uncertain_Result is
+     (Finish (Evals.Curved_Beam_Eccentricity_Circle ([R_C.Value, Radius.Value]),
+              [R_C.Std_Dev, Radius.Std_Dev]).Output);
+
+   function Interference_Fit_Pressure_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Interference_Fit_Pressure (Values), Std_Devs, Correlation));
+
+   function Interference_Fit_Pressure_U
+     (Interference : Measured; R : Measured; R_I : Measured; R_O : Measured; E_I : Measured; Nu_I : Measured; E_O : Measured; Nu_O : Measured) return Uncertain_Result is
+     (Finish (Evals.Interference_Fit_Pressure ([Interference.Value, R.Value, R_I.Value, R_O.Value, E_I.Value, Nu_I.Value, E_O.Value, Nu_O.Value]),
+              [Interference.Std_Dev, R.Std_Dev, R_I.Std_Dev, R_O.Std_Dev, E_I.Std_Dev, Nu_I.Std_Dev, E_O.Std_Dev, Nu_O.Std_Dev]).Output);
+
+   function Power_Screw_Raise_Torque_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Power_Screw_Raise_Torque (Values), Std_Devs, Correlation));
+
+   function Power_Screw_Raise_Torque_U
+     (Force : Measured; D : Measured; Lead : Measured; Mu : Measured; Alpha : Measured; Collar_Mu : Measured; Collar_D : Measured) return Uncertain_Result is
+     (Finish (Evals.Power_Screw_Raise_Torque ([Force.Value, D.Value, Lead.Value, Mu.Value, Alpha.Value, Collar_Mu.Value, Collar_D.Value]),
+              [Force.Std_Dev, D.Std_Dev, Lead.Std_Dev, Mu.Std_Dev, Alpha.Std_Dev, Collar_Mu.Std_Dev, Collar_D.Std_Dev]).Output);
+
+   function Power_Screw_Lower_Torque_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Power_Screw_Lower_Torque (Values), Std_Devs, Correlation));
+
+   function Power_Screw_Lower_Torque_U
+     (Force : Measured; D : Measured; Lead : Measured; Mu : Measured; Alpha : Measured; Collar_Mu : Measured; Collar_D : Measured) return Uncertain_Result is
+     (Finish (Evals.Power_Screw_Lower_Torque ([Force.Value, D.Value, Lead.Value, Mu.Value, Alpha.Value, Collar_Mu.Value, Collar_D.Value]),
+              [Force.Std_Dev, D.Std_Dev, Lead.Std_Dev, Mu.Std_Dev, Alpha.Std_Dev, Collar_Mu.Std_Dev, Collar_D.Std_Dev]).Output);
+
+   function Power_Screw_Efficiency_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Power_Screw_Efficiency (Values), Std_Devs, Correlation));
+
+   function Power_Screw_Efficiency_U
+     (Force : Measured; Lead : Measured; Torque : Measured) return Uncertain_Result is
+     (Finish (Evals.Power_Screw_Efficiency ([Force.Value, Lead.Value, Torque.Value]),
+              [Force.Std_Dev, Lead.Std_Dev, Torque.Std_Dev]).Output);
+
+   function Clutch_Torque_Uniform_Wear_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Clutch_Torque_Uniform_Wear (Values), Std_Devs, Correlation));
+
+   function Clutch_Torque_Uniform_Wear_U
+     (Faces : Measured; Mu : Measured; Force : Measured; R_I : Measured; R_O : Measured) return Uncertain_Result is
+     (Finish (Evals.Clutch_Torque_Uniform_Wear ([Faces.Value, Mu.Value, Force.Value, R_I.Value, R_O.Value]),
+              [Faces.Std_Dev, Mu.Std_Dev, Force.Std_Dev, R_I.Std_Dev, R_O.Std_Dev]).Output);
+
+   function Clutch_Torque_Uniform_Pressure_Propagate
+     (Values, Std_Devs : Vector;
+      Correlation : Matrix := No_Correlation) return Propagated is
+     (Finish (Evals.Clutch_Torque_Uniform_Pressure (Values), Std_Devs, Correlation));
+
+   function Clutch_Torque_Uniform_Pressure_U
+     (Faces : Measured; Mu : Measured; Force : Measured; R_I : Measured; R_O : Measured) return Uncertain_Result is
+     (Finish (Evals.Clutch_Torque_Uniform_Pressure ([Faces.Value, Mu.Value, Force.Value, R_I.Value, R_O.Value]),
+              [Faces.Std_Dev, Mu.Std_Dev, Force.Std_Dev, R_I.Std_Dev, R_O.Std_Dev]).Output);
+
 end Ricemath_Machdesign.Forms;

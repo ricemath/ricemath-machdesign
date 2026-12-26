@@ -245,6 +245,12 @@ package body Ricemath_Machdesign.Uncertain is
       return Chain (A, R, 0.5 / R);
    end Sqrt;
 
+   function Sin (A : Dual) return Dual is
+     (Chain (A, Fn.Sin (A.V), Fn.Cos (A.V)));
+
+   function Cos (A : Dual) return Dual is
+     (Chain (A, Fn.Cos (A.V), -Fn.Sin (A.V)));
+
    function Pow (A : Dual; P : Long_Float) return Dual is
      (Chain (A, A.V ** P, P * A.V ** (P - 1.0)));
 
