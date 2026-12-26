@@ -29,9 +29,9 @@ The torque of a bolt is `T = K d F`. In the cells of a sheet:
 =RICEMATH.MACHDESIGN.BOLT_TORQUE(0.2, 0.01, 10000)
 -> 20
 =RICEMATH.MACHDESIGN.BOLT_TORQUE_U(0.2, 0.01, 10000, 0, 0, 100)
--> 20, 0.2, ""
+-> 20, 0.19999999999999998, ""
 =RICEMATH.MACHDESIGN.VON_MISES_STRESS(80e6, -20e6, 30e6, 25e6, -10e6, 15e6)
--> 90828251.65299635
+-> 101734949.74687903
 ```
 
 The first result is a number of N m. The second is one row with three cells: value, std_dev and note.
