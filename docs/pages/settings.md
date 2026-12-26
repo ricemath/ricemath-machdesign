@@ -134,6 +134,15 @@ The origin of a value is `default`, `file <path>, line <n>`, `.env file <path>, 
 `environment variable <name>` or `program`. At import the module object `settings` reads the file of `RICEMATH_CONFIG`
 and then the variables `RICEMATH_MACHDESIGN_*`; a call without `settings=` uses it. See `python/README.md`.
 
+## In Java
+
+The package `com.ricemath.machdesign` has the class `Settings`; the C library parses the text. `new Settings()` has the
+defaults; `Settings.fromYaml(text)`, `Settings.fromFile(path)`, `Settings.fromEnvText(text)` and
+`Settings.fromEnvironment(System.getenv())` read config text and the variables `RICEMATH_MACHDESIGN_*`. The methods are
+`get`, `set`, `setFraction`, `setNamed`, `yaml`, `describe` and `fingerprint`. A function with a `_with` form takes the
+settings as its first argument (`enduranceLimitEstimateWith(settings, sut)`); `Settings.setDefault(settings)` sets the
+settings of the calls without that argument. See `java/README.md`.
+
 ## In Excel
 
 The add-in in `excel-xll/` takes the settings as YAML text in an optional last argument. The functions
