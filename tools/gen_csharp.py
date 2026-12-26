@@ -14,6 +14,8 @@ import re
 import sys
 from pathlib import Path
 
+from gen_python import calibrations, enum_values, unit_of
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "csharp" / "generated"
 HEADER = (ROOT / "capi" / "include" / "ricemath_machdesign.h").read_text()
@@ -24,9 +26,6 @@ ENUMS = {
     "hold": ("SpringHold", "RM_MACHDESIGN_HOLD_", "How the ends of a spring are held."),
     "kind": ("BearingKind", "RM_MACHDESIGN_BEARING_", "Kind of rolling bearing."),
 }
-UNITS = {"pa": "Pa", "m": "m", "n": "N", "rad": "rad", "n_m": "N m", "m2": "m^2", "m4": "m^4", "mrev": "10^6 rev",
-         "hz": "Hz", "pa_sqrt_m": "Pa m^0.5", "n_per_m": "N/m", "kg_per_m3": "kg/m^3", "rev_per_s": "rev/s",
-         "sqrt_pa": "Pa^0.5", "pa2": "Pa^2", "pa3": "Pa^3", "hours": "h"}
 KEYWORDS = {"out", "ref", "in", "base", "params", "event", "object", "string", "lock", "checked", "fixed",
             "operator", "is", "as", "default", "new", "this", "long", "int", "double", "float", "char", "byte"}
 SIG = re.compile(r"(?:/\*\s*(.*?)\s*\*/\n)?int32_t rm_machdesign_(\w+)\(([^)]*)\);")
@@ -47,14 +46,6 @@ def camel(name: str) -> str:
     return "@" + out if out in KEYWORDS else out
 
 
-def unit_of(name: str) -> str:
-    for n in (3, 2, 1):
-        tail = "_".join(name.split("_")[-n:])
-        if "_" in name and tail in UNITS:
-            return UNITS[tail]
-    return "1"
-
-
 def esc(text: str) -> str:
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
@@ -66,8 +57,25 @@ def parse():
     return table
 
 
-def enum_values(prefix: str):
-    return [(m.group(1), int(m.group(2))) for m in re.finditer(r"#define " + prefix + r"(\w+) (\d+)", HEADER)]
+STRUCT_ARGS = {"rm_machdesign_detail": "out Detail", "rm_machdesign_uncertain": "out UncertainRaw",
+               "rm_machdesign_setting_info": "out SettingInfoRaw"}
+
+
+def _byte_arg(name: str) -> str:
+    if name in ("settings", "out"):
+        return "nint"
+    return "Span<byte>" if name == "buffer" else "ReadOnlySpan<byte>"
+
+
+def _scalar_arg(ctype: str, const: bool, star: bool, name: str) -> str:
+    base = NATIVE_TYPES[ctype]
+    if not star:
+        return base
+    if ctype == "double" and const:
+        return "ReadOnlySpan<double>"
+    if ctype == "double" and name == "out_gradient":
+        return "Span<double>"
+    return f"out {base}"
 
 
 def native_arg(arg: str):
@@ -78,28 +86,13 @@ def native_arg(arg: str):
     const, ctype, star, name = m.groups()
     cs_name = "@" + name if name in KEYWORDS else name
     if ctype == "uint8_t" and star:
-        if name in ("settings", "out"):
-            return "nint", cs_name
-        if name == "buffer":
-            return "Span<byte>", cs_name
-        return "ReadOnlySpan<byte>", cs_name
-    if ctype == "rm_machdesign_detail" and star:
-        return "out Detail", cs_name
+        return _byte_arg(name), cs_name
+    if star and ctype in STRUCT_ARGS:
+        return STRUCT_ARGS[ctype], cs_name
     if ctype == "rm_machdesign_measured" and star:
         return ("ReadOnlySpan<Measured>" if const else "out Measured"), cs_name
-    if ctype == "rm_machdesign_uncertain" and star:
-        return "out UncertainRaw", cs_name
-    if ctype == "rm_machdesign_setting_info" and star:
-        return "out SettingInfoRaw", cs_name
     if ctype in NATIVE_TYPES:
-        base = NATIVE_TYPES[ctype]
-        if not star:
-            return base, cs_name
-        if ctype == "double" and const:
-            return "ReadOnlySpan<double>", cs_name
-        if ctype == "double" and name == "out_gradient":
-            return "Span<double>", cs_name
-        return f"out {base}", cs_name
+        return _scalar_arg(ctype, bool(const), bool(star), name), cs_name
     return None
 
 
@@ -127,15 +120,6 @@ def classify(args):
             return None
         i += 1
     return lead, ins, outs, flags
-
-
-def calibrations():
-    rows = {}
-    for line in (ROOT / "spec" / "calibrations" / "shipped.tsv").read_text().splitlines()[1:]:
-        f = line.split("\t")
-        if len(f) >= 6:
-            rows.setdefault(f[0], f[5])
-    return rows
 
 
 def collect(table):
@@ -184,18 +168,9 @@ def native_file(table) -> str:
     return "\n".join(out) + "\n"
 
 
-def function_lines(func):
-    name, cname, lead, ins, outs, has_u, comment, flags = func
-    pn = pascal(name)
-    out = []
-    ret = "bool" if not outs else "double"
-    if len(outs) > 1:
-        ret = pn + "Result"
-        fields = ", ".join(f"double {pascal(o[4:])}" for o in outs)
-        out.extend([f"    /// <summary>Results of <see cref=\"{pn}(" + ")\" />.</summary>".replace("(" + ")", ""),
-                    f"    public readonly record struct {ret}({fields});", ""])
-    params, call, pre = [], [], []
-    doc = []
+def _params(lead, ins):
+    """(params, call, pre, doc) lists for the leading arguments and the double inputs."""
+    params, call, pre, doc = [], [], [], []
     for kind, a in lead:
         if kind == "enum":
             params.append(f"{ENUMS[a][0]} {camel(a)}")
@@ -209,9 +184,39 @@ def function_lines(func):
     for a in ins:
         params.append(f"double {camel(a)}")
         doc.append(f"{camel(a)}: {unit_of(a)}")
-    plain_params = list(params)
+    return params, call, pre, doc
+
+
+def _return_lines(outs, ret):
+    if len(outs) > 1:
+        return [f"        return new {ret}({', '.join(f'r{i}' for i in range(len(outs)))});"]
+    return ["        return r0 != 0;"] if not outs else ["        return r0;"]
+
+
+def _uncertain_lines(name, pn, ins):
+    mparams = ", ".join(f"Measured {camel(a)}" for a in ins)
+    arr = ", ".join(camel(a) for a in ins)
+    return [f"    /// <summary>{esc(name)} with standard deviations; an optional correlation matrix of the inputs.</summary>",
+            f"    public static Uncertain {pn}({mparams}, double[,]? correlation = null)",
+            f"        => Uncertainty.Run(\"{name}\", new Measured[] {{ {arr} }}, correlation,",
+            f"            Native.rm_machdesign_{name}_u, Native.rm_machdesign_{name}_propagate);", ""]
+
+
+def function_lines(func):
+    name, cname, lead, ins, outs, has_u, comment, flags = func
+    pn = pascal(name)
+    out = []
+    ret = "bool" if not outs else "double"
+    if len(outs) > 1:
+        ret = pn + "Result"
+        fields = ", ".join(f"double {pascal(o[4:])}" for o in outs)
+        out.extend([f"    /// <summary>Results of <see cref=\"{pn}\" />.</summary>",
+                    f"    public record struct_PLACEHOLDER", ""])
+        out.pop(-2)
+        out.insert(len(out) - 1, f"    public readonly record struct {ret}({fields});")
+    params, call, pre, doc = _params(lead, ins)
     if SETTINGS in lead:
-        plain_params.append("Settings? settings = null")
+        params.append("Settings? settings = null")
         pre.append("        Settings used = settings ?? CurrentSettings;")
         call.insert(0, "used.Address")
     call.extend(camel(a) for a in ins)
@@ -221,26 +226,16 @@ def function_lines(func):
     call.extend(out_vars + ["out Detail detail"])
     summary = esc(comment or name) + (" Arguments (units): " + "; ".join(doc) + "." if doc else "")
     out.extend([f"    /// <summary>{summary}</summary>",
-                f"    public static {ret} {pn}({', '.join(plain_params)})", "    {"])
+                f"    public static {ret} {pn}({', '.join(params)})", "    {"])
     out.extend(pre)
     out.append(f"        int status = Native.rm_machdesign_{cname}({', '.join(call)});")
     if SETTINGS in lead:
         out.append("        GC.KeepAlive(used);")
     out.append("        Check(status, in detail, null);")
-    if len(outs) > 1:
-        out.append(f"        return new {ret}({', '.join(f'r{i}' for i in range(len(outs)))});")
-    elif not outs:
-        out.append("        return r0 != 0;")
-    else:
-        out.append("        return r0;")
+    out.extend(_return_lines(outs, ret))
     out.extend(["    }", ""])
     if has_u:
-        mparams = ", ".join(f"Measured {camel(a)}" for a in ins)
-        arr = ", ".join(camel(a) for a in ins)
-        out.extend([f"    /// <summary>{esc(name)} with standard deviations; an optional correlation matrix of the inputs.</summary>",
-                    f"    public static Uncertain {pn}({mparams}, double[,]? correlation = null)",
-                    f"        => Uncertainty.Run(\"{name}\", new Measured[] {{ {arr} }}, correlation,",
-                    f"            Native.rm_machdesign_{name}_u, Native.rm_machdesign_{name}_propagate);", ""])
+        out.extend(_uncertain_lines(name, pn, ins))
     return out
 
 
@@ -248,9 +243,7 @@ def machdesign_file(funcs) -> str:
     out = [FIRST, "#nullable enable", "using System;", "using System.Collections.Generic;", "",
            "namespace Ricemath.Machdesign;", ""]
     for cls, prefix, text in ENUMS.values():
-        out.append(f"/// <summary>{text}</summary>")
-        out.append(f"public enum {cls}")
-        out.append("{")
+        out.extend([f"/// <summary>{text}</summary>", f"public enum {cls}", "{"])
         out.extend(f"    {pascal(n.lower())} = {v}," for n, v in enum_values(prefix))
         out.extend(["}", ""])
     out.extend(["public static partial class Machdesign", "{",
