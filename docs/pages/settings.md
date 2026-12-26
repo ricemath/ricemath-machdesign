@@ -183,3 +183,7 @@ The calls `settings`, `settings_from_file`, `settings_from_env`, `settings_apply
 The R package `ricemathmachdesign` (`r/`) reads the file of `RICEMATH_CONFIG` and the variables `RICEMATH_MACHDESIGN_*` when it is loaded, and no other file. `settings()`, `settings_from_file()`, `settings_from_env()`, `set_default_settings()`, `settings_yaml()` and `describe_settings()` work as in Python; a settings object is never changed in place. The parser is the one of the C library. An error is a condition of class `ricemath_machdesign_error` with `kind`, `argument` and `reason`.
 
 Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.
+
+## In COBOL
+
+The COBOL package has the same calls as the Python package, as calls of the C library: `rm_machdesign_settings_default` (the defaults), `settings_apply_yaml` (settings from a file text), `settings_apply_env_text` and `settings_apply_env_var` (the variables `RICEMATH_MACHDESIGN_*`), `settings_set`, `settings_set_fraction`, `settings_set_named`, `settings_get`, `settings_yaml` (write as YAML), `settings_fingerprint`, `settings_validate` and `settings_info` (describe). The parser is the one of the C library. See `cobol/README.md`.

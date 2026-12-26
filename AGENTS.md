@@ -81,6 +81,15 @@ Hand-written code is `ricemath_machdesign_base.f90` (types, errors, settings). T
 The gate runs `fpm test` with `-std=f2018 -Wall -Wextra -Werror` and the example of the page (`fortran/example/readme.f90`,
 output `readme.expected`); a missing `gfortran` or `fpm` is an error.
 
+## COBOL package (cobol/)
+
+`cobol/` has the copybooks in `cobol/copy/` and the test programs in `cobol/tests/`; GnuCOBOL (`cobc -x -free -fstatic-call -Wall`) calls the
+C functions of `capi/` directly, with no wrapper. `tools/gen_cobol.py` writes `cobol/copy/RMCODES.cpy`, `cobol/copy/RMTYPES.cpy`,
+`cobol/generated/` (one invalid call for each function, the calls for the reference replay) and the function list of `cobol/README.md`
+(the page has the mark `<!-- user-page -->`) from `capi/include/ricemath_machdesign.h`; the gate fails when they differ. The settings parser is the
+one of the C library. `cobol/build_and_test.sh` compiles and runs the programs, and compares the example of the page with its output;
+a missing `cobc` is an error. `cobol/tests/RMCOVER.cob` reads the header.
+
 ## Excel add-in (excel-xll/)
 
 `excel-xll/` is the Excel XLL add-in over the static C library (not published). `tools/gen_excel_xll.py` writes `excel-xll/src/udf_list.h`,

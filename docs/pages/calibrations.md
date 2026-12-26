@@ -37,3 +37,5 @@ In MATLAB and GNU Octave, `ricemath.machdesign.calibrations()` gives the keys of
 
 The Excel add-in (`excel-xll/`) uses the same sets; a settings text selects a set in the same way as in the other languages.
 Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.
+
+In COBOL, a calibration set is a text argument (for example `rm_machdesign_size_factor` with the text `nasa_rp1123`) or a call of `rm_machdesign_settings_set_named`; see `cobol/README.md`.

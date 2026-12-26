@@ -29,7 +29,7 @@ The library can write its full settings as text, with the citation of each value
 them. You can print the fingerprint in a paper or attach the text, so that a reader can repeat the calculation.
 
 The Python package `pyrmathmachdesign` (folder `python/`) reads the settings from `ricemath.yml`, `.env` and the
-environment variables `RICEMATH_CONFIG` and `RICEMATH_MACHDESIGN_*`; see `python/README.md`. The Fortran package (folder `fortran/`, built with `fpm`) has a subroutine for each call; see `fortran/README.md`.
+environment variables `RICEMATH_CONFIG` and `RICEMATH_MACHDESIGN_*`; see `python/README.md`. The Fortran package (folder `fortran/`, built with `fpm`) has a subroutine for each call; see `fortran/README.md`. The COBOL package (folder `cobol/`, built with GnuCOBOL) calls the C functions directly; see `cobol/README.md`.
 
 ## When not to use this library
 

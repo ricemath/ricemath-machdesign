@@ -142,6 +142,13 @@ cc -std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -Icapi/include excel
 "$xll_host" "$smoke_dir"
 xll_file=$(sh excel-xll/build.sh | tail -n 1)
 python3 -I tools/check_excel_xll.py "$xll_file"
+echo "== COBOL package: generator, GnuCOBOL (-Wall) tests: reference replay, settings cases, uncertain numbers, invalid inputs, coverage, user page example"
+python3 -I tools/gen_cobol.py --check
+if ! command -v cobc >/dev/null 2>&1; then
+    echo "gate: missing tool: cobc" >&2
+    exit 1
+fi
+sh cobol/build_and_test.sh "$smoke_dir/debug/libricemath_machdesign_capi.a"
 sh ada/gate.sh
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'
