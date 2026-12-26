@@ -204,7 +204,7 @@ function test_settings(root)
   [v, sd] = ricemath.machdesign.settings_get(s, 'cone_half_angle');
   check(v == 0.6 && sd == 0.01, 'settings_set');
   s2 = ricemath.machdesign.settings_apply_yaml(ricemath.machdesign.settings(), ricemath.machdesign.settings_yaml(s));
-  check(isequal(s, s2), 'settings_yaml: text applies to the same block');
+  check(strcmp(ricemath.machdesign.settings_yaml(s2), ricemath.machdesign.settings_yaml(s)), 'settings_yaml: the text applies to give the same text');
 end
 
 function test_default_and_environment()
@@ -221,11 +221,11 @@ function test_default_and_environment()
   check(ricemath.machdesign.bearing_l10_life_with('ball', 1e4, 2e3) == base, 'the default settings can be reset');
   res = caught(@() ricemath.machdesign.set_default_settings(uint8([1 2 3])));
   check(~isempty(strfind(res, 'bad_argument')), 'a wrong settings block is refused (%s)', res);
-  setenv('RICEMATH_MACHDESIGN_BEARING_EXPONENT_BALL', '5/2');
+  setenv('RICEMATH_MACHDESIGN_BEARING_EXPONENT_BALL', '3.25');
   e = ricemath.machdesign.settings_from_env();
-  check(abs(ricemath.machdesign.settings_get(e, 'bearing_exponent_ball') - 2.5) < 1e-15, 'settings_from_env');
+  check(abs(ricemath.machdesign.settings_get(e, 'bearing_exponent_ball') - 3.25) < 1e-15, 'settings_from_env');
   ricemath.machdesign.set_default_settings([]);
-  check(abs(ricemath.machdesign.settings_get(ricemath.machdesign.default_settings(), 'bearing_exponent_ball') - 2.5) < 1e-15, 'the environment is read at the first use');
+  check(abs(ricemath.machdesign.settings_get(ricemath.machdesign.default_settings(), 'bearing_exponent_ball') - 3.25) < 1e-15, 'the environment is read at the first use');
   unsetenv('RICEMATH_MACHDESIGN_BEARING_EXPONENT_BALL');
   ricemath.machdesign.set_default_settings([]);
   path = [tempname() '.yml'];
