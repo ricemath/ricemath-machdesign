@@ -112,7 +112,9 @@ package body Uncertain_Tests is
    --  Replay the gradient rows of one reference file, with the tolerance of
    --  the Rust test: 1e-9 of the largest entry (stress), 1e-8 of each entry
    --  (mach_cbs). The standard deviation is checked against the gradient too.
-   procedure Replay (File_Name : String; Per_Entry : Boolean; Rows : in out Natural)
+   procedure Replay
+     (File_Name : String; Per_Entry : Boolean; Rows : in out Natural;
+      Fatigue : Boolean := False)
    is
       File : Ada.Text_IO.File_Type;
    begin
@@ -155,10 +157,14 @@ package body Uncertain_Tests is
                            Scale := Long_Float'Max (Scale, abs Grad (I));
                         end loop;
                         for I in Grad'Range loop
-                           --  An entry that is exactly 0 can come out as a rounding residue.
+                           --  As tests/fatigue.rs: an entry that is exactly 0 can come out as
+                           --  a rounding residue, and an input that is 0 is a kink of the
+                           --  central difference of the oracle (its entry is not compared).
                            Assert
                              (abs (P.Gradient (I) - Grad (I))
-                              <= (if not Per_Entry and then abs Grad (I) < 1.0e-14 * abs Want then 1.0e-12 * abs Want
+                              <= (if Fatigue and then abs Grad (I) < 1.0e-14 * abs Want
+                                  then 1.0e-12 * abs Want
+                                  elsif Fatigue and then X (I) = 0.0 then abs P.Gradient (I)
                                   elsif Per_Entry and then abs Grad (I) >= 1.0e-12 * Scale
                                   then 1.0e-8 * abs Grad (I) else 1.0e-9 * Scale),
                               Key & " gradient" & Integer'Image (I));
@@ -187,7 +193,7 @@ package body Uncertain_Tests is
       Replay ("../tests/data/stress.tsv", False, Rows);
       Assert (Rows = 38, "too few reference rows were read");
       --  The functions of fatigue and fracture (tests/fatigue.rs, tests/mach_fracture.rs).
-      Replay ("../tests/data/fatigue.tsv", False, Rows);
+      Replay ("../tests/data/fatigue.tsv", False, Rows, Fatigue => True);
       Assert (Rows = 38 + 22, "fatigue reference rows read:" & Natural'Image (Rows));
       Replay ("../tests/data/mach_fracture.tsv", True, Rows);
       Assert (Rows = 38 + 22 + 24, "fracture reference rows read:" & Natural'Image (Rows));
