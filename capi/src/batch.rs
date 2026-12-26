@@ -7,9 +7,8 @@
 #![expect(clippy::doc_markdown, reason = "the docs name C identifiers")]
 #![expect(clippy::multiple_unsafe_ops_per_block, reason = "one block reads the pointers of a call together")]
 #![expect(clippy::undocumented_unsafe_blocks, reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules")]
-#![expect(unused_qualifications, reason = "generated code writes full paths")]
 
-use super::*;
+use super::{rm_machdesign_detail, err, RM_MACHDESIGN_NULL_POINTER, align_of, RM_MACHDESIGN_BAD_ARGUMENT, RM_MACHDESIGN_OK, plain_status, text_parts, NO_DETAIL, guard, settings_ref};
 use ricemath_machdesign::batch;
 use ricemath_machdesign::batch::BatchError;
 

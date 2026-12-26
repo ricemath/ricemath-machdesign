@@ -9,7 +9,7 @@
 #![expect(missing_debug_implementations, reason = "a C interface type with a raw pointer")]
 
 use super::calls::opt_f64;
-use super::*;
+use super::{rm_machdesign_detail, err, RM_MACHDESIGN_BAD_ARGUMENT, RM_MACHDESIGN_NULL_POINTER, guard, out_ref, plain_status, settings_ref};
 use core::mem::align_of;
 use ricemath_machdesign::drive::BearingKind;
 use ricemath_machdesign::joint::Weld;

@@ -9,7 +9,7 @@
 #![expect(clippy::similar_names, reason = "formula symbols differ by one letter")]
 #![expect(clippy::undocumented_unsafe_blocks, reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules")]
 
-use super::*;
+use super::{rm_machdesign_detail, err, RM_MACHDESIGN_BAD_ARGUMENT, RM_MACHDESIGN_NULL_POINTER, plain_status, Error, guard, out_ref, settings_ref, text, RM_MACHDESIGN_CONFIG_UNKNOWN_SET};
 use core::mem::align_of;
 use ricemath_machdesign::fatigue::{Life, MarinFactors};
 use ricemath_machdesign::settings::SizeFactor;
