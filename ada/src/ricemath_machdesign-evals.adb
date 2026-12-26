@@ -57,12 +57,15 @@ package body Ricemath_Machdesign.Evals is
 
    function Helical_Spring_Direct_Shear_Factor (V : Vector) return Eval is
       Bad : constant Eval := Checked (V, [N_C'Access], 1);
-      C   : constant Dual := Var (1, V (V'First));
    begin
-      if Bad.Status /= Ok or else Bad.Count /= 1 then
+      if Bad.Status /= Ok then
          return Bad;
       end if;
-      return To_Eval ((K (2.0) * C + K (1.0)) / (K (2.0) * C), 1);
+      declare
+         C : constant Dual := Var (1, V (V'First));
+      begin
+         return To_Eval ((K (2.0) * C + K (1.0)) / (K (2.0) * C), 1);
+      end;
    end Helical_Spring_Direct_Shear_Factor;
 
    function Helical_Spring_Stress (V : Vector) return Eval is
@@ -256,21 +259,21 @@ package body Ricemath_Machdesign.Evals is
    end Ratio;
 
    function Von_Mises_Safety_Factor (V : Vector) return Eval is
-      Bad : constant Eval := Checked (V (V'Last .. V'Last), [N_Sy'Access], 1);
    begin
       if V'Length /= 7 then
          return Failed (Make_Error (Out_Of_Range, "values"));
-      elsif Bad.Status /= Ok then
-         return Bad;
       end if;
       declare
          X  : constant Vector (1 .. 7) := V;
+         Bad : constant Eval := Checked (X (7 .. 7), [N_Sy'Access], 1);
          Vm : constant Eval := Von_Mises_Stress (X (1 .. 6));
          Ev : Eval := (Count => 7, others => <>);
          D_Num : Vector (1 .. 7) := [others => 0.0];
          D_Den : Vector (1 .. 7) := [others => 0.0];
       begin
-         if Vm.Status /= Ok then
+         if Bad.Status /= Ok then
+            return Bad;
+         elsif Vm.Status /= Ok then
             return Vm;
          end if;
          D_Num (7) := 1.0;
@@ -313,14 +316,6 @@ package body Ricemath_Machdesign.Evals is
       return Ev;
    end Pair_Checked;
 
-   function Tension (X : Vector; Ev : in out Eval) return Long_Float is
-      G : Eval := (Count => 4, others => <>);
-   begin
-      Ratio (G, X (3), [0.0, 0.0, 1.0, 0.0], X (1), [1.0, 0.0, 0.0, 0.0]);
-      Ev := G;
-      return G.Value;
-   end Tension;
-
    function Max_Normal_Stress_Safety_Factor (V : Vector) return Eval is
       Ev : Eval := Pair_Checked (V);
    begin
@@ -346,7 +341,7 @@ package body Ricemath_Machdesign.Evals is
          if X (1) > 0.0 and then X (2) < 0.0 then
             Ev.Seams (1) :=
               (Active => True, G => T.Value - C.Value,
-               Grad => [1 .. 4 => 0.0, others => 0.0],
+               Grad => [others => 0.0],
                Name => Texts.To_Bounded_String
                  ("s1 and s3 (tension or compression governs)"));
             for I in 1 .. 4 loop

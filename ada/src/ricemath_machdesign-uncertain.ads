@@ -21,6 +21,11 @@ package Ricemath_Machdesign.Uncertain is
       Std_Dev : Long_Float := 0.0;  --  0 means an exact number
    end record;
 
+   type Measured_Tensor is record
+      XX, YY, ZZ : Measured;  --  normal stresses, Pa
+      XY, YZ, ZX : Measured;  --  shear stresses, Pa
+   end record;
+
    function Exact (Value : Long_Float) return Measured is (Value, 0.0);
 
    type Uncertain_Status is
