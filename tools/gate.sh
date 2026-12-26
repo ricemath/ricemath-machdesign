@@ -13,6 +13,7 @@ python3 -I tools/gen_capi_uncertain.py --check
 python3 -I tools/gen_capi_batch.py --check
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_js.py --check
+python3 -I tools/gen_java.py --check
 python3 -I tools/gen_python.py --check
 python3 -I tools/gen_matlab.py --check
 python3 -I tools/gen_excel_xll.py --check
@@ -72,6 +73,8 @@ echo "== Python package: settings tests (the package loads the library that was 
 CARGO_TARGET_DIR="$smoke_dir" python3 -I -m unittest discover -s python/tests
 echo "== Python user page: text and examples (python/README.md)"
 CARGO_TARGET_DIR="$smoke_dir" python3 -I tools/gen_python_readme.py --check
+echo "== Java package: javac -Werror, javadoc doclint, replay, coverage, errors, threads, user page example"
+CARGO_TARGET_DIR="$smoke_dir" sh java/build_and_test.sh "$smoke_dir/debug/libricemath_machdesign_capi.so"
 echo "== C example: output compared with capi/examples/batch.expected"
 cc -std=c99 -Wall -Wextra -Werror -Icapi/include capi/examples/batch.c \
     "$smoke_dir/debug/libricemath_machdesign_capi.a" -lpthread -ldl -lm -o "$smoke_dir/capi_example"

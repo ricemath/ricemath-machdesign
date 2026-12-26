@@ -39,7 +39,7 @@ pip install pyrmathmachdesign
 
 A wheel holds the C library for its platform. To use a build from the source tree, run
 `cargo build --release -p ricemath-machdesign-capi` and set `PYRMATHMACHDESIGN_LIB` to the library file.
-The package needs Python 3.10 or newer.
+The package needs Python 3.10 or newer. For Java, see `java/README.md`.
 
 ## A first call
 
