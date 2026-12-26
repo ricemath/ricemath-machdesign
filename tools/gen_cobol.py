@@ -177,21 +177,37 @@ def dispatch(fns):
         for k, n in ks:
             if k == "OD":
                 yo += 1
-                outs.append(f"YV({yo})")
+                outs.append(f"OP-{yo}")
             elif k == "OI":
                 io += 1
-                outs.append(f"IV({io})")
+                outs.append(f"OQ-{io}")
         o += [f"            {p}" for p in pre]
         o.append(f'            CALL "rm_machdesign_{name}" USING')
         o += wrap_args(["    " + a for a in args], "            ")
-        o.append("                BY REFERENCE " + " ".join(outs) + " RM-DETAIL")
+        o.append("                " + " ".join(f"BY VALUE {x}" for x in outs) + " BY REFERENCE RM-DETAIL")
         o.append("                RETURNING RC")
         o.append("            IF RC = 0 MOVE 1 TO W-OK END-IF")
         for j in range(ni):
             o.append(f"            COMPUTE YV({nd + j + 1}) = IV({j + 1})")
         o.append("        END-IF")
-    o += ["    WHEN OTHER", "        MOVE 0 TO W-HANDLED", "END-EVALUATE"]
+    o += ["    WHEN OTHER", "        MOVE 0 TO W-HANDLED", "END-EVALUATE."]
     return o
+
+
+def dispatch_data(fns):
+    """Pointer variables for the outputs of the dispatch calls, and the paragraph that sets them."""
+    nd = ni = 0
+    for name, params in fns.items():
+        ks = classify(params)
+        if ks and not name.startswith("settings_") and not any(k in ("S", "T", "Tn", "N", "A", "OU", "F", "ON") for k, _ in ks):
+            nd = max(nd, sum(k == "OD" for k, _ in ks))
+            ni = max(ni, sum(k == "OI" for k, _ in ks))
+    decl = [MARK, "*> Pointers to the output tables of RMREF: OP-n to YV(n), OQ-n to IV(n)."]
+    decl += [f"01 OP-{i} POINTER." for i in range(1, nd + 1)] + [f"01 OQ-{i} POINTER." for i in range(1, ni + 1)]
+    init = [MARK] + [f"SET OP-{i} TO ADDRESS OF YV({i})" for i in range(1, nd + 1)] \
+        + [f"SET OQ-{i} TO ADDRESS OF IV({i})" for i in range(1, ni + 1)]
+    init[-1] += "."
+    return decl, init
 
 
 def invalid_program(fns):
@@ -263,6 +279,8 @@ def build():
         "cobol/copy/RMCODES.cpy": "\n".join(codes(defines)) + "\n",
         "cobol/copy/RMTYPES.cpy": "\n".join(types(structs)) + "\n",
         "cobol/generated/RMDISPATCH.cpy": "\n".join(dispatch(fns)) + "\n",
+        "cobol/generated/RMDISPDATA.cpy": "\n".join(dispatch_data(fns)[0]) + "\n",
+        "cobol/generated/RMDISPINIT.cpy": "\n".join(dispatch_data(fns)[1]) + "\n",
         "cobol/generated/RMINVALID.cob": "\n".join(invalid_program(fns)) + "\n",
     }, "\n".join(readme_list(fns, docs))
 

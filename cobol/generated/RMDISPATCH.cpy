@@ -9,7 +9,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
                 BY VALUE XV(4)
-                BY REFERENCE YV(1) YV(2) YV(3) RM-DETAIL
+                BY VALUE OP-1 BY VALUE OP-2 BY VALUE OP-3 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -20,7 +20,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(1)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
-                BY REFERENCE YV(1) YV(2) YV(3) YV(4) YV(5) YV(6) RM-DETAIL
+                BY VALUE OP-1 BY VALUE OP-2 BY VALUE OP-3 BY VALUE OP-4 BY VALUE OP-5 BY VALUE OP-6 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -34,7 +34,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(4)
                 BY VALUE XV(5)
                 BY VALUE XV(6)
-                BY REFERENCE YV(1) YV(2) YV(3) RM-DETAIL
+                BY VALUE OP-1 BY VALUE OP-2 BY VALUE OP-3 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -48,7 +48,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(4)
                 BY VALUE XV(5)
                 BY VALUE XV(6)
-                BY REFERENCE YV(1) YV(2) YV(3) RM-DETAIL
+                BY VALUE OP-1 BY VALUE OP-2 BY VALUE OP-3 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -59,7 +59,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(1)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -73,7 +73,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(4)
                 BY VALUE XV(5)
                 BY VALUE XV(6)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -84,7 +84,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(1)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -99,7 +99,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(5)
                 BY VALUE XV(6)
                 BY VALUE XV(7)
-                BY REFERENCE YV(1) IV(1) RM-DETAIL
+                BY VALUE OP-1 BY VALUE OQ-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
             COMPUTE YV(2) = IV(1)
@@ -112,7 +112,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
                 BY VALUE XV(4)
-                BY REFERENCE YV(1) IV(1) RM-DETAIL
+                BY VALUE OP-1 BY VALUE OQ-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
             COMPUTE YV(2) = IV(1)
@@ -125,7 +125,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
                 BY VALUE XV(4)
-                BY REFERENCE YV(1) IV(1) RM-DETAIL
+                BY VALUE OP-1 BY VALUE OQ-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
             COMPUTE YV(2) = IV(1)
@@ -138,7 +138,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
                 BY VALUE XV(4)
-                BY REFERENCE YV(1) IV(1) RM-DETAIL
+                BY VALUE OP-1 BY VALUE OQ-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
             COMPUTE YV(2) = IV(1)
@@ -151,7 +151,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
                 BY VALUE XV(4)
-                BY REFERENCE YV(1) IV(1) RM-DETAIL
+                BY VALUE OP-1 BY VALUE OQ-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
             COMPUTE YV(2) = IV(1)
@@ -161,7 +161,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
             MOVE 1 TO W-HANDLED
             CALL "rm_machdesign_endurance_limit_estimate" USING
                 BY VALUE XV(1)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -172,7 +172,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(1)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -184,7 +184,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
                 BY VALUE XV(4)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -196,7 +196,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
                 BY VALUE XV(4)
-                BY REFERENCE YV(1) IV(1) RM-DETAIL
+                BY VALUE OP-1 BY VALUE OQ-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
             COMPUTE YV(2) = IV(1)
@@ -209,7 +209,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
                 BY VALUE XV(4)
-                BY REFERENCE YV(1) IV(1) RM-DETAIL
+                BY VALUE OP-1 BY VALUE OQ-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
             COMPUTE YV(2) = IV(1)
@@ -222,7 +222,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
                 BY VALUE XV(4)
-                BY REFERENCE YV(1) IV(1) RM-DETAIL
+                BY VALUE OP-1 BY VALUE OQ-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
             COMPUTE YV(2) = IV(1)
@@ -235,7 +235,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
                 BY VALUE XV(4)
-                BY REFERENCE YV(1) IV(1) RM-DETAIL
+                BY VALUE OP-1 BY VALUE OQ-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
             COMPUTE YV(2) = IV(1)
@@ -248,7 +248,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
                 BY VALUE XV(4)
-                BY REFERENCE YV(1) IV(1) RM-DETAIL
+                BY VALUE OP-1 BY VALUE OQ-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
             COMPUTE YV(2) = IV(1)
@@ -260,7 +260,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(1)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
-                BY REFERENCE YV(1) IV(1) RM-DETAIL
+                BY VALUE OP-1 BY VALUE OQ-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
             COMPUTE YV(2) = IV(1)
@@ -274,7 +274,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(3)
                 BY VALUE XV(4)
                 BY VALUE XV(5)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -290,7 +290,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(5)
                 BY VALUE XV(6)
                 BY VALUE KV(1)
-                BY REFERENCE YV(1) YV(2) YV(3) YV(4) YV(5) RM-DETAIL
+                BY VALUE OP-1 BY VALUE OP-2 BY VALUE OP-3 BY VALUE OP-4 BY VALUE OP-5 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -301,7 +301,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(1)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -310,7 +310,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
             MOVE 1 TO W-HANDLED
             CALL "rm_machdesign_helical_spring_direct_shear_factor" USING
                 BY VALUE XV(1)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -321,7 +321,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(1)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -333,7 +333,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
                 BY VALUE XV(4)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -345,7 +345,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
                 BY VALUE XV(4)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -356,7 +356,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
             CALL "rm_machdesign_helical_spring_active_coils" USING
                 BY VALUE KV(1)
                 BY VALUE XV(2)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -368,7 +368,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE KV(1)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -383,7 +383,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(4)
                 BY VALUE XV(5)
                 BY VALUE XV(6)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -400,7 +400,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(7)
                 BY VALUE XV(8)
                 BY VALUE XV(9)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -417,7 +417,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(7)
                 BY VALUE XV(8)
                 BY VALUE XV(9)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -434,7 +434,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(7)
                 BY VALUE XV(8)
                 BY VALUE XV(9)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -451,7 +451,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(7)
                 BY VALUE XV(8)
                 BY VALUE XV(9)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -464,7 +464,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(3)
                 BY VALUE XV(4)
                 BY VALUE XV(5)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -479,7 +479,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(5)
                 BY VALUE XV(6)
                 BY VALUE XV(7)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -491,7 +491,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
                 BY VALUE XV(4)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -504,7 +504,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(3)
                 BY VALUE XV(4)
                 BY VALUE XV(5)
-                BY REFERENCE YV(1) IV(1) RM-DETAIL
+                BY VALUE OP-1 BY VALUE OQ-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
             COMPUTE YV(2) = IV(1)
@@ -516,7 +516,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(1)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -528,7 +528,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
                 BY VALUE XV(4)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -538,7 +538,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
             CALL "rm_machdesign_fatigue_notch_factor" USING
                 BY VALUE XV(1)
                 BY VALUE XV(2)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -548,7 +548,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
             CALL "rm_machdesign_notch_sensitivity_peterson" USING
                 BY VALUE XV(1)
                 BY VALUE XV(2)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -558,7 +558,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
             CALL "rm_machdesign_notch_sensitivity_neuber" USING
                 BY VALUE XV(1)
                 BY VALUE XV(2)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -569,7 +569,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(1)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -580,7 +580,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(1)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -590,7 +590,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
             CALL "rm_machdesign_paris_c_to_si" USING
                 BY VALUE XV(1)
                 BY VALUE XV(2)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -604,7 +604,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(4)
                 BY VALUE XV(5)
                 BY VALUE XV(6)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -616,7 +616,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
                 BY VALUE XV(4)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -628,7 +628,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
                 BY VALUE XV(4)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -637,7 +637,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
             MOVE 1 TO W-HANDLED
             CALL "rm_machdesign_sines_beta" USING
                 BY VALUE XV(1)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -647,7 +647,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
             CALL "rm_machdesign_crossland_alpha" USING
                 BY VALUE XV(1)
                 BY VALUE XV(2)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -662,7 +662,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(5)
                 BY VALUE XV(6)
                 BY VALUE XV(7)
-                BY REFERENCE YV(1) YV(2) RM-DETAIL
+                BY VALUE OP-1 BY VALUE OP-2 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -672,7 +672,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
             CALL "rm_machdesign_neutral_radius_rectangle" USING
                 BY VALUE XV(1)
                 BY VALUE XV(2)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -682,7 +682,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
             CALL "rm_machdesign_neutral_radius_circle" USING
                 BY VALUE XV(1)
                 BY VALUE XV(2)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -694,7 +694,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
                 BY VALUE XV(4)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -707,7 +707,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(3)
                 BY VALUE XV(4)
                 BY VALUE XV(5)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -717,7 +717,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
             CALL "rm_machdesign_curved_beam_eccentricity_rectangle" USING
                 BY VALUE XV(1)
                 BY VALUE XV(2)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -727,7 +727,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
             CALL "rm_machdesign_curved_beam_eccentricity_circle" USING
                 BY VALUE XV(1)
                 BY VALUE XV(2)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -743,7 +743,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(6)
                 BY VALUE XV(7)
                 BY VALUE XV(8)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -759,7 +759,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(6)
                 BY VALUE XV(7)
                 BY VALUE XV(8)
-                BY REFERENCE YV(1) YV(2) YV(3) YV(4) YV(5) RM-DETAIL
+                BY VALUE OP-1 BY VALUE OP-2 BY VALUE OP-3 BY VALUE OP-4 BY VALUE OP-5 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -771,7 +771,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
                 BY VALUE XV(4)
-                BY REFERENCE YV(1) YV(2) RM-DETAIL
+                BY VALUE OP-1 BY VALUE OP-2 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -786,7 +786,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(5)
                 BY VALUE XV(6)
                 BY VALUE XV(7)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -801,7 +801,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(5)
                 BY VALUE XV(6)
                 BY VALUE XV(7)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -812,7 +812,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(1)
                 BY VALUE XV(2)
                 BY VALUE XV(3)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -825,7 +825,7 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(3)
                 BY VALUE XV(4)
                 BY VALUE XV(5)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
@@ -838,10 +838,10 @@ EVALUATE FUNCTION TRIM(W-NAME)
                 BY VALUE XV(3)
                 BY VALUE XV(4)
                 BY VALUE XV(5)
-                BY REFERENCE YV(1) RM-DETAIL
+                BY VALUE OP-1 BY REFERENCE RM-DETAIL
                 RETURNING RC
             IF RC = 0 MOVE 1 TO W-OK END-IF
         END-IF
     WHEN OTHER
         MOVE 0 TO W-HANDLED
-END-EVALUATE
+END-EVALUATE.
