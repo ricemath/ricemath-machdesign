@@ -18,6 +18,7 @@ include = [
     "!/capi/**", "!/wasm/**", "!/r/**",
     # Tests of the repository (they read spec/ or tools/); not in the package.
     "!/tests/settings_data.rs", "!/tests/ci_workflows.rs",
+    "!/tests/excel_xll_coverage.rs",
 ]
 publish = false
 

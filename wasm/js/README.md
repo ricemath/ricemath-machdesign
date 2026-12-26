@@ -72,6 +72,8 @@ Give a `Settings` to the calls that end in `With` (for example `enduranceLimitEs
 
 The types are in `index.d.ts` (strict mode).
 
+An add-in for Excel with the same functions is in `excel-xll/` (see `excel-xll/README.md`).
+
 When not to use this: a design that can hurt a person and has no tests, a part with a crack or notch that is not in the
 formulas, or a load that changes with time and is not in the fatigue formulas.
 
