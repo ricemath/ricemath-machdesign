@@ -1,15 +1,21 @@
 with Spring_Tests;
 with Coverage_Tests;
+with Port_Tests;
+with Joint_Tests;
 
 package body Suite is
    Spring_Case   : aliased Spring_Tests.Test_Case;
    Coverage_Case : aliased Coverage_Tests.Test_Case;
+   Port_Case     : aliased Port_Tests.Test_Case;
+   Joint_Case    : aliased Joint_Tests.Test_Case;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
       S.Add_Test (Spring_Case'Access);
+      S.Add_Test (Port_Case'Access);
+      S.Add_Test (Joint_Case'Access);
       S.Add_Test (Coverage_Case'Access);
       return S;
    end Suite;

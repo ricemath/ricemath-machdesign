@@ -1,8 +1,8 @@
 <!-- user-page -->
 # ricemath-machdesign for Go
 
-Machine design formulas for Go: contact pressure of curved bodies, helical springs, bolted joints, plane and 3D stress with the static failure criteria, shafts, gears, rolling bearings, notch factors, crack growth and multiaxial fatigue.
-Each function gives a value and an error. This version has the modules `spring`, `contact`, `bolt`, `stress`, `drive` and `fracture`. The modules `fatigue` and `joint` are not in the Go library yet (see "What is open").
+Machine design formulas for Go: contact pressure of curved bodies, helical springs, bolted joints, plane and 3D stress with the static failure criteria, shafts, gears, rolling bearings, notch factors, crack growth multiaxial fatigue, and fatigue life and safety factors.
+Each function gives a value and an error. This version has the modules `spring`, `contact`, `bolt`, `stress`, `fatigue`, `drive` and `fracture`. The module `joint` is not in the Go library yet (see "What is open").
 
 The library uses the Go standard library only. It has no cgo code. All units are SI: m, kg, s, N, Pa, rad, K.
 
@@ -120,6 +120,18 @@ Module `stress` (stresses in Pa, angles in rad; a tensor is `StressTensor3D{XX, 
 - `VonMisesSafetyFactor(tensor, sy)` and `TrescaSafetyFactor(s1, s2, s3, sy)`: `sy` divided by the equivalent stress. `sy` above 0. The result is a `SafetyFactor` with `NoLoad` true when the load is 0.
 - `MaxNormalStressSafetyFactor(s1, s3, sut, suc)`, `CoulombMohrSafetyFactor(s1, s3, sut, suc)` and `ModifiedMohrSafetyFactor(s1, s3, sut, suc)`: safety factors of the static criteria. `s1` is not below `s3`; `sut` and `suc` (strengths in tension and compression) are above 0, and for the modified Mohr criterion `suc` is not below `sut`.
 
+Module `fatigue` (stresses in Pa, diameters in m; `sa` is the alternating stress, `sm` the mean stress, `se` the corrected endurance limit; each function also has the `U` and `Propagate` forms except `EnduranceLimitEstimateWith`, and the array calls (`_batch`) are not in Go: use a loop):
+
+- `EnduranceLimitEstimate(sut)` and `EnduranceLimitEstimateWith(settings, sut)`: `Se'` in Pa, 0.5 `sut` up to 1400 MPa, else 700 MPa (set `nasa_rp1123_endurance`). `sut` above 0. The `U` and `Propagate` forms take the settings as the first argument.
+- `SizeFactor(set, diameter)`: the size factor `kb` (no unit) for a diameter above 0 and at most 0.25 m. `set` is `SizeFactorNASARP1123` or `SizeFactorByKey("nasa_rp1123")`.
+- `SurfaceFactor(sut, a, b)`: `a (sut in MPa)^b`, at most 1. `a` above 0; `a` and `b` have no default.
+- `MarinEnduranceLimit(sePrime, factors)`: `sePrime` (Pa) times the factors of `MarinFactors` that are not `nil` (each above 0 and at most 1.5). The result `Marin` has `Value` and `Used` (names in `MarinNames`). The `U` form takes `[6]*Measured`; the `Propagate` form takes the seven inputs and `used`.
+- `BasquinStrength(cycles, sut, se, f)`: the strength in Pa on the Basquin line for 10^3 to 10^6 cycles. `f` (0.5 to 1) has no default.
+- `BasquinCycles(saReversed, sut, se, f)`: the cycles to failure as `Life{Cycles}`; a stress below `se` gives `NoFailureExpected` true (the `U` and `Propagate` forms give `ErrUnavailable`).
+- `ModifiedGoodman(sa, sm, se, sut)`, `Soderberg(sa, sm, se, sy)`, `Gerber(sa, sm, se, sut)` and `Elliptic(sa, sm, se, sy)`: the safety factor of each line as a `SafetyFactor`. A mean stress below 0 counts as 0. No stress gives `NoLoad` true.
+- `LangerFirstCycle(sa, sm, sy)`: `sy / (sa + |sm|)`, the safety factor against yield in the first cycle.
+- `PalmgrenMinerDamage(applied, toFailure)`: `sum n_i / N_i` for two lists of the same length (the `U` form takes lists of `Measured`).
+
 Module `drive` (moments in N m, stresses in Pa, lengths in m, loads in N, angles in rad, speed in 1/s):
 
 - `ShaftDiameterDeGoodman(ma, mm, ta, tm, se, sut, kf, kfs, n)` and `ShaftDiameterDeElliptic(ma, mm, ta, tm, se, sy, kf, kfs, n)`: the diameter in m of a solid round shaft (distortion energy; Goodman line or elliptic line). `ma`, `mm` (bending) and `ta`, `tm` (torsion) are alternating and mean moments; `se` (endurance limit), `sut` (tensile strength) and `sy` (yield strength) in Pa; `kf`, `kfs` and `n` above 0. Four loads of 0 give `ErrOutOfRange` with the argument `loads`.
@@ -146,10 +158,10 @@ When not to use these: gear or bearing choice for a product (use the full standa
 
 ## What is open
 
-The modules fatigue and joint are not in the Go library yet. Settings from a text, a file or the environment, YAML output and `describe` are not in the Go library yet.
+The module joint is not in the Go library yet. Settings from a text, a file or the environment, YAML output and `describe` are not in the Go library yet.
 
 Not in Go: use a loop. The array calls (`_batch`) of the C library are not in the Go library; call the plain function for each element.
 
 ## Release notes
 
-- Unreleased: the modules `spring`, `contact`, `bolt`, `stress`, `drive` and `fracture`, errors with kind and argument, the settings record, and the `U` and `Propagate` forms.
+- Unreleased: the modules `spring`, `contact`, `bolt`, `stress`, `fatigue`, `drive` and `fracture`, errors with kind and argument, the settings record, and the `U` and `Propagate` forms.
