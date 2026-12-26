@@ -137,6 +137,8 @@ BadNumberError BadNumber 2 x
 
 Nothing changes in the settings when an error is raised.
 
+The same functions are also in COBOL (`cobol/README.md`), JavaScript (`wasm/js/README.md`) and C (`docs/c-api.md`).
+
 ## Functions
 
 Each function has the plain form, the form with `Measured` arguments and, when it reads a setting, the argument

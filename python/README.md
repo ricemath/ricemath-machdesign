@@ -112,6 +112,8 @@ BadNumberError BadNumber 2 x
 
 Nothing changes in the settings when an error is raised.
 
+The same functions are also in COBOL (`cobol/README.md`), JavaScript (`wasm/js/README.md`) and C (`docs/c-api.md`).
+
 ## Functions
 
 Each function has the plain form, the form with `Measured` arguments and, when it reads a setting, the argument
@@ -196,5 +198,3 @@ Each function has the plain form, the form with `Measured` arguments and, when i
 - `endurance_limit_estimate_batch`: Endurance limit estimate (Pa) of a test bar for each element; `sut_pa` in Pa. Uses `settings=` or the module settings. Units: units as in the plain function.
 
 `calibrations()` lists the named calibration sets with their citations.
-
-The same functions are also available in COBOL (`cobol/README.md`), JavaScript (`wasm/js/README.md`) and C (`docs/c-api.md`).
