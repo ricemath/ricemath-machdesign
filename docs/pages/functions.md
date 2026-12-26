@@ -232,6 +232,10 @@ Functions: `octahedral_shear_stress_batch`, `tresca_stress_batch`, `helical_spri
 
 The Perl package in `perl/` has each function of this page with the same name and the same SI units. A function with one number as its result returns the number; another returns a hash reference. The option `std_dev` gives an uncertain result. See `perl/README.md` for the list of the inputs and results.
 
+## Excel
+
+The Excel functions (`excel/README.md`) have the same names in capital letters, for example `RICEMATH.MACHDESIGN.BOLT_TORQUE`, and the form `_U` with a standard deviation for each input.
+
 ## Fortran
 
 The Fortran package in `fortran/` has each function of this page as a subroutine with the same name and the same SI units; see `fortran/README.md` for the list of the inputs and results.
