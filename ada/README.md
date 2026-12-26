@@ -4,8 +4,8 @@
 Machine design formulas for Ada 2022. Units are SI (Pa, m, N, rad). The Ada code is a port of the formulas of the
 Rust library `ricemath-machdesign`. It is not a binding: it needs no C library.
 
-This version has the spring, contact, bolt, joint and fatigue functions, in their plain forms. The other modules
-(stress, drive, fracture), settings and uncertain numbers are not in the Ada library yet.
+This version has the spring, contact, bolt, joint, drive, fracture and fatigue functions, in their plain forms. The other modules
+(stress), calibrations and uncertain numbers are not in the Ada library yet.
 
 ## Install
 
@@ -56,7 +56,7 @@ a plain sentence. When `Status` is not `Ok`, `Value` is 0.0.
 
 ## Uncertainty and settings
 
-Not available in this version. The calls `_with`, `_u` and `_propagate` (also for the joint and fatigue functions) are not in Ada yet. The fatigue functions use the default sets `nasa_rp1123` (size factor) and `nasa_rp1123_endurance`. The array calls (`_batch`): Not in Ada: use a loop.
+Not available in this version. The calls `_u` and `_propagate` are not in Ada yet. A setting is an argument of the `_With` call (for example the bearing exponent, 3 to 4). The fatigue functions use the default sets `nasa_rp1123` (size factor) and `nasa_rp1123_endurance`. The array calls (`_batch`): Not in Ada: use a loop.
 
 ## Functions
 
@@ -76,6 +76,31 @@ Not available in this version. The calls `_with`, `_u` and `_propagate` (also fo
 | `Clamped_Member_Stiffness_With (Cone_Half_Angle, D, D_W, Layers)` | as above, with the cone half angle in rad (20 to 45 degrees) | stiffness in N/m |
 | `Bolted_Joint (Kb, Km, Fi, P, A_T, Sp, N_Bolts)` | stiffness of bolt and members in N/m, preload in N, external load in N, stress area in m^2, proof strength in Pa, number of bolts | `Joint_Result`: `C`, `Separation_Factor`, `Bolt_Stress` in Pa, `Proof_Factor`, `Load_Factor` |
 | `Bolt_Torque (K, D, Force)` | torque coefficient, bolt diameter in m, preload in N (all above 0) | tightening torque in N m |
+| `Shaft_Diameter_De_Goodman (Ma, Mm, Ta, Tm, Se, Sut, Kf, Kfs, N)` | alternating and mean bending moment and torsion in N m, endurance limit and tensile strength in Pa, fatigue factors, safety factor (last five above 0) | shaft diameter in m |
+| `Shaft_Diameter_De_Elliptic (Ma, Mm, Ta, Tm, Se, Sy, Kf, Kfs, N)` | as above, with the yield strength `Sy` in Pa | shaft diameter in m |
+| `Shaft_Safety_Factor_De_Goodman (D, Ma, Mm, Ta, Tm, Se, Sut, Kf, Kfs)` | shaft diameter in m (above 0), loads and strengths as above | safety factor |
+| `Shaft_Safety_Factor_De_Elliptic (D, Ma, Mm, Ta, Tm, Se, Sy, Kf, Kfs)` | as above, with `Sy` | safety factor |
+| `Gear_Tooth_Bending_Stress (Wt, B, M, Y, K)` | tangential load in N, face width in m, module in m, form factor, load factor (all above 0) | bending stress in Pa |
+| `Gear_Tooth_Contact_Stress (Wt, B, D1, D2, Pressure_Angle, Ze, K)` | tangential load in N, face width in m, pitch diameters in m (`D2` negative for an internal gear), pressure angle in rad (0 to pi/2), elastic coefficient, load factor | contact stress in Pa |
+| `Elastic_Coefficient (E1, Nu1, E2, Nu2)` | moduli in Pa (above 0), Poisson ratios in (-1, 0.5] | elastic coefficient in sqrt(Pa) |
+| `Bearing_Equivalent_Radial_Load (Fr, Fa, X, Y, V)` | radial and axial load in N, factors `X` and `Y` (not below 0), rotation factor `V` (above 0) | `Equivalent_Load`: `Load` in N and `Floored` |
+| `Bearing_L10_Life (C10, P, Exponent)` | basic load rating and equivalent load in N, exponent (all above 0) | life in millions of revolutions |
+| `Bearing_Exponent (Kind, Setting)` | `Ball` or `Roller`, setting value | the exponent, or `Bad_Setting` outside 3 to 4 |
+| `Bearing_L10_Life_With (Kind, Setting, C10, P)` | bearing kind, setting value, loads in N | life in millions of revolutions |
+| `Bearing_L10_Hours (C10, P, Exponent, Speed)` | as `Bearing_L10_Life`, and speed in 1/s (above 0) | life in hours |
+| `Bearing_L10_Hours_With (Kind, Setting, C10, P, Speed)` | bearing kind, setting value, loads in N, speed in 1/s | life in hours |
+| `Fatigue_Notch_Factor (Kt, Q)` | stress concentration factor (not below 1), notch sensitivity (0 to 1) | fatigue notch factor `1 + Q (Kt - 1)` |
+| `Notch_Sensitivity_Peterson (R, A)` | notch radius in m (above 0), material length in m (not below 0) | notch sensitivity |
+| `Notch_Sensitivity_Neuber (R, Rho)` | notch radius in m (above 0), material length in m (not below 0) | notch sensitivity |
+| `Mode_I_Stress_Intensity (Sigma, A, Y)` | stress in Pa, crack length in m, geometry factor (all above 0) | stress intensity in Pa sqrt(m) |
+| `Critical_Crack_Length (Kic, Sigma, Y)` | fracture toughness in Pa sqrt(m), stress in Pa, geometry factor (all above 0) | crack length in m |
+| `Paris_C_To_SI (C, M)` | Paris coefficient in mm per cycle and MPa sqrt(m) (above 0), exponent | coefficient in m per cycle and Pa sqrt(m) |
+| `Paris_Cycles (A0, Af, Delta_Sigma, Y, C, M)` | start and end crack length in m (`Af` above `A0`), stress range in Pa, geometry factor, Paris `C` and `M` (SI) | cycles to grow the crack |
+| `Paris_Cycles_With_Geometry (A0, Af, Delta_Sigma, C, M, Use_Kic, Kic, Intervals, Y)` | as above, with a geometry function `Y (a)` (access to function), optional toughness `Kic` when `Use_Kic` is True, number of intervals (above 0) | cycles to grow the crack |
+| `Sines_Criterion (Tau_Oct_A, Sigma_H_Mean, Alpha, Beta)` | octahedral shear amplitude and mean hydrostatic stress in Pa, coefficients (`Beta` above 0) | safety factor `Beta / (Tau_Oct_A + 3 Alpha Sigma_H_Mean)` |
+| `Crossland_Criterion (Sqrt_J2_A, Sigma_H_Max, Alpha, Beta)` | square root of the `J2` amplitude and maximum hydrostatic stress in Pa, coefficients | safety factor `Beta / (Sqrt_J2_A + Alpha Sigma_H_Max)` |
+| `Sines_Beta (F)` | bending limit in Pa (above 0) | coefficient `Beta` |
+| `Crossland_Alpha (T, F)` | torsion and bending limit in Pa (above 0) | coefficient `Alpha` |
 | `Curved_Beam_Stress (Moment, Force, Area, R_C, E, R_I, R_O)` | moment in N m, force in N, area in m^2, centroid radius, eccentricity and inner and outer radius in m | `Curved_Beam_Stress_Result`: `Inner` and `Outer` stress in Pa |
 | `Neutral_Radius_Rectangle (R_I, H)` | inner radius and height in m (above 0) | neutral radius in m |
 | `Neutral_Radius_Circle (R_C, Radius)` | centroid radius and section radius in m (`Radius` below `R_C`) | neutral radius in m |
@@ -109,4 +134,4 @@ Not available in this version. The calls `_with`, `_u` and `_propagate` (also fo
 ## Release notes
 
 - 0.1.0: the four plain spring functions.
-- Unreleased: the other spring functions, the contact, bolt, joint and fatigue functions.
+- Unreleased: the other spring functions, the contact, bolt, joint, drive, fracture and fatigue functions.

@@ -201,11 +201,11 @@ The calls `settings`, `settings_from_file`, `settings_from_env`, `settings_apply
 
 The R package `ricemathmachdesign` (`r/`) reads the file of `RICEMATH_CONFIG` and the variables `RICEMATH_MACHDESIGN_*` when it is loaded, and no other file. `settings()`, `settings_from_file()`, `settings_from_env()`, `set_default_settings()`, `settings_yaml()` and `describe_settings()` work as in Python; a settings object is never changed in place. The parser is the one of the C library. An error is a condition of class `ricemath_machdesign_error` with `kind`, `argument` and `reason`.
 
-Ada: the spring, contact, bolt, joint and fatigue functions (plain forms) are in `ada/` (see `ada/README.md`). Settings, calibrations, uncertain numbers and the other modules (stress, drive, fracture) are not in the Ada library yet.
+Ada: the spring, contact, bolt, joint, drive, fracture and fatigue functions (plain forms, and the `_with` forms of the bearing exponent) are in `ada/` (see `ada/README.md`). Calibrations, uncertain numbers and the other module (stress) are not in the Ada library yet.
 
 ## In Go
 
-The Go library has the record `Settings` with the defaults of the library (`DefaultSettings()`) and `Validate()`. The function `ClampedMemberStiffnessWith` takes it. Settings from a text or a file, from the variables `RICEMATH_MACHDESIGN_*`, a default that you set, `describe` and YAML output are open. See `go/README.md`.
+The Go library has the record `Settings` with the defaults of the library (`DefaultSettings()`) and `Validate()`. The functions `ClampedMemberStiffnessWith` and `EnduranceLimitEstimateWith` take it. Settings from a text or a file, from the variables `RICEMATH_MACHDESIGN_*`, a default that you set, `describe` and YAML output are open. See `go/README.md`.
 
 ## In COBOL
 
