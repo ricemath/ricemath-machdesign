@@ -168,9 +168,9 @@ def iface_lines(fn):
 OPTIONAL_PTR = {}
 
 
-def decl_and_call(fn, with_settings_default):
+def decl_and_call(fn):
     """Dummy declarations, the C call actual arguments, and pre/post statements for a plain or batch call."""
-    dummies, decl, call, pre, post = [], [], [], [], []
+    decl, call, pre, post = [], [], [], []
     for kind, n, extra in fn.args:
         if kind == "d":
             decl.append(f"real(dp), intent(in) :: {n}")
@@ -221,12 +221,10 @@ def decl_and_call(fn, with_settings_default):
     return decl, call, pre, post
 
 
-def emit_plain(fn, base_name, plain_of_with=None):
+def emit_plain(fn, base_name):
     """One subroutine for a plain, `_with` or batch C function. Returns (lines, specific name)."""
-    decl, call, pre, _ = decl_and_call(fn, True)
+    decl, call, pre, _ = decl_and_call(fn)
     has_s = any(k == "s" for k, _, _ in fn.args)
-    kinds = [k for k, _, _ in fn.args]
-    args = [n for k, n, e in fn.args if k != "s"]
     # arguments with a second list (layers) add their own name
     names = []
     for k, n, e in fn.args:
@@ -259,9 +257,8 @@ def emit_plain(fn, base_name, plain_of_with=None):
             o += [f"        if (size({q}) /= size({qs[0]})) then",
                   "            call fail(md_length_mismatch, 'the lists differ in length', stat, errmsg)",
                   "            return", "        end if"]
-        o += ["        out = ieee_value(out(1), ieee_quiet_nan)" if False else "        out = 0.0_dp",
+        o += ["        out = 0.0_dp",
               "        bad_index = 0_c_size_t", "        bad_status = 0_c_int32_t"]
-        tailargs = qs + []
         cargs = []
         for k, n, _ in fn.args:
             cargs.append("SETTINGS" if k == "s" else n)
@@ -307,8 +304,7 @@ def build_calls(fns, docs):
          "    use, intrinsic :: iso_c_binding", "    use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan",
          "    use ricemath_machdesign_codes", "    use ricemath_machdesign_base",
          "    implicit none", "    private", ""]
-    pub, generics = [], {}
-    specs = []
+    generics = {}
     # forms
     for name, fn in list(base.items()) + [(m, None) for m in merged]:
         has_u = name + "_u" in fns
@@ -321,12 +317,9 @@ def build_calls(fns, docs):
             pass
     # interface block
     ifaces = []
-    seen = []
     all_c = list(base.values()) + list(merged.values())
-    for plain_name, w in merged.items():
-        w.name_out = plain_name
     for fn in all_c:
-        decl_and_call(fn, True)  # fills OPTIONAL_PTR
+        decl_and_call(fn)  # fills OPTIONAL_PTR
     for fn in all_c:
         ifaces += iface_lines(Fn(fn.name, fn.params, fn.doc))
     for name in generics:
@@ -336,7 +329,6 @@ def build_calls(fns, docs):
           "        function geometry_fn(a) bind(c) result(y)", "            import :: c_double",
           "            real(c_double), value :: a", "            real(c_double) :: y", "        end function geometry_fn",
           "    end interface", "", "    interface"] + ifaces + ["    end interface", ""]
-    out_names = []
     procs = []
     for name, fn in base.items():
         out_name = name + "_real" if name in generics else name
@@ -376,7 +368,7 @@ def build_calls(fns, docs):
               "        call finish(status, detail, stat, errmsg)", f"    end subroutine {name}_measured", ""]
         o += [f"    ! {docs[name + '_propagate']}"]
         o += wrap(f"    subroutine {name}_propagate(", ["values", "std_devs", "out_result", "gradient", "correlation", "stat", "errmsg"], ")")
-        o += [f"        real(dp), intent(in) :: values(:)", "        real(dp), intent(in) :: std_devs(:)",
+        o += ["        real(dp), intent(in) :: values(:)", "        real(dp), intent(in) :: std_devs(:)",
               "        type(uncertain), intent(out) :: out_result", "        real(dp), intent(out) :: gradient(:)",
               "        real(dp), intent(in), optional, target :: correlation(:, :)",
               "        integer, intent(out), optional :: stat", "        character(len=*), intent(out), optional :: errmsg",
@@ -462,7 +454,7 @@ def build_cases(procs, generics):
         o += ["        st = 0", "        msg = ''", "        bad = 0"]
         o += wrap(f"        call {name}(", a, ")")
         cond = "(st /= 0 .and. len_trim(msg) > 0)" + (" .or. bad > 0" if fn.batch else "")
-        o += ["        count = count + 1", f"        if (.not. ({cond})) then", f"            failed = failed + 1",
+        o += ["        count = count + 1", f"        if (.not. ({cond})) then", "            failed = failed + 1",
               f"            print '(a)', 'no error from {name}'", "        end if"]
     o += ["    end subroutine run_invalid", "", "end module generated_cases"]
     return "\n".join(o) + "\n"
