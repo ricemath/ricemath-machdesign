@@ -2,7 +2,10 @@
 //! The Node script of tools/wasm_replay.mjs compares these bits with the bits of the wasm call.
 #![expect(clippy::doc_markdown, reason = "the docs name C identifiers")]
 #![expect(clippy::expect_used, reason = "the form of the formula is kept")]
-#![expect(clippy::indexing_slicing, reason = "array indices are checked or fixed by the formula")]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "array indices are checked or fixed by the formula"
+)]
 #![expect(clippy::print_stdout, reason = "the form of the formula is kept")]
 
 use ricemath_machdesign::stress::{StressTensor3D, von_mises_stress};

@@ -1,6 +1,9 @@
 //! Tests of the module `fracture` against the fixtures of `tools/oracle/mach_fracture.py`.
 
-#![expect(clippy::cast_precision_loss, reason = "index to f64 conversion is exact for the sizes used")]
+#![expect(
+    clippy::cast_precision_loss,
+    reason = "index to f64 conversion is exact for the sizes used"
+)]
 
 use ricemath_machdesign::fracture::*;
 use ricemath_machdesign::{Error, Measured, Propagated};

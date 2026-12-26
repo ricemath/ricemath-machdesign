@@ -12,10 +12,19 @@
 //! When not to use this module: short cracks, cracks with load history effects (overloads, closure), and any
 //! part where a crack can hurt people. Use a fracture control plan with inspection.
 
-#![expect(clippy::indexing_slicing, reason = "array indices are checked or fixed by the formula")]
-#![expect(clippy::cast_precision_loss, reason = "index to f64 conversion is exact for the sizes used")]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "array indices are checked or fixed by the formula"
+)]
+#![expect(
+    clippy::cast_precision_loss,
+    reason = "index to f64 conversion is exact for the sizes used"
+)]
 #![expect(clippy::doc_markdown, reason = "the form of the formula is kept")]
-#![expect(clippy::trivially_copy_pass_by_ref, reason = "trait signatures need references")]
+#![expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "trait signatures need references"
+)]
 
 use crate::dual::{Dual, all_positive, forms1};
 use crate::error::Error;

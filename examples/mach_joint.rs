@@ -1,6 +1,5 @@
 //! Press fit, power screw and clutch with a standard deviation (module `joint`).
 
-
 #![expect(clippy::print_stdout, reason = "the form of the formula is kept")]
 #![expect(clippy::unwrap_used, reason = "the form of the formula is kept")]
 

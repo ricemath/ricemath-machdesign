@@ -2,14 +2,22 @@
 //! The calls of the modules drive, fracture and joint.
 //! Each call returns a status; the output arguments change only when the status is 0.
 
-
 #![expect(clippy::doc_markdown, reason = "the docs name C identifiers")]
 #![expect(clippy::similar_names, reason = "formula symbols differ by one letter")]
-#![expect(clippy::undocumented_unsafe_blocks, reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules")]
-#![expect(missing_debug_implementations, reason = "a C interface type with a raw pointer")]
+#![expect(
+    clippy::undocumented_unsafe_blocks,
+    reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules"
+)]
+#![expect(
+    missing_debug_implementations,
+    reason = "a C interface type with a raw pointer"
+)]
 
 use super::calls::opt_f64;
-use super::{rm_machdesign_detail, err, RM_MACHDESIGN_BAD_ARGUMENT, RM_MACHDESIGN_NULL_POINTER, guard, out_ref, plain_status, settings_ref};
+use super::{
+    RM_MACHDESIGN_BAD_ARGUMENT, RM_MACHDESIGN_NULL_POINTER, err, guard, out_ref, plain_status,
+    rm_machdesign_detail, settings_ref,
+};
 use core::mem::align_of;
 use ricemath_machdesign::drive::BearingKind;
 use ricemath_machdesign::joint::Weld;

@@ -13,10 +13,16 @@
 //! When not to use this module: aluminium and other metals with no endurance limit, corrosion, or a part whose
 //! failure can hurt a person and that has no tests.
 
-#![expect(clippy::indexing_slicing, reason = "array indices are checked or fixed by the formula")]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "array indices are checked or fixed by the formula"
+)]
 #![expect(clippy::doc_markdown, reason = "the form of the formula is kept")]
 #![expect(clippy::manual_midpoint, reason = "the form of the formula is kept")]
-#![expect(clippy::trivially_copy_pass_by_ref, reason = "trait signatures need references")]
+#![expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "trait signatures need references"
+)]
 
 use crate::error::Error;
 use crate::exact::ratio;
@@ -481,14 +487,7 @@ pub fn marin_endurance_limit_propagate(
             n += 1;
         }
     }
-    finish_s(
-        &ev,
-        values,
-        &u,
-        correlation,
-        &[],
-        &checked[..n],
-    )
+    finish_s(&ev, values, &u, correlation, &[], &checked[..n])
 }
 
 /// The form of `marin_endurance_limit` with standard deviations (inputs independent). A factor that is

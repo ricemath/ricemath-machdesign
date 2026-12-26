@@ -1,17 +1,26 @@
 //! The C calls give the same results as the Rust calls: each line of `spec/config_cases.tsv`,
 //! each null pointer, and the buffer and info calls.
 
-#![expect(clippy::cognitive_complexity, reason = "the form of the formula is kept")]
-#![expect(clippy::multiple_unsafe_ops_per_block, reason = "one block reads the pointers of a call together")]
+#![expect(
+    clippy::cognitive_complexity,
+    reason = "the form of the formula is kept"
+)]
+#![expect(
+    clippy::multiple_unsafe_ops_per_block,
+    reason = "one block reads the pointers of a call together"
+)]
 #![expect(clippy::panic, reason = "the form of the formula is kept")]
 #![expect(clippy::too_many_lines, reason = "long test function")]
-#![expect(clippy::undocumented_unsafe_blocks, reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules")]
+#![expect(
+    clippy::undocumented_unsafe_blocks,
+    reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules"
+)]
 #![expect(clippy::unwrap_used, reason = "the form of the formula is kept")]
 
+use core::mem::MaybeUninit;
 use ricemath_machdesign::Settings;
 use ricemath_machdesign_capi::*;
 use std::fs;
-use core::mem::MaybeUninit;
 
 #[repr(C, align(16))]
 struct Block([u8; 512]);
@@ -196,7 +205,13 @@ fn each_null_pointer_gives_its_status() {
             1
         );
         assert_eq!(
-            rm_machdesign_settings_apply_yaml(null, key.as_ptr(), key.len(), &raw mut n, null.cast()),
+            rm_machdesign_settings_apply_yaml(
+                null,
+                key.as_ptr(),
+                key.len(),
+                &raw mut n,
+                null.cast()
+            ),
             1
         );
         assert_eq!(
@@ -312,11 +327,25 @@ fn set_get_fraction_named_validate_and_errors() {
         );
         let (k, v) = ("constants", "codata2022");
         assert_eq!(
-            rm_machdesign_settings_set_named(p, k.as_ptr(), k.len(), v.as_ptr(), v.len(), &raw mut d),
+            rm_machdesign_settings_set_named(
+                p,
+                k.as_ptr(),
+                k.len(),
+                v.as_ptr(),
+                v.len(),
+                &raw mut d
+            ),
             0
         );
         assert_eq!(
-            rm_machdesign_settings_set_named(p, k.as_ptr(), k.len(), k.as_ptr(), k.len(), &raw mut d),
+            rm_machdesign_settings_set_named(
+                p,
+                k.as_ptr(),
+                k.len(),
+                k.as_ptr(),
+                k.len(),
+                &raw mut d
+            ),
             RM_MACHDESIGN_CONFIG_UNKNOWN_SET
         );
         assert_eq!(rm_machdesign_settings_validate(p, &raw mut d), 0);
@@ -340,10 +369,7 @@ fn set_get_fraction_named_validate_and_errors() {
             RM_MACHDESIGN_BAD_ARGUMENT
         );
     }
-    assert_eq!(
-        rm_machdesign_settings_size(),
-        size_of::<Settings>()
-    );
+    assert_eq!(rm_machdesign_settings_size(), size_of::<Settings>());
 }
 
 #[test]

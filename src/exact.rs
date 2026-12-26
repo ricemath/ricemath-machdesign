@@ -18,7 +18,10 @@ pub const fn fraction(num: i64, den: i64) -> Option<f64> {
         return None;
     }
     // Both conversions are exact (at most 2^53) and the one division is correctly rounded.
-    #[expect(clippy::cast_precision_loss, reason = "index to f64 conversion is exact for the sizes used")]
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "index to f64 conversion is exact for the sizes used"
+    )]
     Some(num as f64 / den as f64)
 }
 

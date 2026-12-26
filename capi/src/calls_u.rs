@@ -3,12 +3,21 @@
 //! A warning is a field of the result. An output that is not available gives the status
 //! `RM_MACHDESIGN_UNAVAILABLE` and the reason in the detail struct. After an error the outputs stay as they were.
 
-
 #![expect(clippy::doc_markdown, reason = "the docs name C identifiers")]
-#![expect(clippy::indexing_slicing, reason = "array indices are checked or fixed by the formula")]
-#![expect(clippy::undocumented_unsafe_blocks, reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules")]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "array indices are checked or fixed by the formula"
+)]
+#![expect(
+    clippy::undocumented_unsafe_blocks,
+    reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules"
+)]
 
-use super::{rm_machdesign_measured, rm_machdesign_detail, err, RM_MACHDESIGN_NULL_POINTER, align_of, RM_MACHDESIGN_BAD_ARGUMENT, slice_f64, rm_machdesign_uncertain, uncertain_status, guard, out_ref};
+use super::{
+    RM_MACHDESIGN_BAD_ARGUMENT, RM_MACHDESIGN_NULL_POINTER, align_of, err, guard, out_ref,
+    rm_machdesign_detail, rm_machdesign_measured, rm_machdesign_uncertain, slice_f64,
+    uncertain_status,
+};
 use ricemath_machdesign::{Propagated, bolt, drive, fatigue, fracture, joint, spring, stress};
 
 /// The inputs of a `_u` call: `n` measured numbers.

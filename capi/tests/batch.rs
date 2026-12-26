@@ -1,11 +1,17 @@
 //! The C batch calls give the bits of the plain calls; a length error leaves the output as it was;
 //! four threads with their own settings blocks give the result of one thread.
 
-#![expect(clippy::cast_precision_loss, reason = "the form of the formula is kept")]
-#![expect(clippy::undocumented_unsafe_blocks, reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules")]
+#![expect(
+    clippy::cast_precision_loss,
+    reason = "the form of the formula is kept"
+)]
+#![expect(
+    clippy::undocumented_unsafe_blocks,
+    reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules"
+)]
 
-use ricemath_machdesign_capi::*;
 use core::ptr::{null, null_mut};
+use ricemath_machdesign_capi::*;
 
 #[repr(C, align(16))]
 struct Block([u8; 512]);

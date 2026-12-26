@@ -6,8 +6,14 @@
 //! The header is `include/ricemath_machdesign.h`, written by `tools/gen_capi.py`.
 //! Text arguments are a pointer and a byte length; no NUL byte is needed.
 
-#![expect(clippy::cast_ptr_alignment, reason = "alignment of the pointer is checked before the cast")]
-#![expect(clippy::multiple_unsafe_ops_per_block, reason = "one block reads the pointers of a call together")]
+#![expect(
+    clippy::cast_ptr_alignment,
+    reason = "alignment of the pointer is checked before the cast"
+)]
+#![expect(
+    clippy::multiple_unsafe_ops_per_block,
+    reason = "one block reads the pointers of a call together"
+)]
 
 use core::mem::{align_of, size_of};
 use core::panic::AssertUnwindSafe;

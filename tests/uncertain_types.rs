@@ -1,6 +1,5 @@
 //! Tests of the types of `spec/uncertainty.md` section 1 and of the error type.
 
-
 use ricemath_machdesign::{
     Budget, Error, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning,
     WarningKind, linear_from_log10, log10_from_linear,

@@ -1,6 +1,9 @@
 //! Scalar kernel of the batch calls: it applies the plain function to each element, in order.
 
-#![expect(clippy::indexing_slicing, reason = "array indices are checked or fixed by the formula")]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "array indices are checked or fixed by the formula"
+)]
 use super::{BatchError, Elements};
 use crate::Error;
 

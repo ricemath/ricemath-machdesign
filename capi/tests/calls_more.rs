@@ -4,21 +4,29 @@
 #![expect(clippy::float_cmp, reason = "the form of the formula is kept")]
 #![expect(clippy::float_cmp_const, reason = "the form of the formula is kept")]
 #![expect(clippy::format_collect, reason = "the form of the formula is kept")]
-#![expect(clippy::indexing_slicing, reason = "array indices are checked or fixed by the formula")]
-#![expect(clippy::multiple_unsafe_ops_per_block, reason = "one block reads the pointers of a call together")]
-#![expect(clippy::undocumented_unsafe_blocks, reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules")]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "array indices are checked or fixed by the formula"
+)]
+#![expect(
+    clippy::multiple_unsafe_ops_per_block,
+    reason = "one block reads the pointers of a call together"
+)]
+#![expect(
+    clippy::undocumented_unsafe_blocks,
+    reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules"
+)]
 #![expect(clippy::unnecessary_wraps, reason = "the form of the formula is kept")]
 #![expect(clippy::unreadable_literal, reason = "the form of the formula is kept")]
 #![expect(clippy::unwrap_used, reason = "the form of the formula is kept")]
-
 #![expect(clippy::too_many_lines, reason = "long table-like function")]
 
+use core::ptr::{null, null_mut};
 use ricemath_machdesign as rm;
 use ricemath_machdesign::drive::BearingKind;
 use ricemath_machdesign::joint::Weld;
 use ricemath_machdesign::{Measured, Settings};
 use ricemath_machdesign_capi::*;
-use core::ptr::{null, null_mut};
 
 const DRIVE: &str = include_str!("../../tests/data/mach_drive.tsv");
 const FRACTURE: &str = include_str!("../../tests/data/mach_fracture.tsv");
@@ -237,7 +245,15 @@ fn bearing_with_calls_follow_the_settings_as_in_rust() {
     );
     assert_eq!(
         unsafe {
-            rm_machdesign_bearing_l10_hours_with(blk, kind, 5000.0, 1000.0, 25.0, &raw mut base_h, d)
+            rm_machdesign_bearing_l10_hours_with(
+                blk,
+                kind,
+                5000.0,
+                1000.0,
+                25.0,
+                &raw mut base_h,
+                d,
+            )
         },
         0
     );
@@ -255,7 +271,9 @@ fn bearing_with_calls_follow_the_settings_as_in_rust() {
         0
     );
     assert_eq!(
-        unsafe { rm_machdesign_bearing_l10_hours_with(blk, kind, 5000.0, 1000.0, 25.0, &raw mut h, d) },
+        unsafe {
+            rm_machdesign_bearing_l10_hours_with(blk, kind, 5000.0, 1000.0, 25.0, &raw mut h, d)
+        },
         0
     );
     let r = rm::drive::bearing_l10_life_with(&s, BearingKind::Ball, 5000.0, 1000.0).unwrap();
@@ -821,7 +839,9 @@ fn self_locking_and_clutch_refuse_bad_input() {
     }
     v = SENT_I;
     assert_ne!(
-        unsafe { rm_machdesign_power_screw_self_locking(f64::NAN, 0.004, 0.1, 0.25, &raw mut v, d) },
+        unsafe {
+            rm_machdesign_power_screw_self_locking(f64::NAN, 0.004, 0.1, 0.25, &raw mut v, d)
+        },
         0
     );
     assert_eq!(

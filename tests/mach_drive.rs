@@ -1,7 +1,9 @@
 //! Tests of the module `drive` against the fixtures of `tools/oracle/mach_drive.py`.
 
-
-#![expect(clippy::cast_precision_loss, reason = "index to f64 conversion is exact for the sizes used")]
+#![expect(
+    clippy::cast_precision_loss,
+    reason = "index to f64 conversion is exact for the sizes used"
+)]
 
 use ricemath_machdesign::drive::*;
 use ricemath_machdesign::{Error, Measured, Propagated, Settings};

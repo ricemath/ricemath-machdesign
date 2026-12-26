@@ -2,11 +2,20 @@
 //! cases that are not available, exact inputs, and the table against the public functions of the crate.
 
 #![expect(clippy::borrow_as_ptr, reason = "the form of the formula is kept")]
-#![expect(clippy::cognitive_complexity, reason = "the form of the formula is kept")]
-#![expect(clippy::indexing_slicing, reason = "array indices are checked or fixed by the formula")]
+#![expect(
+    clippy::cognitive_complexity,
+    reason = "the form of the formula is kept"
+)]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "array indices are checked or fixed by the formula"
+)]
 #![expect(clippy::single_match_else, reason = "the form of the formula is kept")]
 #![expect(clippy::too_many_lines, reason = "long test function")]
-#![expect(clippy::undocumented_unsafe_blocks, reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules")]
+#![expect(
+    clippy::undocumented_unsafe_blocks,
+    reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules"
+)]
 #![expect(clippy::unwrap_used, reason = "the form of the formula is kept")]
 
 use ricemath_machdesign::{bolt, drive, fatigue, fracture, joint, spring, stress};

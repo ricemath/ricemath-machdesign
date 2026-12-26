@@ -13,7 +13,10 @@
 //! When not to use this module: a part with a notch or a crack, a material that creeps, or a load that changes
 //! with time (see the modules `fatigue` and `fracture`).
 
-#![expect(clippy::indexing_slicing, reason = "array indices are checked or fixed by the formula")]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "array indices are checked or fixed by the formula"
+)]
 #![expect(clippy::similar_names, reason = "formula symbols differ by one letter")]
 #![expect(clippy::doc_markdown, reason = "the form of the formula is kept")]
 #![expect(clippy::manual_midpoint, reason = "the form of the formula is kept")]
