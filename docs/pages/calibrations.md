@@ -32,4 +32,6 @@ The module `drive` ships no calibration set. Its two bearing exponents are setti
 
 In Excel the calibration sets are the same; a set is chosen with `SETTINGS_FROM_YAML` (see `excel/README.md`).
 
+The Excel add-in (`excel-xll/`) uses the same sets; a settings text selects a set in the same way as in the other languages.
+
 Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.

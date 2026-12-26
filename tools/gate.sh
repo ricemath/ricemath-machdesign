@@ -15,6 +15,7 @@ python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_js.py --check
 python3 -I tools/gen_python.py --check
 python3 -I tools/gen_excel.py --check
+python3 -I tools/gen_excel_xll.py --check
 python3 -I tools/gen_r.py --check
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
@@ -116,6 +117,19 @@ tsc -p excel
 eslint excel/dist
 node excel/test/run.mjs "$wasm_file" "$wasm_bits"
 
+echo "== Excel XLL add-in: host replay of the reference data, Windows build, exports and registration text"
+for tool in x86_64-w64-mingw32-gcc x86_64-w64-mingw32-objdump; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool" >&2
+        exit 1
+    fi
+done
+xll_host="$smoke_dir/excel_xll_host"
+cc -std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -Icapi/include excel-xll/test/host.c excel-xll/src/engine.c \
+    excel-xll/generated/udf_glue.c "$smoke_dir/debug/libricemath_machdesign_capi.a" -lpthread -ldl -lm -o "$xll_host"
+"$xll_host" "$smoke_dir"
+xll_file=$(sh excel-xll/build.sh | tail -n 1)
+python3 -I tools/check_excel_xll.py "$xll_file"
 sh ada/gate.sh
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'
