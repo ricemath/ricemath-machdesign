@@ -66,17 +66,19 @@ sub zeros {
 }
 
 # A buffer that holds the bytes of a block at an address that is a multiple of the alignment of the settings.
-# It returns the buffer, the address of the block and the offset of the block in the buffer.
+# It returns a reference to the buffer (the caller keeps it alive), the address of the block and the offset of the
+# block in the buffer.
 sub aligned {
     my ($bytes) = @_;
     my $size    = size_call('settings_size');
     my $align   = size_call('settings_align');
     my $buffer  = zeros( $size + $align );
+    substr( $buffer, 0, 1, "\0" );    # a write first: the string is then not shared, so it does not move later
     my $address = pointer($buffer);
     my $offset  = ( $align - ( $address % $align ) ) % $align;
     substr( $buffer, $offset, $size, $bytes ) if defined $bytes;
     pointer($buffer) == $address or die "machdesign: the buffer moved\n";
-    return ( $buffer, $address + $offset, $offset );
+    return ( \$buffer, $address + $offset, $offset );
 }
 
 sub text_at {
@@ -175,7 +177,7 @@ my %INPUT = (
         Scalar::Util::blessed($v) && $v->isa('Math::RiceMath::Machdesign::Settings')
           || _fail( $k, 'not a settings object' );
         my ( $buffer, $address ) = aligned( $v->_bytes );
-        push @{ $c->{keep} }, \$buffer;
+        push @{ $c->{keep} }, $buffer;
         _add( $c, 'opaque', $address );
         return;
     },

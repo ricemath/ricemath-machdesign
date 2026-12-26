@@ -30,7 +30,7 @@ for my $file (@file) {
 
         for my $i ( 0 .. $#want ) {
             my ( $g, $w ) = ( $got[$i] + 0, $want[$i] + 0 );
-            ok( $g == $w || abs( $g - $w ) <= 1e-9 * ( abs($w) > 1e-12 ? abs($w) : 1e-12 ), "$field[0][$i]: $g vs $w" );
+            ok( $g == $w || abs( $g - $w ) <= 1e-9 * ( abs($w) > 1e-12 ? abs($w) : 1e-12 ), "$field[0]\[$i]: $g vs $w" );
         }
         $rows++;
     }

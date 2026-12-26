@@ -22,7 +22,7 @@ sub _run {
       ->call( $address, @{$values}, Math::RiceMath::Machdesign::Native::pointer($detail) );
     Math::RiceMath::Machdesign::Native::check( $status, $detail );
     if ($change) {
-        $self->{bytes} = substr $buffer, $offset, Math::RiceMath::Machdesign::Native::size_call('settings_size');
+        $self->{bytes} = substr ${$buffer}, $offset, Math::RiceMath::Machdesign::Native::size_call('settings_size');
     }
     return $keep;
 }
@@ -38,7 +38,7 @@ sub new {
       ->call( $address, Math::RiceMath::Machdesign::Native::pointer($detail) );
     Math::RiceMath::Machdesign::Native::check( $status, $detail );
     my $size = Math::RiceMath::Machdesign::Native::size_call('settings_size');
-    return bless { bytes => substr $buffer, $offset, $size }, $class;
+    return bless { bytes => substr ${$buffer}, $offset, $size }, $class;
 }
 
 sub from_yaml {
