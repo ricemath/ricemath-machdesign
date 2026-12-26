@@ -2,6 +2,7 @@ package machdesign_test
 
 import (
 	"errors"
+	"math"
 	"testing"
 
 	md "github.com/ricemath/ricemath-machdesign/go"
@@ -51,8 +52,13 @@ func TestReplayBolt(t *testing.T) {
 		if err != nil || !near(got, r.Result) {
 			t.Errorf("%s: got %v, %v want %v", r.Name, got, err, r.Result)
 		}
+		scale := 0.0
+		for _, g := range r.Grad {
+			scale = math.Max(scale, math.Abs(g))
+		}
 		for i, g := range r.Grad {
-			if !near(grad[i], g) {
+			// A gradient of exactly 0 in theory is rounding noise: compare with the scale of the row.
+			if math.Abs(grad[i]-g) > 1e-12*scale {
 				t.Errorf("%s gradient %d: got %v want %v", r.Name, i, grad[i], g)
 			}
 		}
