@@ -1,8 +1,10 @@
 with Ada.Text_IO;
 with Ricemath_Machdesign;          use Ricemath_Machdesign;
 with Ricemath_Machdesign.Drive;
+with Ricemath_Machdesign.Forms;
 with Ricemath_Machdesign.Settings;
 with Ricemath_Machdesign.Spring;
+with Ricemath_Machdesign.Uncertain; use Ricemath_Machdesign.Uncertain;
 
 procedure Spring_Example is
    R : constant Result := Spring.Helical_Spring_Rate
@@ -11,7 +13,13 @@ procedure Spring_Example is
      (G => 80.0e9, D => 0.002, D_Mean => 0.016, Na => 0.0);
    S : Settings.Settings_Record := Settings.Default;
    C : Settings.Config_Result;
+   --  Bolt torque with a standard deviation for the coefficient and the diameter.
+   U : constant Uncertain_Result := Forms.Bolt_Torque_U
+     (K => (Value => 0.2, Std_Dev => 0.02), D => (Value => 0.01, Std_Dev => 0.001),
+      Force => Exact (1.0e4));
 begin
+   Ada.Text_IO.Put_Line
+     ("torque:" & Long_Float'Image (U.Value) & " +/-" & Long_Float'Image (U.Std_Dev));
    if Succeeded (R) then
       Ada.Text_IO.Put_Line ("rate:" & Long_Float'Image (R.Value));
    end if;
