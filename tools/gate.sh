@@ -111,14 +111,27 @@ if ! command -v tsc >/dev/null 2>&1; then
 fi
 tsc -p wasm/js
 node wasm/js/test/run.mjs "$wasm_file" "$wasm_bits"
+echo "== Fortran package: generator, build, tests (gfortran -std=f2018 -Wall -Wextra -Werror), user page example"
+python3 -I tools/gen_fortran.py --check
 echo "== MATLAB package: MEX build and Octave tests (replay, settings, coverage of the C header, user page)"
 echo "== Excel XLL add-in: host replay of the reference data, Windows build, exports and registration text"
-for tool in octave-cli mkoctfile x86_64-w64-mingw32-gcc x86_64-w64-mingw32-objdump; do
+for tool in gfortran fpm octave-cli mkoctfile x86_64-w64-mingw32-gcc x86_64-w64-mingw32-objdump; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         echo "gate: missing tool: $tool" >&2
         exit 1
     fi
 done
+case "$smoke_dir" in
+    /*) fortran_lib="$smoke_dir/debug" ;;
+    *) fortran_lib="$(pwd)/$smoke_dir/debug" ;;
+esac
+fortran_flags="-std=f2018 -Wall -Wextra -Werror"
+fortran_link="-L$fortran_lib -Wl,-rpath,$fortran_lib"
+(
+    cd fortran
+    RICEMATH_MACHDESIGN_CONSTANTS__SPEED_OF_LIGHT=3e8 fpm test --compiler gfortran --flag "$fortran_flags" --link-flag "$fortran_link"
+    fpm run --example readme --compiler gfortran --flag "$fortran_flags" --link-flag "$fortran_link" | diff - example/readme.expected
+)
 matlab_mex="$smoke_dir/matlab_mex"
 sh matlab/build.sh "$matlab_mex" "$smoke_dir/debug"
 RICEMATH_MEX_DIR="$matlab_mex" octave-cli --no-gui matlab/tests/run_tests.m
