@@ -140,6 +140,18 @@ package body Ricemath_Machdesign.Bolt is
         (Defaults.Cone_Half_Angle_Default, D, D_W, Layers);
    end Clamped_Member_Stiffness;
 
+   function Clamped_Member_Stiffness_With
+     (S : Settings.Settings_Record;
+      D, D_W : Long_Float;
+      Layers : Layer_Array) return Result is
+   begin
+      if not Settings.Is_Valid (S) then
+         return Make_Error (Bad_Setting, "settings");
+      end if;
+      return Clamped_Member_Stiffness_With
+        (Settings.Value (S, "cone_half_angle"), D, D_W, Layers);
+   end Clamped_Member_Stiffness_With;
+
    function Bolted_Joint
      (Kb, Km, Fi, P, A_T, Sp : Long_Float; N_Bolts : Natural)
       return Joint_Result

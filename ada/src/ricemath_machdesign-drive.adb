@@ -288,4 +288,20 @@ package body Ricemath_Machdesign.Drive is
       return Bearing_L10_Hours (C10, P, E.Value, Speed);
    end Bearing_L10_Hours_With;
 
+   function Bearing_L10_Life_With
+     (S : Settings.Settings_Record; Kind : Bearing_Kind; C10, P : Long_Float)
+      return Result is
+   begin
+      return Bearing_L10_Life_With
+        (Kind, Settings.Value (S, Exponent_Key (Kind)), C10, P);
+   end Bearing_L10_Life_With;
+
+   function Bearing_L10_Hours_With
+     (S : Settings.Settings_Record; Kind : Bearing_Kind;
+      C10, P, Speed : Long_Float) return Result is
+   begin
+      return Bearing_L10_Hours_With
+        (Kind, Settings.Value (S, Exponent_Key (Kind)), C10, P, Speed);
+   end Bearing_L10_Hours_With;
+
 end Ricemath_Machdesign.Drive;

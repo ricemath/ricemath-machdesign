@@ -1,4 +1,6 @@
 --  Shafts, spur gears and rolling bearings. SI units (N m, N, Pa, m, rad, 1/s).
+with Ricemath_Machdesign.Settings;
+
 package Ricemath_Machdesign.Drive is
 
    type Bearing_Kind is (Ball, Roller);
@@ -64,5 +66,19 @@ package Ricemath_Machdesign.Drive is
    function Bearing_L10_Hours_With
      (Kind : Bearing_Kind; Setting, C10, P, Speed : Long_Float)
       return Result;
+
+   function Exponent_Key (Kind : Bearing_Kind) return String is
+     (if Kind = Ball then "bearing_exponent_ball"
+      else "bearing_exponent_roller");
+   --  The key of the exponent of a bearing kind in the settings.
+
+   function Bearing_L10_Life_With
+     (S : Settings.Settings_Record; Kind : Bearing_Kind; C10, P : Long_Float)
+      return Result;
+   --  L10 with the exponent of the settings S for the kind.
+
+   function Bearing_L10_Hours_With
+     (S : Settings.Settings_Record; Kind : Bearing_Kind;
+      C10, P, Speed : Long_Float) return Result;
 
 end Ricemath_Machdesign.Drive;
