@@ -251,7 +251,7 @@ def dispatch(calls):
         if not found:
             continue
         nin, flags = found
-        for n in [name, *rev.get(name, [])]:
+        for n in (name, *rev.get(name, [])):
             lines.append(f"    WHEN \"{n}\" ALSO {nin}")
         lines.append("        MOVE 1 TO RM-DONE")
         lines.append(f"        CALL \"rm_machdesign_{name}\" USING")
