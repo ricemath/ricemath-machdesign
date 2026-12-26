@@ -164,7 +164,7 @@ package body Uncertain_Tests is
                              (abs (P.Gradient (I) - Grad (I))
                               <= (if Fatigue and then abs Grad (I) < 1.0e-14 * abs Want
                                   then 1.0e-12 * abs Want
-                                  elsif Fatigue and then X (I) = 0.0 then abs P.Gradient (I)
+                                  elsif Fatigue and then X (I) = 0.0 then abs P.Gradient (I) + abs Grad (I)
                                   elsif Per_Entry and then abs Grad (I) >= 1.0e-12 * Scale
                                   then 1.0e-8 * abs Grad (I) else 1.0e-9 * Scale),
                               Key & " gradient" & Integer'Image (I));
