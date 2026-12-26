@@ -250,7 +250,7 @@ The COBOL package in `cobol/` calls each function of this page as `CALL "rm_mach
 
 The package `ricemath.machdesign` (folder `matlab/`) has each function of this page that takes numbers, with the same name and argument names. Arrays work element by element. With two outputs, or with a `measured` input, a function that has the `_u` form gives the uncertain result. See `matlab/README.md`.
 
-Ada: the spring, contact and bolt functions (plain forms) are in `ada/` (see `ada/README.md`). Settings, calibrations, uncertain numbers and the other modules are not in the Ada library yet.
+Ada: the spring, contact, bolt and joint functions (plain forms) are in `ada/` (see `ada/README.md`). Settings, calibrations, uncertain numbers and the other modules (stress, fatigue, drive, fracture) are not in the Ada library yet.
 
 ## Go
 
