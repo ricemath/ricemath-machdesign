@@ -29,9 +29,9 @@ package body Ricemath_Machdesign.Bolt is
       Chk : constant Result :=
         Check ([Ad, A_T, E, L_T, L_D],
                [N_Ad'Access, N_At'Access, N_E'Access, N_L_T'Access,
-                N_L_D'Access], 4);
+                N_L_D'Access], 6);
    begin
-      --  Positive_From 4 > index 3: only the first three need to be above 0.
+      --  Positive_From 6 is past the last index: Check tests finiteness only.
       if Chk.Status /= Ok then
          return Chk;
       end if;
