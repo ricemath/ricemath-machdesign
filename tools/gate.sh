@@ -118,5 +118,6 @@ perlcritic --profile perl/.perlcriticrc perl/lib
 perlcritic --profile perl/.perlcriticrc-scripts perl/t perl/Makefile.PL
 case "$smoke_dir" in /*) perl_target="$smoke_dir" ;; *) perl_target="$PWD/$smoke_dir" ;; esac
 (cd perl && CARGO_TARGET_DIR="$perl_target" prove -l t)
+sh ada/gate.sh
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'

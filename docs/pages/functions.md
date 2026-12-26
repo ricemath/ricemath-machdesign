@@ -231,3 +231,4 @@ Functions: `octahedral_shear_stress_batch`, `tresca_stress_batch`, `helical_spri
 ## Perl
 
 The module `Math::RiceMath::Machdesign` (`perl/`) has each function of the modules above that takes plain numbers, under the same name. The form with `_u` or `_propagate` is the option `std_dev` (and `correlation`) of the call. A function with several results returns a hash reference. See `perl/README.md` for each function with its inputs, units and results.
+Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.

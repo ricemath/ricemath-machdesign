@@ -197,3 +197,5 @@ Each function has the plain form, the form with `Measured` arguments and, when i
 - `endurance_limit_estimate_batch`: Endurance limit estimate (Pa) of a test bar for each element; `sut_pa` in Pa. Uses `settings=` or the module settings. Units: units as in the plain function.
 
 `calibrations()` lists the named calibration sets with their citations.
+
+An Ada library with the same function names is in `ada/` (see `ada/README.md`).

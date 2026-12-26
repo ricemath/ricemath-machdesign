@@ -1,0 +1,11 @@
+project Ricemath_Machdesign is
+   for Source_Dirs use ("src");
+   for Object_Dir use "obj";
+   for Library_Name use "ricemath_machdesign";
+   for Library_Dir use "lib";
+   for Library_Kind use "static";
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnatVn", "-gnato", "-O1");
+   end Compiler;
+end Ricemath_Machdesign;

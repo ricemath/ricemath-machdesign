@@ -1,0 +1,10 @@
+coverage: 4 of 92 plain functions ported
+
+OK Spring : spring: replay reference rows
+OK Spring : spring: invalid inputs give a status
+OK Coverage : coverage: header names
+
+Total Tests Run:   3
+Successful Tests:  3
+Failed Assertions: 0
+Unexpected Errors: 0

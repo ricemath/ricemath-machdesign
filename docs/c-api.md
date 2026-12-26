@@ -115,3 +115,4 @@ length error status 5 (argument out), output unchanged: yes
 ## Use from Perl
 
 The Perl module `Math::RiceMath::Machdesign` (`perl/`) calls this library with FFI::Platypus. It reads the library from `target/release` or `target/debug`, or from the file that `MATH_RICEMATH_MACHDESIGN_LIB` names. `tools/gen_perl.py` writes its function table from `capi/include/ricemath_machdesign.h`. The calls with arrays, structures and callbacks, and the `_batch` calls, are not in the module yet. See `perl/README.md`.
+Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.

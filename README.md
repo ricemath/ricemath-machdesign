@@ -21,7 +21,7 @@ Reports and student projects write these formulas again, with the constants type
 3. **It is small.** Rust, `no_std`, no memory allocation, one dependency (`libm`). Packages for Python and other
    languages use the same core, so each language gives the same numbers.
 
-A C library (`capi/`) has the same functions, including batch calls for arrays; see `docs/c-api.md`. A WebAssembly build (`wasm/`) exports the same calls; see `docs/wasm.md`.
+A C library (`capi/`) has the same functions, including batch calls for arrays; see `docs/c-api.md`. A WebAssembly build (`wasm/`) exports the same calls; see `docs/wasm.md`. An Ada library (`ada/`, spring functions so far) is described in `ada/README.md`.
 The Perl module `Math::RiceMath::Machdesign` (folder `perl/`, with FFI::Platypus over the C library) has the same function names, settings and errors; see `perl/README.md`.
 
 The library also runs on small processors without an operating system (tested build: ARM Cortex-M4F and M7, Rust target `thumbv7em-none-eabihf`).

@@ -31,3 +31,4 @@ This part has no calibration set: each formula is a definition or a derivation. 
 The module `drive` ships no calibration set. Its two bearing exponents are settings (see `settings.md`).
 
 Perl: `Math::RiceMath::Machdesign::calibrations()` returns the keys of the calibration sets with their citations; a call that takes a set has the argument `set_key` (see `perl/README.md`).
+Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.

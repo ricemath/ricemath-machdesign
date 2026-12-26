@@ -158,3 +158,4 @@ and then the variables `RICEMATH_MACHDESIGN_*`; a call without `settings=` uses 
 ## In Perl
 
 The module `Math::RiceMath::Machdesign` (`perl/`) has the class `Math::RiceMath::Machdesign::Settings` with `new`, `from_file`, `from_env`, `apply_yaml`, `apply_env_text`, `apply_environ`, `get`, `set`, `yaml`, `describe` and `copy`. `set_default` changes the settings of the program, and a call takes the option `settings`. The parser is the one of the C library. See `perl/README.md`.
+Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.
