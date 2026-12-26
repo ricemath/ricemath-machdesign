@@ -532,3 +532,61 @@ machdesign csharp: 9 tests passed, 0 failed
 == Excel package: strict types, eslint, Node tests, user page example
 machdesign excel: 13 tests passed
 == Go library: gofmt, go vet, golangci-lint, tests with the race detector, user page example
+0 issues.
+ok  	github.com/ricemath/ricemath-machdesign/go	1.483s
+?   	github.com/ricemath/ricemath-machdesign/go/examples/readme	[no test files]
+?   	github.com/ricemath/ricemath-machdesign/go/internal/fixture	[no test files]
+== Fortran package: generator, build, tests (gfortran -std=f2018 -Wall -Wextra -Werror), user page example
+gen_fortran: 4 files match
+== MATLAB package: MEX build and Octave tests (replay, settings, coverage of the C header, user page)
+== Excel XLL add-in: host replay of the reference data, Windows build, exports and registration text
+ + mkdir -p build/dependencies
+[  0%]  ricemath_machdesign_codes.f90
+[  5%]  ricemath_machdesign_codes.f90  done.
+[  5%]                test_readme.f90
+[ 10%]                test_readme.f90  done.
+[ 10%]   ricemath_machdesign_base.f90
+[ 15%]   ricemath_machdesign_base.f90  done.
+[ 15%]  ricemath_machdesign_calls.f90
+[ 20%]  ricemath_machdesign_calls.f90  done.
+[ 20%]        ricemath_machdesign.f90
+[ 25%]        ricemath_machdesign.f90  done.
+[ 25%]       libricemath_machdesign.a
+[ 30%]       libricemath_machdesign.a  done.
+[ 30%]            generated_cases.f90
+[ 35%]            generated_cases.f90  done.
+[ 35%]              test_coverage.f90
+[ 40%]              test_coverage.f90  done.
+[ 40%]              test_settings.f90
+[ 45%]              test_settings.f90  done.
+[ 45%]             test_uncertain.f90
+[ 50%]             test_uncertain.f90  done.
+[ 50%]                     readme.f90
+[ 55%]                     readme.f90  done.
+[ 55%]                  test_coverage
+[ 60%]                  test_coverage  done.
+[ 60%]               test_invalid.f90
+[ 65%]               test_invalid.f90  done.
+[ 65%]                    test_readme
+[ 70%]                    test_readme  done.
+[ 70%]             test_reference.f90
+[ 75%]             test_reference.f90  done.
+[ 75%]                  test_settings
+[ 80%]                  test_settings  done.
+[ 80%]                 test_uncertain
+[ 85%]                 test_uncertain  done.
+[ 85%]                         readme
+[ 90%]                         readme  done.
+[ 90%]                   test_invalid
+[ 95%]                   test_invalid  done.
+[ 95%]                 test_reference
+[100%]                 test_reference  done.
+[100%] Project compiled successfully.
+coverage: 197 functions in the header, 0 without a Fortran call
+invalid inputs: 85 calls refused
+user page: mark, example and output ok
+reference rows: 34 replayed, 157 without a call of the same name, 0 failed
+config cases: 41 replayed, 0 failed
+settings: file, environment, default, yaml and describe ok
+uncertain numbers ok
+Project is up to date
