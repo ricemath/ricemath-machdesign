@@ -27,7 +27,7 @@ pub const fn fraction(num: i64, den: i64) -> Option<f64> {
 /// ```ignore
 /// const FOUR_OVER_405: f64 = ratio(4, 405);
 /// ```
-#[expect(dead_code, reason = "used by some feature sets only")]
+#[expect(clippy::panic, reason = "a refused fraction stops the build")]
 pub(crate) const fn ratio(num: i64, den: i64) -> f64 {
     match fraction(num, den) {
         Some(v) => v,

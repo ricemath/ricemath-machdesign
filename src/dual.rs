@@ -1,7 +1,7 @@
 //! Forward-mode derivatives: a value and its exact partial derivatives for each input.
 
+#![expect(clippy::indexing_slicing, reason = "array indices are checked or fixed by the formula")]
 #![expect(clippy::suspicious_arithmetic_impl, reason = "dual number rules use other operators")]
-#![expect(clippy::trivially_copy_pass_by_ref, reason = "trait signatures need references")]
 
 use crate::error::Error;
 use crate::exact::ratio;

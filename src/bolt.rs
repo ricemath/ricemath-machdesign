@@ -10,9 +10,8 @@
 //! When not to use this module: a joint with a soft gasket, a joint that slips (a shear joint), a joint with a load
 //! that changes much over time without a fatigue check, and a joint with plastic clamped members.
 
-#![expect(clippy::similar_names, reason = "formula symbols differ by one letter")]
-#![expect(clippy::too_many_arguments, reason = "formula inputs are many scalar arguments")]
 
+#![expect(clippy::indexing_slicing, reason = "array indices are checked or fixed by the formula")]
 use crate::dual::{Dual, all_positive, forms1};
 use crate::error::Error;
 use crate::settings::Settings;

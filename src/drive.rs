@@ -11,9 +11,8 @@
 //! A load pair with no value (for example `ma = 0` and `ta = 0`) gives a root of 0. The derivative of the
 //! root at that point has no single value; this module gives 0 for it.
 
-#![expect(clippy::similar_names, reason = "formula symbols differ by one letter")]
+#![expect(clippy::indexing_slicing, reason = "array indices are checked or fixed by the formula")]
 #![expect(clippy::too_many_arguments, reason = "formula inputs are many scalar arguments")]
-#![expect(clippy::trivially_copy_pass_by_ref, reason = "trait signatures need references")]
 
 use crate::dual::{Dual, all_positive, forms1};
 use crate::error::Error;

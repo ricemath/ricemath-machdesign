@@ -5,6 +5,7 @@
 //! lines does not matter: (0) check every line and select named sets, (1) set the values (their standard
 //! deviation becomes 0), (2) set the standard deviations.
 
+#![expect(clippy::indexing_slicing, reason = "array indices are checked or fixed by the formula")]
 #![expect(clippy::module_name_repetitions, reason = "the form of the formula is kept")]
 #![expect(clippy::too_many_lines, reason = "long table-like function")]
 
@@ -93,7 +94,7 @@ impl fmt::Display for ConfigError {
 }
 
 #[cfg(feature = "std")]
-impl std::error::Error for ConfigError {}
+impl core::error::Error for ConfigError {}
 
 fn u(n: usize) -> u32 {
     u32::try_from(n).unwrap_or(u32::MAX)

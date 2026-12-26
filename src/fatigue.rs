@@ -13,10 +13,8 @@
 //! When not to use this module: aluminium and other metals with no endurance limit, corrosion, or a part whose
 //! failure can hurt a person and that has no tests.
 
-#![expect(clippy::similar_names, reason = "formula symbols differ by one letter")]
+#![expect(clippy::indexing_slicing, reason = "array indices are checked or fixed by the formula")]
 #![expect(clippy::doc_markdown, reason = "the form of the formula is kept")]
-#![expect(clippy::needless_range_loop, reason = "index loops mirror the formula")]
-#![expect(clippy::too_many_arguments, reason = "formula inputs are many scalar arguments")]
 #![expect(clippy::manual_midpoint, reason = "the form of the formula is kept")]
 #![expect(clippy::trivially_copy_pass_by_ref, reason = "trait signatures need references")]
 
@@ -488,7 +486,7 @@ pub fn marin_endurance_limit_propagate(
         values,
         &u,
         correlation,
-        &[] as &[(f64, f64); 0],
+        &[],
         &checked[..n],
     )
 }
@@ -602,7 +600,7 @@ pub fn basquin_strength_propagate(
         values,
         std_devs,
         correlation,
-        &[] as &[(f64, f64); 0],
+        &[],
         &[(0, CYCLES_LOW, CYCLES_HIGH, "cycles"), (3, F_LOW, 1.0, "f")],
     )
 }
@@ -691,7 +689,7 @@ pub fn basquin_cycles_propagate(
         values,
         std_devs,
         correlation,
-        &[] as &[(f64, f64); 0],
+        &[],
         &[(3, F_LOW, 1.0, "f")],
     )
 }

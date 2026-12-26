@@ -223,7 +223,7 @@ impl fmt::Display for UncertainError {
 }
 
 #[cfg(feature = "std")]
-impl std::error::Error for UncertainError {}
+impl core::error::Error for UncertainError {}
 
 /// The result of a `_propagate` form with one output.
 ///

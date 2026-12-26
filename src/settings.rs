@@ -5,7 +5,7 @@
 //! access by name. A task that adds a setting adds the field, one entry of the table and one line of
 //! `spec/settings.tsv`; the parser of the module `config` does not change.
 
-#![expect(clippy::module_name_repetitions, reason = "the form of the formula is kept")]
+#![expect(clippy::indexing_slicing, reason = "array indices are checked or fixed by the formula")]
 #![expect(clippy::unreadable_literal, reason = "digits are copied from the source")]
 #![expect(clippy::doc_markdown, reason = "the form of the formula is kept")]
 

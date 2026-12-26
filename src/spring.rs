@@ -8,8 +8,6 @@
 //! When not to use this module: springs that buckle (long, slender springs), springs that work hot or at the
 //! creep range, springs with a high cycle count that have no fatigue check, and coils that touch in service.
 
-#![expect(clippy::similar_names, reason = "formula symbols differ by one letter")]
-#![expect(clippy::too_many_arguments, reason = "formula inputs are many scalar arguments")]
 #![expect(clippy::trivially_copy_pass_by_ref, reason = "trait signatures need references")]
 
 use crate::dual::{Dual, all_positive, forms1};

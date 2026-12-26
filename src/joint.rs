@@ -7,9 +7,6 @@
 //! When not to use this module: a weld with fatigue load or poor access, a press fit that heats up or runs near
 //! yield, a thick curved beam with a shear load, and a clutch with a thermal load: use the applicable code.
 
-#![expect(clippy::similar_names, reason = "formula symbols differ by one letter")]
-#![expect(clippy::too_many_arguments, reason = "formula inputs are many scalar arguments")]
-#![expect(clippy::too_many_lines, reason = "long table-like function")]
 #![expect(clippy::manual_midpoint, reason = "the form of the formula is kept")]
 
 use crate::dual::{Dual, forms1};
