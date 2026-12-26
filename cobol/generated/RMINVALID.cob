@@ -992,7 +992,7 @@ CALL-PARIS-CYCLES-WITH-GEOMETRY.
         BY VALUE NAN
         BY VALUE PA-1
         BY VALUE K-FOUR
-        BY VALUE NULL
+        BY VALUE K-NULLP
         BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
@@ -2432,6 +2432,7 @@ CALL-MODIFIED-MOHR-SAFETY-FACTOR-PROPAGATE.
     IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from modified_mohr_safety_factor_propagate" END-IF.
 
 CALL-OCTAHEDRAL-SHEAR-STRESS-BATCH.
+    MOVE 0 TO OUT-I(1)
     CALL "rm_machdesign_octahedral_shear_stress_batch" USING
         BY VALUE PA-1
         BY VALUE PA-2
@@ -2444,9 +2445,10 @@ CALL-OCTAHEDRAL-SHEAR-STRESS-BATCH.
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from octahedral_shear_stress_batch" END-IF.
+    IF OUT-I(1) = 0 ADD 1 TO W-FAILED DISPLAY "no error from octahedral_shear_stress_batch" END-IF.
 
 CALL-TRESCA-STRESS-BATCH.
+    MOVE 0 TO OUT-I(1)
     CALL "rm_machdesign_tresca_stress_batch" USING
         BY VALUE PA-1
         BY VALUE PA-2
@@ -2459,9 +2461,10 @@ CALL-TRESCA-STRESS-BATCH.
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from tresca_stress_batch" END-IF.
+    IF OUT-I(1) = 0 ADD 1 TO W-FAILED DISPLAY "no error from tresca_stress_batch" END-IF.
 
 CALL-HELICAL-SPRING-STRESS-BATCH.
+    MOVE 0 TO OUT-I(1)
     CALL "rm_machdesign_helical_spring_stress_batch" USING
         BY VALUE PA-1
         BY VALUE PA-2
@@ -2474,9 +2477,10 @@ CALL-HELICAL-SPRING-STRESS-BATCH.
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_stress_batch" END-IF.
+    IF OUT-I(1) = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_stress_batch" END-IF.
 
 CALL-HELICAL-SPRING-RATE-BATCH.
+    MOVE 0 TO OUT-I(1)
     CALL "rm_machdesign_helical_spring_rate_batch" USING
         BY VALUE PA-1
         BY VALUE PA-2
@@ -2490,9 +2494,10 @@ CALL-HELICAL-SPRING-RATE-BATCH.
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_rate_batch" END-IF.
+    IF OUT-I(1) = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_rate_batch" END-IF.
 
 CALL-BOLT-TORQUE-BATCH.
+    MOVE 0 TO OUT-I(1)
     CALL "rm_machdesign_bolt_torque_batch" USING
         BY VALUE PA-1
         BY VALUE PA-2
@@ -2505,9 +2510,10 @@ CALL-BOLT-TORQUE-BATCH.
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bolt_torque_batch" END-IF.
+    IF OUT-I(1) = 0 ADD 1 TO W-FAILED DISPLAY "no error from bolt_torque_batch" END-IF.
 
 CALL-GEAR-TOOTH-BENDING-STRESS-BATCH.
+    MOVE 0 TO OUT-I(1)
     CALL "rm_machdesign_gear_tooth_bending_stress_batch" USING
         BY VALUE PA-1
         BY VALUE PA-2
@@ -2522,9 +2528,10 @@ CALL-GEAR-TOOTH-BENDING-STRESS-BATCH.
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from gear_tooth_bending_stress_batch" END-IF.
+    IF OUT-I(1) = 0 ADD 1 TO W-FAILED DISPLAY "no error from gear_tooth_bending_stress_batch" END-IF.
 
 CALL-ENDURANCE-LIMIT-ESTIMATE-BATCH.
+    MOVE 0 TO OUT-I(1)
     CALL "rm_machdesign_endurance_limit_estimate_batch" USING
         BY REFERENCE SETTINGS-BLOCK
         BY VALUE PA-1
@@ -2536,7 +2543,7 @@ CALL-ENDURANCE-LIMIT-ESTIMATE-BATCH.
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from endurance_limit_estimate_batch" END-IF.
+    IF OUT-I(1) = 0 ADD 1 TO W-FAILED DISPLAY "no error from endurance_limit_estimate_batch" END-IF.
 
 INIT-ARGS.
     PERFORM VARYING W-I FROM 1 BY 1 UNTIL W-I > 256
@@ -2558,5 +2565,5 @@ INIT-ARGS.
     SET PO-8 TO ADDRESS OF OUT-T(113)
     SET PO-9 TO ADDRESS OF OUT-T(129)
     SET PI-1 TO ADDRESS OF OUT-I(1)
-    CALL "rm_machdesign_settings_default" USING BY REFERENCE SETTINGS-BLOCK RM-DETAIL RETURNING RC
+    CALL "rm_machdesign_settings_default" USING BY REFERENCE SETTINGS-BLOCK RM-DETAIL RETURNING RC.
 

@@ -225,12 +225,13 @@ def invalid_program(fns):
                 args.append({
                     "D": "BY VALUE NAN", "I": "BY VALUE K-ONE", "N": "BY VALUE K-FOUR", "Tn": "BY VALUE K-ELEVEN",
                     "S": "BY REFERENCE SETTINGS-BLOCK", "T": "BY REFERENCE K-NOSET", "ON": "BY REFERENCE OUT-N",
-                    "OU": "BY REFERENCE OUT-U", "E": "BY REFERENCE RM-DETAIL", "F": "BY VALUE NULL",
+                    "OU": "BY REFERENCE OUT-U", "E": "BY REFERENCE RM-DETAIL", "F": "BY VALUE K-NULLP",
                 }[k])
-        paras += [f"{p}.", f'    CALL "rm_machdesign_{name}" USING']
+        batch = name.endswith("_batch")
+        paras += [f"{p}."] + (["    MOVE 0 TO OUT-I(1)"] if batch else []) + [f'    CALL "rm_machdesign_{name}" USING']
         paras += ["        " + a for a in args]
         paras += ["        RETURNING RC", "    ADD 1 TO W-COUNT",
-                  f'    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from {name}" END-IF.', ""]
+                  f'    IF {"OUT-I(1) = 0" if batch else "RC = 0"} ADD 1 TO W-FAILED DISPLAY "no error from {name}" END-IF.', ""]
     o += ['    DISPLAY "invalid inputs: " W-COUNT " calls refused, " W-FAILED " not refused"',
           "    IF W-COUNT = 0 OR W-FAILED NOT = 0 MOVE 1 TO RETURN-CODE END-IF", "    STOP RUN.", ""]
     o += paras
@@ -240,7 +241,7 @@ def invalid_program(fns):
     o += ["INIT-ARGS.", "    PERFORM VARYING W-I FROM 1 BY 1 UNTIL W-I > 256", "        MOVE NAN TO NT(W-I)",
           "    END-PERFORM"] + [f"    SET PA-{i} TO ADDRESS OF NT({1 + 64 * (i - 1)})" for i in range(1, most["A"] + 1)] \
         + [f"    SET PO-{i} TO ADDRESS OF OUT-T({1 + 16 * (i - 1)})" for i in range(1, most["OD"] + 1)] \
-        + [f"    SET PI-{i} TO ADDRESS OF OUT-I({i})" for i in range(1, most["OI"] + 1)] + [ "    CALL \"rm_machdesign_settings_default\" USING BY REFERENCE SETTINGS-BLOCK RM-DETAIL RETURNING RC", ""]
+        + [f"    SET PI-{i} TO ADDRESS OF OUT-I({i})" for i in range(1, most["OI"] + 1)] + [ "    CALL \"rm_machdesign_settings_default\" USING BY REFERENCE SETTINGS-BLOCK RM-DETAIL RETURNING RC.", ""]
     return o
 
 
