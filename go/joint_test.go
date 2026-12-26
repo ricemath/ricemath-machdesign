@@ -305,7 +305,7 @@ func TestJointInvalidInputs(t *testing.T) {
 		{"weld empty", w1, ErrOutOfRange, "welds"}, {"weld length", w2, ErrOutOfRange, "length"},
 		{"weld leg", w3, ErrOutOfRange, "leg"}, {"weld line", w4, ErrOutOfRange, "moment"},
 		{"weld nan", w5, ErrNotFinite, "fx"},
-		{"curved r_o", c1, ErrOutOfRange, "r_o"}, {"curved e", c2, ErrOutOfRange, "r_o"},
+		{"curved e", c1, ErrOutOfRange, "e"}, {"curved r_o", c2, ErrOutOfRange, "r_o"},
 		{"curved nan", c3, ErrNotFinite, "moment"},
 		{"rn rect", n1, ErrOutOfRange, "r_i"}, {"rn circle", n2, ErrOutOfRange, "radius"},
 		{"rn trap", n3, ErrOutOfRange, "b_i"}, {"rn t", n4, ErrOutOfRange, "flange_thickness"},
