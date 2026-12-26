@@ -1,8 +1,11 @@
 //! The C batch calls give the bits of the plain calls; a length error leaves the output as it was;
 //! four threads with their own settings blocks give the result of one thread.
 
+#![expect(clippy::cast_precision_loss, reason = "the form of the formula is kept")]
+#![expect(clippy::undocumented_unsafe_blocks, reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules")]
+
 use ricemath_machdesign_capi::*;
-use std::ptr::{null, null_mut};
+use core::ptr::{null, null_mut};
 
 #[repr(C, align(16))]
 struct Block([u8; 512]);
@@ -30,8 +33,8 @@ fn run_endurance(settings: &Block, sut: &[f64]) -> Vec<u64> {
             sut.len(),
             out.as_mut_ptr(),
             out.len(),
-            &mut idx,
-            &mut st,
+            &raw mut idx,
+            &raw mut st,
             null_mut(),
         )
     };
@@ -60,7 +63,7 @@ fn batch_equals_plain_calls() {
     assert_eq!(r, RM_MACHDESIGN_OK);
     for i in 0..150 {
         let mut one = 0.0;
-        let r = unsafe { rm_machdesign_tresca_stress(a[i], b[i], c[i], &mut one, null_mut()) };
+        let r = unsafe { rm_machdesign_tresca_stress(a[i], b[i], c[i], &raw mut one, null_mut()) };
         assert_eq!(r, RM_MACHDESIGN_OK);
         assert_eq!(one.to_bits(), out[i].to_bits());
     }
@@ -70,7 +73,7 @@ fn batch_equals_plain_calls() {
 fn length_error_leaves_output() {
     let a = [1.0, 2.0];
     let mut out = [7.0; 3];
-    let mut d = std::mem::MaybeUninit::<rm_machdesign_detail>::uninit();
+    let mut d = core::mem::MaybeUninit::<rm_machdesign_detail>::uninit();
     let r = unsafe {
         rm_machdesign_tresca_stress_batch(
             a.as_ptr(),
@@ -116,8 +119,8 @@ fn bad_element_is_reported() {
             3,
             out.as_mut_ptr(),
             3,
-            &mut idx,
-            &mut st,
+            &raw mut idx,
+            &raw mut st,
             null_mut(),
         )
     };

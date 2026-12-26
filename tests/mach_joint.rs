@@ -2,8 +2,6 @@
 
 #![expect(clippy::unreadable_literal, reason = "digits are copied from the source")]
 #![expect(clippy::cast_precision_loss, reason = "index to f64 conversion is exact for the sizes used")]
-#![expect(clippy::too_many_lines, reason = "long table-like function")]
-#![expect(clippy::similar_names, reason = "formula symbols differ by one letter")]
 
 use ricemath_machdesign::joint::*;
 use ricemath_machdesign::{Error, Measured, UncertainError};
@@ -420,7 +418,7 @@ impl Rng {
     }
     fn normal(&mut self) -> f64 {
         let (u, v) = (self.uniform(), self.uniform());
-        (-2.0 * u.ln()).sqrt() * (2.0 * std::f64::consts::PI * v).cos()
+        (-2.0 * u.ln()).sqrt() * (2.0 * core::f64::consts::PI * v).cos()
     }
 }
 

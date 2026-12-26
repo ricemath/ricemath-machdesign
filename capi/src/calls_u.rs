@@ -3,10 +3,10 @@
 //! A warning is a field of the result. An output that is not available gives the status
 //! `RM_MACHDESIGN_UNAVAILABLE` and the reason in the detail struct. After an error the outputs stay as they were.
 
+
 #![expect(clippy::doc_markdown, reason = "the docs name C identifiers")]
 #![expect(clippy::indexing_slicing, reason = "array indices are checked or fixed by the formula")]
 #![expect(clippy::undocumented_unsafe_blocks, reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules")]
-#![expect(clippy::wildcard_imports, reason = "the module extends the interface of lib.rs")]
 #![expect(unused_qualifications, reason = "generated code writes full paths")]
 
 use super::*;

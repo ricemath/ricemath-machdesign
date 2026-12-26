@@ -1,7 +1,6 @@
 //! Tests of the module `fracture` against the fixtures of `tools/oracle/mach_fracture.py`.
 
 #![expect(clippy::cast_precision_loss, reason = "index to f64 conversion is exact for the sizes used")]
-#![expect(clippy::too_many_lines, reason = "long table-like function")]
 
 use ricemath_machdesign::fracture::*;
 use ricemath_machdesign::{Error, Measured, Propagated};
@@ -170,7 +169,7 @@ fn paris_is_stable_near_two() {
         .gradient[5];
     close(at(2.000_000_1), at(2.0) + d * 1e-7, 1e-9);
     close(at(1.999_999_9), at(2.0) - d * 1e-7, 1e-9);
-    let exact = (10.0_f64).ln() / (1e-23 * (1.12 * 100e6) * (1.12 * 100e6) * std::f64::consts::PI);
+    let exact = (10.0_f64).ln() / (1e-23 * (1.12 * 100e6) * (1.12 * 100e6) * core::f64::consts::PI);
     close(at(2.0), exact, 1e-14);
     for m in [1.999_999_999_9, 2.000_000_000_1, 2.0 + 1e-14, 2.0 - 1e-14] {
         close(at(m), at(2.0), 1e-8);
@@ -321,7 +320,7 @@ impl Rng {
     }
     fn normal(&mut self) -> f64 {
         let (u, v) = (self.uniform(), self.uniform());
-        (-2.0 * u.ln()).sqrt() * (2.0 * std::f64::consts::PI * v).cos()
+        (-2.0 * u.ln()).sqrt() * (2.0 * core::f64::consts::PI * v).cos()
     }
 }
 

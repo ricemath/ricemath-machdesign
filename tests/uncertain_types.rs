@@ -1,6 +1,5 @@
 //! Tests of the types of `spec/uncertainty.md` section 1 and of the error type.
 
-#![expect(clippy::std_instead_of_core, reason = "the test uses the standard library")]
 
 use ricemath_machdesign::{
     Budget, Error, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning,
@@ -81,7 +80,7 @@ fn display_forms() {
 
 #[test]
 fn error_types_are_std_errors() {
-    fn is_error<E: std::error::Error>(_: &E) {}
+    fn is_error<E: core::error::Error>(_: &E) {}
     is_error(&Error::OutOfRange { argument: "a" });
     is_error(&UncertainError::BadStdDev { input: "" });
 }

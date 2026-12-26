@@ -5,7 +5,6 @@
 #![expect(clippy::cognitive_complexity, reason = "the form of the formula is kept")]
 #![expect(clippy::indexing_slicing, reason = "array indices are checked or fixed by the formula")]
 #![expect(clippy::single_match_else, reason = "the form of the formula is kept")]
-#![expect(clippy::std_instead_of_core, reason = "the test uses the standard library")]
 #![expect(clippy::too_many_lines, reason = "long test function")]
 #![expect(clippy::undocumented_unsafe_blocks, reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules")]
 #![expect(clippy::unwrap_used, reason = "the form of the formula is kept")]
@@ -18,9 +17,9 @@ use std::fs;
 fn detail() -> rm_machdesign_detail {
     rm_machdesign_detail {
         kind: -1,
-        argument: std::ptr::null(),
+        argument: core::ptr::null(),
         argument_len: 0,
-        reason: std::ptr::null(),
+        reason: core::ptr::null(),
         reason_len: 0,
         line: 0,
         start: 0,
@@ -33,7 +32,7 @@ fn blank() -> rm_machdesign_uncertain {
         value: -1.0,
         std_dev: -1.0,
         warning_kind: -1,
-        warning_input: std::ptr::null(),
+        warning_input: core::ptr::null(),
         warning_input_len: 0,
     }
 }
@@ -90,7 +89,7 @@ macro_rules! replay {
                 $c_p(
                     v.as_ptr(),
                     z.as_ptr(),
-                    std::ptr::null(),
+                    core::ptr::null(),
                     &mut out,
                     g.as_mut_ptr(),
                     &mut d,
@@ -570,7 +569,7 @@ fn a_seam_gives_a_warning_field_and_no_error() {
     let st = unsafe { rm_machdesign_modified_goodman_u(inputs.as_ptr(), &mut out, &mut d) };
     assert_eq!(st, RM_MACHDESIGN_OK);
     assert_eq!(out.warning_kind, RM_MACHDESIGN_WARNING_NEAR_LIMIT);
-    let name = unsafe { std::slice::from_raw_parts(out.warning_input, out.warning_input_len) };
+    let name = unsafe { core::slice::from_raw_parts(out.warning_input, out.warning_input_len) };
     assert_eq!(name, b"sm");
     // Far from the seam: no warning.
     let inputs = [m(100e6, 0.0), m(100e6, 1e6), m(200e6, 0.0), m(600e6, 0.0)];
@@ -593,7 +592,7 @@ fn an_output_that_is_not_available_has_its_status_and_reason() {
         rm_machdesign_von_mises_safety_factor_propagate(
             v7.as_ptr(),
             s.as_ptr(),
-            std::ptr::null(),
+            core::ptr::null(),
             &mut out,
             g.as_mut_ptr(),
             &mut d,
@@ -601,7 +600,7 @@ fn an_output_that_is_not_available_has_its_status_and_reason() {
     };
     assert_eq!(st, RM_MACHDESIGN_UNAVAILABLE);
     assert_eq!(d.kind, RM_MACHDESIGN_UNAVAILABLE);
-    let reason = unsafe { std::slice::from_raw_parts(d.reason, d.reason_len) };
+    let reason = unsafe { core::slice::from_raw_parts(d.reason, d.reason_len) };
     assert_eq!(reason, b"no load");
     assert_eq!(out.warning_kind, -1, "the output stays as it was");
     assert_eq!(g, [5.0; 7]);
@@ -619,7 +618,7 @@ fn bad_standard_deviation_bad_correlation_and_null_pointers_have_statuses() {
         rm_machdesign_bolt_stiffness_propagate(
             v.as_ptr(),
             s.as_ptr(),
-            std::ptr::null(),
+            core::ptr::null(),
             &mut out,
             g.as_mut_ptr(),
             &mut d,
@@ -642,9 +641,9 @@ fn bad_standard_deviation_bad_correlation_and_null_pointers_have_statuses() {
     assert_eq!(st, RM_MACHDESIGN_BAD_CORRELATION);
     let st = unsafe {
         rm_machdesign_bolt_stiffness_propagate(
-            std::ptr::null(),
+            core::ptr::null(),
             z.as_ptr(),
-            std::ptr::null(),
+            core::ptr::null(),
             &mut out,
             g.as_mut_ptr(),
             &mut d,
@@ -655,8 +654,8 @@ fn bad_standard_deviation_bad_correlation_and_null_pointers_have_statuses() {
         rm_machdesign_bolt_stiffness_propagate(
             v.as_ptr(),
             z.as_ptr(),
-            std::ptr::null(),
-            std::ptr::null_mut(),
+            core::ptr::null(),
+            core::ptr::null_mut(),
             g.as_mut_ptr(),
             &mut d,
         )
@@ -666,14 +665,14 @@ fn bad_standard_deviation_bad_correlation_and_null_pointers_have_statuses() {
         rm_machdesign_bolt_stiffness_propagate(
             v.as_ptr(),
             z.as_ptr(),
-            std::ptr::null(),
+            core::ptr::null(),
             &mut out,
-            std::ptr::null_mut(),
+            core::ptr::null_mut(),
             &mut d,
         )
     };
     assert_eq!(st, RM_MACHDESIGN_NULL_POINTER);
-    let st = unsafe { rm_machdesign_bolt_stiffness_u(std::ptr::null(), &mut out, &mut d) };
+    let st = unsafe { rm_machdesign_bolt_stiffness_u(core::ptr::null(), &mut out, &mut d) };
     assert_eq!(st, RM_MACHDESIGN_NULL_POINTER);
     assert_eq!(out.warning_kind, -1);
 }

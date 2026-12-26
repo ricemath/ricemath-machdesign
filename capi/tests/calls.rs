@@ -8,7 +8,6 @@
 #![expect(clippy::indexing_slicing, reason = "array indices are checked or fixed by the formula")]
 #![expect(clippy::manual_assert_eq, reason = "the form of the formula is kept")]
 #![expect(clippy::ref_option, reason = "the form of the formula is kept")]
-#![expect(clippy::std_instead_of_core, reason = "the test uses the standard library")]
 #![expect(clippy::undocumented_unsafe_blocks, reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules")]
 #![expect(clippy::unwrap_used, reason = "the form of the formula is kept")]
 
@@ -21,7 +20,7 @@ use ricemath_machdesign::spring::{EndHold, EndType};
 use ricemath_machdesign::stress::{SafetyFactor, StressTensor3D};
 use ricemath_machdesign::{Measured, Settings};
 use ricemath_machdesign_capi::*;
-use std::ptr::{null, null_mut};
+use core::ptr::{null, null_mut};
 
 const STRESS: &str = include_str!("../../tests/data/stress.tsv");
 const FATIGUE: &str = include_str!("../../tests/data/fatigue.tsv");
@@ -92,7 +91,7 @@ fn opt(x: f64) -> Option<f64> {
 }
 
 fn ptr(o: &Option<f64>) -> *const f64 {
-    o.as_ref().map_or(null(), std::ptr::from_ref)
+    o.as_ref().map_or(null(), core::ptr::from_ref)
 }
 
 /// Replay `prefix` of `data`: C bits equal Rust bits, Rust equals the reference at index `at`,

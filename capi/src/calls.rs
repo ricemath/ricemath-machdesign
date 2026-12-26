@@ -2,12 +2,12 @@
 //! The calls of the modules stress, fatigue, contact, bolt and spring.
 //! Each call returns a status; the output arguments change only when the status is 0.
 
+
 #![expect(clippy::doc_markdown, reason = "the docs name C identifiers")]
 #![expect(clippy::indexing_slicing, reason = "array indices are checked or fixed by the formula")]
 #![expect(clippy::multiple_unsafe_ops_per_block, reason = "one block reads the pointers of a call together")]
 #![expect(clippy::similar_names, reason = "formula symbols differ by one letter")]
 #![expect(clippy::undocumented_unsafe_blocks, reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules")]
-#![expect(clippy::wildcard_imports, reason = "the module extends the interface of lib.rs")]
 
 use super::*;
 use core::mem::align_of;

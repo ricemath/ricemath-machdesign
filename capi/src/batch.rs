@@ -3,10 +3,10 @@
 //! A length error changes no output. An invalid element gets NaN, the call returns 0, and the
 //! first such element is reported in `out_first_bad_index` and `out_first_bad_status`.
 
+
 #![expect(clippy::doc_markdown, reason = "the docs name C identifiers")]
 #![expect(clippy::multiple_unsafe_ops_per_block, reason = "one block reads the pointers of a call together")]
 #![expect(clippy::undocumented_unsafe_blocks, reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules")]
-#![expect(clippy::wildcard_imports, reason = "the module extends the interface of lib.rs")]
 #![expect(unused_qualifications, reason = "generated code writes full paths")]
 
 use super::*;

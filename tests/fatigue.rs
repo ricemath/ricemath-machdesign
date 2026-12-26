@@ -1,5 +1,7 @@
 //! Tests of the module `fatigue` against the fixtures of tools/oracle/fatigue.py.
 
+#![expect(clippy::float_cmp_const, reason = "the form of the formula is kept")]
+
 #![expect(clippy::cast_precision_loss, reason = "index to f64 conversion is exact for the sizes used")]
 #![expect(clippy::needless_range_loop, reason = "index loops mirror the formula")]
 

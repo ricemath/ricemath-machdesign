@@ -1,15 +1,24 @@
 //! The C calls of drive, fracture and joint give the bits of the Rust calls on the rows of the
 //! reference files in tests/data, refuse one bad input each, and follow the settings.
 
+#![expect(clippy::float_cmp, reason = "the form of the formula is kept")]
+#![expect(clippy::float_cmp_const, reason = "the form of the formula is kept")]
+#![expect(clippy::format_collect, reason = "the form of the formula is kept")]
+#![expect(clippy::indexing_slicing, reason = "array indices are checked or fixed by the formula")]
+#![expect(clippy::multiple_unsafe_ops_per_block, reason = "one block reads the pointers of a call together")]
+#![expect(clippy::undocumented_unsafe_blocks, reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules")]
+#![expect(clippy::unnecessary_wraps, reason = "the form of the formula is kept")]
+#![expect(clippy::unreadable_literal, reason = "the form of the formula is kept")]
+#![expect(clippy::unwrap_used, reason = "the form of the formula is kept")]
+
 #![expect(clippy::too_many_lines, reason = "long table-like function")]
-#![expect(clippy::type_complexity, reason = "tuple tables of fixtures")]
 
 use ricemath_machdesign as rm;
 use ricemath_machdesign::drive::BearingKind;
 use ricemath_machdesign::joint::Weld;
 use ricemath_machdesign::{Measured, Settings};
 use ricemath_machdesign_capi::*;
-use std::ptr::{null, null_mut};
+use core::ptr::{null, null_mut};
 
 const DRIVE: &str = include_str!("../../tests/data/mach_drive.tsv");
 const FRACTURE: &str = include_str!("../../tests/data/mach_fracture.tsv");
@@ -181,8 +190,8 @@ fn drive_calls_replay_reference_rows() {
                 x[2],
                 x[3],
                 x[4],
-                &mut o.f[0],
-                &mut o.i[0],
+                &raw mut o.f[0],
+                &raw mut o.i[0],
                 null_mut(),
             )
         },
@@ -201,8 +210,8 @@ fn drive_calls_replay_reference_rows() {
                 0.1,
                 1.0,
                 1.0,
-                &mut v,
-                &mut fl,
+                &raw mut v,
+                &raw mut fl,
                 null_mut(),
             )
         },
@@ -223,12 +232,12 @@ fn bearing_with_calls_follow_the_settings_as_in_rust() {
     let (mut base, mut base_h, mut v, mut h) = (SENT, SENT, SENT, SENT);
     let kind = RM_MACHDESIGN_BEARING_BALL;
     assert_eq!(
-        unsafe { rm_machdesign_bearing_l10_life_with(blk, kind, 5000.0, 1000.0, &mut base, d) },
+        unsafe { rm_machdesign_bearing_l10_life_with(blk, kind, 5000.0, 1000.0, &raw mut base, d) },
         0
     );
     assert_eq!(
         unsafe {
-            rm_machdesign_bearing_l10_hours_with(blk, kind, 5000.0, 1000.0, 25.0, &mut base_h, d)
+            rm_machdesign_bearing_l10_hours_with(blk, kind, 5000.0, 1000.0, 25.0, &raw mut base_h, d)
         },
         0
     );
@@ -242,11 +251,11 @@ fn bearing_with_calls_follow_the_settings_as_in_rust() {
     s.set("bearing_exponent_ball", Measured::exact(3.5))
         .unwrap();
     assert_eq!(
-        unsafe { rm_machdesign_bearing_l10_life_with(blk, kind, 5000.0, 1000.0, &mut v, d) },
+        unsafe { rm_machdesign_bearing_l10_life_with(blk, kind, 5000.0, 1000.0, &raw mut v, d) },
         0
     );
     assert_eq!(
-        unsafe { rm_machdesign_bearing_l10_hours_with(blk, kind, 5000.0, 1000.0, 25.0, &mut h, d) },
+        unsafe { rm_machdesign_bearing_l10_hours_with(blk, kind, 5000.0, 1000.0, 25.0, &raw mut h, d) },
         0
     );
     let r = rm::drive::bearing_l10_life_with(&s, BearingKind::Ball, 5000.0, 1000.0).unwrap();
@@ -263,7 +272,7 @@ fn bearing_with_calls_follow_the_settings_as_in_rust() {
                 RM_MACHDESIGN_BEARING_ROLLER,
                 5000.0,
                 1000.0,
-                &mut roller,
+                &raw mut roller,
                 d,
             )
         },
@@ -274,16 +283,16 @@ fn bearing_with_calls_follow_the_settings_as_in_rust() {
     // invalid inputs: kind, settings, a number
     let mut u = SENT;
     assert_eq!(
-        unsafe { rm_machdesign_bearing_l10_life_with(blk, 9, 5000.0, 1000.0, &mut u, d) },
+        unsafe { rm_machdesign_bearing_l10_life_with(blk, 9, 5000.0, 1000.0, &raw mut u, d) },
         RM_MACHDESIGN_BAD_ARGUMENT
     );
     assert_eq!(
-        unsafe { rm_machdesign_bearing_l10_life_with(null(), kind, 5000.0, 1000.0, &mut u, d) },
+        unsafe { rm_machdesign_bearing_l10_life_with(null(), kind, 5000.0, 1000.0, &raw mut u, d) },
         RM_MACHDESIGN_NULL_POINTER
     );
     assert_ne!(
         unsafe {
-            rm_machdesign_bearing_l10_hours_with(blk, kind, 5000.0, 1000.0, f64::NAN, &mut u, d)
+            rm_machdesign_bearing_l10_hours_with(blk, kind, 5000.0, 1000.0, f64::NAN, &raw mut u, d)
         },
         0
     );
@@ -393,7 +402,7 @@ fn paris_with_geometry_follows_the_callback_as_in_rust() {
             null(),
             64,
             Some(y_const),
-            &mut a,
+            &raw mut a,
             d,
         )
     };
@@ -412,7 +421,7 @@ fn paris_with_geometry_follows_the_callback_as_in_rust() {
             null(),
             64,
             Some(y_edge),
-            &mut b,
+            &raw mut b,
             d,
         )
     };
@@ -422,7 +431,7 @@ fn paris_with_geometry_follows_the_callback_as_in_rust() {
     })
     .unwrap();
     assert_eq!(b.to_bits(), r.to_bits());
-    assert!(a != b);
+    assert_ne!(a, b);
     // kic given: an end length at or above the critical length is refused as in Rust
     let kic = 5e7;
     let rust =
@@ -437,10 +446,10 @@ fn paris_with_geometry_follows_the_callback_as_in_rust() {
             1e8,
             1e-32,
             3.0,
-            &kic,
+            &raw const kic,
             64,
             Some(y_const),
-            &mut c,
+            &raw mut c,
             d,
         )
     };
@@ -456,7 +465,7 @@ fn paris_with_geometry_follows_the_callback_as_in_rust() {
             null(),
             64,
             None,
-            &mut c,
+            &raw mut c,
             d,
         )
     };
@@ -471,7 +480,7 @@ fn paris_with_geometry_follows_the_callback_as_in_rust() {
             null(),
             64,
             Some(y_const),
-            &mut c,
+            &raw mut c,
             d,
         )
     };
@@ -580,8 +589,8 @@ fn joint_calls_replay_reference_rows() {
                     x[4],
                     x[5],
                     x[6],
-                    &mut a[0],
-                    &mut b[0],
+                    &raw mut a[0],
+                    &raw mut b[0],
                     null_mut(),
                 )
             },
@@ -609,8 +618,8 @@ fn joint_calls_replay_reference_rows() {
                     x[1],
                     x[2],
                     x[3],
-                    &mut a[0],
-                    &mut b[0],
+                    &raw mut a[0],
+                    &raw mut b[0],
                     null_mut(),
                 )
             },
@@ -724,7 +733,7 @@ fn weld_group_replays_reference_rows_and_refuses_bad_input() {
                 p.add(6),
                 p.add(7),
                 p.add(8),
-                &mut idx,
+                &raw mut idx,
                 d,
             )
         };
@@ -802,7 +811,7 @@ fn self_locking_and_clutch_refuse_bad_input() {
                     0.004,
                     mu,
                     0.2530727415391778,
-                    &mut v,
+                    &raw mut v,
                     d,
                 )
             },
@@ -812,7 +821,7 @@ fn self_locking_and_clutch_refuse_bad_input() {
     }
     v = SENT_I;
     assert_ne!(
-        unsafe { rm_machdesign_power_screw_self_locking(f64::NAN, 0.004, 0.1, 0.25, &mut v, d) },
+        unsafe { rm_machdesign_power_screw_self_locking(f64::NAN, 0.004, 0.1, 0.25, &raw mut v, d) },
         0
     );
     assert_eq!(

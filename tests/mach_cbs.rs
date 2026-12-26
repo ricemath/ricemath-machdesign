@@ -1,6 +1,5 @@
 //! Tests of the modules `contact`, `bolt` and `spring` against the fixtures of `tools/oracle/mach_cbs.py`.
 
-#![expect(clippy::std_instead_of_core, reason = "the test uses the standard library")]
 
 #![expect(clippy::cast_precision_loss, reason = "index to f64 conversion is exact for the sizes used")]
 
@@ -355,7 +354,7 @@ impl Rng {
     }
     fn normal(&mut self) -> f64 {
         let (u, v) = (self.uniform(), self.uniform());
-        (-2.0 * u.ln()).sqrt() * (2.0 * std::f64::consts::PI * v).cos()
+        (-2.0 * u.ln()).sqrt() * (2.0 * core::f64::consts::PI * v).cos()
     }
 }
 

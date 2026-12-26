@@ -2,10 +2,10 @@
 //! The calls of the modules drive, fracture and joint.
 //! Each call returns a status; the output arguments change only when the status is 0.
 
+
 #![expect(clippy::doc_markdown, reason = "the docs name C identifiers")]
 #![expect(clippy::similar_names, reason = "formula symbols differ by one letter")]
 #![expect(clippy::undocumented_unsafe_blocks, reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules")]
-#![expect(clippy::wildcard_imports, reason = "the module extends the interface of lib.rs")]
 #![expect(missing_debug_implementations, reason = "a C interface type with a raw pointer")]
 
 use super::calls::opt_f64;
