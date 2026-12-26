@@ -70,3 +70,13 @@ they differ. `runtime.js` is the only hand-written code that calls the wasm file
 The package reads no file and no environment. Every call gives its memory back, also after an error. The gate runs
 `tsc -p wasm/js` (strict) and `node wasm/js/test/run.mjs`, which also runs the example of `wasm/js/README.md`
 (the page has the mark `<!-- user-page -->`) and compares its output with the page.
+
+## Fortran package (fortran/)
+
+`fortran/` is an fpm package `ricemath_machdesign` (module in `fortran/src/ricemath_machdesign.f90`; never published). It calls the
+C library through `iso_c_binding`. `tools/gen_fortran.py` writes `fortran/src/ricemath_machdesign_codes.f90`,
+`fortran/src/ricemath_machdesign_calls.f90`, `fortran/test/generated_cases.f90` and the function list of `fortran/README.md`
+(the page has the mark `<!-- user-page -->`) from `capi/include/ricemath_machdesign.h`; the gate fails when they differ.
+Hand-written code is `ricemath_machdesign_base.f90` (types, errors, settings). The settings parser is the one of the C library.
+The gate runs `fpm test` with `-std=f2018 -Wall -Wextra -Werror` and the example of the page (`fortran/example/readme.f90`,
+output `readme.expected`); a missing `gfortran` or `fpm` is an error.
