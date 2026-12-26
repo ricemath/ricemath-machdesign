@@ -117,4 +117,10 @@ length error status 5 (argument out), output unchanged: yes
 The Go package in `go/` does not call this library. It is a port of the Rust crate with the same function names in
 PascalCase; the test `go/spring_test.go` reads this header and lists the names that the port does not have yet.
 
+## Excel add-in
+
+The folder `excel-xll/` has an Excel add-in (an XLL file) over the static C library. Each plain call that takes numbers
+is a worksheet function `MACHDESIGN_<NAME>`; each `_propagate` form is `MACHDESIGN_<NAME>_U`. The list of calls that
+are not in the add-in is `excel-xll/generated/open.tsv`. See `excel-xll/README.md`.
+
 Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.
