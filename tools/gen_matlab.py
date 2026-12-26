@@ -63,10 +63,6 @@ def c_call(cname: str, args: list[str]) -> str:
     return f"rm_machdesign_{cname}({', '.join(parts)})"
 
 
-def lead_letters(lead):
-    return "".join("e" if k == "enum" else "k" for k, _ in lead)
-
-
 def kinds():
     rows = []
     for m in re.finditer(r"#define RM_MACHDESIGN_([A-Z0-9_]+) (\d+)\n", gp.HEADER):
@@ -84,7 +80,7 @@ def kinds():
 
 def table_inc(funcs, table) -> str:
     out = [f"/* {NOTICE} */"]
-    for pyname, cname, lead, ins, outs, has_u, _comment, flags in funcs:
+    for pyname, cname, _lead, _ins, outs, _has_u, _comment, _flags in funcs:
         args = table[cname][1]
         out.append(f"static int32_t w_{pyname}(const void* s, const int32_t* e, const uint8_t* k, size_t kl, "
                    "const double* in, double* out, int32_t* fl, rm_machdesign_detail* d) {")
@@ -105,19 +101,16 @@ def table_inc(funcs, table) -> str:
         names = " ".join(a for k, a in lead if k != "settings")
         letters = "".join("e" if k == "enum" else "k" for k, _ in lead if k != "settings")
         out.append(f'    {{"{pyname}", w_{pyname}, {u}, {p}, {uses}, "{letters}", "{names}", {len(ins)}, {len(outs) or flags}, {flags}}},')
-    out.append("};")
-    out.append("#define N_TABLE (sizeof TABLE / sizeof TABLE[0])")
+    out.extend(("};", "#define N_TABLE (sizeof TABLE / sizeof TABLE[0])"))
     out.append("static const enum_entry ENUMS[] = {")
     for arg, (_cls, prefix, _text) in gp.ENUMS.items():
         for n, v in gp.enum_values(prefix):
             out.append(f'    {{"{arg}", "{n.lower()}", {v}}},')
-    out.append("};")
-    out.append("#define N_ENUMS (sizeof ENUMS / sizeof ENUMS[0])")
+    out.extend(("};", "#define N_ENUMS (sizeof ENUMS / sizeof ENUMS[0])"))
     out.append("static const kind_entry KINDS[] = {")
     for v, n in kinds():
         out.append(f'    {{{v}, "{n}"}},')
-    out.append("};")
-    out.append("#define N_KINDS (sizeof KINDS / sizeof KINDS[0])")
+    out.extend(("};", "#define N_KINDS (sizeof KINDS / sizeof KINDS[0])"))
     return "\n".join(out) + "\n"
 
 
@@ -131,16 +124,15 @@ def functions_tsv(funcs) -> str:
 
 
 def help_text(comment: str) -> str:
-    return (comment or "").replace("\n", " ").strip()
+    return (comment).replace("\n", " ").strip()
 
 
 def function_m(func) -> str:
-    pyname, cname, lead, ins, outs, has_u, comment, flags = func
+    pyname, _cname, lead, ins, outs, has_u, comment, _flags = func
     lead_args = [a for k, a in lead if k != "settings"]
     params = lead_args + ins
     lines = [f"% {NOTICE}", f"function varargout = {pyname}({', '.join(params + ['varargin'])})"]
-    lines.append(f"  % {pyname.upper()}  {help_text(comment)}")
-    lines.append("  %")
+    lines.extend((f"  % {pyname.upper()}  {help_text(comment)}", "  %"))
     call = f"  value = ricemath.machdesign.{pyname}({', '.join(params)})"
     lines.append(call.replace("  value = ", "  %   ", 1))
     for k, a in lead:
@@ -153,14 +145,12 @@ def function_m(func) -> str:
     if len(outs) > 1:
         lines.append("  %   Results, in this order: " + ", ".join(o[4:] for o in outs) + ".")
     if has_u:
-        lines.append("  %   [value, std_dev, warning] = ...: a measured input (ricemath.machdesign.measured) or two or more")
-        lines.append("  %   outputs give the uncertain result. Name-value argument: 'correlation', matrix.")
+        lines.extend(("  %   [value, std_dev, warning] = ...: a measured input (ricemath.machdesign.measured) or two or more", "  %   outputs give the uncertain result. Name-value argument: 'correlation', matrix."))
     if gp.SETTINGS in lead:
         lines.append("  %   Name-value argument: 'settings', a settings block (default: the default settings).")
     lines.append("  %   An error has the identifier ricemath:machdesign:<kind> and names the argument.")
     arglist = "{" + ", ".join(params) + "}"
-    lines.append(f"  [varargout{{1:max(nargout, 1)}}] = ricemath.machdesign.invoke('{pyname}', nargout, {arglist}, varargin);")
-    lines.append("end")
+    lines.extend((f"  [varargout{{1:max(nargout, 1)}}] = ricemath.machdesign.invoke('{pyname}', nargout, {arglist}, varargin);", "end"))
     return "\n".join(lines) + "\n"
 
 
