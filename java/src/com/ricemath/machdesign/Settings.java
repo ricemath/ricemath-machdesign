@@ -341,9 +341,14 @@ public final class Settings {
     public String describe() {
         StringBuilder out = new StringBuilder();
         for (SettingInfo i : info()) {
-            Measured m = get(i.key());
-            out.append(i.key()).append(" = ").append(m.value()).append(" +- ").append(m.stdDev()).append(' ')
-                .append(i.unit()).append(" (").append(i.citation()).append(")\n");
+            out.append(i.key());
+            try {
+                Measured m = get(i.key());
+                out.append(" = ").append(m.value()).append(" +- ").append(m.stdDev());
+            } catch (MachdesignException e) {
+                out.append(" (a group of settings)");
+            }
+            out.append(' ').append(i.unit()).append(" (").append(i.citation()).append(")\n");
         }
         return out.toString();
     }
