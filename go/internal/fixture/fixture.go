@@ -96,3 +96,45 @@ func Rows(file, prefix string) ([]Row, error) {
 	}
 	return rows, nil
 }
+
+// ListRow is one line of a reference file with a list of values: the inputs,
+// the expected values and the expected gradient (empty when the file has "-").
+type ListRow struct {
+	Name string
+	X, Y []float64
+	Grad []float64
+}
+
+// ListRows reads tests/data/<file> and gives the rows whose name is
+// <prefix> followed by digits only; the three data columns are lists ("-" is empty).
+func ListRows(file, prefix string) ([]ListRow, error) {
+	lines, err := Lines("tests", "data", file)
+	if err != nil {
+		return nil, err
+	}
+	list := func(s string) ([]float64, error) {
+		if s == "-" {
+			return nil, nil
+		}
+		return floats(s)
+	}
+	var rows []ListRow
+	for _, l := range lines {
+		c := strings.Split(l, "\t")
+		if len(c) < 4 || !strings.HasPrefix(c[0], prefix) {
+			continue
+		}
+		rest := strings.TrimPrefix(c[0], prefix)
+		if rest == "" || strings.Trim(rest, "0123456789") != "" {
+			continue
+		}
+		r := ListRow{Name: c[0]}
+		for i, dst := range []*[]float64{&r.X, &r.Y, &r.Grad} {
+			if *dst, err = list(c[i+1]); err != nil {
+				return nil, fmt.Errorf("%s: %w", c[0], err)
+			}
+		}
+		rows = append(rows, r)
+	}
+	return rows, nil
+}

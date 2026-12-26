@@ -59,13 +59,38 @@ func (a dual) sqrt() dual {
 	return a.chain(r, 0.5/r)
 }
 
-// eval is the result of a formula: the value and its gradient.
+func (a dual) sub(b dual) dual {
+	g := make([]float64, len(a.g))
+	for i := range g {
+		g[i] = a.g[i] - b.g[i]
+	}
+	return dual{a.v - b.v, g}
+}
+
+func (a dual) inv() dual { return a.k(1).div(a) }
+
+func (a dual) ln() dual { return a.chain(math.Log(a.v), 1/a.v) }
+
+func (a dual) tan() dual {
+	c := math.Cos(a.v)
+	return a.chain(math.Tan(a.v), 1/(c*c))
+}
+
+// seam is a limit of a branch of a formula: the signed distance, its gradient and the input name.
+type seam struct {
+	dist float64
+	grad []float64
+	name string
+}
+
+// eval is the result of a formula: the value, its gradient and the branch limits.
 type eval struct {
 	value float64
 	grad  []float64
+	seams []seam
 }
 
-func (a dual) eval() eval { return eval{a.v, a.g} }
+func (a dual) eval() eval { return eval{value: a.v, grad: a.g} }
 
 func checkFinite(values []float64, names []string) error {
 	for i, v := range values {

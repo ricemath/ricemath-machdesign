@@ -5,6 +5,7 @@
 - Ada: the drive and fracture functions (shafts, gears, bearings, notch factors, Paris law, Sines and Crossland) are in `ada/`, with AUnit replay of `tests/data/mach_drive.tsv` and `tests/data/mach_fracture.tsv`; the `_u` and `_propagate` forms follow with the uncertain-number types.
 - Ada: the joint functions (curved beams, press fits, fillet welds, power screws, clutches; plain forms) are in `ada/`, with a replay test of `tests/data/mach_joint.tsv`.
 - Ada: the spring, contact and bolt functions (plain forms) are in `ada/`; the coverage test now fails for a missing function of a module that is not on its open list; `tools/gen_ada_defaults.py` writes the settings defaults.
+- Go library: the modules `bolt` and `stress`, the `Settings` record (from `tools/gen_go_settings.py`) and a `TestCoverage` that fails when a function of a ported module is missing.
 - Compiled files are no longer in git: `ada/lib/libricemath_machdesign.a` is untracked (the Ada gate builds it in place), `.gitignore` lists the compiled kinds (`.a`, `.so`, `.dylib`, `.dll`, `.o`, `.mex`, `.mexa64`, `.mexw64`, `.pyd`), and `tools/gate.sh` fails when git tracks one.
 
 - CI: the GitHub `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests, not on each `task/...` branch push (the gate of task branches runs on our own machines before the merge).
