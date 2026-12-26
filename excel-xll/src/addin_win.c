@@ -13,7 +13,7 @@ static excel12v_fn excel12v(void) {
     if (!fn) {
         HMODULE h = GetModuleHandleA("XLCALL32.DLL");
         if (!h) h = LoadLibraryA("XLCALL32.DLL");
-        if (h) fn = (excel12v_fn)GetProcAddress(h, "Excel12v");
+        if (h) fn = (excel12v_fn)(void *)GetProcAddress(h, "Excel12v");
     }
     return fn;
 }

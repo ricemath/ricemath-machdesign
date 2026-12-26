@@ -22,6 +22,6 @@ mkdir -p "$out"
 x86_64-w64-mingw32-gcc -std=c11 -O2 -Wall -Wextra -Werror -shared -Icapi/include \
     excel-xll/src/engine.c excel-xll/src/addin_win.c excel-xll/generated/udf_glue.c \
     "$target/x86_64-pc-windows-gnu/release/libricemath_machdesign_capi.a" \
-    -static-libgcc -lws2_32 -luserenv -lntdll -lbcrypt -ladvapi32 -lkernel32 \
+    -static-libgcc -lsynchronization -lws2_32 -luserenv -lntdll -lbcrypt -ladvapi32 -lkernel32 \
     -o "$out/ricemath_machdesign.xll" >&2
 echo "$out/ricemath_machdesign.xll"
