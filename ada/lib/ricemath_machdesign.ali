@@ -44,8 +44,8 @@ D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
 D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
-D ricemath_machdesign.ads  20261226020109 e9e91fd2 ricemath_machdesign%s
-D ricemath_machdesign.adb  20261226020109 768cb3f7 ricemath_machdesign%b
+D ricemath_machdesign.ads  20261226021120 e9e91fd2 ricemath_machdesign%s
+D ricemath_machdesign.adb  20261226021120 768cb3f7 ricemath_machdesign%b
 D system.ads		20250523110204 14286b0f system%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
 D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
