@@ -64,17 +64,10 @@ def ascii_text(s):
     return s[:200]
 
 
-def build():
-    fns = parse()
-    if not fns:
-        raise SystemExit("gen_excel_xll: no function found in the header")
-    entries, open_, uforms = {}, {}, {}
+def collect_entries(fns):
+    entries, open_ = {}, {}
     for name, (params, comment) in fns.items():
-        if name.startswith("settings_"):
-            continue
-        if name.endswith("_propagate"):
-            continue
-        if name.endswith("_u"):
+        if name.startswith("settings_") or name.endswith(("_propagate", "_u")):
             continue
         if name.endswith("_batch"):
             open_[name] = "Excel fills a range with one call for each cell"
@@ -84,7 +77,7 @@ def build():
             open_[name] = c
             continue
         ins, outs, settings = c
-        entries[name] = dict(name=name, ins=ins, outs=outs, settings=settings, comment=comment, has_with=False)
+        entries[name] = {"name": name, "ins": ins, "outs": outs, "settings": settings, "comment": comment, "has_with": False}
     for name in sorted(entries):
         e = entries[name]
         if name.endswith("_with") and e["settings"]:
@@ -92,23 +85,32 @@ def build():
             if base and base["ins"] == e["ins"] and base["outs"] == e["outs"] and not base["settings"]:
                 base["has_with"] = True
                 del entries[name]
-    for name, (params, comment) in fns.items():
-        if not name.endswith("_propagate"):
-            continue
-        base = name[: -len("_propagate")]
-        if base + "_u" not in fns:
-            raise SystemExit(f"gen_excel_xll: {name} has no _u form")
-        m = re.search(r"have (\d+) numbers in the order ([a-z0-9_, ]+?)(?:;|\.|$)", comment)
-        if not m:
-            raise SystemExit(f"gen_excel_xll: cannot read the inputs of {name} from its comment")
-        names = [x.strip() for x in m.group(2).split(",")]
-        if len(names) != int(m.group(1)):
-            raise SystemExit(f"gen_excel_xll: {name}: count differs from the names")
-        if base not in entries:
-            raise SystemExit(f"gen_excel_xll: {name}: the plain call {base} is not in the add-in")
-        if len(entries[base]["ins"]) != len(names):
-            raise SystemExit(f"gen_excel_xll: {name}: input count differs from {base}")
-        uforms[base] = dict(name=base, n=len(names), names=names, comment=fns[base + "_u"][1])
+    return entries, open_
+
+
+def read_uform(fns, name, entries):
+    base = name[: -len("_propagate")]
+    if base + "_u" not in fns:
+        raise SystemExit(f"gen_excel_xll: {name} has no _u form")
+    m = re.search(r"have (\d+) numbers in the order ([a-z0-9_, ]+?)(?:;|\.|$)", fns[name][1])
+    if not m:
+        raise SystemExit(f"gen_excel_xll: cannot read the inputs of {name} from its comment")
+    names = [x.strip() for x in m.group(2).split(",")]
+    if len(names) != int(m.group(1)):
+        raise SystemExit(f"gen_excel_xll: {name}: count differs from the names")
+    if base not in entries:
+        raise SystemExit(f"gen_excel_xll: {name}: the plain call {base} is not in the add-in")
+    if len(entries[base]["ins"]) != len(names):
+        raise SystemExit(f"gen_excel_xll: {name}: input count differs from {base}")
+    return base, {"name": base, "n": len(names), "names": names, "comment": fns[base + "_u"][1]}
+
+
+def build():
+    fns = parse()
+    if not fns:
+        raise SystemExit("gen_excel_xll: no function found in the header")
+    entries, open_ = collect_entries(fns)
+    uforms = dict(read_uform(fns, n, entries) for n in fns if n.endswith("_propagate"))
     return fns, [entries[k] for k in sorted(entries)], [uforms[k] for k in sorted(uforms)], open_
 
 
@@ -153,34 +155,30 @@ def gen_u(uforms):
     return "".join(out)
 
 
+def glue_fn(e):
+    args = [f"({t})in[{k}]" if t in ("int32_t", "uint32_t") else f"in[{k}]" for k, (t, _) in enumerate(e["ins"])]
+    guards = "".join(
+        f"    if (!(in[{j}] >= {'0' if t == 'uint32_t' else '-2147483648.0'} && in[{j}] <= {'4294967295.0' if t == 'uint32_t' else '2147483647.0'}) || in[{j}] != floor(in[{j}])) return RM_MACHDESIGN_BAD_ARGUMENT;\n"
+        for j, (t, _) in enumerate(e["ins"]) if t in ("int32_t", "uint32_t"))
+    decl, outargs, copy = "", [], ""
+    for j, (t, n) in enumerate(e["outs"]):
+        if t == "int32_t":
+            decl += f"    int32_t o{j} = 0;\n"
+            outargs.append(f"&o{j}")
+            copy += f"    out[{j}] = (double)o{j};\n"
+        else:
+            outargs.append(f"&out[{j}]")
+    target = e["name"] + ("_with" if e["has_with"] else "")
+    lead = ["settings"] if (e["settings"] or e["has_with"]) else []
+    call = f"rm_machdesign_{target}(" + ", ".join(lead + args + outargs + ["detail"]) + ")"
+    return (f"static int32_t call_{e['name']}(const uint8_t* settings, const double* in, double* out, rm_machdesign_detail* detail) {{\n"
+             f"    (void)settings; (void)in; (void)out;\n{guards}{decl}    int32_t status = {call};\n"
+             f"    if (status == 0) {{\n{copy}    }}\n    return status;\n}}\n\n")
+
+
 def gen_glue(entries, uforms):
     o = [FIRST, '#include <math.h>\n\n#include "../src/engine.h"\n#include "ricemath_machdesign.h"\n\n']
-    for i, e in enumerate(entries):
-        args = []
-        k = 0
-        for t, n in e["ins"]:
-            if t in ("int32_t", "uint32_t"):
-                args.append(f"({t})in[{k}]")
-            else:
-                args.append(f"in[{k}]")
-            k += 1
-        guards = "".join(
-            f"    if (!(in[{j}] >= {'0' if t == 'uint32_t' else '-2147483648.0'} && in[{j}] <= {'4294967295.0' if t == 'uint32_t' else '2147483647.0'}) || in[{j}] != floor(in[{j}])) return RM_MACHDESIGN_BAD_ARGUMENT;\n"
-            for j, (t, _) in enumerate(e["ins"]) if t in ("int32_t", "uint32_t"))
-        decl, outargs, copy = "", [], ""
-        for j, (t, n) in enumerate(e["outs"]):
-            if t == "int32_t":
-                decl += f"    int32_t o{j} = 0;\n"
-                outargs.append(f"&o{j}")
-                copy += f"    out[{j}] = (double)o{j};\n"
-            else:
-                outargs.append(f"&out[{j}]")
-        target = e["name"] + ("_with" if e["has_with"] else "")
-        lead = ["settings"] if (e["settings"] or e["has_with"]) else []
-        call = f"rm_machdesign_{target}(" + ", ".join(lead + args + outargs + ["detail"]) + ")"
-        o.append(f"static int32_t call_{e['name']}(const uint8_t* settings, const double* in, double* out, rm_machdesign_detail* detail) {{\n"
-                 f"    (void)settings; (void)in; (void)out;\n{guards}{decl}    int32_t status = {call};\n"
-                 f"    if (status == 0) {{\n{copy}    }}\n    return status;\n}}\n\n")
+    o += [glue_fn(e) for e in entries]
     o.append("const xl_fn xl_fns[] = {\n")
     for e in entries:
         optional = 1 if (e["settings"] or e["has_with"]) else 0
@@ -334,7 +332,7 @@ TAIL = """
 def gen_readme(entries, uforms, open_):
     o = [HEAD + "\n"]
     for e in entries:
-        ins = [f"{n}" for _, n in e["ins"]]
+        ins = [str(n) for _, n in e["ins"]]
         if e["settings"] or e["has_with"]:
             ins.append("[settings]")
         o.append(f"### `{xl_name(e['name'])}({', '.join(ins)})`\n\n")
