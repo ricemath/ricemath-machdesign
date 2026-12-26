@@ -242,6 +242,10 @@ The Excel functions (`excel/README.md`) have the same names in capital letters, 
 
 The Fortran package in `fortran/` has each function of this page as a subroutine with the same name and the same SI units; see `fortran/README.md` for the list of the inputs and results.
 
+## COBOL
+
+The COBOL package in `cobol/` calls each function of this page as `CALL "rm_machdesign_<name>"` with the same SI units; see `cobol/README.md` for the list of the inputs and results.
+
 ## In MATLAB and GNU Octave
 
 The package `ricemath.machdesign` (folder `matlab/`) has each function of this page that takes numbers, with the same name and argument names. Arrays work element by element. With two outputs, or with a `measured` input, a function that has the `_u` form gives the uncertain result. See `matlab/README.md`.
