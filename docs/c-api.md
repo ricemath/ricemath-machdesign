@@ -116,9 +116,23 @@ length error status 5 (argument out), output unchanged: yes
 
 The folder `matlab/` has a package `ricemath.machdesign` over this library. One MEX file (`matlab/src/ricemath_mex.c`) calls the functions; `tools/gen_matlab.py` reads this header and writes the table of the MEX file and one .m file for each scalar function. See `matlab/README.md`.
 
+## C archives
+
+A tag `v*` builds one archive for each platform (workflow `c-release.yml`); only a tag publishes it. To use one:
+
+```sh
+tar xzf ricemath-machdesign-capi-<version>-<target>.tar.gz     # .zip on Windows
+cc -std=c99 -I ricemath-machdesign-capi-<version>-<target>/include prog.c \
+   -L ricemath-machdesign-capi-<version>-<target>/lib -lricemath_machdesign_capi -lpthread -ldl -lm -o prog
+```
+
+The `include/` folder holds `ricemath_machdesign.h`; `lib/` holds the static and the shared library. On
+Windows link `ricemath_machdesign_capi.dll.lib` and keep the `.dll` next to the program.
+
 ## Excel add-in
 
 The folder `excel-xll/` has an Excel add-in (an XLL file) over the static C library. Each plain call that takes numbers
 is a worksheet function `MACHDESIGN_<NAME>`; each `_propagate` form is `MACHDESIGN_<NAME>_U`. The list of calls that
 are not in the add-in is `excel-xll/generated/open.tsv`. See `excel-xll/README.md`.
+
 Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.
