@@ -14,6 +14,7 @@ python3 -I tools/gen_capi_batch.py --check
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_js.py --check
 python3 -I tools/gen_python.py --check
+python3 -I tools/gen_csharp.py --check
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
 """crates.io package: only the crate files, the required files, and a small archive."""
@@ -94,5 +95,14 @@ if ! command -v tsc >/dev/null 2>&1; then
 fi
 tsc -p wasm/js
 node wasm/js/test/run.mjs "$wasm_file" "$wasm_bits"
+echo "== C# assembly: format, build (warnings are errors, no package source), tests, user page example"
+if ! command -v dotnet >/dev/null 2>&1; then
+    echo "gate: missing tool: dotnet" >&2
+    exit 1
+fi
+export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
+dotnet format csharp/Ricemath.Machdesign --verify-no-changes
+dotnet format csharp/tests/Ricemath.Machdesign.Tests --verify-no-changes
+CARGO_TARGET_DIR="$smoke_dir" dotnet run --project csharp/tests/Ricemath.Machdesign.Tests
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'

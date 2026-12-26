@@ -3,3 +3,4 @@ Plan: csharp/ lib Ricemath.Machdesign + generator tools/gen_csharp.py + console 
 - turn10: read python pkg+header; writing tools/gen_csharp.py next, then csharp/ lib, tests, README, gate, docs
 - turn22: generator + lib + settings build OK; next: test program, README, gate, docs
 - 2026-12-26T00:02:08Z launcher: no commit for 60 s; 487 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, PLAN.md, csharp/.editorconfig, csharp/Directory.Build.props, csharp/README.md, csharp/Ricemath.Machdesign/Loader.cs, csharp/Ricemath.Machdesign/Ricemath.Machdesign.csproj, csharp/Ricemath.Machdesign/Settings.cs, csharp/Ricemath.Machdesign/Types.cs, csharp/generated/Machdesign.g.cs, csharp/generated/Native.g.cs.
+- turn35: csharp tests all pass, format ok, gate edited; next docs lines, AGENTS, CHANGELOG, run gate
