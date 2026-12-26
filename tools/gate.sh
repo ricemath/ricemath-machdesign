@@ -94,7 +94,6 @@ if ! command -v tsc >/dev/null 2>&1; then
 fi
 tsc -p wasm/js
 node wasm/js/test/run.mjs "$wasm_file" "$wasm_bits"
-<<<<<<< HEAD
 echo "== Fortran package: generator, build, tests (gfortran -std=f2018 -Wall -Wextra -Werror), user page example"
 python3 -I tools/gen_fortran.py --check
 for tool in gfortran fpm; do
@@ -114,8 +113,6 @@ fortran_link="-L$fortran_lib -Wl,-rpath,$fortran_lib"
     RICEMATH_MACHDESIGN_CONSTANTS__SPEED_OF_LIGHT=3e8 fpm test --compiler gfortran --flag "$fortran_flags" --link-flag "$fortran_link"
     fpm run --example readme --compiler gfortran --flag "$fortran_flags" --link-flag "$fortran_link" | diff - example/readme.expected
 )
-=======
 sh ada/gate.sh
->>>>>>> origin/dev-001
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'
