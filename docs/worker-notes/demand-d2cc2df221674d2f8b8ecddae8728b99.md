@@ -2,3 +2,4 @@ Start: resolving merge conflicts in 8 files (AGENTS.md CHANGELOG README ada .ali
 Resolved all 8 conflicts (both sides kept; .ali took HEAD; gate.sh has Perl and Excel sections). Next: run generator checks.
 - 2026-12-26T01:41:13Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, Cargo.toml, README.md, docs/c-api.md, docs/pages/calibrations.md, docs/pages/functions.md, docs/pages/settings.md, docs/worker-notes/demand-d2cc2df221674d2f8b8ecddae8728b99.md, excel-xll/README.md, excel-xll/build.sh, excel-xll/generated/open.tsv.
 - 2026-12-26T01:42:13Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, Cargo.toml, README.md, docs/c-api.md, docs/pages/calibrations.md, docs/pages/functions.md, docs/pages/settings.md, docs/worker-notes/demand-d2cc2df221674d2f8b8ecddae8728b99.md, excel-xll/README.md, excel-xll/build.sh, excel-xll/generated/open.tsv.
+Gate green after merge resolution. Done.
