@@ -1,0 +1,14 @@
+Package: ricemathmachdesign
+Type: Package
+Title: Formulas for Machine Design with Uncertain Numbers
+Version: 0.1.0
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "noreply@example.invalid")
+Description: Failure criteria, fatigue, contact, bolts, springs, shafts and joints.
+    Each function takes vectors and a settings object, and gives an uncertain result
+    when the standard deviation of an input is given. The calculations are in a C library.
+License: MIT + file LICENSE | Apache License (>= 2)
+Encoding: UTF-8
+Depends: R (>= 4.0.0)
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+NeedsCompilation: yes
