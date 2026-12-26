@@ -1,0 +1,7 @@
+== no compiled file is tracked by git (the build makes them)
+check_exact_numbers self-test: 14 passing and 10 failing cases ok
+capi calls: up to date
+capi batch: up to date
+capi header: up to date
+gen_js: 86 calls, files are current
+gen_java: 86 calls, files are current
