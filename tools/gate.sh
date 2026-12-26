@@ -67,6 +67,8 @@ cc -std=c99 -Wall -Wextra -Werror -Icapi/include capi/tests/smoke.c \
     "$smoke_dir/debug/libricemath_machdesign_capi.a" -lpthread -ldl -lm -o "$smoke_dir/capi_smoke"
 echo "== Python package: settings tests (the package loads the library that was just built)"
 CARGO_TARGET_DIR="$smoke_dir" python3 -I -m unittest discover -s python/tests
+echo "== Python user page: text and examples (python/README.md)"
+CARGO_TARGET_DIR="$smoke_dir" python3 -I tools/gen_python_readme.py --check
 echo "== C example: output compared with capi/examples/batch.expected"
 cc -std=c99 -Wall -Wextra -Werror -Icapi/include capi/examples/batch.c \
     "$smoke_dir/debug/libricemath_machdesign_capi.a" -lpthread -ldl -lm -o "$smoke_dir/capi_example"

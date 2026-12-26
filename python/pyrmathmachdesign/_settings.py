@@ -6,7 +6,7 @@ import ctypes
 import os
 from collections.abc import Mapping
 from fractions import Fraction
-from typing import Any, NamedTuple
+from typing import Any, Literal, NamedTuple, overload
 
 from . import _native as n
 from ._errors import RicemathError, SettingsFileError, make_error
@@ -86,6 +86,7 @@ class Settings:
         object.__setattr__(self, "_size", size)
         offset = (-ctypes.addressof(raw)) % align
         object.__setattr__(self, "_addr", ctypes.addressof(raw) + offset)
+        object.__setattr__(self, "_origins", {})
         detail = n.Detail()
         n.check(n.settings_default(self._addr, ctypes.byref(detail)), detail)
 
@@ -109,6 +110,7 @@ class Settings:
         """An independent copy."""
         other = Settings()
         ctypes.memmove(other._addr, self._addr, self._size)
+        object.__setattr__(other, "_origins", dict(self._origins))
         return other
 
     # -- apply --------------------------------------------------------------------------------
@@ -117,16 +119,20 @@ class Settings:
         """Apply `.yml` text; returns the number of lines applied. Nothing changes on an error."""
         data = _bytes(text)
         applied, detail = ctypes.c_size_t(0), n.Detail()
+        before = self._flat()
         status = n.settings_apply_yaml(self._addr, data, len(data), ctypes.byref(applied), ctypes.byref(detail))
         n.check(status, detail, text=data, file=file)
+        self._mark(before, "yaml", data, file)
         return applied.value
 
     def apply_env_text(self, text: str | bytes, file: str | None = None) -> int:
         """Apply the text of a `.env` file; returns the number of lines applied."""
         data = _bytes(text)
         applied, detail = ctypes.c_size_t(0), n.Detail()
+        before = self._flat()
         status = n.settings_apply_env_text(self._addr, data, len(data), ctypes.byref(applied), ctypes.byref(detail))
         n.check(status, detail, text=data, file=file)
+        self._mark(before, "env_text", data, file)
         return applied.value
 
     def apply_environ(self, environ: Mapping[str, str]) -> int:
@@ -137,8 +143,10 @@ class Settings:
                 continue
             nb, vb = name.encode(), environ[name].encode()
             used, detail = ctypes.c_int32(0), n.Detail()
+            before = self._flat()
             status = n.settings_apply_env_var(self._addr, nb, len(nb), vb, len(vb), ctypes.byref(used), ctypes.byref(detail))
             n.check(status, detail, key=name)
+            self._mark(before, "env_var", name.encode(), None)
             count += used.value
         return count
 
@@ -152,6 +160,11 @@ class Settings:
 
     def set(self, key: str, value: Any) -> None:
         """Set one setting: a number, a `Fraction`, a `(value, std_dev)` pair, or a set key (text)."""
+        before = self._flat()
+        self._set(key, value)
+        self._mark(before, "program", b"", None)
+
+    def _set(self, key: str, value: Any) -> None:
         kb, detail = key.encode(), n.Detail()
         if isinstance(value, str):
             vb = value.encode()
@@ -166,7 +179,7 @@ class Settings:
         if isinstance(number, Fraction):
             self._set_fraction(key, number)
             if sd is not None:
-                self.set(key + "_sd", sd)
+                self._set(key + "_sd", sd)
             return
         if sd is not None and isinstance(sd, Fraction):
             n.check(n.settings_set(self._addr, kb, len(kb), float(number), 0.0, ctypes.byref(detail)), detail, key=key)
@@ -227,6 +240,96 @@ class Settings:
         buf = ctypes.create_string_buffer(max(needed.value, 1))
         n.check(n.settings_yaml(self._addr, buf, needed.value, ctypes.byref(needed), ctypes.byref(detail)), detail)
         return buf.raw[: needed.value].decode("utf-8")
+
+    def _flat(self) -> dict[str, str]:
+        """Each setting of the config text as `key -> text of the value` (`field.coefficient` for a set)."""
+        flat: dict[str, str] = {}
+        field = ""
+        for line in self.yaml().splitlines()[1:]:
+            code = line.split("#")[0].rstrip()
+            name, _, value = code.strip().partition(":")
+            if code.startswith("    "):
+                flat[f"{field}.{name}"] = value.strip()
+            elif value.strip():
+                flat[name] = value.strip()
+            else:
+                field = name
+        return flat
+
+    def _mark(self, before: dict[str, str], form: str, text: bytes, file: str | None) -> None:
+        """Record where each setting that changed since `before` came from."""
+        for key, value in self._flat().items():
+            if before.get(key) == value:
+                continue
+            base = key.removesuffix("_sd")
+            leaf = base.rsplit(".", 1)[-1]
+            if form == "program":
+                origin = "program"
+            elif form == "env_var":
+                origin = "environment variable " + text.decode()
+            else:
+                number = 0
+                for index, line in enumerate(text.decode("utf-8", "replace").splitlines(), 1):
+                    head = line.split("#")[0].split("=" if form == "env_text" else ":")[0].strip()
+                    if form == "env_text":
+                        head = head.removeprefix("export ").strip().lower()
+                        head = head.removeprefix(_ENV_PREFIX.lower()).replace("__", ".")
+                        if head == base:
+                            number = index
+                    elif head in (leaf, key):
+                        number = index
+                where = file if file is not None else "text"
+                kind = ".env file" if form == "env_text" else "file"
+                origin = f"{kind} {where}, line {number}" if number else f"{kind} {where}"
+            self._origins[base] = origin
+
+    @overload
+    def describe(self, as_dict: Literal[True]) -> dict[str, dict[str, Any]]: ...
+
+    @overload
+    def describe(self, as_dict: Literal[False] = False) -> str: ...
+
+    def describe(self, as_dict: bool = False) -> str | dict[str, dict[str, Any]]:
+        """Say which numbers are in use: for each key the value, standard deviation, unit, citation and origin.
+
+        The origin is `default`, `file <path>, line <n>`, `.env file <path>, line <n>`,
+        `environment variable <name>` or `program`. With `as_dict=True` the result is a dictionary
+        `key -> {"value", "std_dev", "unit", "citation", "origin"}`. A value that a source sets to
+        the number it already had keeps its earlier origin.
+        """
+        info = self._info()
+        rows: dict[str, dict[str, Any]] = {}
+        field = ""
+        for line in self.yaml().splitlines()[1:]:
+            code, _, comment = line.partition("#")
+            name, _, value = code.strip().partition(":")
+            nested = code.startswith("    ")
+            if not nested and not value.strip():
+                field = name
+                continue
+            key = f"{field}.{name}" if nested else name
+            if key.endswith("_sd") or name == "set":
+                continue
+            unit, citation = info.get(field if nested else name, ("", ""))
+            measured = self.get(key)
+            rows[key] = {"value": measured.value, "std_dev": measured.std_dev, "unit": unit or "-",
+                         "citation": comment.strip() or citation, "origin": self._origins.get(key, "default")}
+        if as_dict:
+            return rows
+        lines = [f"{key} = {row['value']!r} +- {row['std_dev']!r} {row['unit']}\n"
+                 f"    source: {row['citation']}\n    origin: {row['origin']}" for key, row in rows.items()]
+        return "\n".join(lines) + "\n"
+
+    @staticmethod
+    def _info() -> dict[str, tuple[str, str]]:
+        result = {}
+        for index in range(n.settings_info_count()):
+            info, detail = n.SettingInfo(), n.Detail()
+            n.check(n.settings_info(index, ctypes.byref(info), ctypes.byref(detail)), detail)
+            text = {k: ctypes.string_at(getattr(info, k), getattr(info, k + "_len")).decode() if getattr(info, k) else ""
+                    for k in ("key", "unit", "citation")}
+            result[text["key"]] = (text["unit"], text["citation"])
+        return result
 
     def fingerprint(self) -> int:
         """FNV-1a (64 bit) of the config text. It names a set of settings; it is not a security hash."""
