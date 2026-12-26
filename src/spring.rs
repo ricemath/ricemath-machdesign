@@ -8,11 +8,9 @@
 //! When not to use this module: springs that buckle (long, slender springs), springs that work hot or at the
 //! creep range, springs with a high cycle count that have no fatigue check, and coils that touch in service.
 
-#![allow(
-    clippy::many_single_char_names,
-    clippy::similar_names,
-    clippy::too_many_arguments,
-    clippy::trivially_copy_pass_by_ref
+#![expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "trait signatures need references"
 )]
 
 use crate::dual::{Dual, all_positive, forms1};

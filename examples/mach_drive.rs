@@ -1,5 +1,8 @@
 //! Shaft diameter, gear contact stress and bearing life, each with a standard deviation of 1 % of each input.
 
+#![expect(clippy::print_stdout, reason = "the form of the formula is kept")]
+#![expect(clippy::unwrap_used, reason = "the form of the formula is kept")]
+
 use ricemath_machdesign::Measured;
 use ricemath_machdesign::drive::{
     bearing_l10_life_u, elastic_coefficient, gear_tooth_contact_stress_u,

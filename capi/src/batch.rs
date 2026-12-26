@@ -3,7 +3,20 @@
 //! A length error changes no output. An invalid element gets NaN, the call returns 0, and the
 //! first such element is reported in `out_first_bad_index` and `out_first_bad_status`.
 
-use super::*;
+#![expect(clippy::doc_markdown, reason = "the docs name C identifiers")]
+#![expect(
+    clippy::multiple_unsafe_ops_per_block,
+    reason = "one block reads the pointers of a call together"
+)]
+#![expect(
+    clippy::undocumented_unsafe_blocks,
+    reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules"
+)]
+
+use super::{
+    NO_DETAIL, RM_MACHDESIGN_BAD_ARGUMENT, RM_MACHDESIGN_NULL_POINTER, RM_MACHDESIGN_OK, align_of,
+    err, guard, plain_status, rm_machdesign_detail, settings_ref, text_parts,
+};
 use ricemath_machdesign::batch;
 use ricemath_machdesign::batch::BatchError;
 

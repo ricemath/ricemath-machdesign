@@ -7,13 +7,7 @@
 //! When not to use this module: a weld with fatigue load or poor access, a press fit that heats up or runs near
 //! yield, a thick curved beam with a shear load, and a clutch with a thermal load: use the applicable code.
 
-#![allow(
-    clippy::many_single_char_names,
-    clippy::similar_names,
-    clippy::too_many_arguments,
-    clippy::too_many_lines,
-    clippy::manual_midpoint
-)]
+#![expect(clippy::manual_midpoint, reason = "the form of the formula is kept")]
 
 use crate::dual::{Dual, forms1};
 use crate::error::Error;

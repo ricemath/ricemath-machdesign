@@ -11,11 +11,13 @@
 //! A load pair with no value (for example `ma = 0` and `ta = 0`) gives a root of 0. The derivative of the
 //! root at that point has no single value; this module gives 0 for it.
 
-#![allow(
-    clippy::many_single_char_names,
-    clippy::similar_names,
+#![expect(
+    clippy::indexing_slicing,
+    reason = "array indices are checked or fixed by the formula"
+)]
+#![expect(
     clippy::too_many_arguments,
-    clippy::trivially_copy_pass_by_ref
+    reason = "formula inputs are many scalar arguments"
 )]
 
 use crate::dual::{Dual, all_positive, forms1};

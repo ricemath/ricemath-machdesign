@@ -1,6 +1,7 @@
 //! Press fit, power screw and clutch with a standard deviation (module `joint`).
 
-#![allow(clippy::many_single_char_names)]
+#![expect(clippy::print_stdout, reason = "the form of the formula is kept")]
+#![expect(clippy::unwrap_used, reason = "the form of the formula is kept")]
 
 use ricemath_machdesign::Measured;
 use ricemath_machdesign::joint::{
