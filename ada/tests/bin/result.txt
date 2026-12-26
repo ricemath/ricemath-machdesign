@@ -1,4 +1,4 @@
-coverage: 79 of 92 plain functions ported
+coverage: 92 of 92 plain functions ported
 
 OK Spring : spring: replay reference rows
 OK Spring : spring: invalid inputs give a status
@@ -18,9 +18,15 @@ OK Stress : stress: no load and equal roots
 OK Fatigue : fatigue: replay the reference rows
 OK Fatigue : fatigue: invalid inputs give a status
 OK Fatigue : fatigue: planner numbers and edge cases
+OK Settings : settings: replay spec/config_cases.tsv
+OK Settings : settings: defaults equal the data
+OK Settings : settings: written text gives the same
+OK Settings : settings: set, select and errors
+OK Settings : settings: file and environment
+OK Settings : settings: the _with forms read the settings
 OK Coverage : coverage: header names
 
-Total Tests Run:   19
-Successful Tests:  19
+Total Tests Run:   25
+Successful Tests:  25
 Failed Assertions: 0
 Unexpected Errors: 0
