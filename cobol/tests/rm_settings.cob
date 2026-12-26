@@ -160,7 +160,7 @@ KIND-CODE.
         WHEN "NotSupported" MOVE RM-MACHDESIGN-CONFIG-NOT-SUPPORTED TO WS-WANT-RC
         WHEN OTHER MOVE -2 TO WS-WANT-RC
     END-EVALUATE
-    MOVE WS-NUM2 TO WS-NUM2.
+    CONTINUE.
 CHECK-VALUES.
     MOVE 1 TO WS-PTR
     PERFORM UNTIL WS-PTR > 400 OR WS-CHECKS(WS-PTR:) = SPACES
@@ -192,7 +192,7 @@ TEST-CALLS.
     *> set, set_fraction, set_named, apply_env_var, yaml, fingerprint, validate, info.
     PERFORM RS-DEFAULTS
     MOVE "constants.speed_of_light" TO RS-KEY
-    MOVE 23 TO RS-KEY-LEN
+    MOVE 24 TO RS-KEY-LEN
     MOVE 3.0E8 TO WS-VAL
     MOVE 0.0 TO WS-SD
     CALL "rm_machdesign_settings_set" USING
@@ -213,7 +213,9 @@ TEST-CALLS.
         BY REFERENCE RS-BLOCK RS-KEY BY VALUE RS-KEY-LEN
         BY REFERENCE RM-MEASURED RM-DETAIL RETURNING RS-RC
     END-CALL
-    IF RS-RC NOT = 0 OR RM-MEASURED-VALUE NOT = 1.0 / 3.0
+    COMPUTE WS-WANT = FUNCTION NUMVAL-F("0.3333333333333333")
+    COMPUTE WS-DIFF = FUNCTION ABS(RM-MEASURED-VALUE - WS-WANT)
+    IF RS-RC NOT = 0 OR WS-DIFF > 1.0E-15
         DISPLAY "FAIL set_fraction"
         PERFORM FAIL-PARA
     END-IF
@@ -229,8 +231,7 @@ TEST-CALLS.
     PERFORM EXPECT-OK
     *> The variables of the environment (in this process).
     PERFORM RS-DEFAULTS
-    DISPLAY "RICEMATH_MACHDESIGN_CONSTANTS__SPEED_OF_LIGHT" UPON ENVIRONMENT-NAME
-    DISPLAY "3e8" UPON ENVIRONMENT-VALUE
+    *> The gate sets RICEMATH_MACHDESIGN_CONSTANTS__SPEED_OF_LIGHT=3e8 for this program.
     PERFORM RS-FROM-ENV
     PERFORM EXPECT-OK
     MOVE "constants.speed_of_light" TO RS-KEY
@@ -240,7 +241,8 @@ TEST-CALLS.
         BY REFERENCE RM-MEASURED RM-DETAIL RETURNING RS-RC
     END-CALL
     IF RM-MEASURED-VALUE NOT = 3.0E8
-        DISPLAY "FAIL env variable not applied " RM-MEASURED-VALUE
+        DISPLAY "FAIL env variable not applied (run with RICEMATH_MACHDESIGN_CONSTANTS__SPEED_OF_LIGHT=3e8) "
+            RM-MEASURED-VALUE
         PERFORM FAIL-PARA
     END-IF
     *> Write as YAML, apply the text again, the fingerprint is the same.

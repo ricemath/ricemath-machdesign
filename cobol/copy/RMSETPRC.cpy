@@ -46,50 +46,53 @@ RS-FROM-FILE.
         END-CALL
     END-IF.
 RS-FROM-ENV.
+    *> The variables are read from the environment block of the process (/proc/self/environ, Linux).
     MOVE 0 TO RS-RC
-    CALL "rm_machdesign_settings_info_count" RETURNING RS-COUNT END-CALL
-    PERFORM VARYING RS-INDEX FROM 0 BY 1 UNTIL RS-INDEX >= RS-COUNT OR RS-RC NOT = 0
-        CALL "rm_machdesign_settings_info" USING
-            BY VALUE RS-INDEX BY REFERENCE RM-SETTING-INFO RM-DETAIL RETURNING RS-RC
-        END-CALL
-        IF RS-RC = 0
-            SET ADDRESS OF RS-VIEW TO RM-SETTING-INFO-KEY
-            MOVE SPACES TO RS-KEY
-            MOVE RS-VIEW(1:RM-SETTING-INFO-KEY-LEN) TO RS-KEY
-            MOVE RM-SETTING-INFO-KEY-LEN TO RS-KEY-LEN
-            MOVE SPACES TO RS-NAME
-            MOVE "RICEMATH_MACHDESIGN_" TO RS-NAME
-            MOVE 20 TO RS-NAME-LEN
-            PERFORM VARYING RS-I FROM 1 BY 1 UNTIL RS-I > RS-KEY-LEN
-                IF RS-KEY(RS-I:1) = "."
-                    MOVE "__" TO RS-NAME(RS-NAME-LEN + 1:2)
-                    ADD 2 TO RS-NAME-LEN
-                ELSE
-                    MOVE FUNCTION UPPER-CASE(RS-KEY(RS-I:1)) TO RS-NAME(RS-NAME-LEN + 1:1)
-                    ADD 1 TO RS-NAME-LEN
-                END-IF
-            END-PERFORM
-            PERFORM RS-ONE-VARIABLE
-            *> The standard deviation has the same name with _SD.
-            MOVE "_SD" TO RS-NAME(RS-NAME-LEN + 1:3)
-            ADD 3 TO RS-NAME-LEN
-            PERFORM RS-ONE-VARIABLE
-        END-IF
-    END-PERFORM.
-RS-ONE-VARIABLE.
+    MOVE 0 TO RS-NAME-LEN
     MOVE SPACES TO RS-VALUE
-    DISPLAY RS-NAME(1:RS-NAME-LEN) UPON ENVIRONMENT-NAME
-    ACCEPT RS-VALUE FROM ENVIRONMENT-VALUE
-        ON EXCEPTION MOVE SPACES TO RS-VALUE
-    END-ACCEPT
-    IF RS-VALUE NOT = SPACES
-        MOVE FUNCTION LENGTH(FUNCTION TRIM(RS-VALUE TRAILING)) TO RS-VALUE-LEN
-        CALL "rm_machdesign_settings_apply_env_var" USING
-            BY REFERENCE RS-BLOCK RS-NAME BY VALUE RS-NAME-LEN
-            BY REFERENCE RS-VALUE BY VALUE RS-VALUE-LEN
-            BY REFERENCE RS-USED RM-DETAIL RETURNING RS-RC
-        END-CALL
-    END-IF.
+    OPEN INPUT RS-ENVF
+    IF RS-FS NOT = "00"
+        MOVE RM-MACHDESIGN-BAD-ARGUMENT TO RS-RC
+        EXIT PARAGRAPH
+    END-IF
+    MOVE 0 TO RS-COUNT
+    PERFORM UNTIL RS-FS NOT = "00" OR RS-RC NOT = 0
+        READ RS-ENVF
+            AT END
+                MOVE "10" TO RS-FS
+            NOT AT END
+                IF RS-ENV-BYTE = X"00"
+                    PERFORM RS-ONE-ENTRY
+                    MOVE 0 TO RS-COUNT
+                ELSE
+                    IF RS-COUNT < 1000
+                        ADD 1 TO RS-COUNT
+                        MOVE RS-ENV-BYTE TO RS-ENTRY(RS-COUNT:1)
+                    END-IF
+                END-IF
+        END-READ
+    END-PERFORM
+    CLOSE RS-ENVF.
+RS-ONE-ENTRY.
+    IF RS-COUNT > 20 AND RS-ENTRY(1:20) = "RICEMATH_MACHDESIGN_"
+        MOVE 0 TO RS-I
+        INSPECT RS-ENTRY(1:RS-COUNT) TALLYING RS-I FOR CHARACTERS BEFORE INITIAL "="
+        IF RS-I < RS-COUNT
+            MOVE RS-I TO RS-NAME-LEN
+            COMPUTE RS-VALUE-LEN = RS-COUNT - RS-I - 1
+            MOVE RS-ENTRY(1:RS-I) TO RS-NAME
+            MOVE SPACES TO RS-VALUE
+            IF RS-VALUE-LEN > 0
+                MOVE RS-ENTRY(RS-I + 2:RS-VALUE-LEN) TO RS-VALUE
+            END-IF
+            CALL "rm_machdesign_settings_apply_env_var" USING
+                BY REFERENCE RS-BLOCK RS-NAME BY VALUE RS-NAME-LEN
+                BY REFERENCE RS-VALUE BY VALUE RS-VALUE-LEN
+                BY REFERENCE RS-USED RM-DETAIL RETURNING RS-RC
+            END-CALL
+        END-IF
+    END-IF
+    MOVE SPACES TO RS-ENTRY.
 RS-SET-DEFAULT.
     MOVE RS-BLOCK TO RS-DEFAULT-BLOCK.
 RS-USE-DEFAULT.
@@ -97,7 +100,7 @@ RS-USE-DEFAULT.
 RS-WRITE-YAML.
     MOVE SPACES TO RS-YAML
     CALL "rm_machdesign_settings_yaml" USING
-        BY REFERENCE RS-BLOCK RS-YAML BY VALUE 65536
+        BY REFERENCE RS-BLOCK RS-YAML BY VALUE RS-CAP
         BY REFERENCE RS-NEEDED RM-DETAIL RETURNING RS-RC
     END-CALL.
 RS-DESCRIBE.
