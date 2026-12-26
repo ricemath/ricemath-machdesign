@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Go library: the modules `drive` and `fracture` (all functions with their `U`, `Propagate` and `With` forms, replay tests of `tests/data/mach_drive.tsv` and `tests/data/mach_fracture.tsv`); `TestCoverage` now covers them. No result changes.
+
 - Go library: the modules `bolt` and `stress`, the `Settings` record (from `tools/gen_go_settings.py`) and a `TestCoverage` that fails when a function of a ported module is missing.
 
 - Compiled files are no longer in git: `ada/lib/libricemath_machdesign.a` is untracked (the Ada gate builds it in place), `.gitignore` lists the compiled kinds (`.a`, `.so`, `.dylib`, `.dll`, `.o`, `.mex`, `.mexa64`, `.mexw64`, `.pyd`), and `tools/gate.sh` fails when git tracks one.

@@ -1,8 +1,8 @@
 <!-- user-page -->
 # ricemath-machdesign for Go
 
-Machine design formulas for Go: contact pressure of curved bodies, helical springs, bolted joints and plane and 3D stress with the static failure criteria.
-Each function gives a value and an error. This version has the modules `spring`, `contact`, `bolt` and `stress`. The other modules are not in the Go library yet (see "What is open").
+Machine design formulas for Go: contact pressure of curved bodies, helical springs, bolted joints, plane and 3D stress with the static failure criteria, shafts, gears, rolling bearings, notch factors, crack growth and multiaxial fatigue.
+Each function gives a value and an error. This version has the modules `spring`, `contact`, `bolt`, `stress`, `drive` and `fracture`. The modules `fatigue` and `joint` are not in the Go library yet (see "What is open").
 
 The library uses the Go standard library only. It has no cgo code. All units are SI: m, kg, s, N, Pa, rad, K.
 
@@ -80,11 +80,11 @@ Make a number with a standard deviation with `machdesign.NewMeasured(value, stdD
 - A function with the end `Propagate` takes arrays `values` and `stdDevs` in the order of the inputs, and a correlation matrix (`[][]float64`, `nil` for independent inputs). It gives the `Output` and the `Gradient` (the derivative of the result for each input).
 - A correlation matrix must be square, symmetric, with 1 on the diagonal and positive semidefinite; if not, the error is `ErrBadCorrelation`.
 
-The `U` and `Propagate` forms exist for `HelicalSpringDirectShearFactor`, `HelicalSpringStress`, `HelicalSpringStressK` and `HelicalSpringRate`, and for each function of the modules `bolt` and `stress` that has a number result or a group of results (see below). A `Field` of a `U` result holds either an `Uncertain` or an error of kind `ErrUnavailable` (for example, two equal principal stresses have no derivative).
+The `U` and `Propagate` forms exist for `HelicalSpringDirectShearFactor`, `HelicalSpringStress`, `HelicalSpringStressK` and `HelicalSpringRate`, and for each function of the modules `bolt`, `stress`, `drive` and `fracture` that has a number result or a group of results (see below). A `Field` of a `U` result holds either an `Uncertain` or an error of kind `ErrUnavailable` (for example, two equal principal stresses have no derivative).
 
 ## Settings
 
-A function that uses a constant of a paper takes settings. `DefaultSettings()` gives the `Settings` record with the defaults of the library (`ConeHalfAngle`, `BearingExponentBall`, `BearingExponentRoller` as `Measured` numbers, and the names of the calibration sets). `Validate()` checks it. The form `ClampedMemberStiffnessWith` takes the settings. Settings from a text, from a file, from the variables `RICEMATH_MACHDESIGN_*`, a default that you set, YAML output and `describe` are not in the Go library yet.
+A function that uses a constant of a paper takes settings. `DefaultSettings()` gives the `Settings` record with the defaults of the library (`ConeHalfAngle`, `BearingExponentBall`, `BearingExponentRoller` as `Measured` numbers, and the names of the calibration sets). `Validate()` checks it. The forms `ClampedMemberStiffnessWith`, `BearingL10LifeWith`, `BearingL10LifeWithU` and `BearingL10HoursWith` take the settings; `BearingExponent(settings, kind)` gives the load-life exponent of a bearing kind. Settings from a text, from a file, from the variables `RICEMATH_MACHDESIGN_*`, a default that you set, YAML output and `describe` are not in the Go library yet.
 
 ## Functions
 
@@ -120,14 +120,36 @@ Module `stress` (stresses in Pa, angles in rad; a tensor is `StressTensor3D{XX, 
 - `VonMisesSafetyFactor(tensor, sy)` and `TrescaSafetyFactor(s1, s2, s3, sy)`: `sy` divided by the equivalent stress. `sy` above 0. The result is a `SafetyFactor` with `NoLoad` true when the load is 0.
 - `MaxNormalStressSafetyFactor(s1, s3, sut, suc)`, `CoulombMohrSafetyFactor(s1, s3, sut, suc)` and `ModifiedMohrSafetyFactor(s1, s3, sut, suc)`: safety factors of the static criteria. `s1` is not below `s3`; `sut` and `suc` (strengths in tension and compression) are above 0, and for the modified Mohr criterion `suc` is not below `sut`.
 
-When not to use these: springs that buckle, springs that work hot, Hertz contact with plastic deformation, a joint with a soft gasket or a joint that slips, and a ductile material with a brittle criterion or the reverse.
+Module `drive` (moments in N m, stresses in Pa, lengths in m, loads in N, angles in rad, speed in 1/s):
+
+- `ShaftDiameterDeGoodman(ma, mm, ta, tm, se, sut, kf, kfs, n)` and `ShaftDiameterDeElliptic(ma, mm, ta, tm, se, sy, kf, kfs, n)`: the diameter in m of a solid round shaft (distortion energy; Goodman line or elliptic line). `ma`, `mm` (bending) and `ta`, `tm` (torsion) are alternating and mean moments; `se` (endurance limit), `sut` (tensile strength) and `sy` (yield strength) in Pa; `kf`, `kfs` and `n` above 0. Four loads of 0 give `ErrOutOfRange` with the argument `loads`.
+- `ShaftSafetyFactorDeGoodman(d, ma, mm, ta, tm, se, sut, kf, kfs)` and `ShaftSafetyFactorDeElliptic(d, ma, mm, ta, tm, se, sy, kf, kfs)`: the safety factor of a given diameter `d` in m (above 0).
+- `GearToothBendingStress(wt, b, m, y, k)`: Lewis stress `k Wt / (b m Y)` in Pa. `wt` in N, `b` and `m` in m; `y` (form factor) and `k` (load factors) are arguments; all above 0.
+- `GearToothContactStress(wt, b, d1, d2, pressureAngle, ze, k)`: Hertz stress in Pa at the pitch point of two spur gears. `d1` and `d2` pitch diameters in m (an internal gear has a negative `d2`), `pressureAngle` in rad (above 0, below pi/2), `ze` in sqrt(Pa).
+- `ElasticCoefficient(e1, nu1, e2, nu2)`: `ZE` in sqrt(Pa). `e1` and `e2` in Pa, `nu1` and `nu2` above -1 and up to 0.5.
+- `BearingEquivalentRadialLoad(fr, fa, x, y, v)`: the `Load` in N, `X V Fr + Y Fa` but not below `V Fr`; `Floored` is true when `V Fr` was used. `fr`, `fa`, `x`, `y` at least 0, `v` above 0. The `U` and `Propagate` results carry the warning `WarningNearLimit` near the lower bound.
+- `BearingL10Life(c10, p, exponent)`: rating life `(C/P)^a` in millions of revolutions. `c10` and `p` in N, all above 0.
+- `BearingL10Hours(c10, p, exponent, speed)`: life in hours; `speed` in 1/s, above 0.
+- `BearingExponent(settings, kind)`, `BearingL10LifeWith(settings, kind, c10, p)`, `BearingL10LifeWithU(settings, kind, c10, p)` and `BearingL10HoursWith(settings, kind, c10, p, speed)`: the same with the exponent of the settings. `kind` is `BearingBall` (3) or `BearingRoller` (10/3). A value outside 3 to 4 gives `ErrBadSetting`.
+
+Module `fracture` (stresses in Pa, lengths in m, stress intensity in Pa sqrt(m)):
+
+- `FatigueNotchFactor(kt, q)`: `Kf = 1 + q (Kt - 1)`. `kt` at least 1, `q` from 0 to 1.
+- `NotchSensitivityPeterson(r, a)` and `NotchSensitivityNeuber(r, rho)`: the notch sensitivity `q`. `r` the notch radius in m (above 0); `a` and `rho` are lengths of the material in m (at least 0) that you give.
+- `ModeIStressIntensity(sigma, a, y)`: `Y sigma sqrt(pi a)`. `CriticalCrackLength(kic, sigma, y)`: `(KIc/(Y sigma))^2/pi` in m. All above 0.
+- `ParisCToSi(c, m)`: converts `C` from mm per cycle and MPa sqrt(m) to m per cycle and Pa sqrt(m).
+- `ParisCycles(a0, af, deltaSigma, y, c, m)`: cycles from `a0` to `af` (above `a0`, in m) for `da/dN = C dK^m` with a constant `y`; stable near `m` = 2.
+- `ParisCyclesWithGeometry(a0, af, deltaSigma, c, m, kic, intervals, y)`: cycles with a geometry factor `y(a)` (a Go function of the crack length). `kic` is a pointer: when it is not `nil`, an `af` at or above the critical length is refused. `intervals` is above 0. This function has the plain call only.
+- `SinesCriterion(tauOctA, sigmaHMean, alpha, beta)` and `CrosslandCriterion(sqrtJ2A, sigmaHMax, alpha, beta)`: safety factors of the two multiaxial fatigue criteria; `beta` above 0. `SinesBeta(f)` and `CrosslandAlpha(t, f)` give the coefficients from the bending limit `f` and the torsion limit `t` (Pa).
+
+When not to use these: gear or bearing choice for a product (use the full standard and the data of the maker), springs that buckle, springs that work hot, Hertz contact with plastic deformation, a joint with a soft gasket or a joint that slips, and a ductile material with a brittle criterion or the reverse.
 
 ## What is open
 
-The modules fatigue, drive, fracture and joint are not in the Go library yet. Settings from a text, a file or the environment, YAML output and `describe` are not in the Go library yet.
+The modules fatigue and joint are not in the Go library yet. Settings from a text, a file or the environment, YAML output and `describe` are not in the Go library yet.
 
 Not in Go: use a loop. The array calls (`_batch`) of the C library are not in the Go library; call the plain function for each element.
 
 ## Release notes
 
-- Unreleased: the modules `spring`, `contact`, `bolt` and `stress`, errors with kind and argument, the settings record, and the `U` and `Propagate` forms.
+- Unreleased: the modules `spring`, `contact`, `bolt`, `stress`, `drive` and `fracture`, errors with kind and argument, the settings record, and the `U` and `Propagate` forms.
