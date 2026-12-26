@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- CI: the GitHub `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests, not on each `task/...` branch push (the gate of task branches runs on our own machines before the merge).
+
 - C# assembly `Ricemath.Machdesign` in `csharp/` (not published): `LibraryImport` over the C library, `Machdesign` with a method for each scalar function, `Measured` and `Uncertain` forms with `correlation`, `Settings` (file, variables, `.env` text, default, YAML, `Describe`), `MachdesignException`, written by `tools/gen_csharp.py` (the gate checks it), a test program (replay, header coverage, errors, settings cases, four threads, page example) and the user page `csharp/README.md`. Open: functions with arrays, a callback or a struct (see `Machdesign.OpenForms`) and the `_batch` calls. No result changes.
 - COBOL package in `cobol/` (GnuCOBOL, not published): direct `CALL "rm_machdesign_..."` of the C library, copybooks, settings and error-text programs, `tools/gen_cobol.py` (checked by the gate), replay tests of the reference data and `spec/config_cases.tsv`, `tests/cobol_coverage.rs` and the user page `cobol/README.md`. Open: `rm_machdesign_paris_cycles_with_geometry` (needs a C function pointer).
 - Perl package `Math::RiceMath::Machdesign` in `perl/` (not published): `FFI::Platypus` over the C library, a function for each call, the option `std_dev` for uncertain results, `Settings`, an exception class with kind, argument and reason, `tools/gen_perl.py`, perlcritic and perltidy in the gate, and the user page `perl/README.md`.
