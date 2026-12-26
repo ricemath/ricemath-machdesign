@@ -121,7 +121,7 @@ if ! command -v eslint >/dev/null 2>&1; then
     exit 1
 fi
 tsc -p excel
-eslint excel/dist
+eslint --config excel/eslint.config.mjs excel/dist
 node excel/test/run.mjs "$wasm_file" "$wasm_bits"
 
 echo "== Fortran package: generator, build, tests (gfortran -std=f2018 -Wall -Wextra -Werror), user page example"
