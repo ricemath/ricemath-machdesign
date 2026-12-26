@@ -244,7 +244,9 @@ sub _mark {
         $self->{origins}{$base} =
               $form eq 'program'              ? 'program'
             : $form eq 'environment variable' ? "environment variable $source"
-            :                                   "$form " . ( $source // 'text' );
+            : defined $source                 ? "$form $source"
+            : $form eq 'file'                 ? 'text'
+            :                                   '.env text';
     }
     return;
 }
