@@ -82,9 +82,11 @@ def table_inc(funcs, table) -> str:
     out = [f"/* {NOTICE} */"]
     for pyname, cname, _lead, _ins, outs, _has_u, _comment, _flags in funcs:
         args = table[cname][1]
-        out.append(f"static int32_t w_{pyname}(const void* s, const int32_t* e, const uint8_t* k, size_t kl, "
-                   "const double* in, double* out, int32_t* fl, rm_machdesign_detail* d) {")
-        out.append("    (void)s; (void)e; (void)k; (void)kl; (void)in; (void)out; (void)fl;")
+        out.extend((
+            f"static int32_t w_{pyname}(const void* s, const int32_t* e, const uint8_t* k, size_t kl, "
+            "const double* in, double* out, int32_t* fl, rm_machdesign_detail* d) {",
+            "    (void)s; (void)e; (void)k; (void)kl; (void)in; (void)out; (void)fl;",
+        ))
         flag_outs = [a.split("* ")[1] for a in args if a.startswith("int32_t* out_")] if not outs else []
         if flag_outs:  # a function with only flags (for example a yes/no result): the flags are the outputs
             out.append(f"    int32_t status = {c_call(cname, args)};")
