@@ -164,8 +164,16 @@ package body Coverage_Tests is
                         Module := To_Unbounded_String ("settings");
                      else
                         for I in 1 .. N_Rust loop
+                           --  A form can come from a macro: its name is then
+                           --  a line of the macro call, in the file of the
+                           --  function.
                            if Has_Word (To_String (Rust (I).Text),
                                         "pub fn " & Name)
+                             or else (Is_Form
+                                      and then Ada.Strings.Fixed.Index
+                                        (To_String (Rust (I).Text),
+                                         ASCII.LF & "    " & Name & "," & ASCII.LF)
+                                        > 0)
                            then
                               Module := Rust (I).Module;
                               exit;
