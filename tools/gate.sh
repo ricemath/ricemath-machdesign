@@ -246,6 +246,7 @@ while IFS= read -r line; do
 done < cobol/example/readme.expected
 python3 -I tools/gen_ada_defaults.py --check
 python3 -I tools/gen_ada_settings.py --check
+python3 -I tools/gen_ada_uncertain.py --check
 sh ada/gate.sh
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'
