@@ -19,8 +19,7 @@ package body Coverage_Tests is
 
    --  The modules of src/ that the Ada library does not finish yet, each
    --  between spaces. Remove a module here when its functions are all in Ada.
-   Open_Modules : constant String :=
-     " settings ";
+   Open_Modules : constant String := " ";
 
    function Ends_With (S, Suffix : String) return Boolean is
      (S'Length >= Suffix'Length
@@ -117,19 +116,18 @@ package body Coverage_Tests is
                   Module : Unbounded_String;
                   Found  : Boolean := False;
                begin
-                  if not (Ends_With (Name, "_u")
+                  if Name /= "settings_size" and then Name /= "settings_align"
+                    and then not (Ends_With (Name, "_u")
                           or else Ends_With (Name, "_propagate")
                           or else Ends_With (Name, "_batch"))
                   then
                      Total := Total + 1;
-                     --  A _with call needs the settings record: rows
-                     --  MACH-ADA-PORT-REST-6 to -8 add it. It counts under
-                     --  the module settings until then.
-                     if Starts_With (Name, "settings_")
-                       or else (Ends_With (Name, "_with")
-                                and then Ada.Strings.Fixed.Index
-                                  (Open_Modules, " settings ") > 0)
-                     then
+                     --  The C names settings_<op> are the operations of
+                     --  Ricemath_Machdesign.Settings (a function or a
+                     --  procedure <op>). The block size and alignment of
+                     --  the C library have no Ada counterpart: Ada has a
+                     --  record.
+                     if Starts_With (Name, "settings_") then
                         Module := To_Unbounded_String ("settings");
                      else
                         for I in 1 .. N_Rust loop
@@ -146,6 +144,15 @@ package body Coverage_Tests is
                      for I in 1 .. N_Ada loop
                         if Has_Word (To_String (Ada_Src (I).Text),
                                      "function " & Name)
+                          or else
+                            (Starts_With (Name, "settings_")
+                             and then
+                               (Has_Word (To_String (Ada_Src (I).Text),
+                                          "function " & Name (Name'First + 9 .. Name'Last))
+                                or else Has_Word
+                                  (To_String (Ada_Src (I).Text),
+                                   "procedure "
+                                   & Name (Name'First + 9 .. Name'Last))))
                         then
                            Found := True;
                         end if;
@@ -172,6 +179,7 @@ package body Coverage_Tests is
               "functions missing from the Ada library:" & To_String (Missing));
 
       --  A module on the open list must still have a missing function.
+      pragma Warnings (Off, "loop range is null");
       declare
          First : Positive := Open_Modules'First + 1;
       begin
@@ -192,6 +200,7 @@ package body Coverage_Tests is
             end if;
          end loop;
       end;
+      pragma Warnings (On, "loop range is null");
       Ada.Text_IO.Put_Line
         ("coverage:" & Natural'Image (Have) & " of"
          & Natural'Image (Total) & " plain functions ported");

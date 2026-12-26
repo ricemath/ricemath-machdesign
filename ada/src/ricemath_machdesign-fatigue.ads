@@ -1,11 +1,17 @@
 --  Endurance limit, finite life and fatigue safety factors. SI units (m, Pa).
 --  Plain forms only. Stresses in Pa, diameters in m, cycles are counts.
 with Ricemath_Machdesign.Checks;
+with Ricemath_Machdesign.Settings;
 
 package Ricemath_Machdesign.Fatigue is
 
    function Endurance_Limit_Estimate (Sut : Long_Float) return Result;
    --  Se' = 0.5 Sut up to 1.4 GPa, 700 MPa above (NASA RP-1123 set). Sut above 0.
+
+   function Endurance_Limit_Estimate_With
+     (S : Settings.Settings_Record; Sut : Long_Float) return Result;
+   --  The same with the set `endurance_limit` of the settings S
+   --  (Bad_Setting for an invalid settings value).
 
    function Size_Factor (Diameter : Long_Float) return Result;
    --  Bending size factor of a shaft (NASA RP-1123 set). Diameter in m, above 0

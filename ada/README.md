@@ -22,7 +22,9 @@ Add `with "ricemath_machdesign.gpr";` to your project file. With Alire, add the 
 
 ```ada
 with Ada.Text_IO;
-with Ricemath_Machdesign;        use Ricemath_Machdesign;
+with Ricemath_Machdesign;          use Ricemath_Machdesign;
+with Ricemath_Machdesign.Drive;
+with Ricemath_Machdesign.Settings;
 with Ricemath_Machdesign.Spring;
 
 procedure Spring_Example is
@@ -30,6 +32,8 @@ procedure Spring_Example is
      (G => 80.0e9, D => 0.002, D_Mean => 0.016, Na => 10.0);
    B : constant Result := Spring.Helical_Spring_Rate
      (G => 80.0e9, D => 0.002, D_Mean => 0.016, Na => 0.0);
+   S : Settings.Settings_Record := Settings.Default;
+   C : Settings.Config_Result;
 begin
    if Succeeded (R) then
       Ada.Text_IO.Put_Line ("rate:" & Long_Float'Image (R.Value));
@@ -37,6 +41,18 @@ begin
    if not Succeeded (B) then
       Ada.Text_IO.Put_Line ("error: " & Message (B));
    end if;
+
+   --  Settings: change the exponent of a ball bearing with a config text.
+   Settings.Apply_Yaml
+     (S, "machdesign:" & ASCII.LF & "  bearing_exponent_ball: 4" & ASCII.LF, C);
+   Ada.Text_IO.Put_Line
+     ("life:" & Long_Float'Image
+        (Drive.Bearing_L10_Life_With (S, Drive.Ball, 1000.0, 500.0).Value));
+   Settings.Apply_Yaml
+     (S, "machdesign:" & ASCII.LF & "  bearing_exponent_ball: 9" & ASCII.LF, C);
+   Ada.Text_IO.Put_Line
+     ("settings error: " & Settings.Message (C.Error.Kind) & " on line"
+      & Natural'Image (C.Error.Line));
 end Spring_Example;
 ```
 
@@ -45,6 +61,8 @@ Output:
 ```
 rate: 3.90625000000000E+03
 error: argument `na` is outside its range
+life: 1.60000000000000E+01
+settings error: value is outside its range on line 2
 ```
 
 ## How to read an error
@@ -56,7 +74,20 @@ a plain sentence. When `Status` is not `Ok`, `Value` is 0.0.
 
 ## Uncertainty and settings
 
-Not available in this version. The calls `_u` and `_propagate` (also for the joint and stress functions) are not in Ada yet. A setting is an argument of the `_With` call (for example the bearing exponent, 3 to 4). The fatigue functions use the default sets `nasa_rp1123` (size factor) and `nasa_rp1123_endurance`. The array calls (`_batch`): Not in Ada: use a loop.
+The package `Ricemath_Machdesign.Settings` has the record `Settings_Record` with the defaults of `spec/settings.tsv`
+(`Default`, `Set_Default`). Read and change a value by key: `Get`, `Value`, `Set` (a value and its standard
+deviation), `Set_Fraction` and `Set_Named` (select a named set such as `codata2022`). `Validate` checks the ranges.
+Read settings from a text with `Apply_Yaml` and `From_Yaml`, from a file with `Load_File`, from a `.env` text with
+`Apply_Env_Text`, and from the variables `RICEMATH_MACHDESIGN_*` with `Apply_Env_Var` and `Apply_Environment`.
+Each of these gives a `Config_Result` with the error kind, the line and the byte range; the settings stay as they were
+after an error. `Yaml` writes the settings as config text and `Fingerprint` gives a 64-bit FNV-1a code of that text.
+`Info` and `Describe` describe each setting. The format is the one of the other languages.
+
+The forms with settings are `Clamped_Member_Stiffness_With` (Bolt), `Bearing_L10_Life_With` and
+`Bearing_L10_Hours_With` (Drive) and `Endurance_Limit_Estimate_With` (Fatigue): each takes a `Settings_Record`.
+The plain function of the same name uses the defaults. The calls `_u` and `_propagate` (also for the joint and stress
+functions) are not in Ada yet. The fatigue functions use the default sets `nasa_rp1123` (size factor) and
+`nasa_rp1123_endurance`. The array calls (`_batch`): Not in Ada: use a loop.
 
 ## Functions
 

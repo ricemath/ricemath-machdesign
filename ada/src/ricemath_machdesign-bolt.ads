@@ -1,4 +1,6 @@
 --  Bolted joints. SI units (m, m^2, N, N/m, Pa).
+with Ricemath_Machdesign.Settings;
+
 package Ricemath_Machdesign.Bolt is
 
    Max_Layers : constant := 8;
@@ -36,6 +38,13 @@ package Ricemath_Machdesign.Bolt is
       Layers          : Layer_Array) return Result;
    --  The same with a given cone half angle in rad (Bad_Setting outside the
    --  range of spec/settings.tsv).
+
+   function Clamped_Member_Stiffness_With
+     (S : Settings.Settings_Record;
+      D, D_W : Long_Float;
+      Layers : Layer_Array) return Result;
+   --  The same with the cone half angle of the settings S (Bad_Setting for
+   --  an invalid settings value).
 
    function Bolted_Joint
      (Kb, Km, Fi, P, A_T, Sp : Long_Float; N_Bolts : Natural)
