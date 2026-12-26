@@ -124,3 +124,5 @@ cc -std=c99 -I ricemath-machdesign-capi-<version>-<target>/include prog.c \
 
 The `include/` folder holds `ricemath_machdesign.h`; `lib/` holds the static and the shared library. On
 Windows link `ricemath_machdesign_capi.dll.lib` and keep the `.dll` next to the program.
+
+Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.
