@@ -163,7 +163,7 @@ def functions() -> list[str]:
 
 
 def generate() -> str:
-    return HEAD + "\n".join(functions()) + "\n\n`calibrations()` lists the named calibration sets with their citations.\n"
+    return HEAD + "\n".join(functions()) + "\n\n`calibrations()` lists the named calibration sets with their citations.\n\nThe same functions are in an Excel add-in (folder `excel-xll/`, see `excel-xll/README.md`).\n"
 
 
 def examples(text: str):
