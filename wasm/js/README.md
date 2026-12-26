@@ -80,4 +80,6 @@ formulas, or a load that changes with time and is not in the fatigue formulas.
 
 Licence: MIT OR Apache-2.0.
 
+The same library is also available for MATLAB and GNU Octave: see `matlab/README.md`.
+
 An Ada library with the same function names is in `ada/` (see `ada/README.md`).

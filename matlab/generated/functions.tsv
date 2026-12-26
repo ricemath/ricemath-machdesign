@@ -1,0 +1,71 @@
+name	c_name	inputs	outputs	uncertain	settings	lead
+basquin_cycles	basquin_cycles	sa_reversed_pa,sut_pa,se_pa,f	out_cycles	1	0	
+basquin_strength	basquin_strength	cycles,sut_pa,se_pa,f	out_strength_pa	1	0	
+bearing_equivalent_radial_load	bearing_equivalent_radial_load	fr_n,fa_n,x,y,v	out_load_n	1	0	
+bearing_l10_hours	bearing_l10_hours	c10_n,p_n,exponent,speed_rev_per_s	out_hours	1	0	
+bearing_l10_hours_with	bearing_l10_hours_with	c10_n,p_n,speed_rev_per_s	out_hours	0	1	kind
+bearing_l10_life	bearing_l10_life	c10_n,p_n,exponent	out_life_mrev	1	0	
+bearing_l10_life_with	bearing_l10_life_with	c10_n,p_n	out_life_mrev	0	1	kind
+bolt_stiffness	bolt_stiffness	ad_m2,at_m2,e_pa,l_t_m,l_d_m	out_kb_n_per_m	1	0	
+bolt_torque	bolt_torque	k,d_m,force_n	out_torque_n_m	1	0	
+clutch_torque_uniform_pressure	clutch_torque_uniform_pressure	faces,mu,force_n,r_i_m,r_o_m	out_torque_n_m	1	0	
+clutch_torque_uniform_wear	clutch_torque_uniform_wear	faces,mu,force_n,r_i_m,r_o_m	out_torque_n_m	1	0	
+coulomb_mohr_safety_factor	coulomb_mohr_safety_factor	s1_pa,s3_pa,sut_pa,suc_pa	out_safety_factor	1	0	
+critical_crack_length	critical_crack_length	kic_pa_sqrt_m,sigma_pa,y	out_a_m	1	0	
+crossland_alpha	crossland_alpha	t_pa,f_pa	out_alpha	1	0	
+crossland_criterion	crossland_criterion	sqrt_j2_a_pa,sigma_h_max_pa,alpha,beta_pa	out_n	1	0	
+curved_beam_eccentricity_circle	curved_beam_eccentricity_circle	r_c_m,radius_m	out_e_m	1	0	
+curved_beam_eccentricity_rectangle	curved_beam_eccentricity_rectangle	r_i_m,h_m	out_e_m	1	0	
+curved_beam_stress	curved_beam_stress	moment_n_m,force_n,area_m2,r_c_m,e_m,r_i_m,r_o_m	out_inner_pa,out_outer_pa	0	0	
+elastic_coefficient	elastic_coefficient	e1_pa,nu1,e2_pa,nu2	out_ze_sqrt_pa	1	0	
+elliptic	elliptic	sa_pa,sm_pa,se_pa,sy_pa	out_safety_factor	1	0	
+endurance_limit_estimate	endurance_limit_estimate_with	sut_pa	out_se_prime_pa	0	1	
+fatigue_notch_factor	fatigue_notch_factor	kt,q	out_kf	1	0	
+gear_tooth_bending_stress	gear_tooth_bending_stress	wt_n,b_m,m_m,y,k	out_sigma_pa	1	0	
+gear_tooth_contact_stress	gear_tooth_contact_stress	wt_n,b_m,d1_m,d2_m,pressure_angle_rad,ze_sqrt_pa,k	out_sigma_pa	1	0	
+gerber	gerber	sa_pa,sm_pa,se_pa,sut_pa	out_safety_factor	1	0	
+helical_spring_active_coils	helical_spring_active_coils	nt	out_na	0	0	end_type
+helical_spring_direct_shear_factor	helical_spring_direct_shear_factor	c	out_ks	1	0	
+helical_spring_rate	helical_spring_rate	g_pa,d_m,d_mean_m,na	out_rate_n_per_m	1	0	
+helical_spring_solid_length	helical_spring_solid_length	d_m,nt	out_length_m	0	0	end_type
+helical_spring_stress	helical_spring_stress	force_n,d_mean_m,d_m	out_tau_pa	1	0	
+helical_spring_stress_k	helical_spring_stress_k	force_n,d_mean_m,d_m,k	out_tau_pa	1	0	
+helical_spring_surge_frequency	helical_spring_surge_frequency	g_pa,d_m,d_mean_m,na,rho_kg_per_m3	out_frequency_hz	0	0	hold
+interference_fit_capacity	interference_fit_capacity	pressure_pa,mu,r_m,length_m	out_axial_force_n,out_torque_n_m	0	0	
+interference_fit_pressure	interference_fit_pressure	delta_m,r_m,r_i_m,r_o_m,e_i_pa,nu_i,e_o_pa,nu_o	out_pressure_pa	1	0	
+interference_fit_stresses	interference_fit_stresses	delta_m,r_m,r_i_m,r_o_m,e_i_pa,nu_i,e_o_pa,nu_o	out_pressure_pa,out_hub_contact_hoop_pa,out_hub_outer_hoop_pa,out_shaft_contact_hoop_pa,out_shaft_bore_hoop_pa	0	0	
+langer_first_cycle	langer_first_cycle	sa_pa,sm_pa,sy_pa	out_safety_factor	1	0	
+max_normal_stress_safety_factor	max_normal_stress_safety_factor	s1_pa,s3_pa,sut_pa,suc_pa	out_safety_factor	1	0	
+mode_i_stress_intensity	mode_i_stress_intensity	sigma_pa,a_m,y	out_k_pa_sqrt_m	1	0	
+modified_goodman	modified_goodman	sa_pa,sm_pa,se_pa,sut_pa	out_safety_factor	1	0	
+modified_mohr_safety_factor	modified_mohr_safety_factor	s1_pa,s3_pa,sut_pa,suc_pa	out_safety_factor	1	0	
+mohr_circle_2d	mohr_circle_2d	sigma_x_pa,sigma_y_pa,tau_xy_pa	out_centre_pa,out_radius_pa,out_sigma_1_pa,out_sigma_2_pa,out_tau_max_pa,out_theta_p_rad	0	0	
+neutral_radius_circle	neutral_radius_circle	r_c_m,radius_m	out_r_n_m	1	0	
+neutral_radius_rectangle	neutral_radius_rectangle	r_i_m,h_m	out_r_n_m	1	0	
+neutral_radius_t_section	neutral_radius_t_section	r_i_m,flange_width_m,flange_thickness_m,web_thickness_m,web_height_m	out_r_n_m	1	0	
+neutral_radius_trapezoid	neutral_radius_trapezoid	r_i_m,h_m,b_i_m,b_o_m	out_r_n_m	1	0	
+notch_sensitivity_neuber	notch_sensitivity_neuber	r_m,rho_m	out_q	1	0	
+notch_sensitivity_peterson	notch_sensitivity_peterson	r_m,a_m	out_q	1	0	
+octahedral_shear_stress	octahedral_shear_stress	s1_pa,s2_pa,s3_pa	out_tau_pa	1	0	
+paris_c_to_si	paris_c_to_si	c,m	out_c_si	1	0	
+paris_cycles	paris_cycles	a0_m,af_m,delta_sigma_pa,y,c,m	out_cycles	1	0	
+power_screw_efficiency	power_screw_efficiency	force_n,lead_m,torque_n_m	out_efficiency	1	0	
+power_screw_lower_torque	power_screw_lower_torque	force_n,d_m,lead_m,mu,alpha_rad,collar_mu,collar_d_m	out_torque_n_m	1	0	
+power_screw_raise_torque	power_screw_raise_torque	force_n,d_m,lead_m,mu,alpha_rad,collar_mu,collar_d_m	out_torque_n_m	1	0	
+power_screw_self_locking	power_screw_self_locking	d_m,lead_m,mu,alpha_rad		0	0	
+principal_stresses_3d	principal_stresses_3d	sigma_xx_pa,sigma_yy_pa,sigma_zz_pa,sigma_xy_pa,sigma_yz_pa,sigma_zx_pa	out_sigma_1_pa,out_sigma_2_pa,out_sigma_3_pa	0	0	
+shaft_diameter_de_elliptic	shaft_diameter_de_elliptic	ma_n_m,mm_n_m,ta_n_m,tm_n_m,se_pa,sy_pa,kf,kfs,n	out_diameter_m	1	0	
+shaft_diameter_de_goodman	shaft_diameter_de_goodman	ma_n_m,mm_n_m,ta_n_m,tm_n_m,se_pa,sut_pa,kf,kfs,n	out_diameter_m	1	0	
+shaft_safety_factor_de_elliptic	shaft_safety_factor_de_elliptic	d_m,ma_n_m,mm_n_m,ta_n_m,tm_n_m,se_pa,sy_pa,kf,kfs	out_safety_factor	1	0	
+shaft_safety_factor_de_goodman	shaft_safety_factor_de_goodman	d_m,ma_n_m,mm_n_m,ta_n_m,tm_n_m,se_pa,sut_pa,kf,kfs	out_safety_factor	1	0	
+sines_beta	sines_beta	f_pa	out_beta_pa	1	0	
+sines_criterion	sines_criterion	tau_oct_a_pa,sigma_h_mean_pa,alpha,beta_pa	out_n	1	0	
+size_factor	size_factor	diameter_m	out_kb	0	0	set_key
+soderberg	soderberg	sa_pa,sm_pa,se_pa,sy_pa	out_safety_factor	1	0	
+stress_invariants_3d	stress_invariants_3d	sigma_xx_pa,sigma_yy_pa,sigma_zz_pa,sigma_xy_pa,sigma_yz_pa,sigma_zx_pa	out_i1_pa,out_i2_pa2,out_i3_pa3	0	0	
+stress_transform_2d	stress_transform_2d	sigma_x_pa,sigma_y_pa,tau_xy_pa,theta_rad	out_sigma_x_pa,out_sigma_y_pa,out_tau_pa	0	0	
+surface_factor	surface_factor	sut_pa,a,b	out_ka	1	0	
+tresca_safety_factor	tresca_safety_factor	s1_pa,s2_pa,s3_pa,sy_pa	out_safety_factor	1	0	
+tresca_stress	tresca_stress	s1_pa,s2_pa,s3_pa	out_sigma_pa	1	0	
+von_mises_safety_factor	von_mises_safety_factor	sigma_xx_pa,sigma_yy_pa,sigma_zz_pa,sigma_xy_pa,sigma_yz_pa,sigma_zx_pa,sy_pa	out_safety_factor	1	0	
+von_mises_stress	von_mises_stress	sigma_xx_pa,sigma_yy_pa,sigma_zz_pa,sigma_xy_pa,sigma_yz_pa,sigma_zx_pa	out_sigma_pa	1	0	
