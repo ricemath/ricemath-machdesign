@@ -36,8 +36,7 @@ def render() -> str:
                 lines.append(f"   {key}_Min     : constant Long_Float := {lit(row['min'])};")
             if row["max"] != "-":
                 lines.append(f"   {key}_Max     : constant Long_Float := {lit(row['max'])};")
-    lines.append("")
-    lines.append("   --  Coefficients of the shipped calibration sets (spec/calibrations/shipped.tsv).")
+    lines.extend(("", "   --  Coefficients of the shipped calibration sets (spec/calibrations/shipped.tsv)."))
     with (ROOT / "spec" / "calibrations" / "shipped.tsv").open(newline="", encoding="utf-8") as f:
         for row in csv.reader(f, delimiter="\t"):
             if len(row) < 3 or not row[0].startswith("nasa_rp1123") or row[2] in ("inf", "-inf"):
