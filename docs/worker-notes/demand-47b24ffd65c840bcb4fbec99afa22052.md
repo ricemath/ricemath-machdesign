@@ -1,2 +1,3 @@
 - Plan: resolve merge conflicts in .ali files (drop them from git), add ignore rules, extend gate check, make ada gate build bin dir, run gate.
 - Conflicts: 2 modify/delete .ali (head deleted) -> keep deletion. Gate check already has .ali and ada/tests/bin; .gitignore already has rules.
+- ada gate ok in place; running tools/gate.sh
