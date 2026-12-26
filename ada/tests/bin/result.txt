@@ -24,15 +24,12 @@ OK Settings : settings: written text gives the same
 OK Settings : settings: set, select and errors
 OK Settings : settings: file and environment
 OK Settings : settings: the _with forms read the settings
+OK Uncertain : uncertain: replay reference gradients
 OK Uncertain : uncertain: invalid inputs give a status
 OK Uncertain : uncertain: _u and correlation
 OK Coverage : coverage: header names
 
-FAIL Uncertain : uncertain: replay reference gradients
-    modified_goodman1 gradient 2
-    at uncertain_tests.adb:163
-
 Total Tests Run:   28
-Successful Tests:  27
-Failed Assertions: 1
+Successful Tests:  28
+Failed Assertions: 0
 Unexpected Errors: 0
