@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write ada/src/ricemath_machdesign-defaults.ads from spec/settings.tsv.
 
 The file has the default, the minimum and the maximum of each numeric setting.
@@ -27,7 +26,7 @@ def render() -> str:
         "package Ricemath_Machdesign.Defaults is",
         "",
     ]
-    with open(ROOT / "spec" / "settings.tsv", newline="", encoding="utf-8") as f:
+    with (ROOT / "spec" / "settings.tsv").open(newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f, delimiter="\t"):
             if row["kind"] != "numeric":
                 continue
