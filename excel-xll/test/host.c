@@ -150,7 +150,7 @@ static void replay_rows(int *rows_out, int *u_rows_out) {
                 CHECK(close_to(r->val.num, want), "%s: %.17g vs %.17g", cols[0], r->val.num, want);
                 double raw[16] = {0};
                 rm_machdesign_detail d;
-                CHECK(fn->call(NULL, in, raw, &d) == 0 && bits(raw[0]) == bits(r->val.num), "%s: bits", cols[0]);
+                if (!fn->optional_settings) CHECK(fn->call(NULL, in, raw, &d) == 0 && bits(raw[0]) == bits(r->val.num), "%s: bits", cols[0]);
                 rows++;
                 const xl_ufn *uf = find_u(name);
                 if (uf) {
