@@ -165,6 +165,10 @@ show the settings. The C library parses the text. See `excel-xll/README.md`.
 
 A function that uses a constant of a paper takes an optional last argument `settings` (config text). `SETTINGS_DEFAULT`, `SETTINGS_FROM_YAML`, `SETTINGS_FROM_ENV`, `SETTINGS_SET_DEFAULT`, `SETTINGS_YAML`, `SETTINGS_GET` and `SETTINGS_DESCRIBE` are the same calls as in Python. See `excel/README.md`.
 
+## In Fortran
+
+The Fortran package has the same calls as the Python package: `settings_init` (the defaults), `settings_from_file`, `settings_from_env` (the variables `RICEMATH_MACHDESIGN_*`), `settings_set_default`, `settings_to_yaml` and `settings_describe`. The parser is the one of the C library. See `fortran/README.md`.
+
 ## In MATLAB and GNU Octave
 
 The calls `settings`, `settings_from_file`, `settings_from_env`, `settings_apply_yaml`, `settings_set`, `settings_get`, `settings_yaml`, `describe`, `default_settings` and `set_default_settings` of the package `ricemath.machdesign` use the same config text, the same keys and the same order of the sources as the Python package. A call takes `'settings', block`. See `matlab/README.md`.

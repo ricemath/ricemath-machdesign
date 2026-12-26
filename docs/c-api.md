@@ -116,6 +116,8 @@ length error status 5 (argument out), output unchanged: yes
 
 The Excel (Office.js) package in `excel/` has the same calls, one function for each call, in the namespace `RICEMATH.MACHDESIGN`. It uses the C header as the list of functions and the C parser for settings. See `excel/README.md`.
 
+The Fortran package (`fortran/`) calls these functions through `iso_c_binding`; `tools/gen_fortran.py` writes its calls from this header. See `fortran/README.md`.
+
 ## MATLAB and GNU Octave
 
 The folder `matlab/` has a package `ricemath.machdesign` over this library. One MEX file (`matlab/src/ricemath_mex.c`) calls the functions; `tools/gen_matlab.py` reads this header and writes the table of the MEX file and one .m file for each scalar function. See `matlab/README.md`.
