@@ -1,4 +1,4 @@
-coverage: 67 of 92 plain functions ported
+coverage: 79 of 92 plain functions ported
 
 OK Spring : spring: replay reference rows
 OK Spring : spring: invalid inputs give a status
@@ -20,7 +20,7 @@ OK Fatigue : fatigue: invalid inputs give a status
 OK Fatigue : fatigue: planner numbers and edge cases
 OK Coverage : coverage: header names
 
-Total Tests Run:   16
-Successful Tests:  16
+Total Tests Run:   19
+Successful Tests:  19
 Failed Assertions: 0
 Unexpected Errors: 0
