@@ -21,9 +21,9 @@ package Ricemath_Machdesign.Bolt is
    end record;
 
    function Bolt_Stiffness
-     (Ad, At, E, L_T, L_D : Long_Float) return Result;
-   --  kb = Ad At E / (Ad l_t + At l_d), in N/m. Ad is the area of the
-   --  unthreaded part, At the area of the threaded part, in m^2.
+     (Ad, A_T, E, L_T, L_D : Long_Float) return Result;
+   --  kb = Ad A_T E / (Ad l_t + A_T l_d), in N/m. Ad is the area of the
+   --  unthreaded part, A_T the area of the threaded part, in m^2.
 
    function Clamped_Member_Stiffness
      (D, D_W : Long_Float; Layers : Layer_Array) return Result;
@@ -38,7 +38,7 @@ package Ricemath_Machdesign.Bolt is
    --  range of spec/settings.tsv).
 
    function Bolted_Joint
-     (Kb, Km, Fi, P, At, Sp : Long_Float; N_Bolts : Natural)
+     (Kb, Km, Fi, P, A_T, Sp : Long_Float; N_Bolts : Natural)
       return Joint_Result;
    --  C = kb / (kb + km); the factors of separation, proof and load.
 

@@ -24,10 +24,10 @@ package body Ricemath_Machdesign.Bolt is
    N_Force : aliased constant String := "force";
 
    function Bolt_Stiffness
-     (Ad, At, E, L_T, L_D : Long_Float) return Result
+     (Ad, A_T, E, L_T, L_D : Long_Float) return Result
    is
       Chk : constant Result :=
-        Check ([Ad, At, E, L_T, L_D],
+        Check ([Ad, A_T, E, L_T, L_D],
                [N_Ad'Access, N_At'Access, N_E'Access, N_L_T'Access,
                 N_L_D'Access], 4);
    begin
@@ -37,7 +37,7 @@ package body Ricemath_Machdesign.Bolt is
       end if;
       if not (Ad > 0.0) then
          return Make_Error (Out_Of_Range, "ad");
-      elsif not (At > 0.0) then
+      elsif not (A_T > 0.0) then
          return Make_Error (Out_Of_Range, "at");
       elsif not (E > 0.0) then
          return Make_Error (Out_Of_Range, "e");
@@ -45,7 +45,7 @@ package body Ricemath_Machdesign.Bolt is
       if L_T < 0.0 or else L_D < 0.0 or else L_T + L_D <= 0.0 then
          return Make_Error (Out_Of_Range, "l_t");
       end if;
-      return Finish (Ad * At * E / (Ad * L_T + At * L_D), "e");
+      return Finish (Ad * A_T * E / (Ad * L_T + A_T * L_D), "e");
    end Bolt_Stiffness;
 
    function Clamped_Member_Stiffness_With
@@ -141,11 +141,11 @@ package body Ricemath_Machdesign.Bolt is
    end Clamped_Member_Stiffness;
 
    function Bolted_Joint
-     (Kb, Km, Fi, P, At, Sp : Long_Float; N_Bolts : Natural)
+     (Kb, Km, Fi, P, A_T, Sp : Long_Float; N_Bolts : Natural)
       return Joint_Result
    is
       Chk : constant Result :=
-        Check ([Kb, Km, Fi, P, At, Sp],
+        Check ([Kb, Km, Fi, P, A_T, Sp],
                [N_Kb'Access, N_Km'Access, N_Fi'Access, N_P'Access,
                 N_At'Access, N_Sp'Access], 7);
       Out_R : Joint_Result;
@@ -161,7 +161,7 @@ package body Ricemath_Machdesign.Bolt is
          return Failed (Make_Error (Out_Of_Range, "kb"));
       elsif not (Km > 0.0) then
          return Failed (Make_Error (Out_Of_Range, "km"));
-      elsif not (At > 0.0) then
+      elsif not (A_T > 0.0) then
          return Failed (Make_Error (Out_Of_Range, "at"));
       elsif not (Sp > 0.0) then
          return Failed (Make_Error (Out_Of_Range, "sp"));
@@ -177,16 +177,16 @@ package body Ricemath_Machdesign.Bolt is
       begin
          Out_R.C := C;
          Out_R.Separation_Factor := Fi / (Pb * (1.0 - C));
-         Out_R.Bolt_Stress := Load / At;
-         Out_R.Proof_Factor := Sp * At / Load;
-         Out_R.Load_Factor := (Sp * At - Fi) / (C * Pb);
-         for V of [Out_R.C, Out_R.Separation_Factor, Out_R.Bolt_Stress,
-                   Out_R.Proof_Factor, Out_R.Load_Factor]
-         loop
-            if not Is_Finite (V) then
-               return Failed (Make_Error (Not_Finite, "p"));
-            end if;
-         end loop;
+         Out_R.Bolt_Stress := Load / A_T;
+         Out_R.Proof_Factor := Sp * A_T / Load;
+         Out_R.Load_Factor := (Sp * A_T - Fi) / (C * Pb);
+         if not (Is_Finite (Out_R.Separation_Factor)
+                 and then Is_Finite (Out_R.Bolt_Stress)
+                 and then Is_Finite (Out_R.Proof_Factor)
+                 and then Is_Finite (Out_R.Load_Factor))
+         then
+            return Failed (Make_Error (Not_Finite, "p"));
+         end if;
          return Out_R;
       end;
    end Bolted_Joint;
