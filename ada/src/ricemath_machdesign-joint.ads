@@ -36,6 +36,8 @@ package Ricemath_Machdesign.Joint is
       X1, Y1, X2, Y2 : Long_Float := 0.0;  --  end points, m
       Leg            : Long_Float := 0.0;  --  leg size, m
    end record;
+   type Vector_3 is array (1 .. 3) of Long_Float;
+   type Vector_2 is array (1 .. 2) of Long_Float;
    type Weld_Array is array (Positive range <>) of Weld;
 
    type Weld_Group_Result is record
@@ -93,16 +95,16 @@ package Ricemath_Machdesign.Joint is
       return Result;
    --  e = R^2 / (2 (r_c + sqrt (r_c^2 - R^2))), in m.
 
-   --  Press fits (thick cylinders). Delta is the diametral-radius
+   --  Press fits (thick cylinders). Interf is the diametral-radius
    --  interference in m, radii in m, moduli in Pa.
 
    function Interference_Fit_Pressure
-     (Delta, R, R_I, R_O, E_I, Nu_I, E_O, Nu_O : Long_Float) return Result;
-   --  p = delta / (r (hub + shaft)), in Pa. R_I (bore of a hollow shaft) may
+     (Interf, R, R_I, R_O, E_I, Nu_I, E_O, Nu_O : Long_Float) return Result;
+   --  p = Interf / (r (hub + shaft)), in Pa. R_I (bore of a hollow shaft) may
    --  be 0.
 
    function Interference_Fit_Stresses
-     (Delta, R, R_I, R_O, E_I, Nu_I, E_O, Nu_O : Long_Float)
+     (Interf, R, R_I, R_O, E_I, Nu_I, E_O, Nu_O : Long_Float)
       return Fit_Stresses_Result;
 
    function Interference_Fit_Capacity
@@ -113,8 +115,8 @@ package Ricemath_Machdesign.Joint is
 
    function Fillet_Weld_Group_Stress
      (Welds   : Weld_Array;
-      Force   : Checks.Values;     --  Fx, Fy, Fz in N: exactly 3 values
-      Moment  : Checks.Values;     --  Mx, My in N m: exactly 2 values
+      Force   : Vector_3;          --  Fx, Fy, Fz in N
+      Moment  : Vector_2;          --  Mx, My in N m
       Torsion : Long_Float) return Weld_Group_Result;
    --  Largest resultant stress at a weld end, treating each weld as a line.
 
