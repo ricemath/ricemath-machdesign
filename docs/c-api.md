@@ -115,3 +115,5 @@ length error status 5 (argument out), output unchanged: yes
 ## Excel
 
 The Excel (Office.js) package in `excel/` has the same calls, one function for each call, in the namespace `RICEMATH.MACHDESIGN`. It uses the C header as the list of functions and the C parser for settings. See `excel/README.md`.
+
+Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.

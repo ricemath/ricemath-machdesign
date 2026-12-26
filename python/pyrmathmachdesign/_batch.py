@@ -8,6 +8,7 @@ from __future__ import annotations
 import array
 import ctypes
 from collections.abc import Sequence
+from itertools import starmap
 from typing import Any
 
 from . import _native as _n
@@ -34,7 +35,7 @@ def _doubles(values: Any, name: str) -> array.array:
 
 
 def _run(cname: str, names: tuple[str, ...], columns: tuple[Any, ...], settings: Settings | None, uses_settings: bool) -> array.array:
-    cols = list(map(_doubles, columns, names))
+    cols = list(starmap(_doubles, zip(columns, names, strict=False)))
     length = len(cols[0])
     if any(len(c) != length for c in cols):
         raise ValueError("the arguments " + ", ".join(names) + " must have the same length")
