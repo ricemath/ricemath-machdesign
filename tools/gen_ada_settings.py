@@ -8,6 +8,7 @@ Use --check to compare the file on disk with the output (the gate does this).
 import csv
 import pathlib
 import sys
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from gen_ada_defaults import check_or_write, lit
 
