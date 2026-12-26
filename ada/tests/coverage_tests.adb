@@ -20,7 +20,7 @@ package body Coverage_Tests is
    --  The modules of src/ that the Ada library does not finish yet, each
    --  between spaces. Remove a module here when its functions are all in Ada.
    Open_Modules : constant String :=
-     " drive fracture joint stress fatigue settings ";
+     " joint stress fatigue settings ";
 
    function Ends_With (S, Suffix : String) return Boolean is
      (S'Length >= Suffix'Length
