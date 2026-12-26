@@ -254,4 +254,4 @@ Ada: the spring, contact, bolt and joint functions (plain forms) are in `ada/` (
 
 ## Go
 
-The Go library in `go/` has the functions of the modules `spring`, `contact`, `bolt` and `stress` as PascalCase functions with the same SI units (for example `HelicalSpringStress`, `BoltTorque`, `VonMisesStress`). Each gives a value and an error. The forms with a standard deviation are the `U` and `Propagate` functions. The `_with` form of a function with settings is the `With` function. A diameter that is `nil` means a flat surface. The other modules and the array calls (`_batch`) are not in Go: use a loop. See `go/README.md`.
+The Go library in `go/` has the functions of the modules `spring`, `contact`, `bolt`, `stress` and `fatigue` as PascalCase functions with the same SI units (for example `HelicalSpringStress`, `BoltTorque`, `VonMisesStress`). Each gives a value and an error. The forms with a standard deviation are the `U` and `Propagate` functions. The `_with` form of a function with settings is the `With` function. A diameter that is `nil` means a flat surface. The other modules and the array calls (`_batch`) are not in Go: use a loop. See `go/README.md`.
