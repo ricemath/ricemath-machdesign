@@ -2,3 +2,4 @@
 - Plan: verify DoD by grep/ls-files, run tools/gate.sh in this checkout (no ada/tests/bin), keep the deletion (task text requires it; review findings ask to restore - conflict, reported).
 - 2026-12-26T13:36:28Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-6b2f63d15ffd4c66a1277fe1dbec85fb.md.
 - 2026-12-26T13:37:28Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-6b2f63d15ffd4c66a1277fe1dbec85fb.md.
+- 2026-12-26T13:38:28Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-6b2f63d15ffd4c66a1277fe1dbec85fb.md.
