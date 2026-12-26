@@ -89,6 +89,17 @@ when they differ. `excel-xll/src/engine.c` is portable and has no call to Excel;
 reference data and `spec/config_cases.tsv` with `excel-xll/test/host.c`, builds the file with the mingw cross compiler (`excel-xll/build.sh`) and
 checks its exports and registration text with `tools/check_excel_xll.py`. A missing tool is an error. `tests/excel_xll_coverage.rs` reads the header.
 
+## COBOL package (cobol/)
+
+`cobol/` has GnuCOBOL code over the C library (not published). A program calls the C functions directly with
+`CALL "rm_machdesign_..."` (`cobc -x -free -fstatic-call -Wall`); no wrapper is written for a call that COBOL can make.
+`tools/gen_cobol.py` writes `cobol/copy/RMCODES.cpy`, `cobol/generated/rmreplay.cob`, `cobol/generated/test_invalid.cob` and the
+function list of `cobol/README.md` (the page has the mark `<!-- user-page -->`) from `capi/include/ricemath_machdesign.h`; the gate
+fails when they differ. Hand-written code is `cobol/copy/RMSTRUCT.cpy`, `cobol/copy/RMARGS.cpy`, `cobol/src/` (settings and error text;
+the settings parser is the one of the C library) and `cobol/tests/`. The gate replays `tests/data` and `spec/config_cases.tsv`, runs one
+invalid call for each function and the example of the page (`cobol/example/readme.cob`, output `readme.expected`); a missing `cobc`
+is an error. `tests/cobol_coverage.rs` reads the header. Open: `rm_machdesign_paris_cycles_with_geometry` (it needs a C function pointer).
+
 ## Perl package (perl/)
 
 `perl/` is the distribution `Math::RiceMath::Machdesign` (Makefile.PL, MANIFEST, `lib/`, `t/`; never published). It calls the C library

@@ -127,6 +127,8 @@ The Excel (Office.js) package in `excel/` has the same calls, one function for e
 
 The Fortran package (`fortran/`) calls these functions through `iso_c_binding`; `tools/gen_fortran.py` writes its calls from this header. See `fortran/README.md`.
 
+The COBOL package (`cobol/`) calls these functions directly with `CALL "rm_machdesign_..."` (GnuCOBOL, `cobc -x -fstatic-call`); `tools/gen_cobol.py` writes its copybook of codes, its replay programs and its function list from this header. See `cobol/README.md`.
+
 The Go library (`go/`) is a pure Go port and does not call this library. It has the same function names in PascalCase and the same error kinds; `go/coverage_test.go` reads this header to find the functions that a ported module must have. See `go/README.md`.
 
 ## MATLAB and GNU Octave

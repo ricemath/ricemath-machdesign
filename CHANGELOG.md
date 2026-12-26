@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- COBOL package in `cobol/` (GnuCOBOL, not published): direct `CALL "rm_machdesign_..."` of the C library, copybooks, settings and error-text programs, `tools/gen_cobol.py` (checked by the gate), replay tests of the reference data and `spec/config_cases.tsv`, `tests/cobol_coverage.rs` and the user page `cobol/README.md`. Open: `rm_machdesign_paris_cycles_with_geometry` (needs a C function pointer).
 - Perl package `Math::RiceMath::Machdesign` in `perl/` (not published): `FFI::Platypus` over the C library, a function for each call, the option `std_dev` for uncertain results, `Settings`, an exception class with kind, argument and reason, `tools/gen_perl.py`, perlcritic and perltidy in the gate, and the user page `perl/README.md`.
 - Excel (Office.js) package in `excel/` (not published): custom functions `RICEMATH.MACHDESIGN.*` with `_U` forms, settings functions, `tools/gen_excel.py`, tests in Node and the user page `excel/README.md`.
 - Go library `github.com/ricemath/ricemath-machdesign/go` in `go/` (pure Go, standard library only, not published), PARTIAL: modules spring and contact, `errors.Is` and `errors.As` errors with kind and argument, the forms `U` and `Propagate` of the functions that have them in the C header, tests that replay `tests/data/mach_cbs.tsv`, a coverage test that reads the C header, a gate step and the user page `go/README.md`. Open: the modules stress, fatigue, bolt, drive, fracture and joint, and settings. No result changes.

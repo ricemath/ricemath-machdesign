@@ -199,3 +199,7 @@ Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and cali
 ## In Go
 
 The Go library has no settings calls yet: the spring and contact functions use no constant of a paper. Settings from a file, from the variables `RICEMATH_MACHDESIGN_*`, `describe` and YAML output are open. See `go/README.md`.
+
+## In COBOL
+
+The COBOL package has the same calls as the Python package: `RMSET-INIT` (the defaults), `RMSET-FROM-FILE`, `RMSET-FROM-ENV` (the variables `RICEMATH_MACHDESIGN_*`), `RMSET-SET-DEFAULT` and `RMSET-DEFAULT-GET`, `RMSET-TO-YAML` and `RMSET-DESCRIBE`. The calls `rm_machdesign_settings_apply_yaml`, `_apply_env_text`, `_set`, `_set_fraction`, `_set_named` and `_get` are called directly. The parser is the one of the C library. See `cobol/README.md`.
