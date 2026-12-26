@@ -9,6 +9,8 @@ import csv
 import pathlib
 import sys
 
+from gen_ada_defaults import check_or_write, lit
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "ada" / "src" / "ricemath_machdesign-settings_data.ads"
 
@@ -19,15 +21,6 @@ SETTABLE = {
     "size_factor": ["reference_diameter", "exponent", "boundary", "large_coefficient", "large_exponent"],
     "endurance_limit": ["ratio", "sut_limit", "cap"],
 }
-
-
-def lit(text: str) -> str:
-    """An Ada real literal for a decimal text."""
-    r = repr(float(text))
-    m, _, e = r.partition("e")
-    if "." not in m:
-        m += ".0"
-    return m + ("e" + e if e else "")
 
 
 def s(text: str) -> str:
@@ -43,6 +36,62 @@ def rows(path: str, delimiter: str = "\t"):
         return [r for r in csv.reader(f, delimiter=delimiter)][1:]
 
 
+def build_slots(settings, constants):
+    """The slots: (field, name, cite, kind, lo, hi)."""
+    numeric = [r for r in settings if r[1] == "numeric"]
+    slots = [
+        ("constants", r[1], "codata2022", "Positive_Open", "0.0", "0.0")
+        for r in constants
+        if r[0] == constants[0][0]
+    ]
+    for field in ("size_factor", "endurance_limit"):
+        slots += [
+            (field, n, "spec/calibrations/shipped.tsv",
+             "Negative_Closed" if n in NEGATIVE else "Positive_Open", "0.0", "0.0")
+            for n in SETTABLE[field]
+        ]
+    slots += [("", r[0], r[7], "Closed", lit(r[5]), lit(r[6])) for r in numeric]
+    return slots
+
+
+def build_named(constants, shipped, index):
+    """The named set rows: (set key, field, slot, value, sd)."""
+    named = [
+        (r[0], "constants", index[("constants", r[1])], r[2], r[3])
+        for r in constants
+        if ("constants", r[1]) in index
+    ]
+    for r in shipped:
+        fields = [SIGNATURE[rr[1]] for rr in shipped if rr[0] == r[0] and rr[1] in SIGNATURE]
+        if fields and (fields[-1], r[1]) in index:
+            named.append((r[0], fields[-1], index[(fields[-1], r[1])], r[2], r[3]))
+    return named
+
+
+def table(items, fmt):
+    """Lines of an Ada array aggregate, one per item."""
+    last = len(items) - 1
+    return [
+        ("     [" if i == 0 else "      ") + fmt(it) + ("];" if i == last else ",")
+        for i, it in enumerate(items)
+    ]
+
+
+def info_line(r):
+    unit = "" if r[4] == "-" else r[4]
+    loc = "" if r[8] == "-" else r[8]
+    exact = "True" if (r[1] == "numeric" and float(r[3]) == 0.0) else "False"
+    return (
+        f"(new String'({s(r[0])}), new String'({s(unit)}), new String'({s(r[7])}),"
+        f" new String'({s(loc)}), {exact}, new String'({s(r[9])}))"
+    )
+
+
+def slot_line(t):
+    fld = ada_id(t[0]) if t[0] else "None"
+    return f"({fld}, new String'({s(t[1])}), new String'({s(t[2])}), {t[3]}, {t[4]}, {t[5]})"
+
+
 def render() -> str:
     settings = rows("spec/settings.tsv")
     constants = rows("spec/constants.tsv")
@@ -50,33 +99,9 @@ def render() -> str:
     default_key = {r[0]: r[2] for r in settings if r[1] == "set"}
     set_fields = [r[0] for r in settings if r[1] == "set"]
     numeric = [r for r in settings if r[1] == "numeric"]
-
-    # slots: (field, name, cite, kind, lo, hi)
-    slots = []
-    first_set = constants[0][0]
-    for r in constants:
-        if r[0] == first_set:
-            slots.append(("constants", r[1], "codata2022", "Positive_Open", "0.0", "0.0"))
-    for field in ("size_factor", "endurance_limit"):
-        for name in SETTABLE[field]:
-            kind = "Negative_Closed" if name in NEGATIVE else "Positive_Open"
-            slots.append((field, name, "spec/calibrations/shipped.tsv", kind, "0.0", "0.0"))
-    for r in numeric:
-        slots.append(("", r[0], r[7], "Closed", lit(r[5]), lit(r[6])))
+    slots = build_slots(settings, constants)
     index = {(f, n): i + 1 for i, (f, n, *_rest) in enumerate(slots)}
-
-    # named set rows: (set key, field, slot, value, sd)
-    named = []
-    for r in constants:
-        if (("constants", r[1]) in index):
-            named.append((r[0], "constants", index[("constants", r[1])], r[2], r[3]))
-    for r in shipped:
-        field = None
-        for rr in shipped:
-            if rr[0] == r[0] and rr[1] in SIGNATURE:
-                field = SIGNATURE[rr[1]]
-        if field and (field, r[1]) in index:
-            named.append((r[0], field, index[(field, r[1])], r[2], r[3]))
+    named = build_named(constants, shipped, index)
     n_rows = len(named) + len(numeric)
 
     o = [
@@ -104,11 +129,7 @@ def render() -> str:
         "",
         "   Slots : constant Slot_Array :=",
     ]
-    for i, (f, n, c, k, lo, hi) in enumerate(slots):
-        fld = ada_id(f) if f else "None"
-        sep = "];" if i == len(slots) - 1 else ","
-        pre = "     [" if i == 0 else "      "
-        o.append(f"{pre}({fld}, new String'({s(n)}), new String'({s(c)}), {k}, {lo}, {hi}){sep}")
+    o += table(slots, slot_line)
     o += [
         "",
         f"   Row_Count : constant := {n_rows};",
@@ -124,12 +145,8 @@ def render() -> str:
         "   Rows : constant Row_Array :=",
     ]
     all_rows = [(k, ada_id(f), i, lit(v), lit(sd)) for k, f, i, v, sd in named]
-    for r in numeric:
-        all_rows.append(("", "None", index[("", r[0])], lit(r[2]), lit(r[3])))
-    for i, (k, f, sl, v, sd) in enumerate(all_rows):
-        sep = "];" if i == len(all_rows) - 1 else ","
-        pre = "     [" if i == 0 else "      "
-        o.append(f"{pre}(new String'({s(k)}), {f}, {sl}, {v}, {sd}){sep}")
+    all_rows += [("", "None", index[("", r[0])], lit(r[2]), lit(r[3])) for r in numeric]
+    o += table(all_rows, lambda t: f"(new String'({s(t[0])}), {t[1]}, {t[2]}, {t[3]}, {t[4]})")
     o += [
         "",
         "   Default_Keys : constant Key_Array :=",
@@ -149,29 +166,13 @@ def render() -> str:
         "   type Info_Array is array (1 .. Info_Count) of Info_Record;",
         "   Info_Table : constant Info_Array :=",
     ]
-    for i, r in enumerate(settings):
-        unit = "" if r[4] == "-" else r[4]
-        loc = "" if r[8] == "-" else r[8]
-        exact = "True" if (r[1] == "numeric" and float(r[3]) == 0.0) else "False"
-        sep = "];" if i == len(settings) - 1 else ","
-        pre = "     [" if i == 0 else "      "
-        o.append(
-            f"{pre}(new String'({s(r[0])}), new String'({s(unit)}), new String'({s(r[7])}),"
-            f" new String'({s(loc)}), {exact}, new String'({s(r[9])})){sep}"
-        )
+    o += table(settings, info_line)
     o += ["", "end Ricemath_Machdesign.Settings_Data;", ""]
     return "\n".join(o)
 
 
 def main() -> int:
-    text = render()
-    if "--check" in sys.argv:
-        if not OUT.exists() or OUT.read_text(encoding="utf-8") != text:
-            print("tools/gen_ada_settings.py: file differs; run it without --check", file=sys.stderr)
-            return 1
-        return 0
-    OUT.write_text(text, encoding="utf-8")
-    return 0
+    return check_or_write(OUT, render(), "tools/gen_ada_settings.py")
 
 
 if __name__ == "__main__":

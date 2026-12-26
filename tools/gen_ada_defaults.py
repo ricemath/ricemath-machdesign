@@ -47,15 +47,19 @@ def render() -> str:
     return "\n".join(lines)
 
 
-def main() -> int:
-    text = render()
+def check_or_write(out: pathlib.Path, text: str, name: str) -> int:
+    """With --check compare the file with the text; else write it."""
     if "--check" in sys.argv:
-        if not OUT.exists() or OUT.read_text(encoding="utf-8") != text:
-            print("tools/gen_ada_defaults.py: file differs; run it without --check", file=sys.stderr)
+        if not out.exists() or out.read_text(encoding="utf-8") != text:
+            print(f"{name}: file differs; run it without --check", file=sys.stderr)
             return 1
         return 0
-    OUT.write_text(text, encoding="utf-8")
+    out.write_text(text, encoding="utf-8")
     return 0
+
+
+def main() -> int:
+    return check_or_write(OUT, render(), "tools/gen_ada_defaults.py")
 
 
 if __name__ == "__main__":
