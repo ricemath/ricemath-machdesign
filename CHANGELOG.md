@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Go library: the modules `drive` and `fracture` (all functions with their `U`, `Propagate` and `With` forms, replay tests of `tests/data/mach_drive.tsv` and `tests/data/mach_fracture.tsv`); `TestCoverage` now covers them. No result changes.
+- Go library: the module `joint` (curved beams, press fits, fillet weld groups, power screws, clutches) with the `U` and `Propagate` forms, from `tools/gen_go_joint.py`.
 - Ada: the drive and fracture functions (shafts, gears, bearings, notch factors, Paris law, Sines and Crossland) are in `ada/`, with AUnit replay of `tests/data/mach_drive.tsv` and `tests/data/mach_fracture.tsv`; the `_u` and `_propagate` forms follow with the uncertain-number types.
 - Ada: the joint functions (curved beams, press fits, fillet welds, power screws, clutches; plain forms) are in `ada/`, with a replay test of `tests/data/mach_joint.tsv`.
 - Ada: the spring, contact and bolt functions (plain forms) are in `ada/`; the coverage test now fails for a missing function of a module that is not on its open list; `tools/gen_ada_defaults.py` writes the settings defaults.

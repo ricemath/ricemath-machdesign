@@ -14,7 +14,7 @@ const mega = 1e6
 // against each row of tests/data/fatigue.tsv (the tolerances of tests/fatigue.rs).
 func replayFatigue(t *testing.T, name string, plain func(x []float64) float64, prop func(x []float64) Propagated) {
 	t.Helper()
-	for _, r := range rows2(t, "fatigue.tsv", name) {
+	for _, r := range fatigueRows(t, "fatigue.tsv", name) {
 		v := plain(r.X)
 		close(t, r.Name, v, r.Value, 1e-12)
 		p := prop(r.X)
@@ -41,7 +41,7 @@ func replayFatigue(t *testing.T, name string, plain func(x []float64) float64, p
 	}
 }
 
-func rows2(t *testing.T, file, prefix string) []fixture.Row {
+func fatigueRows(t *testing.T, file, prefix string) []fixture.Row {
 	t.Helper()
 	r, err := fixture.Rows(file, prefix)
 	if err != nil {
@@ -110,7 +110,7 @@ func TestFatigueReplay(t *testing.T) {
 			}
 			return p
 		})
-	for _, r := range rows2(t, "fatigue.tsv", "marin_endurance_limit") {
+	for _, r := range fatigueRows(t, "fatigue.tsv", "marin_endurance_limit") {
 		x := r.X
 		f := MarinFactors{Surface: &x[1], Size: &x[2], Load: &x[3], Temperature: &x[4], Reliability: &x[5], Miscellaneous: &x[6]}
 		m, err := MarinEnduranceLimit(x[0], f)

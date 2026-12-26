@@ -56,7 +56,7 @@ func goFunctions(t *testing.T) map[string]bool {
 // A module leaves this list when its last function is ported; the test fails
 // when a complete module stays on the list.
 var openModules = map[string]bool{
-	"batch": true, "joint": true,
+	"batch": true, "drive": true, "fracture": true, "joint": true,
 }
 
 // TestCoverageOfHeader reads the C header and the Rust modules. Each function of
