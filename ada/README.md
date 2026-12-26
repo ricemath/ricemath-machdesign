@@ -5,8 +5,8 @@ Machine design formulas for Ada 2022. Units are SI (Pa, m, N, rad). The Ada code
 Rust library `ricemath-machdesign`. It is not a binding: it needs no C library.
 
 This version has the spring, contact, bolt, joint, stress, drive, fracture and fatigue functions, in their plain forms, and
-the forms with a standard deviation (`_U` and `_Propagate`) of the spring, bolt and stress functions. The calibration sets
-and the `_U` forms of the drive, fatigue, fracture and joint functions are not in the Ada library yet.
+the forms with a standard deviation (`_U` and `_Propagate`) of the spring, bolt, stress, fatigue and fracture functions.
+The calibration sets and the `_U` forms of the drive and joint functions are not in the Ada library yet.
 
 ## Install
 
@@ -75,6 +75,7 @@ Output:
 
 ```
 torque: 2.00000000000000E+01 +/- 2.82842712474619E+00
+gerber: 1.65685424949238E+00 +/- 6.07710618885105E-02
 rate: 3.90625000000000E+03
 error: argument `na` is outside its range
 life: 1.60000000000000E+01
