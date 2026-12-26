@@ -17,6 +17,8 @@ fi
 python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py --self-test
 python3 -I tools/check_exact_numbers.py
+echo "== user pages: mark, language line, footer, release notes"
+python3 -I tools/check_pages.py
 python3 -I tools/gen_capi_calls.py --check
 python3 -I tools/gen_capi_uncertain.py --check
 python3 -I tools/gen_capi_batch.py --check

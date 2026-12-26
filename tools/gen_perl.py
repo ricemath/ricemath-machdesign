@@ -128,7 +128,7 @@ def build_page(rows):
         o.append(f"- `{name}`: inputs {a}. Result: {r}.{u} {t}".rstrip())
     o += ["", "## Release notes", "",
           "- 0.1.0: the first version. It has the calls of the C library, settings and uncertain numbers.",
-          "- Not in this version: `paris_cycles_with_geometry` (it needs a function pointer).", "", *FOOT]
+          "- Not in this version: `paris_cycles_with_geometry` (it needs a function pointer).", "", *FOOT, ""]
     return "\n".join(o)
 
 

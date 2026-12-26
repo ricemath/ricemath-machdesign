@@ -180,7 +180,7 @@ def build_page(rows):
         u = " Also `U` and `Propagate`." if "u" in flags else ""
         o.append(f"- `{jn}`: inputs {a}. Result: {r}.{u} {t}".rstrip())
     o += ["", "## Release notes", "", "- 0.1.0: the first version. It has the calls of the C library, settings and uncertain numbers.",
-          "- Not in this version: `parisCyclesWithGeometry` (it needs a function pointer).", "", *FOOT]
+          "- Not in this version: `parisCyclesWithGeometry` (it needs a function pointer).", "", *FOOT, ""]
     return "\n".join(o)
 
 
