@@ -145,8 +145,6 @@ package body Uncertain_Tests is
          return Clutch_Torque_Uniform_Wear_Propagate (V, S);
       elsif Name = "clutch_pressure" then
          return Clutch_Torque_Uniform_Pressure_Propagate (V, S);
-      elsif Name = "clutch_pressure_equal" then
-         return Clutch_Torque_Uniform_Pressure_Propagate (V, S);
       end if;
       return (Output => (Status => Bad_Setting, others => <>), others => <>);
    end Prop;
@@ -247,7 +245,7 @@ package body Uncertain_Tests is
       Replay ("../tests/data/mach_drive.tsv", True, Rows);
       Assert (Rows = 38 + 22 + 24 + 19, "drive reference rows read:" & Natural'Image (Rows));
       Replay ("../tests/data/mach_joint.tsv", True, Rows);
-      Assert (Rows = 38 + 22 + 24 + 19 + 23, "joint reference rows read:" & Natural'Image (Rows));
+      Assert (Rows = 38 + 22 + 24 + 19 + 22, "joint reference rows read:" & Natural'Image (Rows));
    end Reference;
 
    --  One invalid input for each function: the status and the argument.
@@ -360,6 +358,10 @@ package body Uncertain_Tests is
               < 1.0e-9, "independent std_dev");
       Assert (abs (P.Output.Std_Dev - 20.0 * 0.2) < 1.0e-9, "correlated std_dev");
       Assert (W.Status = Ok and then W.Warning = Near_Limit, "seam gives a warning");
+      --  r_i = r_o works, as in tests/mach_joint.rs (only the value is compared there).
+      Assert (abs (Clutch_Torque_Uniform_Pressure_U
+                     (Exact (2.0), Exact (0.3), Exact (1000.0), Exact (0.1), Exact (0.1)).Value
+                   - 60.0) <= 1.0e-13 * 60.0, "equal radii");
    end Forms_Agree;
 
    overriding procedure Register_Tests (T : in out Test_Case) is

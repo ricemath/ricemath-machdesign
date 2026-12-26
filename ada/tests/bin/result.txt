@@ -28,13 +28,11 @@ OK Uncertain : uncertain: invalid inputs give a status
 OK Uncertain : uncertain: _u and correlation
 OK Coverage : coverage: header names
 
-ERROR Uncertain : uncertain: replay reference gradients
-    CONSTRAINT_ERROR
-    Exception Message: uncertain_tests.adb:28 index check failed
-    Traceback:
-
+FAIL Uncertain : uncertain: replay reference gradients
+    clutch_pressure_equal0 gradient 4
+    at uncertain_tests.adb:209
 
 Total Tests Run:   28
 Successful Tests:  27
-Failed Assertions: 0
-Unexpected Errors: 1
+Failed Assertions: 1
+Unexpected Errors: 0
