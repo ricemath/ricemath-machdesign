@@ -482,6 +482,13 @@ def build_cases(procs, generics):
     return "\n".join(o) + "\n"
 
 
+
+UNITS = [("_n_per_m", "N/m"), ("_kg_per_m3", "kg/m3"), ("_n_m", "N m"), ("_sqrt_pa", "Pa sqrt(m)"), ("_pa2", "Pa2"),
+         ("_pa3", "Pa3"), ("_mrev", "10^6 rev"), ("_m2", "m2"), ("_m3", "m3"), ("_m4", "m4"), ("_pa", "Pa"),
+         ("_rad", "rad"), ("_hz", "Hz"), ("_m", "m"), ("_n", "N")]
+START, END = "<!-- functions:start -->", "<!-- functions:end -->"
+
+
 def unit_of(name):
     for suffix, unit in UNITS:
         if name.endswith(suffix):
