@@ -613,27 +613,27 @@ func langerEval(v []float64) (eval, error) {
 		seams: []seam{{v[1], []float64{0, 1, 0}, "sm"}}}, nil
 }
 
-func goodmanEval(v []float64) (eval, error)   { return lineEval(lineGoodman, v) }
+func fatGoodmanEval(v []float64) (eval, error)   { return lineEval(lineGoodman, v) }
 func soderbergEval(v []float64) (eval, error) { return lineEval(lineSoderberg, v) }
 func gerberEval(v []float64) (eval, error)    { return lineEval(lineGerber, v) }
-func ellipticEval(v []float64) (eval, error)  { return lineEval(lineElliptic, v) }
+func fatEllipticEval(v []float64) (eval, error)  { return lineEval(lineElliptic, v) }
 
 // ModifiedGoodman gives the safety factor of the modified Goodman line: alternating stress sa (Pa, not
 // below 0), mean stress sm (below 0 counts as 0), endurance limit se and tensile strength sut (Pa, above 0).
 func ModifiedGoodman(sa, sm, se, sut float64) (SafetyFactor, error) {
-	e, err := goodmanEval([]float64{sa, sm, se, sut})
+	e, err := fatGoodmanEval([]float64{sa, sm, se, sut})
 	return intoFactor(e.value), err
 }
 
 // ModifiedGoodmanPropagate is the form with correlated inputs (sa, sm, se, sut) and the gradient.
 func ModifiedGoodmanPropagate(values, stdDevs [4]float64, correlation [][]float64) (Propagated, error) {
-	e, err := goodmanEval(values[:])
+	e, err := fatGoodmanEval(values[:])
 	return propagate(e, err, stdDevs[:], correlation)
 }
 
 // ModifiedGoodmanU is the form with standard deviations (inputs independent).
 func ModifiedGoodmanU(sa, sm, se, sut Measured) (Uncertain, error) {
-	return uForm(goodmanEval, sa, sm, se, sut)
+	return uForm(fatGoodmanEval, sa, sm, se, sut)
 }
 
 // Soderberg gives the safety factor of the Soderberg line (sa, sm, se, sy in Pa).
@@ -672,19 +672,19 @@ func GerberU(sa, sm, se, sut Measured) (Uncertain, error) {
 
 // Elliptic gives the safety factor of the ASME elliptic line (sa, sm, se, sy in Pa).
 func Elliptic(sa, sm, se, sy float64) (SafetyFactor, error) {
-	e, err := ellipticEval([]float64{sa, sm, se, sy})
+	e, err := fatEllipticEval([]float64{sa, sm, se, sy})
 	return intoFactor(e.value), err
 }
 
 // EllipticPropagate is the form with correlated inputs (sa, sm, se, sy) and the gradient.
 func EllipticPropagate(values, stdDevs [4]float64, correlation [][]float64) (Propagated, error) {
-	e, err := ellipticEval(values[:])
+	e, err := fatEllipticEval(values[:])
 	return propagate(e, err, stdDevs[:], correlation)
 }
 
 // EllipticU is the form with standard deviations (inputs independent).
 func EllipticU(sa, sm, se, sy Measured) (Uncertain, error) {
-	return uForm(ellipticEval, sa, sm, se, sy)
+	return uForm(fatEllipticEval, sa, sm, se, sy)
 }
 
 // LangerFirstCycle gives the safety factor against yield in the first cycle: sy / (sa + |sm|) (Pa).
