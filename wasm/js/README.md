@@ -78,3 +78,5 @@ When not to use this: a design that can hurt a person and has no tests, a part w
 formulas, or a load that changes with time and is not in the fatigue formulas.
 
 Licence: MIT OR Apache-2.0.
+
+An Ada library with the same function names is in `ada/` (see `ada/README.md`).

@@ -108,5 +108,6 @@ cc -std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -Icapi/include excel
 "$xll_host" "$smoke_dir"
 xll_file=$(sh excel-xll/build.sh | tail -n 1)
 python3 -I tools/check_excel_xll.py "$xll_file"
+sh ada/gate.sh
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'

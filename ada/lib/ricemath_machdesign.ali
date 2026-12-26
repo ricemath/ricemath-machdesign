@@ -1,0 +1,182 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnatVn
+A -gnato
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+
+U ricemath_machdesign%b	ricemath_machdesign.adb	9f65ac25 NE OO PK
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+
+U ricemath_machdesign%s	ricemath_machdesign.ads	998d5d9c EE NE OO PK
+W ada%s			ada.ads			ada.ali
+W ada.strings%s		a-string.ads		a-string.ali
+W ada.strings.bounded%s	a-strbou.adb		a-strbou.ali
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-charac.ads		20250523110204 2d3ec45b ada.characters%s
+D a-chlat1.ads		20250523110204 e0d72e76 ada.characters.latin_1%s
+D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
+D a-string.ads		20250523110204 90ac6797 ada.strings%s
+D a-strbou.ads		20250523110204 7064424e ada.strings.bounded%s
+D a-strbou.adb		20250523110204 4a759692 ada.strings.bounded%b
+D a-strmap.ads		20250523110204 1f91ebb6 ada.strings.maps%s
+D a-strsea.ads		20250523110204 2b7aab86 ada.strings.search%s
+D a-strsup.ads		20250523110204 d12711a1 ada.strings.superbounded%s
+D a-sttebu.ads		20250523110204 f1ad67a2 ada.strings.text_buffers%s
+D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D ricemath_machdesign.ads  20261225235607 e9e91fd2 ricemath_machdesign%s
+D ricemath_machdesign.adb  20261225235607 768cb3f7 ricemath_machdesign%b
+D system.ads		20250523110204 14286b0f system%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-parame.ads		20260226150716 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-soflin.ads		20250523110204 df77073e system.soft_links%s
+D s-stache.ads		20250523110204 0b81c1fe system.stack_checking%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+G a e
+G c Z s s [length ricemath_machdesign__names 88 16 7_4]
+G c Z s s [to_bounded_string ricemath_machdesign__names 97 16 7_4]
+G c Z s s [to_string ricemath_machdesign__names 129 16 7_4]
+G c Z s s [set_bounded_string ricemath_machdesign__names 135 17 7_4]
+G c Z s s [append ricemath_machdesign__names 165 16 7_4]
+G c Z s s [append ricemath_machdesign__names 210 16 7_4]
+G c Z s s [append ricemath_machdesign__names 263 16 7_4]
+G c Z s s [append ricemath_machdesign__names 314 16 7_4]
+G c Z s s [append ricemath_machdesign__names 341 16 7_4]
+G c Z s s [append ricemath_machdesign__names 373 17 7_4]
+G c Z s s [append ricemath_machdesign__names 419 17 7_4]
+G c Z s s [append ricemath_machdesign__names 476 17 7_4]
+G c Z s s [Oconcat ricemath_machdesign__names 507 16 7_4]
+G c Z s s [Oconcat ricemath_machdesign__names 519 16 7_4]
+G c Z s s [Oconcat ricemath_machdesign__names 531 16 7_4]
+G c Z s s [Oconcat ricemath_machdesign__names 543 16 7_4]
+G c Z s s [Oconcat ricemath_machdesign__names 552 16 7_4]
+G c Z s s [element ricemath_machdesign__names 562 16 7_4]
+G c Z s s [replace_element ricemath_machdesign__names 571 17 7_4]
+G c Z s s [slice ricemath_machdesign__names 586 16 7_4]
+G c Z s s [bounded_slice ricemath_machdesign__names 598 16 7_4]
+G c Z s s [bounded_slice ricemath_machdesign__names 611 17 7_4]
+G c Z s s [Oeq ricemath_machdesign__names 627 16 7_4]
+G c Z s s [Oeq ricemath_machdesign__names 634 16 7_4]
+G c Z s s [Oeq ricemath_machdesign__names 641 16 7_4]
+G c Z s s [Olt ricemath_machdesign__names 648 16 7_4]
+G c Z s s [Olt ricemath_machdesign__names 655 16 7_4]
+G c Z s s [Olt ricemath_machdesign__names 662 16 7_4]
+G c Z s s [Ole ricemath_machdesign__names 669 16 7_4]
+G c Z s s [Ole ricemath_machdesign__names 676 16 7_4]
+G c Z s s [Ole ricemath_machdesign__names 683 16 7_4]
+G c Z s s [Ogt ricemath_machdesign__names 690 16 7_4]
+G c Z s s [Ogt ricemath_machdesign__names 697 16 7_4]
+G c Z s s [Ogt ricemath_machdesign__names 704 16 7_4]
+G c Z s s [Oge ricemath_machdesign__names 711 16 7_4]
+G c Z s s [Oge ricemath_machdesign__names 718 16 7_4]
+G c Z s s [Oge ricemath_machdesign__names 725 16 7_4]
+G c Z s s [index ricemath_machdesign__names 741 16 7_4]
+G c Z s s [index ricemath_machdesign__names 794 16 7_4]
+G c Z s s [index ricemath_machdesign__names 847 16 7_4]
+G c Z s s [index ricemath_machdesign__names 891 16 7_4]
+G c Z s s [index ricemath_machdesign__names 954 16 7_4]
+G c Z s s [index ricemath_machdesign__names 1018 16 7_4]
+G c Z s s [index_non_blank ricemath_machdesign__names 1076 16 7_4]
+G c Z s s [index_non_blank ricemath_machdesign__names 1114 16 7_4]
+G c Z s s [count ricemath_machdesign__names 1168 16 7_4]
+G c Z s s [count ricemath_machdesign__names 1176 16 7_4]
+G c Z s s [count ricemath_machdesign__names 1184 16 7_4]
+G c Z s s [find_token ricemath_machdesign__names 1190 17 7_4]
+G c Z s s [find_token ricemath_machdesign__names 1247 17 7_4]
+G c Z s s [translate ricemath_machdesign__names 1314 16 7_4]
+G c Z s s [translate ricemath_machdesign__names 1325 17 7_4]
+G c Z s s [translate ricemath_machdesign__names 1336 16 7_4]
+G c Z s s [translate ricemath_machdesign__names 1350 17 7_4]
+G c Z s s [replace_slice ricemath_machdesign__names 1381 16 7_4]
+G c Z s s [replace_slice ricemath_machdesign__names 1513 17 7_4]
+G c Z s s [insert ricemath_machdesign__names 1637 16 7_4]
+G c Z s s [insert ricemath_machdesign__names 1751 17 7_4]
+G c Z s s [overwrite ricemath_machdesign__names 1864 16 7_4]
+G c Z s s [overwrite ricemath_machdesign__names 1950 17 7_4]
+G c Z s s [delete ricemath_machdesign__names 2035 16 7_4]
+G c Z s s [delete ricemath_machdesign__names 2057 17 7_4]
+G c Z s s [trim ricemath_machdesign__names 2082 16 7_4]
+G c Z s s [trim ricemath_machdesign__names 2109 17 7_4]
+G c Z s s [trim ricemath_machdesign__names 2136 16 7_4]
+G c Z s s [trim ricemath_machdesign__names 2164 17 7_4]
+G c Z s s [head ricemath_machdesign__names 2192 16 7_4]
+G c Z s s [head ricemath_machdesign__names 2247 17 7_4]
+G c Z s s [tail ricemath_machdesign__names 2305 16 7_4]
+G c Z s s [tail ricemath_machdesign__names 2366 17 7_4]
+G c Z s s [Omultiply ricemath_machdesign__names 2433 16 7_4]
+G c Z s s [Omultiply ricemath_machdesign__names 2440 16 7_4]
+G c Z s s [Omultiply ricemath_machdesign__names 2453 16 7_4]
+G c Z s s [replicate ricemath_machdesign__names 2466 16 7_4]
+G c Z s s [replicate ricemath_machdesign__names 2476 16 7_4]
+G c Z s s [replicate ricemath_machdesign__names 2510 16 7_4]
+G c Z s s [from_string ricemath_machdesign__names 2567 16 7_4]
+G c Z s s [succeeded ricemath_machdesign 19 13 none]
+G c Z s b [make_ok ricemath_machdesign 21 13 none]
+G c Z s b [make_error ricemath_machdesign 22 13 none]
+G c Z s s [is_finite ricemath_machdesign 25 13 none]
+G c Z s b [message ricemath_machdesign 28 13 none]
+G c Z s s [resultIP ricemath_machdesign 12 9 none]
+X 1 ada.ads
+16K9*Ada 20e8 16|3r6 7r25 17|20r62 21r58
+X 5 a-string.ads
+16K13*Strings 35e16 16|3r10 7r29 17|20r66 21r62
+30n30*Right{30E9} 17|20r74 21r70
+X 6 a-strbou.ads
+50K21*Bounded 3003e24 16|3w18 7r37
+57i7 Max{positive} 16|7r69
+60k12*Generic_Bounded_Length 3001e30 16|7r45
+78R12*Bounded_String<10|65R9> 16|15r24[7] 16r24[7]
+81r7*Null_Bounded_String{78R12[16|7]} 16|15r48[7] 16r48[7]
+97V16*To_Bounded_String{78R12[16|7]} 17|20s33[16|7] 21s33[16|7]
+129V16*To_String{string} 17|29s35[16|7] 30s17[16|7]
+X 16 ricemath_machdesign.ads
+5K9*Ricemath_Machdesign 31l5 31e24 17|1b14 33l5 33t24
+7K12*Names[6|60] 15r18 15r42 16r18 16r42 17|20r27 21r27 29r29 30r11
+9E9*Status_Kind 9e67 13r18 23r16 17|9r16
+9n25*Ok{9E9} 13r33 19r66 17|5r25 13r18 26r21
+9n29*Out_Of_Range{9E9} 17|14r18
+9n43*Not_Finite{9E9} 17|15r18
+9n55*Bad_Setting{9E9} 17|16r18
+12R9*Result 17e14 19r28 21r49 23r55 28r26 17|3r49 9r55 24r26
+13e7*Status{9E9} 19r57 17|5m15 18m15 26r12
+14f7*Value{long_float} 17|5m29 19m15
+15r7*Argument{6|78R12[7]} 17|20m15 29r48
+16r7*Reason{6|78R12[7]} 17|21m15 30r30
+19V13*Succeeded{boolean} 19>24
+19r24 R{12R9} 19r55
+21V13*Make_Ok{12R9} 21>22 17|3b13 6l8 6t15
+21f22 Value{long_float} 17|3b22 5r38
+22V13*Make_Error{12R9} 23>7 23>29 17|8b13 22l8 22t18
+23e7 Status{9E9} 17|9b7 12r15 18r27
+23a29 Argument{string} 17|9b29 20r52
+25V13*Is_Finite{boolean} 25>24
+25f24 X{long_float} 26r7 26r11 26r26
+28V13*Message{string} 28>22 17|24b13 31l8 31t15
+28r22 R{12R9} 17|24b22 26r10 29r46 30r28
+X 17 ricemath_machdesign.adb
+11a7 Text{string} 21r52
+

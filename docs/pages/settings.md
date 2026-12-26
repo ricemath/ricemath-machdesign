@@ -160,3 +160,5 @@ show the settings. The C library parses the text. See `excel-xll/README.md`.
   Source: NASA TP-2013-215305 REV1 equation 8. `bearing_l10_life_with(&settings, BearingKind::Ball, ...)` uses it.
 - `bearing_exponent_roller` (numeric field, default 10/3, exact; range 3 to 4): the exponent for a roller bearing. The source reports
   10/3 (Lundberg and Palmgren, 1952) and says that computer codes use 4. It is a choice, not a measurement. `_sd` adds its standard deviation.
+
+Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.
