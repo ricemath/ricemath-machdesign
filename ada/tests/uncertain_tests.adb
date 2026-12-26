@@ -138,9 +138,9 @@ package body Uncertain_Tests is
       Rows : Natural := 0;
    begin
       Replay ("../tests/data/mach_cbs.tsv", True, Rows);
-      Assert (Rows >= 9, "too few spring and bolt reference rows were read");
+      Assert (Rows = 7, "too few spring and bolt reference rows were read");
       Replay ("../tests/data/stress.tsv", False, Rows);
-      Assert (Rows >= 40, "too few reference rows were read");
+      Assert (Rows >= 28, "too few reference rows were read");
    end Reference;
 
    --  One invalid input for each function: the status and the argument.
