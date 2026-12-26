@@ -68,3 +68,15 @@ func allPositive(values []float64, names []string) error {
 	}
 	return nil
 }
+
+func (a dual) chain(v, d float64) dual {
+	g := make([]float64, len(a.g))
+	for i := range g {
+		g[i] = d * a.g[i]
+	}
+	return dual{v, g}
+}
+
+func (a dual) inv() dual { return a.chain(1/a.v, -1/(a.v*a.v)) }
+
+func (a dual) pow(p float64) dual { return a.chain(math.Pow(a.v, p), p*math.Pow(a.v, p-1)) }
