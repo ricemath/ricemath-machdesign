@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Compiled files are no longer in git: `ada/lib/libricemath_machdesign.a` is untracked (the Ada gate builds it in place), `.gitignore` lists the compiled kinds (`.a`, `.so`, `.dylib`, `.dll`, `.o`, `.mex`, `.mexa64`, `.mexw64`, `.pyd`), and `tools/gate.sh` fails when git tracks one.
+
 - CI: the GitHub `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests, not on each `task/...` branch push (the gate of task branches runs on our own machines before the merge).
 
 - C# assembly `Ricemath.Machdesign` in `csharp/` (not published): `LibraryImport` over the C library, `Machdesign` with a method for each scalar function, `Measured` and `Uncertain` forms with `correlation`, `Settings` (file, variables, `.env` text, default, YAML, `Describe`), `MachdesignException`, written by `tools/gen_csharp.py` (the gate checks it), a test program (replay, header coverage, errors, settings cases, four threads, page example) and the user page `csharp/README.md`. Open: functions with arrays, a callback or a struct (see `Machdesign.OpenForms`) and the `_batch` calls. No result changes.

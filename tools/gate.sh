@@ -8,6 +8,12 @@ export PATH="$HOME/.cargo/bin:$PATH"
 # Shared JS tool directory (eslint, tsc); same default as the sibling projects.
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+echo "== no compiled file is tracked by git (the build makes them)"
+tracked=$(git ls-files | grep -E '\.(so|dylib|dll|o|a|mex|mexa64|mexw64|pyd)$' || true)
+if [ -n "$tracked" ]; then
+    echo "gate: git tracks compiled files: $tracked" >&2
+    exit 1
+fi
 python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py --self-test
 python3 -I tools/check_exact_numbers.py
