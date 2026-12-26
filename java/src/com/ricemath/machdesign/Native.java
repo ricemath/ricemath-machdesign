@@ -7,6 +7,7 @@ import com.ricemath.machdesign.Types.Propagated;
 import com.ricemath.machdesign.Types.Uncertain;
 import com.ricemath.machdesign.Types.Warning;
 import com.ricemath.machdesign.Types.Weld;
+import java.lang.foreign.AddressLayout;
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.Linker;
@@ -27,13 +28,14 @@ import java.util.concurrent.ConcurrentHashMap;
  * The only code that calls the C library. A call is a row of text from the generated class: the kind of each input
  * and output. The row is read once. The package has no code for a single function here.
  */
+@SuppressWarnings("restricted")
 final class Native {
     private static final String LIBRARY_PROPERTY = "ricemath.machdesign.library";
     private static final Linker LINKER = Linker.nativeLinker();
     private static final ValueLayout.OfDouble D = ValueLayout.JAVA_DOUBLE;
     private static final ValueLayout.OfInt I = ValueLayout.JAVA_INT;
     private static final ValueLayout.OfLong L = ValueLayout.JAVA_LONG;
-    private static final MemoryLayout P = ValueLayout.ADDRESS;
+    private static final AddressLayout P = ValueLayout.ADDRESS;
     private static final long DETAIL = 56;
     private static final Map<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
     private static final Map<String, String> KINDS = Map.ofEntries(

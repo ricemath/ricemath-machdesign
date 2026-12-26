@@ -3,6 +3,7 @@ package com.ricemath.machdesign;
 import com.ricemath.machdesign.Types.Measured;
 import com.ricemath.machdesign.Types.SettingInfo;
 import java.io.IOException;
+import java.lang.foreign.AddressLayout;
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemoryLayout;
 import java.lang.foreign.MemorySegment;
@@ -19,9 +20,9 @@ import java.util.concurrent.atomic.AtomicReference;
  * text is the one of the C library. A new object holds the default settings.
  */
 public final class Settings {
-    private static final ValueLayout P = ValueLayout.ADDRESS;
-    private static final ValueLayout L = ValueLayout.JAVA_LONG;
-    private static final ValueLayout D = ValueLayout.JAVA_DOUBLE;
+    private static final AddressLayout P = ValueLayout.ADDRESS;
+    private static final ValueLayout.OfLong L = ValueLayout.JAVA_LONG;
+    private static final ValueLayout.OfDouble D = ValueLayout.JAVA_DOUBLE;
     private static final AtomicReference<Settings> DEFAULT = new AtomicReference<>();
     private byte[] bytes;
 
