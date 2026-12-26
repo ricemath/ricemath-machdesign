@@ -340,6 +340,76 @@ def invalid(calls):
     return "\n".join(L) + "\n"
 
 
+UNITS = {"pa": "Pa", "m": "m", "n": "N", "rad": "rad", "n_m": "N m", "m2": "m^2", "m3": "m^3", "m4": "m^4",
+         "mrev": "10^6 rev", "hz": "Hz", "pa_sqrt_m": "Pa m^0.5", "n_per_m": "N/m", "kg_per_m3": "kg/m^3",
+         "rev_per_s": "rev/s", "sqrt_pa": "Pa^0.5", "pa2": "Pa^2", "pa3": "Pa^3", "hours": "h"}
+
+
+def unit_of(name):
+    parts = name.split("_")
+    for n in (3, 2, 1):
+        tail = "_".join(parts[-n:])
+        if len(parts) > n and tail in UNITS:
+            return UNITS[tail]
+    return "no unit"
+
+
+def functions_section(calls):
+    """Markdown list of the functions for cobol/README.md (between the function markers)."""
+    names = {n for n, _, _ in calls}
+    lines = []
+    for name, ret, args in calls:
+        if name.startswith("settings") or ret != "int32_t":
+            continue
+        if any(name.endswith(x) for x in ("_u", "_propagate", "_batch", "_with")):
+            continue
+        ins, outs, flags = [], [], []
+        for a in args:
+            m = re.match(r"(?:const )?([\w ]+?)(\*?)\s*(\w+)$", a)
+            ctype, star, an = m.group(1).strip(), m.group(2), m.group(3)
+            if an == "detail":
+                continue
+            if ctype == "double" and not star:
+                ins.append(f"`{an}` ({unit_of(an)})")
+            elif an.startswith("out_") and ctype == "double":
+                outs.append(f"`{an[4:]}` ({unit_of(an[4:])})")
+            elif an.startswith("out_"):
+                flags.append(f"`{an[4:]}`")
+            else:
+                ins.append(f"`{an}`")
+        comment = re.search(r"/\* (.*?) \*/\nint32_t rm_machdesign_" + name + r"\(", HEADER)
+        text = comment.group(1).replace(" (plain call)", "").rstrip(".") if comment else name
+        forms = ["plain"]
+        if name + "_with" in names:
+            forms.append("with settings")
+        if name + "_u" in names:
+            forms.append("uncertain (`_u`, `_propagate`)")
+        if name + "_batch" in names:
+            forms.append("batch (`_batch`)")
+        res = ", ".join(outs + flags) or "status only"
+        lines.append(f"- `rm_machdesign_{name}`: {text}. Inputs: {', '.join(ins) or 'none'}. "
+                     f"Results: {res}. Forms: {', '.join(forms)}.")
+    return "\n".join(lines) + "\n"
+
+
+def patch_readme(calls, check):
+    path = ROOT / "cobol" / "README.md"
+    begin, end = "<!-- functions-begin -->\n", "<!-- functions-end -->"
+    if not path.is_file():
+        return None if check else None
+    text = path.read_text()
+    if begin not in text or end not in text:
+        return "cobol/README.md"
+    head, rest = text.split(begin, 1)
+    tail = rest.split(end, 1)[1]
+    new = head + begin + functions_section(calls) + end + tail
+    if new != text:
+        if check:
+            return "cobol/README.md"
+        path.write_text(new)
+    return None
+
+
 def outputs():
     calls = parse_calls()
     return {
@@ -362,6 +432,9 @@ def main():
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)
+    bad_readme = patch_readme(parse_calls(), check)
+    if bad_readme:
+        bad.append(bad_readme)
     if bad:
         sys.exit("gen_cobol: file differs from the generator output: " + ", ".join(bad))
 
