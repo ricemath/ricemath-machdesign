@@ -4,8 +4,8 @@
 Machine design formulas for Ada 2022. Units are SI (Pa, m, N, rad). The Ada code is a port of the formulas of the
 Rust library `ricemath-machdesign`. It is not a binding: it needs no C library.
 
-This version has the spring, contact, bolt, joint, stress, drive and fracture functions, in their plain forms. The other module
-(fatigue), calibrations and uncertain numbers are not in the Ada library yet.
+This version has the spring, contact, bolt, joint, stress, drive, fracture and fatigue functions, in their plain forms. The other modules
+(calibrations and uncertain numbers) are not in the Ada library yet.
 
 ## Install
 
@@ -56,7 +56,7 @@ a plain sentence. When `Status` is not `Ok`, `Value` is 0.0.
 
 ## Uncertainty and settings
 
-Not available in this version. The calls `_u` and `_propagate` (also for the joint and stress functions) are not in Ada yet. A setting is an argument of the `_With` call (for example the bearing exponent, 3 to 4). The array calls (`_batch`): Not in Ada: use a loop.
+Not available in this version. The calls `_u` and `_propagate` (also for the joint and stress functions) are not in Ada yet. A setting is an argument of the `_With` call (for example the bearing exponent, 3 to 4). The fatigue functions use the default sets `nasa_rp1123` (size factor) and `nasa_rp1123_endurance`. The array calls (`_batch`): Not in Ada: use a loop.
 
 ## Functions
 
@@ -130,10 +130,22 @@ Not available in this version. The calls `_u` and `_propagate` (also for the joi
 | `Max_Normal_Stress_Safety_Factor (S1, S3, Sut, Suc)` | largest and smallest principal stress in Pa (`S1` not below `S3`), tensile and compressive strength in Pa (above 0) | `Safety_Result` |
 | `Coulomb_Mohr_Safety_Factor (S1, S3, Sut, Suc)` | as above | `Safety_Result` |
 | `Modified_Mohr_Safety_Factor (S1, S3, Sut, Suc)` | as above, with `Suc` not below `Sut` | `Safety_Result` |
+| `Endurance_Limit_Estimate (Sut)` | tensile strength in Pa (above 0) | endurance limit estimate in Pa: 0.5 `Sut` up to 1.4 GPa, else 700 MPa |
+| `Size_Factor (Diameter)` | shaft diameter in m (above 0, up to 0.25) | size factor `kb` |
+| `Surface_Factor (Sut, A, B)` | tensile strength in Pa, coefficient `A` (above 0) and exponent `B` | surface factor `A (Sut in MPa)^B`, at most 1 |
+| `Marin_Endurance_Limit (Se_Prime, Factors)` | endurance limit in Pa and `Marin_Factors` (`Surface`, `Size`, `Load`, `Temperature`, `Reliability`, `Miscellaneous`, each `Used` and `Value`, above 0 and at most 1.5) | `Marin_Result`: `Value` in Pa and the list `Used` |
+| `Basquin_Strength (Cycles, Sut, Se, F)` | cycles (1e3 to 1e6), strengths in Pa, fraction `F` (0.5 to 1) | fatigue strength at `Cycles` in Pa |
+| `Basquin_Cycles (Sa_Reversed, Sut, Se, F)` | reversed stress amplitude and strengths in Pa, `F` | `Life_Result`: cycles to failure `Value`, or `No_Failure` when the stress is below `Se` |
+| `Modified_Goodman (Sa, Sm, Se, Sut)` | alternating, mean stress, endurance limit and tensile strength in Pa | `Safety_Result`: safety factor `Value`, or `No_Load` |
+| `Soderberg (Sa, Sm, Se, Sy)` | as above, with the yield strength `Sy` | `Safety_Result` |
+| `Gerber (Sa, Sm, Se, Sut)` | as for `Modified_Goodman` | `Safety_Result` |
+| `Elliptic (Sa, Sm, Se, Sy)` | as for `Soderberg` | `Safety_Result` |
+| `Langer_First_Cycle (Sa, Sm, Sy)` | alternating and mean stress and yield strength in Pa | `Safety_Result`: `Sy / (Sa + abs Sm)` |
+| `Palmgren_Miner_Damage (Applied, To_Failure)` | two arrays of the same length: applied cycles (not below 0) and cycles to failure (above 0) | damage sum `n / N` |
 
 The `Safety_Result` record has `Status`, `Argument`, `Reason`, `No_Load` and `Factor`. The array calls (`_batch`): Not in Ada: use a loop.
 
 ## Release notes
 
 - 0.1.0: the four plain spring functions.
-- Unreleased: the other spring functions, the contact, bolt, joint, stress, drive and fracture functions.
+- Unreleased: the other spring functions, the contact, bolt, joint, stress, drive, fracture and fatigue functions.

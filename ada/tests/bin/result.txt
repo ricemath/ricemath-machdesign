@@ -15,6 +15,9 @@ OK Joint : joint: invalid inputs give a status
 OK Stress : stress: replay of tests/data/stress.tsv
 OK Stress : stress: invalid inputs give a status
 OK Stress : stress: no load and equal roots
+OK Fatigue : fatigue: replay the reference rows
+OK Fatigue : fatigue: invalid inputs give a status
+OK Fatigue : fatigue: planner numbers and edge cases
 OK Coverage : coverage: header names
 
 Total Tests Run:   16
