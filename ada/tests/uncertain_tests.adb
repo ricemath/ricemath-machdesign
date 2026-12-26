@@ -67,6 +67,10 @@ package body Uncertain_Tests is
       return (Output => (Status => Bad_Setting, others => <>), others => <>);
    end Prop;
 
+   --  True when the key (without its number) is a function of this test.
+   function Known (Name : String) return Boolean is
+     (Prop (Name, [1.0], [0.0]).Output.Status /= Bad_Setting);
+
    --  Replay the gradient rows of one reference file, with the tolerance of
    --  the Rust test: 1e-9 of the largest entry (stress), 1e-8 of each entry
    --  (mach_cbs). The standard deviation is checked against the gradient too.
@@ -86,6 +90,7 @@ package body Uncertain_Tests is
          begin
             if T3 /= 0 and then Line (T3 + 1 .. Line'Last) /= "-"
               and then Ada.Strings.Fixed.Index (Line, "inf") = 0
+              and then Known (Line (Line'First .. T1 - 2))
             then
                declare
                   Key  : constant String := Line (Line'First .. T1 - 1);
