@@ -131,40 +131,40 @@ function test_invalid_inputs(root)
 end
 
 function test_arrays_and_uncertainty()
-  md = ricemath.machdesign;
-  t = md.bolt_torque(0.2, 0.01, [1000 2000; 3000 4000]);
+
+  t = ricemath.machdesign.bolt_torque(0.2, 0.01, [1000 2000; 3000 4000]);
   check(isequal(size(t), [2 2]) && abs(t(2, 1) - 6) < 1e-12, 'array: element by element');
-  check(abs(md.bolt_torque([0.2 0.2], [0.01 0.02], 1000)(2) - 4) < 1e-12, 'array: two arrays');
-  res = caught(@() md.bolt_torque([0.2 0.2], [0.01 0.02 0.03], 1000));
+  check(abs(ricemath.machdesign.bolt_torque([0.2 0.2], [0.01 0.02], 1000)(2) - 4) < 1e-12, 'array: two arrays');
+  res = caught(@() ricemath.machdesign.bolt_torque([0.2 0.2], [0.01 0.02 0.03], 1000));
   check(~isempty(strfind(res, 'ricemath:machdesign:length_mismatch')), 'array: different sizes (%s)', res);
-  res = caught(@() md.bolt_torque(0.2, 0.01, [1000 -1]));
+  res = caught(@() ricemath.machdesign.bolt_torque(0.2, 0.01, [1000 -1]));
   check(~isempty(strfind(res, 'ricemath:machdesign:out_of_range')) && ~isempty(strfind(res, 'element 2')), 'array: bad element (%s)', res);
-  [v, s, w] = md.bolt_torque(md.measured(0.2, 0.02), 0.01, 1000);
+  [v, s, w] = ricemath.machdesign.bolt_torque(ricemath.machdesign.measured(0.2, 0.02), 0.01, 1000);
   check(abs(v - 2) < 1e-12 && abs(s - 0.2) < 1e-12 && isempty(w), 'uncertain: value and std_dev');
-  [v2, s2] = md.bolt_torque(0.2, 0.01, 1000);
+  [v2, s2] = ricemath.machdesign.bolt_torque(0.2, 0.01, 1000);
   check(v2 == 2 && s2 == 0, 'uncertain: two outputs, exact inputs');
   c0 = eye(3);
-  [~, s3] = md.bolt_torque(md.measured(0.2, 0.02), md.measured(0.01, 0.001), 1000, 'correlation', c0);
-  [~, s4] = md.bolt_torque(md.measured(0.2, 0.02), md.measured(0.01, 0.001), 1000);
+  [~, s3] = ricemath.machdesign.bolt_torque(ricemath.machdesign.measured(0.2, 0.02), ricemath.machdesign.measured(0.01, 0.001), 1000, 'correlation', c0);
+  [~, s4] = ricemath.machdesign.bolt_torque(ricemath.machdesign.measured(0.2, 0.02), ricemath.machdesign.measured(0.01, 0.001), 1000);
   check(s3 == s4, 'uncertain: identity correlation equals none');
   c1 = [1 1 0; 1 1 0; 0 0 1];
-  [~, s5] = md.bolt_torque(md.measured(0.2, 0.02), md.measured(0.01, 0.001), 1000, 'correlation', c1);
+  [~, s5] = ricemath.machdesign.bolt_torque(ricemath.machdesign.measured(0.2, 0.02), ricemath.machdesign.measured(0.01, 0.001), 1000, 'correlation', c1);
   check(s5 > s4, 'uncertain: full correlation gives a larger std_dev');
-  res = caught(@() md.bolt_torque(0.2, 0.01, 1000, 'correlation', [1 0; 0 1]));
+  res = caught(@() ricemath.machdesign.bolt_torque(0.2, 0.01, 1000, 'correlation', [1 0; 0 1]));
   check(~isempty(strfind(res, 'ricemath:machdesign:bad_correlation')), 'uncertain: wrong matrix size (%s)', res);
-  res = caught(@() md.bolt_torque(md.measured(0.2, -1), 0.01, 1000));
+  res = caught(@() ricemath.machdesign.bolt_torque(ricemath.machdesign.measured(0.2, -1), 0.01, 1000));
   check(~isempty(strfind(res, 'ricemath:machdesign:bad_std_dev')), 'uncertain: negative std_dev (%s)', res);
-  [vv, ss] = md.bolt_torque(md.measured([0.2 0.4], [0.02 0.04]), 0.01, 1000);
+  [vv, ss] = ricemath.machdesign.bolt_torque(ricemath.machdesign.measured([0.2 0.4], [0.02 0.04]), 0.01, 1000);
   check(isequal(size(vv), [1 2]) && abs(ss(2) - 0.4) < 1e-12, 'uncertain: arrays');
-  res = caught(@() md.endurance_limit_estimate(md.measured(600e6, 1e6)));
+  res = caught(@() ricemath.machdesign.endurance_limit_estimate(ricemath.machdesign.measured(600e6, 1e6)));
   check(~isempty(strfind(res, 'ricemath:machdesign:unavailable')), 'uncertain: a function with settings has no uncertain form (%s)', res);
-  check(md.helical_spring_active_coils('squared', 10) == md.helical_spring_active_coils(2, 10), 'enum: name and number');
-  res = caught(@() md.helical_spring_active_coils('nonsense', 10));
+  check(ricemath.machdesign.helical_spring_active_coils('squared', 10) == ricemath.machdesign.helical_spring_active_coils(2, 10), 'enum: name and number');
+  res = caught(@() ricemath.machdesign.helical_spring_active_coils('nonsense', 10));
   check(~isempty(strfind(res, 'bad_argument')), 'enum: unknown name (%s)', res);
 end
 
 function test_settings(root)
-  md = ricemath.machdesign;
+
   lines = read_lines(fullfile(root, 'spec', 'config_cases.tsv'));
   count = 0;
   for i = 1:numel(lines)
@@ -173,8 +173,8 @@ function test_settings(root)
     if strcmp(c{1}, 'id'), continue; end
     text = strrep(strrep(strrep(c{3}, '\n', "\n"), '\r', "\r"), '\t', "\t");
     expect = strsplit(c{4}, ' ');
-    s = md.settings();
-    if strcmp(c{2}, 'yaml'), fn = @() md.settings_apply_yaml(s, text); else fn = @() md.settings_apply_env_text(s, text); end
+    s = ricemath.machdesign.settings();
+    if strcmp(c{2}, 'yaml'), fn = @() ricemath.machdesign.settings_apply_yaml(s, text); else fn = @() ricemath.machdesign.settings_apply_env_text(s, text); end
     count = count + 1;
     if strcmp(expect{1}, 'ok')
       [~, applied] = fn();
@@ -192,49 +192,49 @@ function test_settings(root)
         if isempty(checks{k}), continue; end
         kv = strsplit(checks{k}, '=');
         vs = str2double(strsplit(kv{2}, ' '));
-        [v, sd] = md.settings_get(s, kv{1});
+        [v, sd] = ricemath.machdesign.settings_get(s, kv{1});
         check(v == vs(1) && sd == vs(2), 'config %s: %s = %.17g %.17g', c{1}, kv{1}, v, sd);
       end
     end
   end
   check(count > 20, 'config: only %d cases', count);
   % set, YAML out and in, default settings, describe, environment
-  s = md.settings_set(md.settings(), 'cone_half_angle', 0.6, 0.01);
-  [v, sd] = md.settings_get(s, 'cone_half_angle');
+  s = ricemath.machdesign.settings_set(ricemath.machdesign.settings(), 'cone_half_angle', 0.6, 0.01);
+  [v, sd] = ricemath.machdesign.settings_get(s, 'cone_half_angle');
   check(v == 0.6 && sd == 0.01, 'settings_set');
-  s2 = md.settings_apply_yaml(md.settings(), md.settings_yaml(s));
+  s2 = ricemath.machdesign.settings_apply_yaml(ricemath.machdesign.settings(), ricemath.machdesign.settings_yaml(s));
   check(isequal(s, s2), 'settings_yaml: text applies to the same block');
 end
 
 function test_default_and_environment()
-  md = ricemath.machdesign;
-  base = md.bearing_l10_life_with('ball', 1e4, 2e3);
-  s = md.settings_set(md.settings(), 'bearing_exponent_ball', 4, 0);
-  changed = md.bearing_l10_life_with('ball', 1e4, 2e3, 'settings', s);
+
+  base = ricemath.machdesign.bearing_l10_life_with('ball', 1e4, 2e3);
+  s = ricemath.machdesign.settings_set(ricemath.machdesign.settings(), 'bearing_exponent_ball', 4, 0);
+  changed = ricemath.machdesign.bearing_l10_life_with('ball', 1e4, 2e3, 'settings', s);
   check(abs(changed - (1e4 / 2e3)^4) < 1e-9 * changed && changed ~= base, 'settings argument changes the result');
-  check(md.bearing_l10_life_with('ball', 1e4, 2e3) == base, 'the settings argument does not change the default');
-  md.set_default_settings(s);
-  check(md.bearing_l10_life_with('ball', 1e4, 2e3) == changed, 'set_default_settings');
-  check(md.settings_get(md.default_settings(), 'bearing_exponent_ball') == 4, 'default_settings');
-  md.set_default_settings([]);
-  check(md.bearing_l10_life_with('ball', 1e4, 2e3) == base, 'the default settings can be reset');
-  res = caught(@() md.set_default_settings(uint8([1 2 3])));
+  check(ricemath.machdesign.bearing_l10_life_with('ball', 1e4, 2e3) == base, 'the settings argument does not change the default');
+  ricemath.machdesign.set_default_settings(s);
+  check(ricemath.machdesign.bearing_l10_life_with('ball', 1e4, 2e3) == changed, 'set_default_settings');
+  check(ricemath.machdesign.settings_get(ricemath.machdesign.default_settings(), 'bearing_exponent_ball') == 4, 'default_settings');
+  ricemath.machdesign.set_default_settings([]);
+  check(ricemath.machdesign.bearing_l10_life_with('ball', 1e4, 2e3) == base, 'the default settings can be reset');
+  res = caught(@() ricemath.machdesign.set_default_settings(uint8([1 2 3])));
   check(~isempty(strfind(res, 'bad_argument')), 'a wrong settings block is refused (%s)', res);
   setenv('RICEMATH_MACHDESIGN_BEARING_EXPONENT_BALL', '5/2');
-  e = md.settings_from_env();
-  check(abs(md.settings_get(e, 'bearing_exponent_ball') - 2.5) < 1e-15, 'settings_from_env');
-  md.set_default_settings([]);
-  check(abs(md.settings_get(md.default_settings(), 'bearing_exponent_ball') - 2.5) < 1e-15, 'the environment is read at the first use');
+  e = ricemath.machdesign.settings_from_env();
+  check(abs(ricemath.machdesign.settings_get(e, 'bearing_exponent_ball') - 2.5) < 1e-15, 'settings_from_env');
+  ricemath.machdesign.set_default_settings([]);
+  check(abs(ricemath.machdesign.settings_get(ricemath.machdesign.default_settings(), 'bearing_exponent_ball') - 2.5) < 1e-15, 'the environment is read at the first use');
   unsetenv('RICEMATH_MACHDESIGN_BEARING_EXPONENT_BALL');
-  md.set_default_settings([]);
+  ricemath.machdesign.set_default_settings([]);
   path = [tempname() '.yml'];
   fid = fopen(path, 'w'); fprintf(fid, 'machdesign:\n  bearing_exponent_ball: 3.5\n'); fclose(fid);
-  f = md.settings_from_file(path);
+  f = ricemath.machdesign.settings_from_file(path);
   delete(path);
-  check(md.settings_get(f, 'bearing_exponent_ball') == 3.5, 'settings_from_file');
-  res = caught(@() md.settings_from_file([path '.missing']));
+  check(ricemath.machdesign.settings_get(f, 'bearing_exponent_ball') == 3.5, 'settings_from_file');
+  res = caught(@() ricemath.machdesign.settings_from_file([path '.missing']));
   check(~isempty(strfind(res, 'ricemath:machdesign:file')), 'a missing file is an error (%s)', res);
-  rows = md.describe(f);
+  rows = ricemath.machdesign.describe(f);
   idx = find(strcmp({rows.key}, 'bearing_exponent_ball'));
   check(numel(rows) > 3 && rows(idx).value == 3.5 && ~isempty(rows(idx).citation), 'describe');
 end
