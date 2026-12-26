@@ -1,0 +1,13 @@
+name = "ricemath_machdesign"
+version = "0.1.0"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+description = "Fortran binding of the ricemath machdesign C library"
+
+[library]
+source-dir = "src"
+
+[build]
+auto-executables = false
+auto-tests = true
+auto-examples = false
