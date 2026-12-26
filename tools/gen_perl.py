@@ -107,6 +107,9 @@ def build_module(rows):
     return "\n".join(o)
 
 
+FOOT = ['---', '**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.', '', 'Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-machdesign/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-machdesign/blob/main/LICENSE-APACHE), at your option.', '', '<!-- user-page -->']
+
+
 def build_page(rows):
     texts = descriptions()
     o = [HEAD.read_text().rstrip("\n"), "", "## Functions", "",
@@ -125,7 +128,7 @@ def build_page(rows):
         o.append(f"- `{name}`: inputs {a}. Result: {r}.{u} {t}".rstrip())
     o += ["", "## Release notes", "",
           "- 0.1.0: the first version. It has the calls of the C library, settings and uncertain numbers.",
-          "- Not in this version: `paris_cycles_with_geometry` (it needs a function pointer).", ""]
+          "- Not in this version: `paris_cycles_with_geometry` (it needs a function pointer).", "", *FOOT]
     return "\n".join(o)
 
 
