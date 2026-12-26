@@ -205,7 +205,7 @@ Ada: the spring, contact, bolt, joint, drive and fracture functions (plain forms
 
 ## In Go
 
-The Go library has the record `Settings` with the defaults of the library (`DefaultSettings()`) and `Validate()`. The function `ClampedMemberStiffnessWith` takes it. Settings from a text or a file, from the variables `RICEMATH_MACHDESIGN_*`, a default that you set, `describe` and YAML output are open. See `go/README.md`.
+The Go library has the record `Settings` with the defaults of the library (`DefaultSettings()`) and `Validate()`. The functions `ClampedMemberStiffnessWith` and `EnduranceLimitEstimateWith` take it. Settings from a text or a file, from the variables `RICEMATH_MACHDESIGN_*`, a default that you set, `describe` and YAML output are open. See `go/README.md`.
 
 ## In COBOL
 
