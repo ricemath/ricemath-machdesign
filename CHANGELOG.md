@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ada: the fatigue functions (endurance limit, size and surface factor, Marin product, Basquin line, five safety factors, Palmgren-Miner damage; plain forms) are in `ada/`, with a replay test of `tests/data/fatigue.tsv`.
 - Ada: the joint functions (curved beams, press fits, fillet welds, power screws, clutches; plain forms) are in `ada/`, with a replay test of `tests/data/mach_joint.tsv`.
 - Ada: the spring, contact and bolt functions (plain forms) are in `ada/`; the coverage test now fails for a missing function of a module that is not on its open list; `tools/gen_ada_defaults.py` writes the settings defaults.
 - Go library: the modules `bolt` and `stress`, the `Settings` record (from `tools/gen_go_settings.py`) and a `TestCoverage` that fails when a function of a ported module is missing.

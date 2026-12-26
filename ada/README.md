@@ -4,8 +4,8 @@
 Machine design formulas for Ada 2022. Units are SI (Pa, m, N, rad). The Ada code is a port of the formulas of the
 Rust library `ricemath-machdesign`. It is not a binding: it needs no C library.
 
-This version has the spring, contact, bolt and joint functions, in their plain forms. The other modules (stress,
-fatigue, drive, fracture), settings and uncertain numbers are not in the Ada library yet.
+This version has the spring, contact, bolt, joint and fatigue functions, in their plain forms. The other modules
+(stress, drive, fracture), settings and uncertain numbers are not in the Ada library yet.
 
 ## Install
 
@@ -56,7 +56,7 @@ a plain sentence. When `Status` is not `Ok`, `Value` is 0.0.
 
 ## Uncertainty and settings
 
-Not available in this version. The calls `_u` and `_propagate` (also for the joint functions) are not in Ada yet. The array calls (`_batch`): Not in Ada: use a loop.
+Not available in this version. The calls `_with`, `_u` and `_propagate` (also for the joint and fatigue functions) are not in Ada yet. The fatigue functions use the default sets `nasa_rp1123` (size factor) and `nasa_rp1123_endurance`. The array calls (`_batch`): Not in Ada: use a loop.
 
 ## Functions
 
@@ -93,8 +93,20 @@ Not available in this version. The calls `_u` and `_propagate` (also for the joi
 | `Power_Screw_Self_Locking (D, Lead, Mu, Alpha)` | diameter and lead in m, friction coefficient, thread half angle in rad | `Lock_Result`: `Locked` |
 | `Clutch_Torque_Uniform_Wear (Faces, Mu, Force, R_I, R_O)` | number of faces, friction coefficient, force in N, inner and outer radius in m | torque in N m |
 | `Clutch_Torque_Uniform_Pressure (Faces, Mu, Force, R_I, R_O)` | as above | torque in N m |
+| `Endurance_Limit_Estimate (Sut)` | tensile strength in Pa (above 0) | endurance limit estimate in Pa: 0.5 `Sut` up to 1.4 GPa, else 700 MPa |
+| `Size_Factor (Diameter)` | shaft diameter in m (above 0, up to 0.25) | size factor `kb` |
+| `Surface_Factor (Sut, A, B)` | tensile strength in Pa, coefficient `A` (above 0) and exponent `B` | surface factor `A (Sut in MPa)^B`, at most 1 |
+| `Marin_Endurance_Limit (Se_Prime, Factors)` | endurance limit in Pa and `Marin_Factors` (`Surface`, `Size`, `Load`, `Temperature`, `Reliability`, `Miscellaneous`, each `Used` and `Value`, above 0 and at most 1.5) | `Marin_Result`: `Value` in Pa and the list `Used` |
+| `Basquin_Strength (Cycles, Sut, Se, F)` | cycles (1e3 to 1e6), strengths in Pa, fraction `F` (0.5 to 1) | fatigue strength at `Cycles` in Pa |
+| `Basquin_Cycles (Sa_Reversed, Sut, Se, F)` | reversed stress amplitude and strengths in Pa, `F` | `Life_Result`: cycles to failure `Value`, or `No_Failure` when the stress is below `Se` |
+| `Modified_Goodman (Sa, Sm, Se, Sut)` | alternating, mean stress, endurance limit and tensile strength in Pa | `Safety_Result`: safety factor `Value`, or `No_Load` |
+| `Soderberg (Sa, Sm, Se, Sy)` | as above, with the yield strength `Sy` | `Safety_Result` |
+| `Gerber (Sa, Sm, Se, Sut)` | as for `Modified_Goodman` | `Safety_Result` |
+| `Elliptic (Sa, Sm, Se, Sy)` | as for `Soderberg` | `Safety_Result` |
+| `Langer_First_Cycle (Sa, Sm, Sy)` | alternating and mean stress and yield strength in Pa | `Safety_Result`: `Sy / (Sa + abs Sm)` |
+| `Palmgren_Miner_Damage (Applied, To_Failure)` | two arrays of the same length: applied cycles (not below 0) and cycles to failure (above 0) | damage sum `n / N` |
 
 ## Release notes
 
 - 0.1.0: the four plain spring functions.
-- Unreleased: the other spring functions, the contact, bolt and joint functions.
+- Unreleased: the other spring functions, the contact, bolt, joint and fatigue functions.
