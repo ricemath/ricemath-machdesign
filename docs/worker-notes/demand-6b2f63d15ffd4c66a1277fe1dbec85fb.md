@@ -5,3 +5,4 @@
 - 2026-12-26T13:38:28Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-6b2f63d15ffd4c66a1277fe1dbec85fb.md.
 - 2026-12-26T13:39:29Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-6b2f63d15ffd4c66a1277fe1dbec85fb.md.
 - 2026-12-26T13:40:29Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: docs/worker-notes/demand-6b2f63d15ffd4c66a1277fe1dbec85fb.md.
+- Gate GREEN (EXIT=0), ada gate 19 tests, step pattern proven to match both files. Committing.
