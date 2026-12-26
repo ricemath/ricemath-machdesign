@@ -1,0 +1,1 @@
+Plan: resolve 8 conflicted files keeping both sides.

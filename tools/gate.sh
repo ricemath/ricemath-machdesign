@@ -139,6 +139,24 @@ if ! command -v tsc >/dev/null 2>&1; then
 fi
 tsc -p wasm/js
 node wasm/js/test/run.mjs "$wasm_file" "$wasm_bits"
+echo "== Go library: gofmt, go vet, golangci-lint, tests with the race detector, user page example"
+for tool in go gofmt golangci-lint; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool" >&2
+        exit 1
+    fi
+done
+(
+    cd go
+    unformatted=$(gofmt -l .)
+    if [ -n "$unformatted" ]; then
+        echo "gate: gofmt differs for: $unformatted" >&2
+        exit 1
+    fi
+    go vet ./...
+    golangci-lint run --config .golangci.yml ./...
+    go test -race -count=1 ./...
+)
 echo "== Fortran package: generator, build, tests (gfortran -std=f2018 -Wall -Wextra -Werror), user page example"
 python3 -I tools/gen_fortran.py --check
 echo "== MATLAB package: MEX build and Octave tests (replay, settings, coverage of the C header, user page)"

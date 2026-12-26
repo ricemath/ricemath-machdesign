@@ -241,3 +241,7 @@ The Fortran package in `fortran/` has each function of this page as a subroutine
 The package `ricemath.machdesign` (folder `matlab/`) has each function of this page that takes numbers, with the same name and argument names. Arrays work element by element. With two outputs, or with a `measured` input, a function that has the `_u` form gives the uncertain result. See `matlab/README.md`.
 
 Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.
+
+## Go
+
+The Go library in `go/` has the functions of the modules `spring` and `contact` as PascalCase functions with the same SI units (for example `HelicalSpringStress`, `HertzSphereContact`). Each gives a value and an error. The forms with a standard deviation are the `U` and `Propagate` functions. A diameter that is `nil` means a flat surface. See `go/README.md`.

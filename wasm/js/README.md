@@ -80,6 +80,6 @@ formulas, or a load that changes with time and is not in the fatigue formulas.
 
 Licence: MIT OR Apache-2.0.
 
-The same library is also available for Python (`python/README.md`), Fortran (`fortran/README.md`), Perl (`perl/README.md`) and MATLAB and GNU Octave (`matlab/README.md`).
+The same library is also available for Python (`python/README.md`), Fortran (`fortran/README.md`), Perl (`perl/README.md`), MATLAB and GNU Octave (`matlab/README.md`) and Go (`go/README.md`, spring and contact functions so far).
 
 An Ada library with the same function names is in `ada/` (see `ada/README.md`).
