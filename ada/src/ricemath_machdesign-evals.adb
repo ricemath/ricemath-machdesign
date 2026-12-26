@@ -1250,7 +1250,7 @@ package body Ricemath_Machdesign.Evals is
             return Failed (Make_Error (Out_Of_Range, "nu_o"));
          end if;
          declare
-            Delta : constant Dual := Var (1, X (1));
+            Dl    : constant Dual := Var (1, X (1));
             R   : constant Dual := Var (2, X (2));
             Ri  : constant Dual := Var (3, X (3));
             Ro  : constant Dual := Var (4, X (4));
@@ -1264,7 +1264,7 @@ package body Ricemath_Machdesign.Evals is
             Hub : constant Dual := ((Ro2 + R2) / (Ro2 - R2) + Nuo) / Eo;
             Shaft_C : constant Dual := ((R2 + Ri2) / (R2 - Ri2) - Nui) / Ei;
          begin
-            return To_Eval (Delta / (R * (Hub + Shaft_C)), 8);
+            return To_Eval (Dl / (R * (Hub + Shaft_C)), 8);
          end;
       end;
    end Interference_Fit_Pressure;
