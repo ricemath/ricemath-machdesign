@@ -204,15 +204,55 @@ function test_settings(root)
   check(v == 0.6 && sd == 0.01, 'settings_set');
   s2 = md.settings_apply_yaml(md.settings(), md.settings_yaml(s));
   check(isequal(s, s2), 'settings_yaml: text applies to the same block');
-  d = md.default_settings();
-  a = md.clamped_member_stiffness_with;  %#ok<NOPRT> (a name with settings is also a function)
 end
 
-function test_default_and_environment(root)
+function test_default_and_environment()
   md = ricemath.machdesign;
-  base = md.endurance_limit_estimate(600e6);
-  s = md.settings_set(md.settings(), 'endurance_limit', 'nasa_rp1123_endurance');
-  check(md.endurance_limit_estimate(600e6, 'settings', s) == base, 'settings: named set equals the default');
-  s = md.settings_set(md.settings(), 'cone_half_angle', 0.6, 0);
-  ref = md.bolt_stiffness_cone_check(s);
+  base = md.bearing_l10_life_with('ball', 1e4, 2e3);
+  s = md.settings_set(md.settings(), 'bearing_exponent_ball', 4, 0);
+  changed = md.bearing_l10_life_with('ball', 1e4, 2e3, 'settings', s);
+  check(abs(changed - (1e4 / 2e3)^4) < 1e-9 * changed && changed ~= base, 'settings argument changes the result');
+  check(md.bearing_l10_life_with('ball', 1e4, 2e3) == base, 'the settings argument does not change the default');
+  md.set_default_settings(s);
+  check(md.bearing_l10_life_with('ball', 1e4, 2e3) == changed, 'set_default_settings');
+  check(md.settings_get(md.default_settings(), 'bearing_exponent_ball') == 4, 'default_settings');
+  md.set_default_settings([]);
+  check(md.bearing_l10_life_with('ball', 1e4, 2e3) == base, 'the default settings can be reset');
+  res = caught(@() md.set_default_settings(uint8([1 2 3])));
+  check(~isempty(strfind(res, 'bad_argument')), 'a wrong settings block is refused (%s)', res);
+  setenv('RICEMATH_MACHDESIGN_BEARING_EXPONENT_BALL', '5/2');
+  e = md.settings_from_env();
+  check(abs(md.settings_get(e, 'bearing_exponent_ball') - 2.5) < 1e-15, 'settings_from_env');
+  md.set_default_settings([]);
+  check(abs(md.settings_get(md.default_settings(), 'bearing_exponent_ball') - 2.5) < 1e-15, 'the environment is read at the first use');
+  unsetenv('RICEMATH_MACHDESIGN_BEARING_EXPONENT_BALL');
+  md.set_default_settings([]);
+  path = [tempname() '.yml'];
+  fid = fopen(path, 'w'); fprintf(fid, 'machdesign:\n  bearing_exponent_ball: 3.5\n'); fclose(fid);
+  f = md.settings_from_file(path);
+  delete(path);
+  check(md.settings_get(f, 'bearing_exponent_ball') == 3.5, 'settings_from_file');
+  res = caught(@() md.settings_from_file([path '.missing']));
+  check(~isempty(strfind(res, 'ricemath:machdesign:file')), 'a missing file is an error (%s)', res);
+  rows = md.describe(f);
+  idx = find(strcmp({rows.key}, 'bearing_exponent_ball'));
+  check(numel(rows) > 3 && rows(idx).value == 3.5 && ~isempty(rows(idx).citation), 'describe');
 end
+
+global FAILS CHECKS
+FAILS = 0; CHECKS = 0;
+mex_dir = getenv('RICEMATH_MEX_DIR');
+if isempty(mex_dir)
+  error('run_tests: set RICEMATH_MEX_DIR to the folder of ricemath_machdesign_mex');
+end
+root = pwd();
+addpath(mex_dir);
+addpath(fullfile(root, 'matlab'));
+test_coverage(root);
+test_replay(root);
+test_invalid_inputs(root);
+test_arrays_and_uncertainty();
+test_settings(root);
+test_default_and_environment();
+fprintf('%d checks, %d failed\n', CHECKS, FAILS);
+if FAILS > 0, exit(1); end
