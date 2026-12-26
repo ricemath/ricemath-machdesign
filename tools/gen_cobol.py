@@ -46,7 +46,7 @@ def cob(name):
 
 def parse_calls():
     calls = []
-    for ret, name, args in re.findall(r"^(int32_t|size_t) rm_machdesign_(\w+)\(([^)]*)\);", HEADER, re.M):
+    for ret, name, args in re.findall(r"^(int32_t|size_t) rm_machdesign_(\w+)\(([^)]*)\);", HEADER, re.MULTILINE):
         args = [] if args.strip() == "void" else [a.strip() for a in args.split(",")]
         calls.append((name, ret, args))
     if not calls:
@@ -56,8 +56,8 @@ def parse_calls():
 
 def parse_structs():
     out = []
-    for body, name in re.findall(r"typedef struct \w+ \{(.*?)\} (\w+);", HEADER, re.S):
-        fields = re.findall(r"^\s+([\w ]+?\*?)\s*(\w+);", body, re.M)
+    for body, name in re.findall(r"typedef struct \w+ \{(.*?)\} (\w+);", HEADER, re.DOTALL):
+        fields = re.findall(r"^\s+([\w ]+?\*?)\s*(\w+);", body, re.MULTILINE)
         out.append((name, fields))
     return out
 
@@ -71,14 +71,12 @@ def group(short, fields, level_name, occurs=None):
         lines.append(f"    05 {level_name}-ITEM OCCURS {occurs} TIMES.")
         top = 10
     offset = 0
-    pad = 0
     sizes = []
     for ctype, fname in fields:
         size = 8 if "*" in ctype else TYPES[ctype.strip()][1]
         sizes.append(size)
         if offset % size:
             gap = size - offset % size
-            pad += 1
             lines.append(f"{' ' * (top - 1)}{top:02d} FILLER PIC X({gap}).")
             offset += gap
         usage = "POINTER" if "*" in ctype else TYPES[ctype.strip()][0]
@@ -106,76 +104,84 @@ def types():
     return "\n".join(lines) + "\n"
 
 
-class Arg:
-    def __init__(self, text, nan):
-        self.text = text
-        self.nan = nan
+def split_arg(text):
+    """Return (ctype, star, name) of one C argument."""
+    m = re.match(r"(const )?([\w ]+?)(\*?)\s*(\w+)$", text)
+    if m is None:
+        sys.exit(f"gen_cobol: argument not known: {text}")
+    return m.group(2).strip(), m.group(3), m.group(4)
+
+
+FIXED = {
+    "detail": "BY REFERENCE RM-DETAIL",
+    "settings": "BY REFERENCE RM-SETTINGS",
+}
+BY_TYPE = {
+    "rm_machdesign_geometry_fn": "BY VALUE RM-NULLPTR",
+    "rm_machdesign_measured": "BY REFERENCE RM-MEAS-T",
+    "rm_machdesign_uncertain": "BY REFERENCE RM-UNCERTAIN",
+    "rm_machdesign_weld": "BY REFERENCE RM-WELD-T",
+}
+BY_VALUE = {"int32_t": "BY VALUE RM-ZERO32", "uint32_t": "BY VALUE RM-ZERO32", "size_t": "BY VALUE RM-TWO"}
+
+
+def double_ptr(aname, st):
+    if aname.startswith("out"):
+        st["out"] += 1
+        return "BY REFERENCE RM-OUT(1)" if st["out"] == 1 else f"BY REFERENCE RM-OUT-{st['out']}"
+    if aname == "correlation" or aname.startswith("kic"):
+        return "BY VALUE RM-NULLPTR"
+    st["in"] += 1
+    return f"BY REFERENCE RM-INA-{st['in']}"
+
+
+def one_phrase(ctype, star, aname, st):
+    """COBOL phrase of one argument; the state dict counts the outputs, inputs and flags."""
+    if aname in FIXED:
+        return FIXED[aname]
+    if ctype in BY_TYPE:
+        return BY_TYPE[ctype]
+    if ctype == "uint8_t" and star:
+        st["skip"] = True  # the length argument follows
+        return "BY REFERENCE RM-TEXT BY VALUE RM-TEXT-LEN"
+    if ctype == "double" and star:
+        return double_ptr(aname, st)
+    if ctype == "double":
+        phrase = "BY VALUE RM-NAN" if st["first"] else "BY VALUE RM-ONE"
+        st["first"] = False
+        return phrase
+    if ctype == "int32_t" and star:
+        st["flag"] += 1
+        if aname == "out_first_bad_status":
+            st["bad"] = st["flag"]
+        return f"BY REFERENCE RM-FLAG-{st['flag']}"
+    if ctype == "size_t" and star:
+        return "BY REFERENCE RM-SZOUT(1)"
+    if ctype in BY_VALUE:
+        return BY_VALUE[ctype]
+    return None
 
 
 def classify(name, args):
-    """Return (list of COBOL argument phrases, kind) kind: P plain, U uncertain, B batch, or None to skip."""
+    """Return (COBOL argument phrases, kind, index of the bad-status flag). Kind: P plain, U uncertain, B batch."""
+    st = {"out": 0, "in": 0, "flag": 0, "bad": 0, "first": True, "skip": False}
     phrases = []
-    out_index = 0
-    in_index = 0
-    first_double = True
     kind = "P"
-    bad_flag = 0
-    flag_index = 0
-    i = 0
-    batch = name.endswith("_batch")
-    while i < len(args):
-        a = args[i]
-        m = re.match(r"(const )?([\w ]+?)(\*?)\s*(\w+)$", a)
-        ctype, star, aname = m.group(2).strip(), m.group(3), m.group(4)
-        if aname == "detail":
-            phrases.append("BY REFERENCE RM-DETAIL")
-        elif aname == "settings":
-            phrases.append("BY REFERENCE RM-SETTINGS")
-        elif ctype == "rm_machdesign_geometry_fn":
-            phrases.append("BY VALUE RM-NULLPTR")
-        elif ctype == "rm_machdesign_measured":
-            phrases.append("BY REFERENCE RM-MEAS-T")
-            kind = "U"
-        elif ctype == "rm_machdesign_uncertain":
-            phrases.append("BY REFERENCE RM-UNCERTAIN")
-        elif ctype == "rm_machdesign_weld":
-            phrases.append("BY REFERENCE RM-WELD-T")
-        elif ctype == "uint8_t" and star:
-            phrases.append("BY REFERENCE RM-TEXT BY VALUE RM-TEXT-LEN")
-            i += 1  # the length argument
-        elif ctype == "double" and star:
-            if aname.startswith("out"):
-                out_index += 1
-                phrases.append("BY REFERENCE RM-OUT(1)" if out_index == 1 else f"BY REFERENCE RM-OUT-{out_index}")
-            elif aname == "correlation" or aname.startswith("kic"):
-                phrases.append("BY VALUE RM-NULLPTR")
-            else:
-                in_index += 1
-                phrases.append(f"BY REFERENCE RM-INA-{in_index}")
-        elif ctype == "double":
-            phrases.append("BY VALUE RM-NAN" if first_double else "BY VALUE RM-ONE")
-            first_double = False
-        elif ctype == "int32_t" and star:
-            flag_index += 1
-            if aname == "out_first_bad_status":
-                bad_flag = flag_index
-            phrases.append(f"BY REFERENCE RM-FLAG-{flag_index}")
-        elif ctype == "size_t" and star:
-            phrases.append("BY REFERENCE RM-SZOUT(1)")
-        elif ctype in ("int32_t", "uint32_t"):
-            phrases.append("BY VALUE RM-ZERO32")
-        elif ctype == "size_t":
-            phrases.append("BY VALUE RM-TWO")
-        else:
+    items = iter(args)
+    for a in items:
+        ctype, star, aname = split_arg(a)
+        phrase = one_phrase(ctype, star, aname, st)
+        if phrase is None:
             sys.exit(f"gen_cobol: {name}: argument not known: {a}")
-        i += 1
-    if batch:
+        phrases.append(phrase)
+        if st["skip"]:
+            st["skip"] = False
+            next(items, None)
+        if ctype == "rm_machdesign_measured":
+            kind = "U"
+    if name.endswith("_batch"):
         kind = "B"
-    return phrases, kind, bad_flag
-
-
-def split_phrases(phrases):
-    return phrases  # one phrase per line below
+    return phrases, kind, st["bad"]
 
 
 def work():
@@ -215,7 +221,7 @@ def work():
 def eligible(name, args):
     if any(name.endswith(s) for s in ("_u", "_propagate", "_batch", "_with")) or name.startswith("settings"):
         return None
-    if name.endswith("_size") or name.endswith("_align") or name.endswith("_info_count"):
+    if name.endswith(("_size", "_align", "_info_count")):
         return None
     ins, outs, flags = [], [], 0
     for a in args:
@@ -245,7 +251,7 @@ def dispatch(calls):
         if not found:
             continue
         nin, flags = found
-        for n in [name] + rev.get(name, []):
+        for n in [name, *rev.get(name, [])]:
             lines.append(f"    WHEN \"{n}\" ALSO {nin}")
         lines.append("        MOVE 1 TO RM-DONE")
         lines.append(f"        CALL \"rm_machdesign_{name}\" USING")
@@ -354,38 +360,36 @@ def unit_of(name):
     return "no unit"
 
 
+def describe_args(args):
+    """Return (inputs, outputs, flags) as Markdown snippets."""
+    ins, outs, flags = [], [], []
+    for a in args:
+        ctype, star, an = split_arg(a)
+        if an == "detail":
+            continue
+        if ctype == "double" and not star:
+            ins.append(f"`{an}` ({unit_of(an)})")
+        elif an.startswith("out_") and ctype == "double":
+            outs.append(f"`{an[4:]}` ({unit_of(an[4:])})")
+        elif an.startswith("out_"):
+            flags.append(f"`{an[4:]}`")
+        else:
+            ins.append(f"`{an}`")
+    return ins, outs, flags
+
+
 def functions_section(calls):
     """Markdown list of the functions for cobol/README.md (between the function markers)."""
     names = {n for n, _, _ in calls}
+    extra = (("_with", "with settings"), ("_u", "uncertain (`_u`, `_propagate`)"), ("_batch", "batch (`_batch`)"))
     lines = []
     for name, ret, args in calls:
-        if name.startswith("settings") or ret != "int32_t":
+        if name.startswith("settings") or ret != "int32_t" or name.endswith(("_u", "_propagate", "_batch", "_with")):
             continue
-        if any(name.endswith(x) for x in ("_u", "_propagate", "_batch", "_with")):
-            continue
-        ins, outs, flags = [], [], []
-        for a in args:
-            m = re.match(r"(?:const )?([\w ]+?)(\*?)\s*(\w+)$", a)
-            ctype, star, an = m.group(1).strip(), m.group(2), m.group(3)
-            if an == "detail":
-                continue
-            if ctype == "double" and not star:
-                ins.append(f"`{an}` ({unit_of(an)})")
-            elif an.startswith("out_") and ctype == "double":
-                outs.append(f"`{an[4:]}` ({unit_of(an[4:])})")
-            elif an.startswith("out_"):
-                flags.append(f"`{an[4:]}`")
-            else:
-                ins.append(f"`{an}`")
+        ins, outs, flags = describe_args(args)
         comment = re.search(r"/\* (.*?) \*/\nint32_t rm_machdesign_" + name + r"\(", HEADER)
         text = comment.group(1).replace(" (plain call)", "").rstrip(".") if comment else name
-        forms = ["plain"]
-        if name + "_with" in names:
-            forms.append("with settings")
-        if name + "_u" in names:
-            forms.append("uncertain (`_u`, `_propagate`)")
-        if name + "_batch" in names:
-            forms.append("batch (`_batch`)")
+        forms = ["plain"] + [label for suffix, label in extra if name + suffix in names]
         res = ", ".join(outs + flags) or "status only"
         lines.append(f"- `rm_machdesign_{name}`: {text}. Inputs: {', '.join(ins) or 'none'}. "
                      f"Results: {res}. Forms: {', '.join(forms)}.")
@@ -396,7 +400,7 @@ def patch_readme(calls, check):
     path = ROOT / "cobol" / "README.md"
     begin, end = "<!-- functions-begin -->\n", "<!-- functions-end -->"
     if not path.is_file():
-        return None if check else None
+        return None
     text = path.read_text()
     if begin not in text or end not in text:
         return "cobol/README.md"
