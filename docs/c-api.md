@@ -115,3 +115,5 @@ length error status 5 (argument out), output unchanged: yes
 ## MATLAB and GNU Octave
 
 The folder `matlab/` has a package `ricemath.machdesign` over this library. One MEX file (`matlab/src/ricemath_mex.c`) calls the functions; `tools/gen_matlab.py` reads this header and writes the table of the MEX file and one .m file for each scalar function. See `matlab/README.md`.
+
+Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.

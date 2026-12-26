@@ -106,5 +106,6 @@ matlab_mex="$smoke_dir/matlab_mex"
 sh matlab/build.sh "$matlab_mex" "$smoke_dir/debug"
 RICEMATH_MEX_DIR="$matlab_mex" octave-cli --no-gui matlab/tests/run_tests.m
 RICEMATH_MEX_DIR="$matlab_mex" octave-cli --no-gui matlab/tests/run_readme.m
+sh ada/gate.sh
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'
