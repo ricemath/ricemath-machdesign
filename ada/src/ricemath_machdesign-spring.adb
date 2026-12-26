@@ -139,17 +139,17 @@ package body Ricemath_Machdesign.Spring is
      (End_Kind : End_Type; D, Nt : Long_Float) return Result
    is
       Chk : constant Result :=
-        Check ([D, Nt], [N_D'Access, N_Nt'Access], 1);
+        Check ([D, Nt], [N_D'Access, N_Nt'Access], 3);
       Add : constant Long_Float :=
         (case End_Kind is
             when Plain | Squared => 1.0,
             when Plain_Ground | Squared_Ground => 0.0);
    begin
-      if Chk.Status = Not_Finite
-        or else (Chk.Status = Out_Of_Range
-                 and then Names.To_String (Chk.Argument) = "d")
-      then
+      if Chk.Status /= Ok then
          return Chk;
+      end if;
+      if not (D > 0.0) then
+         return Make_Error (Out_Of_Range, "d");
       end if;
       if Nt + Add <= 0.0 then
          return Make_Error (Out_Of_Range, "nt");
