@@ -165,7 +165,7 @@ def functions() -> list[str]:
 
 
 def generate() -> str:
-    return HEAD + "\n".join(functions()) + "\n\n`calibrations()` lists the named calibration sets with their citations.\n"
+    return HEAD + "\n".join(functions()) + "\n\n`calibrations()` lists the named calibration sets with their citations.\n\nAn Ada library with the same function names is in `ada/` (see `ada/README.md`).\n"
 
 
 def examples(text: str):

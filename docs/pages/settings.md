@@ -159,3 +159,4 @@ and then the variables `RICEMATH_MACHDESIGN_*`; a call without `settings=` uses 
 
 The COBOL helpers (`RS-DEFAULTS`, `RS-FROM-FILE`, `RS-FROM-ENV`, `RS-SET-DEFAULT`, `RS-WRITE-YAML`, `RS-DESCRIBE`) call the
 parser of the C library. They read the same files and the variables `RICEMATH_MACHDESIGN_*`. See `cobol/README.md`.
+Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.

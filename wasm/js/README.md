@@ -78,3 +78,4 @@ formulas, or a load that changes with time and is not in the fatigue formulas.
 Licence: MIT OR Apache-2.0.
 
 The same functions are also available in COBOL (`cobol/README.md`), Python (`python/README.md`) and C (`docs/c-api.md`).
+An Ada library with the same function names is in `ada/` (see `ada/README.md`).

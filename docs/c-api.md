@@ -116,3 +116,4 @@ length error status 5 (argument out), output unchanged: yes
 
 A COBOL program calls these functions directly with `CALL "rm_machdesign_..."` (GnuCOBOL, `cobc -x -fstatic-call`).
 The copybooks in `cobol/copy` have the status codes and one group for each structure. See `cobol/README.md`.
+Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.
