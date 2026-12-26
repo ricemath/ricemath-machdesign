@@ -158,4 +158,9 @@ and then the variables `RICEMATH_MACHDESIGN_*`; a call without `settings=` uses 
 ## In Perl
 
 The module `Math::RiceMath::Machdesign` (`perl/`) has the class `Math::RiceMath::Machdesign::Settings` with `new`, `from_file`, `from_env`, `apply_yaml`, `apply_env_text`, `apply_environ`, `get`, `set`, `yaml`, `describe` and `copy`. `set_default` changes the settings of the program, and a call takes the option `settings`. The parser is the one of the C library. See `perl/README.md`.
+
+## R
+
+The R package `ricemathmachdesign` (`r/`) reads the file of `RICEMATH_CONFIG` and the variables `RICEMATH_MACHDESIGN_*` when it is loaded, and no other file. `settings()`, `settings_from_file()`, `settings_from_env()`, `set_default_settings()`, `settings_yaml()` and `describe_settings()` work as in Python; a settings object is never changed in place. The parser is the one of the C library. An error is a condition of class `ricemath_machdesign_error` with `kind`, `argument` and `reason`.
+
 Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.

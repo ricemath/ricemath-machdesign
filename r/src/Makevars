@@ -1,0 +1,2 @@
+# The gate sets RM_R_CAPI_LIB to the static library of the C library (capi/).
+PKG_LIBS = $(RM_R_CAPI_LIB) -lpthread -ldl -lm
