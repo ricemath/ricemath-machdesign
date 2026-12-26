@@ -613,10 +613,10 @@ func langerEval(v []float64) (eval, error) {
 		seams: []seam{{v[1], []float64{0, 1, 0}, "sm"}}}, nil
 }
 
-func fatGoodmanEval(v []float64) (eval, error)   { return lineEval(lineGoodman, v) }
-func soderbergEval(v []float64) (eval, error) { return lineEval(lineSoderberg, v) }
-func gerberEval(v []float64) (eval, error)    { return lineEval(lineGerber, v) }
-func fatEllipticEval(v []float64) (eval, error)  { return lineEval(lineElliptic, v) }
+func fatGoodmanEval(v []float64) (eval, error)  { return lineEval(lineGoodman, v) }
+func soderbergEval(v []float64) (eval, error)   { return lineEval(lineSoderberg, v) }
+func gerberEval(v []float64) (eval, error)      { return lineEval(lineGerber, v) }
+func fatEllipticEval(v []float64) (eval, error) { return lineEval(lineElliptic, v) }
 
 // ModifiedGoodman gives the safety factor of the modified Goodman line: alternating stress sa (Pa, not
 // below 0), mean stress sm (below 0 counts as 0), endurance limit se and tensile strength sut (Pa, above 0).
