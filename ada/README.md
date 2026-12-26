@@ -4,8 +4,8 @@
 Machine design formulas for Ada 2022. Units are SI (Pa, m, N, rad). The Ada code is a port of the formulas of the
 Rust library `ricemath-machdesign`. It is not a binding: it needs no C library.
 
-This version has the spring, contact, bolt, joint, drive, fracture and fatigue functions, in their plain forms. The other modules
-(stress), calibrations and uncertain numbers are not in the Ada library yet.
+This version has the spring, contact, bolt, joint, stress, drive, fracture and fatigue functions, in their plain forms. The other modules
+(calibrations and uncertain numbers) are not in the Ada library yet.
 
 ## Install
 
@@ -56,7 +56,7 @@ a plain sentence. When `Status` is not `Ok`, `Value` is 0.0.
 
 ## Uncertainty and settings
 
-Not available in this version. The calls `_u` and `_propagate` are not in Ada yet. A setting is an argument of the `_With` call (for example the bearing exponent, 3 to 4). The fatigue functions use the default sets `nasa_rp1123` (size factor) and `nasa_rp1123_endurance`. The array calls (`_batch`): Not in Ada: use a loop.
+Not available in this version. The calls `_u` and `_propagate` (also for the joint and stress functions) are not in Ada yet. A setting is an argument of the `_With` call (for example the bearing exponent, 3 to 4). The fatigue functions use the default sets `nasa_rp1123` (size factor) and `nasa_rp1123_endurance`. The array calls (`_batch`): Not in Ada: use a loop.
 
 ## Functions
 
@@ -118,6 +118,18 @@ Not available in this version. The calls `_u` and `_propagate` are not in Ada ye
 | `Power_Screw_Self_Locking (D, Lead, Mu, Alpha)` | diameter and lead in m, friction coefficient, thread half angle in rad | `Lock_Result`: `Locked` |
 | `Clutch_Torque_Uniform_Wear (Faces, Mu, Force, R_I, R_O)` | number of faces, friction coefficient, force in N, inner and outer radius in m | torque in N m |
 | `Clutch_Torque_Uniform_Pressure (Faces, Mu, Force, R_I, R_O)` | as above | torque in N m |
+| `Stress_Transform_2d (Sigma_X, Sigma_Y, Tau_Xy, Theta)` | normal and shear stress in Pa, angle in rad (counter-clockwise) | `Transform_Result`: `Sigma_X`, `Sigma_Y`, `Tau` on the turned axes in Pa |
+| `Mohr_Circle_2d (Sigma_X, Sigma_Y, Tau_Xy)` | normal and shear stress in Pa | `Mohr_Result`: `Centre`, `Radius`, `Sigma_1`, `Sigma_2`, `Tau_Max` in Pa, `Theta_P` in rad (0 at radius 0) |
+| `Stress_Invariants_3d (T)` | `Tensor` (`XX`, `YY`, `ZZ`, `XY`, `YZ`, `ZX` in Pa) | `Invariants_Result`: `I1` in Pa, `I2` in Pa^2, `I3` in Pa^3 |
+| `Principal_Stresses_3d (T)` | `Tensor` in Pa | `Principal_Result`: `S1`, `S2`, `S3` in Pa, large to small |
+| `Octahedral_Shear_Stress (S1, S2, S3)` | principal stresses in Pa | octahedral shear stress in Pa |
+| `Von_Mises_Stress (T)` | `Tensor` in Pa | von Mises stress in Pa |
+| `Tresca_Stress (S1, S2, S3)` | principal stresses in Pa, any order | largest minus smallest stress in Pa |
+| `Von_Mises_Safety_Factor (T, Sy)` | `Tensor` in Pa, yield strength in Pa (above 0) | `Safety_Result`: `Factor` (or `No_Load` when the stress is 0) |
+| `Tresca_Safety_Factor (S1, S2, S3, Sy)` | principal stresses in Pa, yield strength in Pa (above 0) | `Safety_Result` |
+| `Max_Normal_Stress_Safety_Factor (S1, S3, Sut, Suc)` | largest and smallest principal stress in Pa (`S1` not below `S3`), tensile and compressive strength in Pa (above 0) | `Safety_Result` |
+| `Coulomb_Mohr_Safety_Factor (S1, S3, Sut, Suc)` | as above | `Safety_Result` |
+| `Modified_Mohr_Safety_Factor (S1, S3, Sut, Suc)` | as above, with `Suc` not below `Sut` | `Safety_Result` |
 | `Endurance_Limit_Estimate (Sut)` | tensile strength in Pa (above 0) | endurance limit estimate in Pa: 0.5 `Sut` up to 1.4 GPa, else 700 MPa |
 | `Size_Factor (Diameter)` | shaft diameter in m (above 0, up to 0.25) | size factor `kb` |
 | `Surface_Factor (Sut, A, B)` | tensile strength in Pa, coefficient `A` (above 0) and exponent `B` | surface factor `A (Sut in MPa)^B`, at most 1 |
@@ -131,7 +143,9 @@ Not available in this version. The calls `_u` and `_propagate` are not in Ada ye
 | `Langer_First_Cycle (Sa, Sm, Sy)` | alternating and mean stress and yield strength in Pa | `Safety_Result`: `Sy / (Sa + abs Sm)` |
 | `Palmgren_Miner_Damage (Applied, To_Failure)` | two arrays of the same length: applied cycles (not below 0) and cycles to failure (above 0) | damage sum `n / N` |
 
+The `Safety_Result` record has `Status`, `Argument`, `Reason`, `No_Load` and `Factor`. The array calls (`_batch`): Not in Ada: use a loop.
+
 ## Release notes
 
 - 0.1.0: the four plain spring functions.
-- Unreleased: the other spring functions, the contact, bolt, joint, drive, fracture and fatigue functions.
+- Unreleased: the other spring functions, the contact, bolt, joint, stress, drive, fracture and fatigue functions.

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ada: the stress functions (plain forms: plane transform, Mohr circle, invariants, principal stresses, equivalent stresses and five safety factors) are in `ada/`, with a replay test of `tests/data/stress.tsv`; the open list of the coverage test no longer has `stress`.
 - Ada: the fatigue functions (endurance limit, size and surface factor, Marin product, Basquin line, five safety factors, Palmgren-Miner damage; plain forms) are in `ada/`, with a replay test of `tests/data/fatigue.tsv`.
 - Go library: the modules `drive` and `fracture` (all functions with their `U`, `Propagate` and `With` forms, replay tests of `tests/data/mach_drive.tsv` and `tests/data/mach_fracture.tsv`); `TestCoverage` now covers them. No result changes.
 - Go library: the module `joint` (curved beams, press fits, fillet weld groups, power screws, clutches) with the `U` and `Propagate` forms, from `tools/gen_go_joint.py`.
