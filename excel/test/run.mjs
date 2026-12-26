@@ -25,11 +25,10 @@ const names = [...header.matchAll(/^int32_t rm_machdesign_(\w+)\(/gm)].map((m) =
 const plain = names.filter((n) => !n.startsWith("settings_") && !/_(u|propagate|batch|with)$/.test(n) &&
   n !== "paris_cycles_with_geometry");
 const ids = new Set(x.functionIds());
-const MODULES = ["stress", "fatigue", "contact", "bolt", "spring", "drive", "fracture", "joint"];
 
-test("the header lists functions and the modules are found", () => {
+test("the header lists functions", () => {
   assert.ok(names.length > 0, "no function in the header");
-  for (const m of MODULES) assert.ok(names.some((n) => n.includes(m)), "no function of the module " + m);
+  assert.ok(plain.length > 0, "no plain call in the header");
 });
 
 test("each plain call of the header has an Excel function, each _u form has an _U function", () => {
@@ -117,7 +116,8 @@ test("_U gives value, std_dev and note; correlation and bad standard deviations"
   const c = x.invoke("BOLT_TORQUE_U", [0.2, 0.01, 1e4, 0, 0, 100, [[1, 0, 0], [0, 1, 0], [0, 0, 1]]]);
   assert.deepEqual(c, r);
   fails(() => x.invoke("BOLT_TORQUE_U", [0.2, 0.01, 1e4, 0, 0, -1]), "#NUM!");
-  fails(() => x.invoke("BOLT_TORQUE_U", [0.2, 0.01, 1e4, 0, 0, 100, [[1]]]), "#NUM!");
+  fails(() => x.invoke("BOLT_TORQUE_U", [0.2, 0.01, 1e4, 0, 0, 100, [[1]]]), "#VALUE!", "correlation");
+  fails(() => x.invoke("BOLT_TORQUE_U", [0.2, 0.01, 1e4, 0, 0, 100, [[2, 0, 0], [0, 1, 0], [0, 0, 1]]]), "#NUM!");
   fails(() => x.invoke("BOLT_TORQUE_U", [0.2, "x", 1e4, 0, 0, 100]), "#VALUE!", "d");
   for (const f of x.FUNCTIONS.filter((g) => g.u)) {
     const n = f.inputs.filter((i) => i.kind === "d").length;

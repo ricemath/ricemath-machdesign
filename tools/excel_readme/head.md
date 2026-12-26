@@ -54,6 +54,7 @@ The message has the name of the argument: `#NUM! OutOfRange (d_m)`.
 input (0 for an exact input), then an optional square matrix of correlations. The result is value, std_dev
 and note. The note names a warning such as `NearLimit` or `OutsideCalibration`, or it is empty.
 A negative standard deviation or a matrix that is not a correlation matrix gives `#NUM!`.
+A matrix of the wrong size gives `#VALUE!`.
 
 ## Settings
 
