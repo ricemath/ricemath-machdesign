@@ -1,6 +1,6 @@
 /* Host test of the add-in: it runs the same engine and the same generated entries that Excel calls, with XLOPER12
  * values that this program builds. Usage: host <work folder for the temporary file>
- * It reads tests/data/*.tsv and spec/config_cases.tsv in place (run it from the repository root). */
+ * It reads the tsv files of tests/data and spec/config_cases.tsv in place (run it from the repository root). */
 #define _POSIX_C_SOURCE 200809L
 #include <math.h>
 #include <stdio.h>
@@ -27,7 +27,7 @@ static int failures, checks;
 
 typedef struct {
     XLOPER12 x;
-    XCHAR buf[4096];
+    XCHAR buf[65536];
 } text_arg;
 
 static void num(XLOPER12 *x, double v) {
@@ -346,7 +346,7 @@ static int config_cases(void) {
         if (cols[4] && (nl = strchr(cols[4], '\n'))) *nl = 0;
         char *body = unescape(cols[2]);
         text_arg t;
-        if (strlen(body) > 4000) { free(body); continue; }
+        if (strlen(body) > 60000) { free(body); continue; }
         text(&t, body);
         LPXLOPER12 args[1] = {&t.x};
         LPXLOPER12 r = strcmp(cols[1], "yaml") == 0 ? xl_settings_yaml(args, 1) : xl_settings_from_env_text(args, 1);
@@ -361,7 +361,7 @@ static int config_cases(void) {
                 CHECK(n > 0, "%s: yaml text", cols[0]);
                 /* The written text is itself a settings argument: pass it back to read each value. */
                 static text_arg big;
-                if (n > 0 && n < 4000) {
+                if (n > 0 && n < 60000) {
                     text(&big, yaml);
                     check_values(cols[0], &big, cols[4]);
                 } else if (n > 0) {
@@ -376,4 +376,153 @@ static int config_cases(void) {
     }
     fclose(fp);
     return cases;
+}
+
+static void settings_calls(const char *dir) {
+    static text_arg a, b;
+    static char yaml[200000];
+    /* The default settings come back as text that applies again and gives the same text. */
+    xlAutoFree12(xl_settings_set_default(NULL, 0));
+    LPXLOPER12 d1 = xl_settings_yaml(NULL, 0);
+    CHECK(d1 && (d1->xltype & XLTYPE_MASK) == xltypeStr && xl_text_utf8(d1, yaml, sizeof yaml) > 0 && strstr(yaml, "machdesign"), "default yaml");
+    text(&a, yaml);
+    LPXLOPER12 args[2] = {&a.x, NULL};
+    LPXLOPER12 d2 = xl_settings_yaml(args, 1);
+    char yaml2[200000];
+    CHECK(d2 && xl_text_utf8(d2, yaml2, sizeof yaml2) > 0 && strcmp(yaml, yaml2) == 0, "yaml round trip");
+    xlAutoFree12(d1);
+    xlAutoFree12(d2);
+
+    /* From a file. */
+    char path[512];
+    snprintf(path, sizeof path, "%s/mmd_host_settings.yml", dir);
+    FILE *fp = fopen(path, "w");
+    CHECK(fp != NULL, "write the settings file");
+    if (fp) {
+        fputs("machdesign:\n  constants.speed_of_light: 3e8\n", fp);
+        fclose(fp);
+        text(&a, path);
+        args[0] = &a.x;
+        LPXLOPER12 r = xl_settings_from_file(args, 1);
+        CHECK(r && (r->xltype & XLTYPE_MASK) == xltypeStr, "from file");
+        if (r && xl_text_utf8(r, yaml, sizeof yaml) > 0) {
+            text(&b, yaml);
+            text(&a, "constants.speed_of_light");
+            LPXLOPER12 g[2] = {&a.x, &b.x};
+            LPXLOPER12 m = xl_settings_get(g, 2);
+            CHECK(m && close_to(m->val.array.lparray[0].val.num, 3e8), "file value");
+            xlAutoFree12(m);
+        }
+        xlAutoFree12(r);
+        remove(path);
+        text(&a, path);
+        args[0] = &a.x;
+        r = xl_settings_from_file(args, 1);
+        CHECK(is_err(r, xlerrValue), "missing file gives #VALUE!");
+        xlAutoFree12(r);
+    }
+
+    /* From the variables RICEMATH_MACHDESIGN_*. */
+    setenv("RICEMATH_MACHDESIGN_CONSTANTS__SPEED_OF_LIGHT", "2.9e8", 1);
+    LPXLOPER12 e = xl_settings_from_env(NULL, 0);
+    CHECK(e && (e->xltype & XLTYPE_MASK) == xltypeStr, "from env");
+    if (e && xl_text_utf8(e, yaml, sizeof yaml) > 0) {
+        text(&b, yaml);
+        text(&a, "constants.speed_of_light");
+        LPXLOPER12 g[2] = {&a.x, &b.x};
+        LPXLOPER12 m = xl_settings_get(g, 2);
+        CHECK(m && close_to(m->val.array.lparray[0].val.num, 2.9e8), "env value");
+        xlAutoFree12(m);
+    }
+    xlAutoFree12(e);
+    unsetenv("RICEMATH_MACHDESIGN_CONSTANTS__SPEED_OF_LIGHT");
+
+    /* Set the default: a get without a settings argument sees it; a settings argument starts from it. */
+    text(&a, "machdesign:\n  constants.speed_of_light: 3e8\n");
+    args[0] = &a.x;
+    xlAutoFree12(xl_settings_set_default(args, 1));
+    text(&a, "constants.speed_of_light");
+    LPXLOPER12 g1[1] = {&a.x};
+    LPXLOPER12 m = xl_settings_get(g1, 1);
+    CHECK(m && close_to(m->val.array.lparray[0].val.num, 3e8), "default was set");
+    xlAutoFree12(m);
+    xlAutoFree12(xl_settings_set_default(NULL, 0));
+    m = xl_settings_get(g1, 1);
+    CHECK(m && close_to(m->val.array.lparray[0].val.num, 299792458.0), "default was reset");
+    xlAutoFree12(m);
+    text(&b, "machdesign:\n  constants.nothing: 1\n");
+    LPXLOPER12 g2[2] = {&a.x, &b.x};
+    m = xl_settings_get(g2, 2);
+    CHECK(is_err(m, xlerrValue), "bad settings text gives #VALUE!");
+    xlAutoFree12(m);
+
+    /* A settings argument of a function: the endurance limit ratio. */
+    const xl_fn *fn = find("endurance_limit_estimate");
+    CHECK(fn && fn->optional_settings, "endurance_limit_estimate has a settings argument");
+    if (fn) {
+        XLOPER12 sut;
+        num(&sut, 500e6);
+        text(&b, "machdesign:\n  endurance_limit.ratio: 0.4\n");
+        LPXLOPER12 call[2] = {&sut, &b.x};
+        LPXLOPER12 r = xl_run(fn, call, 2);
+        CHECK(is_num(r) && close_to(r->val.num, 200e6), "settings argument changes the result");
+        xlAutoFree12(r);
+        r = xl_run(fn, call, 1);
+        CHECK(is_num(r) && close_to(r->val.num, 250e6), "default result");
+        xlAutoFree12(r);
+        text(&b, "machdesign:\n  nothing: 1\n");
+        r = xl_run(fn, call, 2);
+        CHECK(is_err(r, xlerrValue), "bad settings text in a call gives #VALUE!");
+        xlAutoFree12(r);
+    }
+
+    /* Describe: a row for each setting. */
+    LPXLOPER12 ds = xl_settings_describe(NULL, 0);
+    CHECK(ds && (ds->xltype & XLTYPE_MASK) == xltypeMulti && ds->val.array.rows == (int)rm_machdesign_settings_info_count() &&
+              ds->val.array.columns == 6 && (ds->val.array.lparray[0].xltype & XLTYPE_MASK) == xltypeStr,
+          "describe table");
+    xlAutoFree12(ds);
+}
+
+static void registration_and_exports(void) {
+    int total = xl_registration_count();
+    CHECK(total == xl_fn_count + xl_ufn_count + 7, "registration count %d", total);
+    for (int i = 0; i < total; i++) {
+        xl_registration r;
+        CHECK(xl_registration_get(i, &r), "registration %d", i);
+        CHECK(strncmp(r.excel_name, "MACHDESIGN_", 11) == 0 && strlen(r.excel_name) < 255, "excel name %s", r.excel_name);
+        CHECK((int)strlen(r.type_text) == r.n_args + 1 && r.n_args <= 255, "type text of %s", r.excel_name);
+        CHECK(strlen(r.args) <= 255 && strlen(r.help) <= 255 && r.help[0], "texts of %s", r.excel_name);
+        CHECK(r.n_args == 0 || r.args[0], "argument text of %s", r.excel_name);
+        for (int j = 0; j < i; j++) {
+            xl_registration o;
+            xl_registration_get(j, &o);
+            CHECK(strcmp(o.excel_name, r.excel_name) != 0 && strcmp(o.c_name, r.c_name) != 0, "duplicate %s", r.excel_name);
+        }
+    }
+    /* An export is the same code as the table entry. */
+    XLOPER12 a[6];
+    double v[6] = {80e6, -20e6, 30e6, 25e6, -10e6, 15e6};
+    for (int i = 0; i < 6; i++) num(&a[i], v[i]);
+    LPXLOPER12 r = mmd_von_mises_stress(&a[0], &a[1], &a[2], &a[3], &a[4], &a[5]);
+    CHECK(is_num(r) && close_to(r->val.num, 101734949.746879022), "export von_mises_stress");
+    xlAutoFree12(r);
+}
+
+int main(int argc, char **argv) {
+    int rows = 0, urows = 0;
+    const char *dir = argc > 1 ? argv[1] : ".";
+    CHECK(xl_fn_count > 50 && xl_ufn_count > 40, "the lists are not empty");
+    replay_rows(&rows, &urows);
+    CHECK(rows > 60, "replayed rows: %d", rows);
+    CHECK(urows > 40, "replayed uncertain rows: %d", urows);
+    invalid_inputs();
+    uncertain_cases();
+    int cases = config_cases();
+    CHECK(cases > 30, "config cases: %d", cases);
+    settings_calls(dir);
+    registration_and_exports();
+    printf("excel-xll host test: %d functions, %d uncertain forms, %d reference rows, %d uncertain rows, %d config cases, %d checks, %d failures\n",
+           xl_fn_count, xl_ufn_count, rows, urows, cases, checks, failures);
+    return failures ? 1 : 0;
 }
