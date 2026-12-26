@@ -99,3 +99,13 @@ fails when they differ. Hand-written code is `cobol/copy/RMSTRUCT.cpy`, `cobol/c
 the settings parser is the one of the C library) and `cobol/tests/`. The gate replays `tests/data` and `spec/config_cases.tsv`, runs one
 invalid call for each function and the example of the page (`cobol/example/readme.cob`, output `readme.expected`); a missing `cobc`
 is an error. `tests/cobol_coverage.rs` reads the header. Open: `rm_machdesign_paris_cycles_with_geometry` (it needs a C function pointer).
+
+## Perl package (perl/)
+
+`perl/` is the distribution `Math::RiceMath::Machdesign` (Makefile.PL, MANIFEST, `lib/`, `t/`; never published). It calls the C library
+with `FFI::Platypus`; `lib/Math/RiceMath/Machdesign/Native.pm` is the only code that calls the library, and it has no code for a single
+function. `tools/gen_perl.py` writes `lib/Math/RiceMath/Machdesign/Generated.pm` (the call table, the functions and the error names) and the
+function list of `perl/README.md` (the page has the mark `<!-- user-page -->`) from `capi/include/ricemath_machdesign.h`; the gate fails when
+they differ. The settings parser is the one of the C library. The gate runs perlcritic and perltidy with `perl/.perlcriticrc` and
+`perl/.perltidyrc`, then `prove perl/t` (reference data, `spec/config_cases.tsv`, one invalid input for each function, a coverage test of
+the header, and the example of the page). A missing tool or Perl module (`FFI::Platypus`, `FFI::CheckLib`) is an error.

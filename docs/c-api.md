@@ -118,6 +118,9 @@ se[3] = 700.0 MPa
 length error status 5 (argument out), output unchanged: yes
 ```
 
+The Perl package in `perl/` (`Math::RiceMath::Machdesign`) calls this library with `FFI::Platypus`; `tools/gen_perl.py` writes its
+call table from this header, and a call that needs a function pointer (`paris_cycles_with_geometry`) is not in it. See `perl/README.md`.
+
 ## Excel (Office.js)
 
 The Excel (Office.js) package in `excel/` has the same calls, one function for each call, in the namespace `RICEMATH.MACHDESIGN`. It uses the C header as the list of functions and the C parser for settings. See `excel/README.md`.
