@@ -4,7 +4,7 @@
 Machine design formulas in SI units. This Go package gives the same results as the Rust crate. It uses only the Go
 standard library. It has no cgo.
 
-Status: this release has the helical spring module only. The other modules are not in the Go package yet.
+Status: this release has the helical spring, Hertz contact and bolt modules (without `clamped_member_stiffness`). The other modules and the settings are not in the Go package yet.
 
 ## Install
 

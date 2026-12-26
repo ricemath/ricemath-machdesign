@@ -21,7 +21,7 @@ Reports and student projects write these formulas again, with the constants type
 3. **It is small.** Rust, `no_std`, no memory allocation, one dependency (`libm`). Packages for Python and other
    languages use the same core, so each language gives the same numbers.
 
-A C library (`capi/`) has the same functions, including batch calls for arrays; see `docs/c-api.md`. A WebAssembly build (`wasm/`) exports the same calls; see `docs/wasm.md`. A Go package (`go/`, spring module so far) has the same results; see `go/README.md`.
+A C library (`capi/`) has the same functions, including batch calls for arrays; see `docs/c-api.md`. A WebAssembly build (`wasm/`) exports the same calls; see `docs/wasm.md`. A Go package (`go/`, spring, contact and bolt modules so far) has the same results; see `go/README.md`.
 
 The library also runs on small processors without an operating system (tested build: ARM Cortex-M4F and M7, Rust target `thumbv7em-none-eabihf`).
 
