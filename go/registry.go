@@ -19,9 +19,5 @@ var Implemented = map[string]bool{
 	"helical_spring_solid_length":                  true,
 	"helical_spring_surge_frequency":               true,
 	"hertz_sphere_contact":                         true,
-	"hertz_sphere_contact_u":                       true,
-	"hertz_sphere_contact_propagate":               true,
 	"hertz_cylinder_contact":                       true,
-	"hertz_cylinder_contact_u":                     true,
-	"hertz_cylinder_contact_propagate":             true,
 }
