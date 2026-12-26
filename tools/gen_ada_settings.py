@@ -106,8 +106,8 @@ def render() -> str:
     ]
     for i, (f, n, c, k, lo, hi) in enumerate(slots):
         fld = ada_id(f) if f else "None"
-        sep = ");" if i == len(slots) - 1 else ","
-        pre = "     (" if i == 0 else "      "
+        sep = "];" if i == len(slots) - 1 else ","
+        pre = "     [" if i == 0 else "      "
         o.append(f"{pre}({fld}, new String'({s(n)}), new String'({s(c)}), {k}, {lo}, {hi}){sep}")
     o += [
         "",
@@ -127,15 +127,15 @@ def render() -> str:
     for r in numeric:
         all_rows.append(("", "None", index[("", r[0])], lit(r[2]), lit(r[3])))
     for i, (k, f, sl, v, sd) in enumerate(all_rows):
-        sep = ");" if i == len(all_rows) - 1 else ","
-        pre = "     (" if i == 0 else "      "
+        sep = "];" if i == len(all_rows) - 1 else ","
+        pre = "     [" if i == 0 else "      "
         o.append(f"{pre}(new String'({s(k)}), {f}, {sl}, {v}, {sd}){sep}")
     o += [
         "",
         "   Default_Keys : constant Key_Array :=",
-        "     ("
+        "     ["
         + ",\n      ".join(f"{ada_id(f)} => Names.To_Bounded_String ({s(default_key[f])})" for f in set_fields)
-        + ");",
+        + "];",
         "",
         f"   Info_Count : constant := {len(settings)};",
         "   type Info_Record is record",
@@ -153,8 +153,8 @@ def render() -> str:
         unit = "" if r[4] == "-" else r[4]
         loc = "" if r[8] == "-" else r[8]
         exact = "True" if (r[1] == "numeric" and float(r[3]) == 0.0) else "False"
-        sep = ");" if i == len(settings) - 1 else ","
-        pre = "     (" if i == 0 else "      "
+        sep = "];" if i == len(settings) - 1 else ","
+        pre = "     [" if i == 0 else "      "
         o.append(
             f"{pre}(new String'({s(r[0])}), new String'({s(unit)}), new String'({s(r[7])}),"
             f" new String'({s(loc)}), {exact}, new String'({s(r[9])})){sep}"

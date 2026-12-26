@@ -21,7 +21,7 @@ package Ricemath_Machdesign.Settings_Data is
    type Key_Array is array (Set_Field) of Names.Bounded_String;
 
    Slots : constant Slot_Array :=
-     ((Constants, new String'("gravitational_constant"), new String'("codata2022"), Positive_Open, 0.0, 0.0),
+     [(Constants, new String'("gravitational_constant"), new String'("codata2022"), Positive_Open, 0.0, 0.0),
       (Constants, new String'("speed_of_light"), new String'("codata2022"), Positive_Open, 0.0, 0.0),
       (Constants, new String'("planck_constant"), new String'("codata2022"), Positive_Open, 0.0, 0.0),
       (Constants, new String'("boltzmann_constant"), new String'("codata2022"), Positive_Open, 0.0, 0.0),
@@ -37,7 +37,7 @@ package Ricemath_Machdesign.Settings_Data is
       (Endurance_Limit, new String'("cap"), new String'("spec/calibrations/shipped.tsv"), Positive_Open, 0.0, 0.0),
       (None, new String'("cone_half_angle"), new String'("choice of the textbook method of the clamped members (30 degrees); range 20 to 45 degrees"), Closed, 0.3490658503988659, 0.7853981633974483),
       (None, new String'("bearing_exponent_ball"), new String'("NASA TP-2013-215305 REV1 (Zaretsky) eq. 8 (p. 4): L10 = (C/P)^3 for a ball bearing; range 3 to 4"), Closed, 3.0, 4.0),
-      (None, new String'("bearing_exponent_roller"), new String'("NASA TP-2013-215305 REV1 (Zaretsky) p. 10: Lundberg and Palmgren use 10/3 for a roller bearing; range 3 to 4"), Closed, 3.0, 4.0));
+      (None, new String'("bearing_exponent_roller"), new String'("NASA TP-2013-215305 REV1 (Zaretsky) p. 10: Lundberg and Palmgren use 10/3 for a roller bearing; range 3 to 4"), Closed, 3.0, 4.0)];
 
    Row_Count : constant := 17;
    type Row is record
@@ -50,7 +50,7 @@ package Ricemath_Machdesign.Settings_Data is
    --  A row of a named set; the numeric fields have the row of their default (Set_Key empty).
    type Row_Array is array (1 .. Row_Count) of Row;
    Rows : constant Row_Array :=
-     ((new String'("codata2022"), Constants, 1, 6.6743e-11, 1.5e-15),
+     [(new String'("codata2022"), Constants, 1, 6.6743e-11, 1.5e-15),
       (new String'("codata2022"), Constants, 2, 299792458.0, 0.0),
       (new String'("codata2022"), Constants, 3, 6.62607015e-34, 0.0),
       (new String'("codata2022"), Constants, 4, 1.380649e-23, 0.0),
@@ -66,12 +66,12 @@ package Ricemath_Machdesign.Settings_Data is
       (new String'("nasa_rp1123_endurance"), Endurance_Limit, 14, 700000000.0, 0.0),
       (new String'(""), None, 15, 0.5235987755982989, 0.0),
       (new String'(""), None, 16, 3.0, 0.0),
-      (new String'(""), None, 17, 3.3333333333333335, 0.0));
+      (new String'(""), None, 17, 3.3333333333333335, 0.0)];
 
    Default_Keys : constant Key_Array :=
-     (Constants => Names.To_Bounded_String ("codata2022"),
+     [Constants => Names.To_Bounded_String ("codata2022"),
       Size_Factor => Names.To_Bounded_String ("nasa_rp1123"),
-      Endurance_Limit => Names.To_Bounded_String ("nasa_rp1123_endurance"));
+      Endurance_Limit => Names.To_Bounded_String ("nasa_rp1123_endurance")];
 
    Info_Count : constant := 6;
    type Info_Record is record
@@ -84,11 +84,11 @@ package Ricemath_Machdesign.Settings_Data is
    end record;
    type Info_Array is array (1 .. Info_Count) of Info_Record;
    Info_Table : constant Info_Array :=
-     ((new String'("constants"), new String'(""), new String'("spec/constants.tsv"), new String'(""), False, new String'("The physical constants. Each constant is finite and above 0.")),
+     [(new String'("constants"), new String'(""), new String'("spec/constants.tsv"), new String'(""), False, new String'("The physical constants. Each constant is finite and above 0.")),
       (new String'("size_factor"), new String'(""), new String'("spec/calibrations/shipped.tsv"), new String'(""), False, new String'("The size factor relations of a shaft. Each number is finite; the diameters are above 0.")),
       (new String'("endurance_limit"), new String'(""), new String'("spec/calibrations/shipped.tsv"), new String'(""), False, new String'("The rule of thumb for the endurance limit of steel. Each number is finite and above 0.")),
       (new String'("cone_half_angle"), new String'("rad"), new String'("choice of the textbook method of the clamped members (30 degrees); range 20 to 45 degrees"), new String'(""), True, new String'("The half angle of the pressure cones of the clamped members of a bolted joint, in radians. A choice, not a measurement.")),
       (new String'("bearing_exponent_ball"), new String'(""), new String'("NASA TP-2013-215305 REV1 (Zaretsky) eq. 8 (p. 4): L10 = (C/P)^3 for a ball bearing; range 3 to 4"), new String'(""), True, new String'("The load-life exponent of a ball bearing. A choice of the load-life relation, not a measurement.")),
-      (new String'("bearing_exponent_roller"), new String'(""), new String'("NASA TP-2013-215305 REV1 (Zaretsky) p. 10: Lundberg and Palmgren use 10/3 for a roller bearing; range 3 to 4"), new String'(""), True, new String'("The load-life exponent of a roller bearing. A choice of the load-life relation, not a measurement.")));
+      (new String'("bearing_exponent_roller"), new String'(""), new String'("NASA TP-2013-215305 REV1 (Zaretsky) p. 10: Lundberg and Palmgren use 10/3 for a roller bearing; range 3 to 4"), new String'(""), True, new String'("The load-life exponent of a roller bearing. A choice of the load-life relation, not a measurement."))];
 
 end Ricemath_Machdesign.Settings_Data;

@@ -3,3 +3,4 @@ Merged parents+base. Next: write ada Settings package (table-driven), tests repl
 Design: generated ada/src/ricemath_machdesign-settings_data.ads via tools/gen_ada_settings.py (slot table), hand-written Settings pkg (parser/yaml/env), _With(Settings,...) overloads in bolt/drive/fatigue.
 Wrote generator + settings_data.ads. Now writing settings.ads/.adb (turn ~24).
 - 2026-12-26T12:02:27Z launcher: no commit for 61 s; 244 s elapsed. Files changed so far: CHANGELOG.md, README.md, ada/README.md, ada/lib/ricemath_machdesign-spring.ali, ada/lib/ricemath_machdesign.ali, ada/src/ricemath_machdesign-settings.ads, ada/src/ricemath_machdesign-settings_data.ads, ada/src/ricemath_machdesign-stress.adb, ada/src/ricemath_machdesign-stress.ads, ada/tests/bin/result.txt, ada/tests/bin/test_runner, ada/tests/coverage_tests.adb.
+settings.adb written; compiling (turn ~28)

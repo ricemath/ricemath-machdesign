@@ -32,8 +32,8 @@ package Ricemath_Machdesign.Settings is
      (R.Error.Kind = No_Error);
 
    type Settings_Record is record
-      Values   : Data.Value_Array := (others => 0.0);
-      Sds      : Data.Value_Array := (others => 0.0);
+      Values   : Data.Value_Array := [others => 0.0];
+      Sds      : Data.Value_Array := [others => 0.0];
       Set_Keys : Data.Key_Array := Data.Default_Keys;
    end record;
    --  Use Default to make a value. A user can write any number into

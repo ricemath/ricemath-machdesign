@@ -9,6 +9,8 @@ with Ada.Text_IO;
 
 package body Ricemath_Machdesign.Settings is
 
+   use type Data.Field_Id;
+
    Section : constant String := "machdesign";
    Prefix  : constant String := "RICEMATH_MACHDESIGN_";
    LF      : constant Character := Ada.Characters.Latin_1.LF;
@@ -34,9 +36,9 @@ package body Ricemath_Machdesign.Settings is
       Phase      : Natural := 0;
       Check_Dup  : Boolean := False;
       CI         : Boolean := False;
-      Seen_Value : Flag_Array := (others => False);
-      Seen_Sd    : Flag_Array := (others => False);
-      Seen_Set   : Set_Flags := (others => False);
+      Seen_Value : Flag_Array := [others => False];
+      Seen_Sd    : Flag_Array := [others => False];
+      Seen_Set   : Set_Flags := [others => False];
       Err        : Config_Error;
    end record;
 
@@ -82,7 +84,7 @@ package body Ricemath_Machdesign.Settings is
 
    procedure Set_Default (S : out Settings_Record) is
    begin
-      S := (Values => (others => 0.0), Sds => (others => 0.0),
+      S := (Values => [others => 0.0], Sds => [others => 0.0],
             Set_Keys => Data.Default_Keys);
       for R of Data.Rows loop
          if R.Field = Data.None
