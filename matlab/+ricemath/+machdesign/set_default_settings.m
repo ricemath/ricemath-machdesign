@@ -1,6 +1,8 @@
 function set_default_settings(block)
   % SET_DEFAULT_SETTINGS  Set the settings that a call uses without a 'settings' argument.
-  %   An empty argument gives the sources again (defaults, file, environment).
-  ricemath_machdesign_mex('settings_validate', ricemath.machdesign.settings_check(block));
-  default_settings_store(block);
+  %   An empty argument reads the sources again (defaults, file, environment).
+  if ~isempty(block)
+    ricemath_machdesign_mex('settings_validate', block);
+  end
+  ricemath.machdesign.default_settings(block);
 end
