@@ -1,0 +1,16 @@
+coverage: 31 of 92 plain functions ported
+
+OK Spring : spring: replay reference rows
+OK Spring : spring: invalid inputs give a status
+OK Port : port: replay surge, contact and bolt rows
+OK Port : port: end types of the spring
+OK Port : port: invalid inputs give a status
+OK Joint : joint: replay of tests/data/mach_joint.tsv
+OK Joint : joint: self-locking screw
+OK Joint : joint: invalid inputs give a status
+OK Coverage : coverage: header names
+
+Total Tests Run:   9
+Successful Tests:  9
+Failed Assertions: 0
+Unexpected Errors: 0

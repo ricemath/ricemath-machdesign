@@ -21,9 +21,8 @@ r/src/*.dll
 *.mexw64
 *.pyd
 
-# Ada library files and test binaries (built by ada/gate.sh)
+# Ada library files (built by ada/gate.sh; compiler-specific, never tracked)
 *.ali
-/ada/tests/bin/
 
 # Fortran module files (not go/go.mod)
 /fortran/**/*.mod
