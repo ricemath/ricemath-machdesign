@@ -230,4 +230,8 @@ assert_eq!(out, [40.0, 4.0]);
 
 Functions: `octahedral_shear_stress_batch`, `tresca_stress_batch`, `helical_spring_stress_batch`, `helical_spring_rate_batch`, `bolt_torque_batch`, `gear_tooth_bending_stress_batch`, `endurance_limit_estimate_batch` (takes `&Settings`).
 
+## In MATLAB and GNU Octave
+
+The package `ricemath.machdesign` (folder `matlab/`) has each function of this page that takes numbers, with the same name and argument names. Arrays work element by element. With two outputs, or with a `measured` input, a function that has the `_u` form gives the uncertain result. See `matlab/README.md`.
+
 Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.

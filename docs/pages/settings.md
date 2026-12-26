@@ -168,6 +168,10 @@ show the settings. The C library parses the text. See `excel-xll/README.md`.
 - `bearing_exponent_roller` (numeric field, default 10/3, exact; range 3 to 4): the exponent for a roller bearing. The source reports
   10/3 (Lundberg and Palmgren, 1952) and says that computer codes use 4. It is a choice, not a measurement. `_sd` adds its standard deviation.
 
+## In MATLAB and GNU Octave
+
+The calls `settings`, `settings_from_file`, `settings_from_env`, `settings_apply_yaml`, `settings_set`, `settings_get`, `settings_yaml`, `describe`, `default_settings` and `set_default_settings` of the package `ricemath.machdesign` use the same config text, the same keys and the same order of the sources as the Python package. A call takes `'settings', block`. See `matlab/README.md`.
+
 ## R
 
 The R package `ricemathmachdesign` (`r/`) reads the file of `RICEMATH_CONFIG` and the variables `RICEMATH_MACHDESIGN_*` when it is loaded, and no other file. `settings()`, `settings_from_file()`, `settings_from_env()`, `set_default_settings()`, `settings_yaml()` and `describe_settings()` work as in Python; a settings object is never changed in place. The parser is the one of the C library. An error is a condition of class `ricemath_machdesign_error` with `kind`, `argument` and `reason`.
