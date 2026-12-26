@@ -86,7 +86,6 @@ contains
         integer :: n, st, applied, want, line_no, p, q, i
         character(len=300) :: msg
         character(len=:), allocatable :: expect, kind, check
-        real(dp) :: v, sd, wv, wsd
         call split(row, fields, n)
         if (n < 4) return
         cases = cases + 1
@@ -100,38 +99,42 @@ contains
         end if
         if (expect(1:2) == 'ok') then
             read (expect(4:), *, iostat=i) want
-            if (st /= 0 .or. applied /= want) call bad('result ' // trim(msg))
+            if (st /= 0 .or. applied /= want) call bad(trim(fields(1)), 'result ' // trim(msg))
         else
             p = index(expect(7:), ' ')
             kind = expect(7:7 + p - 2)
             read (expect(7 + p:), *, iostat=i) line_no
-            if (error_name(int(st, kind=4)) /= 'Config' // kind) call bad('kind ' // trim(msg))
-            if (index(msg, '(line ' // itoa(line_no) // ')') == 0) call bad('line ' // trim(msg))
+            if (error_name(int(st, kind=4)) /= 'Config' // kind) call bad(trim(fields(1)), 'kind ' // trim(msg))
+            if (index(msg, '(line ' // itoa(line_no) // ')') == 0) call bad(trim(fields(1)), 'line ' // trim(msg))
         end if
         check = trim(fields(5))
         do while (len(check) > 0)
             q = index(check, ';')
             if (q == 0) q = len(check) + 1
-            call check_one(check(:q - 1))
+            call check_one(trim(fields(1)), s, check(:q - 1))
             check = check(min(q + 1, len(check) + 1):)
         end do
-    contains
-        subroutine bad(what)
-            character(len=*), intent(in) :: what
-            failed = failed + 1
-            print '(a)', 'config case ' // trim(fields(1)) // ': ' // what
-        end subroutine bad
-        subroutine check_one(item)
-            character(len=*), intent(in) :: item
-            integer :: e, sp
-            e = index(item, '=')
-            sp = e + index(item(e + 1:), ' ')
-            read (item(e + 1:sp - 1), *) wv
-            read (item(sp + 1:), *) wsd
-            call settings_get(s, item(:e - 1), v, sd, stat=st)
-            if (st /= 0 .or. abs(v - wv) > 0.0_dp .or. abs(sd - wsd) > 0.0_dp) call bad('value of ' // item(:e - 1))
-        end subroutine check_one
     end subroutine one_case
+
+
+    subroutine bad(id, what)
+        character(len=*), intent(in) :: id, what
+        failed = failed + 1
+        print '(a)', 'config case ' // id // ': ' // what
+    end subroutine bad
+
+    subroutine check_one(id, sett, item)
+        character(len=*), intent(in) :: id, item
+        type(md_settings), intent(in) :: sett
+        integer :: e, sp, st
+        real(dp) :: v, sd, wv, wsd
+        e = index(item, '=')
+        sp = e + index(item(e + 1:), ' ')
+        read (item(e + 1:sp - 1), *) wv
+        read (item(sp + 1:), *) wsd
+        call settings_get(sett, item(:e - 1), v, sd, stat=st)
+        if (st /= 0 .or. abs(v - wv) > 0.0_dp .or. abs(sd - wsd) > 0.0_dp) call bad(id, 'value of ' // item(:e - 1))
+    end subroutine check_one
 
     subroutine other_calls()
         type(md_settings) :: s, t, u

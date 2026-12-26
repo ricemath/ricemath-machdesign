@@ -356,9 +356,9 @@ contains
         integer, intent(out), optional :: stat
         character(len=*), intent(out), optional :: errmsg
         integer :: unit, ios, n
-        text = ''
         open (newunit=unit, file=path, access='stream', form='unformatted', status='old', action='read', iostat=ios)
         if (ios /= 0) then
+            text = ''
             call fail(md_bad_argument, 'cannot open the file ' // path, stat, errmsg)
             return
         end if
