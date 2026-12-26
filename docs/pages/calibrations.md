@@ -41,7 +41,7 @@ In MATLAB and GNU Octave, `ricemath.machdesign.calibrations()` gives the keys of
 
 The Excel add-in (`excel-xll/`) uses the same sets; a settings text selects a set in the same way as in the other languages.
 
-Ada: the spring, contact and bolt functions (plain forms) are in `ada/` (see `ada/README.md`). Settings, calibrations, uncertain numbers and the other modules are not in the Ada library yet.
+Ada: the spring, contact, bolt, drive and fracture functions (plain forms, and the `_with` forms of the bearing exponent) are in `ada/` (see `ada/README.md`). Calibrations, uncertain numbers and the other modules are not in the Ada library yet.
 
 In Go, calibration sets are open: no function of the ported modules uses one yet. See `go/README.md`.
 
