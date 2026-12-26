@@ -205,7 +205,7 @@ Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and cali
 
 ## In Go
 
-The Go library has no settings calls yet: the spring and contact functions use no constant of a paper. Settings from a file, from the variables `RICEMATH_MACHDESIGN_*`, `describe` and YAML output are open. See `go/README.md`.
+The Go library has the record `Settings` with the defaults of the library (`DefaultSettings()`) and `Validate()`. The function `ClampedMemberStiffnessWith` takes it. Settings from a text or a file, from the variables `RICEMATH_MACHDESIGN_*`, a default that you set, `describe` and YAML output are open. See `go/README.md`.
 
 ## In COBOL
 

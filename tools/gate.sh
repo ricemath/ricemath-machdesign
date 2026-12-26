@@ -174,6 +174,7 @@ for tool in go gofmt golangci-lint; do
         exit 1
     fi
 done
+python3 -I tools/gen_go_settings.py --check
 (
     cd go
     unformatted=$(gofmt -l .)

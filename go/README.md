@@ -103,12 +103,31 @@ Module `spring`:
 - `HelicalSpringSolidLength(end, d, nt)`: solid length in m.
 - `HelicalSpringSurgeFrequency(hold, g, d, dMean, na, rho)`: surge frequency in Hz. `hold` is `HoldBothHeld` or `HoldOneFree`; `rho` in kg/m^3.
 
-When not to use these: springs that buckle, springs that work hot, and Hertz contact with plastic deformation.
+Module `bolt` (SI units: N, m, m^2, N/m, Pa):
+
+- `BoltStiffness(ad, at, e, lT, lD)`: bolt stiffness `Ad At E / (Ad lT + At lD)` in N/m. `ad` and `at` (shank and thread area) in m^2, `e` in Pa, `lT` and `lD` (threaded and shank length of the grip) in m, not negative and not both 0.
+- `ClampedMemberStiffness(d, dW, layers)` and `ClampedMemberStiffnessWith(settings, d, dW, layers)`: stiffness of the clamped members in N/m (cones that start at both ends and meet in the middle; the half angle is `ConeHalfAngle` of the settings). `d` and `dW` (washer face, above `d`) in m; `layers` is 1 to 8 `Layer{Thickness, E}` values (m, Pa).
+- `BoltedJoint(kb, km, fi, p, at, sp, nBolts)`: the joint constant `C`, the `SeparationFactor`, the `BoltStress` (Pa), the `ProofFactor` and the `LoadFactor`. `kb` and `km` in N/m, `fi` (preload) and `p` (outside load, shared by `nBolts` bolts) in N, `at` in m^2, `sp` (proof strength) in Pa. With `p` = 0 the two factors are infinite and the `Propagate` form gives `ErrUnavailable`.
+- `BoltTorque(k, d, force)`: tightening torque `K d F` in N m. `k` no unit, `d` in m, `force` in N, all above 0.
+
+Module `stress` (stresses in Pa, angles in rad; a tensor is `StressTensor3D{XX, YY, ZZ, XY, YZ, ZX}`):
+
+- `StressTransform2D(sigmaX, sigmaY, tauXY, theta)`: the stresses `SigmaX`, `SigmaY` and `Tau` on a plane turned by `theta`.
+- `MohrCircle2D(sigmaX, sigmaY, tauXY)`: `Centre`, `Radius`, `Sigma1`, `Sigma2`, `TauMax` and `ThetaP` (0 when the radius is 0).
+- `StressInvariants3D(tensor)`: the invariants `I1`, `I2` and `I3`.
+- `PrincipalStresses3D(tensor)`: the three principal stresses, largest first.
+- `OctahedralShearStress(s1, s2, s3)`, `VonMisesStress(tensor)` and `TrescaStress(s1, s2, s3)`: equivalent stresses (the Tresca stress takes the three stresses in any order).
+- `VonMisesSafetyFactor(tensor, sy)` and `TrescaSafetyFactor(s1, s2, s3, sy)`: `sy` divided by the equivalent stress. `sy` above 0. The result is a `SafetyFactor` with `NoLoad` true when the load is 0.
+- `MaxNormalStressSafetyFactor(s1, s3, sut, suc)`, `CoulombMohrSafetyFactor(s1, s3, sut, suc)` and `ModifiedMohrSafetyFactor(s1, s3, sut, suc)`: safety factors of the static criteria. `s1` is not below `s3`; `sut` and `suc` (strengths in tension and compression) are above 0, and for the modified Mohr criterion `suc` is not below `sut`.
+
+When not to use these: springs that buckle, springs that work hot, Hertz contact with plastic deformation, a joint with a soft gasket or a joint that slips, and a ductile material with a brittle criterion or the reverse.
 
 ## What is open
 
-The modules stress, fatigue, bolt, drive, fracture and joint, the settings calls, and the batch calls are not in the Go library yet.
+The modules fatigue, drive, fracture and joint are not in the Go library yet. Settings from a text, a file or the environment, YAML output and `describe` are not in the Go library yet.
+
+Not in Go: use a loop. The array calls (`_batch`) of the C library are not in the Go library; call the plain function for each element.
 
 ## Release notes
 
-- Unreleased: the modules `spring` and `contact`, errors with kind and argument, and the `U` and `Propagate` forms of the spring functions.
+- Unreleased: the modules `spring`, `contact`, `bolt` and `stress`, errors with kind and argument, the settings record, and the `U` and `Propagate` forms.
