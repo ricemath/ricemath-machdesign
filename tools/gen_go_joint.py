@@ -60,7 +60,9 @@ func {go}Propagate(values, stdDevs [{n}]float64, correlation [][]float64) (Propa
 }}
 
 // {go}U is the form with standard deviations (inputs independent).
-func {go}U({pa} Measured) (Uncertain, error) {{ return uForm({ev}, {pa}) }}
+func {go}U({pa} Measured) (Uncertain, error) {{
+	return uForm({ev}, {pa})
+}}
 
 """
 

@@ -15,7 +15,9 @@ func NeutralRadiusRectanglePropagate(values, stdDevs [2]float64, correlation [][
 }
 
 // NeutralRadiusRectangleU is the form with standard deviations (inputs independent).
-func NeutralRadiusRectangleU(rI, h Measured) (Uncertain, error) { return uForm(rectRn, rI, h) }
+func NeutralRadiusRectangleU(rI, h Measured) (Uncertain, error) {
+	return uForm(rectRn, rI, h)
+}
 
 // NeutralRadiusCircle gives the neutral radius r_n of a curved round beam in m (r_c, radius in m; radius below r_c).
 func NeutralRadiusCircle(rC, radius float64) (float64, error) {
@@ -30,7 +32,9 @@ func NeutralRadiusCirclePropagate(values, stdDevs [2]float64, correlation [][]fl
 }
 
 // NeutralRadiusCircleU is the form with standard deviations (inputs independent).
-func NeutralRadiusCircleU(rC, radius Measured) (Uncertain, error) { return uForm(circleRn, rC, radius) }
+func NeutralRadiusCircleU(rC, radius Measured) (Uncertain, error) {
+	return uForm(circleRn, rC, radius)
+}
 
 // NeutralRadiusTrapezoid gives the neutral radius r_n of a curved trapezoid beam in m (b_i the width at the inner fibre, b_o at the outer fibre, both 0 or more and not both 0).
 func NeutralRadiusTrapezoid(rI, h, bI, bO float64) (float64, error) {
@@ -45,7 +49,9 @@ func NeutralRadiusTrapezoidPropagate(values, stdDevs [4]float64, correlation [][
 }
 
 // NeutralRadiusTrapezoidU is the form with standard deviations (inputs independent).
-func NeutralRadiusTrapezoidU(rI, h, bI, bO Measured) (Uncertain, error) { return uForm(trapRn, rI, h, bI, bO) }
+func NeutralRadiusTrapezoidU(rI, h, bI, bO Measured) (Uncertain, error) {
+	return uForm(trapRn, rI, h, bI, bO)
+}
 
 // NeutralRadiusTSection gives the neutral radius r_n of a curved T beam in m (the flange is at the inner fibre; lengths in m, above 0).
 func NeutralRadiusTSection(rI, flangeWidth, flangeThickness, webThickness, webHeight float64) (float64, error) {
@@ -60,7 +66,9 @@ func NeutralRadiusTSectionPropagate(values, stdDevs [5]float64, correlation [][]
 }
 
 // NeutralRadiusTSectionU is the form with standard deviations (inputs independent).
-func NeutralRadiusTSectionU(rI, flangeWidth, flangeThickness, webThickness, webHeight Measured) (Uncertain, error) { return uForm(tRn, rI, flangeWidth, flangeThickness, webThickness, webHeight) }
+func NeutralRadiusTSectionU(rI, flangeWidth, flangeThickness, webThickness, webHeight Measured) (Uncertain, error) {
+	return uForm(tRn, rI, flangeWidth, flangeThickness, webThickness, webHeight)
+}
 
 // CurvedBeamEccentricityRectangle gives the eccentricity e = r_c - r_n of a curved rectangular beam in m (r_i, h in m, above 0).
 func CurvedBeamEccentricityRectangle(rI, h float64) (float64, error) {
@@ -75,7 +83,9 @@ func CurvedBeamEccentricityRectanglePropagate(values, stdDevs [2]float64, correl
 }
 
 // CurvedBeamEccentricityRectangleU is the form with standard deviations (inputs independent).
-func CurvedBeamEccentricityRectangleU(rI, h Measured) (Uncertain, error) { return uForm(rectE, rI, h) }
+func CurvedBeamEccentricityRectangleU(rI, h Measured) (Uncertain, error) {
+	return uForm(rectE, rI, h)
+}
 
 // CurvedBeamEccentricityCircle gives the eccentricity e = r_c - r_n of a curved round beam in m (radius below r_c).
 func CurvedBeamEccentricityCircle(rC, radius float64) (float64, error) {
@@ -90,7 +100,9 @@ func CurvedBeamEccentricityCirclePropagate(values, stdDevs [2]float64, correlati
 }
 
 // CurvedBeamEccentricityCircleU is the form with standard deviations (inputs independent).
-func CurvedBeamEccentricityCircleU(rC, radius Measured) (Uncertain, error) { return uForm(circleE, rC, radius) }
+func CurvedBeamEccentricityCircleU(rC, radius Measured) (Uncertain, error) {
+	return uForm(circleE, rC, radius)
+}
 
 // InterferenceFitPressure gives the contact pressure of a press fit in Pa (delta the radial interference in m, r the contact radius, r_i the bore of the shaft, r_o the outer radius of the hub, e_i and e_o in Pa, nu_i and nu_o in (-1, 0.5]).
 func InterferenceFitPressure(delta, r, rI, rO, eI, nuI, eO, nuO float64) (float64, error) {
@@ -105,7 +117,9 @@ func InterferenceFitPressurePropagate(values, stdDevs [8]float64, correlation []
 }
 
 // InterferenceFitPressureU is the form with standard deviations (inputs independent).
-func InterferenceFitPressureU(delta, r, rI, rO, eI, nuI, eO, nuO Measured) (Uncertain, error) { return uForm(pressureEval, delta, r, rI, rO, eI, nuI, eO, nuO) }
+func InterferenceFitPressureU(delta, r, rI, rO, eI, nuI, eO, nuO Measured) (Uncertain, error) {
+	return uForm(pressureEval, delta, r, rI, rO, eI, nuI, eO, nuO)
+}
 
 // PowerScrewRaiseTorque gives the torque in N m to raise the load (force in N, d and lead in m, mu the thread friction, alpha the thread half angle in rad below pi/2, collar_mu and collar_d the collar friction and mean diameter, 0 or more).
 func PowerScrewRaiseTorque(force, d, lead, mu, alpha, collarMu, collarD float64) (float64, error) {
@@ -120,7 +134,9 @@ func PowerScrewRaiseTorquePropagate(values, stdDevs [7]float64, correlation [][]
 }
 
 // PowerScrewRaiseTorqueU is the form with standard deviations (inputs independent).
-func PowerScrewRaiseTorqueU(force, d, lead, mu, alpha, collarMu, collarD Measured) (Uncertain, error) { return uForm(raiseEval, force, d, lead, mu, alpha, collarMu, collarD) }
+func PowerScrewRaiseTorqueU(force, d, lead, mu, alpha, collarMu, collarD Measured) (Uncertain, error) {
+	return uForm(raiseEval, force, d, lead, mu, alpha, collarMu, collarD)
+}
 
 // PowerScrewLowerTorque gives the torque in N m to lower the load; a negative value means that the screw overhauls (inputs as for PowerScrewRaiseTorque).
 func PowerScrewLowerTorque(force, d, lead, mu, alpha, collarMu, collarD float64) (float64, error) {
@@ -135,7 +151,9 @@ func PowerScrewLowerTorquePropagate(values, stdDevs [7]float64, correlation [][]
 }
 
 // PowerScrewLowerTorqueU is the form with standard deviations (inputs independent).
-func PowerScrewLowerTorqueU(force, d, lead, mu, alpha, collarMu, collarD Measured) (Uncertain, error) { return uForm(lowerEval, force, d, lead, mu, alpha, collarMu, collarD) }
+func PowerScrewLowerTorqueU(force, d, lead, mu, alpha, collarMu, collarD Measured) (Uncertain, error) {
+	return uForm(lowerEval, force, d, lead, mu, alpha, collarMu, collarD)
+}
 
 // PowerScrewEfficiency gives the efficiency F lead / (2 pi T) (force in N, lead in m, torque in N m, all above 0).
 func PowerScrewEfficiency(force, lead, torque float64) (float64, error) {
@@ -150,7 +168,9 @@ func PowerScrewEfficiencyPropagate(values, stdDevs [3]float64, correlation [][]f
 }
 
 // PowerScrewEfficiencyU is the form with standard deviations (inputs independent).
-func PowerScrewEfficiencyU(force, lead, torque Measured) (Uncertain, error) { return uForm(efficiencyEval, force, lead, torque) }
+func PowerScrewEfficiencyU(force, lead, torque Measured) (Uncertain, error) {
+	return uForm(efficiencyEval, force, lead, torque)
+}
 
 // ClutchTorqueUniformWear gives the torque in N m of a disc clutch with uniform wear (faces above 0, mu 0 or more, force in N, r_i 0 or more and not above r_o, r_o in m).
 func ClutchTorqueUniformWear(faces, mu, force, rI, rO float64) (float64, error) {
@@ -165,7 +185,9 @@ func ClutchTorqueUniformWearPropagate(values, stdDevs [5]float64, correlation []
 }
 
 // ClutchTorqueUniformWearU is the form with standard deviations (inputs independent).
-func ClutchTorqueUniformWearU(faces, mu, force, rI, rO Measured) (Uncertain, error) { return uForm(wearEval, faces, mu, force, rI, rO) }
+func ClutchTorqueUniformWearU(faces, mu, force, rI, rO Measured) (Uncertain, error) {
+	return uForm(wearEval, faces, mu, force, rI, rO)
+}
 
 // ClutchTorqueUniformPressure gives the torque in N m of a disc clutch with uniform pressure (inputs as for ClutchTorqueUniformWear).
 func ClutchTorqueUniformPressure(faces, mu, force, rI, rO float64) (float64, error) {
@@ -180,7 +202,9 @@ func ClutchTorqueUniformPressurePropagate(values, stdDevs [5]float64, correlatio
 }
 
 // ClutchTorqueUniformPressureU is the form with standard deviations (inputs independent).
-func ClutchTorqueUniformPressureU(faces, mu, force, rI, rO Measured) (Uncertain, error) { return uForm(pressureClutchEval, faces, mu, force, rI, rO) }
+func ClutchTorqueUniformPressureU(faces, mu, force, rI, rO Measured) (Uncertain, error) {
+	return uForm(pressureClutchEval, faces, mu, force, rI, rO)
+}
 
 // CurvedBeamStressResult is the result of CurvedBeamStress.
 type CurvedBeamStressResult struct{ Inner, Outer float64 }
