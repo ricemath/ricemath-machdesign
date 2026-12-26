@@ -41,7 +41,7 @@ In MATLAB and GNU Octave, `ricemath.machdesign.calibrations()` gives the keys of
 
 The Excel add-in (`excel-xll/`) uses the same sets; a settings text selects a set in the same way as in the other languages.
 
-Ada: the spring, contact, bolt, joint, stress, drive, fracture and fatigue functions (plain forms, and the `_with` forms of the bearing exponent) are in `ada/` (see `ada/README.md`). Calibrations and uncertain numbers are not in the Ada library yet.
+Ada: the spring, contact, bolt, joint, stress, drive, fracture and fatigue functions (plain forms, and the `_with` forms that take a `Settings_Record`) are in `ada/` (see `ada/README.md`). The Ada package `Ricemath_Machdesign.Settings` reads settings from a text, a file and the variables `RICEMATH_MACHDESIGN_*`, and writes them as YAML. Uncertain numbers (`_u`, `_propagate`) are not in the Ada library yet.
 
 In Go, the functions `EnduranceLimitEstimate` and `SizeFactor` use the calibration sets `nasa_rp1123_endurance` and `nasa_rp1123` (`EnduranceLimitByKey` and `SizeFactorByKey`); the `Settings` record holds the names of the sets. The other ported modules (spring, contact, bolt, stress, drive, fracture, joint) use no set. See `go/README.md`.
 
