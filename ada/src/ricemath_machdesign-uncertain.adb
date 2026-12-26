@@ -138,7 +138,9 @@ package body Ricemath_Machdesign.Uncertain is
             end if;
          end;
       end if;
-      if Ev.No_Load then
+      if Ev.No_Failure then
+         return Fail (Unavailable, "no failure expected");
+      elsif Ev.No_Load then
          return Fail (Unavailable, "no load");
       elsif not Is_Finite (Ev.Value) then
          return (Output => (Status => Not_Finite,
@@ -215,6 +217,80 @@ package body Ricemath_Machdesign.Uncertain is
       end loop;
       return R;
    end "/";
+
+   package Fn renames Ada.Numerics.Long_Elementary_Functions;
+   function "**" (X, Y : Long_Float) return Long_Float renames Fn."**";
+
+   function Chain (A : Dual; Value, Slope : Long_Float) return Dual is
+      R : Dual;
+   begin
+      R.V := Value;
+      for I in R.G'Range loop
+         R.G (I) := Slope * A.G (I);
+      end loop;
+      return R;
+   end Chain;
+
+   function Ln (A : Dual) return Dual is (Chain (A, Fn.Log (A.V), 1.0 / A.V));
+
+   function Exp (A : Dual) return Dual is
+      E : constant Long_Float := Fn.Exp (A.V);
+   begin
+      return Chain (A, E, E);
+   end Exp;
+
+   function Sqrt (A : Dual) return Dual is
+      R : constant Long_Float := Fn.Sqrt (A.V);
+   begin
+      return Chain (A, R, 0.5 / R);
+   end Sqrt;
+
+   function Pow (A : Dual; P : Long_Float) return Dual is
+     (Chain (A, A.V ** P, P * A.V ** (P - 1.0)));
+
+   function Pow_D (A, E : Dual) return Dual is
+      Value : constant Long_Float := A.V ** E.V;
+      Dv    : constant Long_Float := E.V * A.V ** (E.V - 1.0);
+      De    : constant Long_Float := Value * Fn.Log (A.V);
+      R     : Dual;
+   begin
+      R.V := Value;
+      for I in R.G'Range loop
+         R.G (I) := Dv * A.G (I) + De * E.G (I);
+      end loop;
+      return R;
+   end Pow_D;
+
+   function Expm1_Over_X (A : Dual) return Dual is
+      X : constant Long_Float := A.V;
+      G, Dg, Term : Long_Float;
+   begin
+      if X = 0.0 then
+         return Chain (A, 1.0, 0.5);
+      end if;
+      if abs X < 0.5 then
+         --  The series sum x^k / (k + 1)!, which has no cancellation.
+         G := 0.0;
+         Term := 1.0;
+         for K in 1 .. 30 loop
+            G := G + Term;
+            Term := Term * X / Long_Float (K + 1);
+         end loop;
+      else
+         G := (Fn.Exp (X) - 1.0) / X;
+      end if;
+      if abs X < 0.05 then
+         Dg := 0.0;
+         for C of reverse [1.0 / 2.0, 1.0 / 3.0, 1.0 / 8.0, 1.0 / 30.0,
+                           1.0 / 144.0, 1.0 / 840.0, 1.0 / 5760.0]
+         loop
+            Dg := Dg * X + C;
+         end loop;
+      else
+         Dg := (Fn.Exp (X) * (X - 1.0) + 1.0) / (X * X);
+      end if;
+      return Chain (A, G, Dg);
+   end Expm1_Over_X;
 
    function To_Eval (D : Dual; Count : Positive) return Eval is
      (Count => Count, Value => D.V, Grad => D.G, others => <>);
