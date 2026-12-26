@@ -94,5 +94,24 @@ if ! command -v tsc >/dev/null 2>&1; then
 fi
 tsc -p wasm/js
 node wasm/js/test/run.mjs "$wasm_file" "$wasm_bits"
+echo "== Fortran package: generator, build, tests (gfortran -std=f2018 -Wall -Wextra -Werror), user page example"
+python3 -I tools/gen_fortran.py --check
+for tool in gfortran fpm; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool" >&2
+        exit 1
+    fi
+done
+case "$smoke_dir" in
+    /*) fortran_lib="$smoke_dir/debug" ;;
+    *) fortran_lib="$(pwd)/$smoke_dir/debug" ;;
+esac
+fortran_flags="-std=f2018 -Wall -Wextra -Werror"
+fortran_link="-L$fortran_lib -Wl,-rpath,$fortran_lib"
+(
+    cd fortran
+    RICEMATH_MACHDESIGN_CONSTANTS__SPEED_OF_LIGHT=3e8 fpm test --compiler gfortran --flag "$fortran_flags" --link-flag "$fortran_link"
+    fpm run --example readme --compiler gfortran --flag "$fortran_flags" --link-flag "$fortran_link" | diff - example/readme.expected
+)
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'
