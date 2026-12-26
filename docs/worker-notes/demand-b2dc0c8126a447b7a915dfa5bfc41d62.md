@@ -5,3 +5,4 @@ Built capi lib. Writing tools/gen_perl.py (reuses gen_python parse/collect), the
 Runtime works (Machdesign.pm, Settings.pm, Error.pm, generated Functions.pm). Next: t/*.t, Makefile.PL, MANIFEST, critic/tidy rc, README, gate, docs.
 Tests pass (replay, config_cases, coverage, errors, settings, uncertain). Next: tidy/critic, MANIFEST, README, gate, docs.
 Committed perl pkg+tests+README. Next: gate.sh step, docs mentions, CHANGELOG, Cargo include check.
+Docs + gate step done, committed; running tools/gate.sh now.

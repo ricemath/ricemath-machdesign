@@ -22,6 +22,7 @@ Reports and student projects write these formulas again, with the constants type
    languages use the same core, so each language gives the same numbers.
 
 A C library (`capi/`) has the same functions, including batch calls for arrays; see `docs/c-api.md`. A WebAssembly build (`wasm/`) exports the same calls; see `docs/wasm.md`.
+The Perl module `Math::RiceMath::Machdesign` (folder `perl/`, with FFI::Platypus over the C library) has the same function names, settings and errors; see `perl/README.md`.
 
 The library also runs on small processors without an operating system (tested build: ARM Cortex-M4F and M7, Rust target `thumbv7em-none-eabihf`).
 
@@ -29,7 +30,7 @@ The library can write its full settings as text, with the citation of each value
 them. You can print the fingerprint in a paper or attach the text, so that a reader can repeat the calculation.
 
 The Python package `pyrmathmachdesign` (folder `python/`) reads the settings from `ricemath.yml`, `.env` and the
-environment variables `RICEMATH_CONFIG` and `RICEMATH_MACHDESIGN_*`; see `python/README.md`.
+environment variables `RICEMATH_CONFIG` and `RICEMATH_MACHDESIGN_*`; see `python/README.md`. The Perl module reads the same sources; see `perl/README.md`.
 
 ## When not to use this library
 

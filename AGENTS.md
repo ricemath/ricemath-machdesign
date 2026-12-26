@@ -70,3 +70,11 @@ they differ. `runtime.js` is the only hand-written code that calls the wasm file
 The package reads no file and no environment. Every call gives its memory back, also after an error. The gate runs
 `tsc -p wasm/js` (strict) and `node wasm/js/test/run.mjs`, which also runs the example of `wasm/js/README.md`
 (the page has the mark `<!-- user-page -->`) and compares its output with the page.
+
+## Perl module (perl/)
+
+`perl/` is the distribution `Math::RiceMath::Machdesign` (FFI::Platypus over `capi/`; never published from here). `tools/gen_perl.py` writes
+`perl/lib/Math/RiceMath/Machdesign/Functions.pm` (first line: generated) and the function list of `perl/README.md` from
+`capi/include/ricemath_machdesign.h`; the gate fails when they differ. The gate runs perltidy, perlcritic (own `.perltidyrc` and
+`.perlcriticrc` files) and `prove`; a missing tool or module is an error. The tests read the header, spec/config_cases.tsv and tests/data in place.
+The page `perl/README.md` has the mark `<!-- user-page -->`; `perl/t/readme.t` runs its examples.
