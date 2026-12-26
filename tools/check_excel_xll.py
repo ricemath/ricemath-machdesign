@@ -23,7 +23,7 @@ def read_exports(path):
     table = dump.stdout.split("[Ordinal/Name Pointer] Table", 1)
     if len(table) != 2:
         sys.exit("check_excel_xll: no export name table in the objdump output")
-    return set(re.findall(r"^\s*\[\s*\d+\]\s+(\w+)\s*$", table[1], re.MULTILINE))
+    return set(re.findall(r"^\s*\[\s*\d+\]\s+(?:\+base\[\s*\d+\]\s+[0-9a-fA-F]+\s+)?(\w+)\s*$", table[1], re.MULTILINE))
 
 
 def read_rows():
