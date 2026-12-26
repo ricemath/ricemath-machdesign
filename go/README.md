@@ -1,8 +1,8 @@
 <!-- user-page -->
 # ricemath-machdesign for Go
 
-Machine design formulas for Go: contact pressure of curved bodies, helical springs, bolted joints and plane and 3D stress with the static failure criteria.
-Each function gives a value and an error. This version has the modules `spring`, `contact`, `bolt` and `stress`. The other modules are not in the Go library yet (see "What is open").
+Machine design formulas for Go: contact pressure of curved bodies, helical springs, bolted joints, curved beams, press fits, welds, power screws, clutches and plane and 3D stress with the static failure criteria.
+Each function gives a value and an error. This version has the modules `spring`, `contact`, `bolt`, `stress` and `joint`. The other modules are not in the Go library yet (see "What is open").
 
 The library uses the Go standard library only. It has no cgo code. All units are SI: m, kg, s, N, Pa, rad, K.
 
@@ -80,7 +80,7 @@ Make a number with a standard deviation with `machdesign.NewMeasured(value, stdD
 - A function with the end `Propagate` takes arrays `values` and `stdDevs` in the order of the inputs, and a correlation matrix (`[][]float64`, `nil` for independent inputs). It gives the `Output` and the `Gradient` (the derivative of the result for each input).
 - A correlation matrix must be square, symmetric, with 1 on the diagonal and positive semidefinite; if not, the error is `ErrBadCorrelation`.
 
-The `U` and `Propagate` forms exist for `HelicalSpringDirectShearFactor`, `HelicalSpringStress`, `HelicalSpringStressK` and `HelicalSpringRate`, and for each function of the modules `bolt` and `stress` that has a number result or a group of results (see below). A `Field` of a `U` result holds either an `Uncertain` or an error of kind `ErrUnavailable` (for example, two equal principal stresses have no derivative).
+The `U` and `Propagate` forms exist for `HelicalSpringDirectShearFactor`, `HelicalSpringStress`, `HelicalSpringStressK` and `HelicalSpringRate`, and for each function of the modules `bolt`, `stress` and `joint` that has a number result or a group of results (see below). A `Field` of a `U` result holds either an `Uncertain` or an error of kind `ErrUnavailable` (for example, two equal principal stresses have no derivative).
 
 ## Settings
 
@@ -120,14 +120,28 @@ Module `stress` (stresses in Pa, angles in rad; a tensor is `StressTensor3D{XX, 
 - `VonMisesSafetyFactor(tensor, sy)` and `TrescaSafetyFactor(s1, s2, s3, sy)`: `sy` divided by the equivalent stress. `sy` above 0. The result is a `SafetyFactor` with `NoLoad` true when the load is 0.
 - `MaxNormalStressSafetyFactor(s1, s3, sut, suc)`, `CoulombMohrSafetyFactor(s1, s3, sut, suc)` and `ModifiedMohrSafetyFactor(s1, s3, sut, suc)`: safety factors of the static criteria. `s1` is not below `s3`; `sut` and `suc` (strengths in tension and compression) are above 0, and for the modified Mohr criterion `suc` is not below `sut`.
 
+Module `joint` (SI units: N, N m, m, m^2, Pa, rad; each function has the `U` and `Propagate` forms except `FilletWeldGroupStress` and `PowerScrewSelfLocking`):
+
+- `CurvedBeamStress(moment, force, area, rC, e, rI, rO)`: the stresses `Inner` and `Outer` (Pa) at the inner and outer fibre of a curved beam. `moment` in N m, `force` in N, `area` in m^2, `rC` (centroid radius), `e` (eccentricity), `rI` and `rO` in m.
+- `NeutralRadiusRectangle(rI, h)`, `NeutralRadiusCircle(rC, radius)`, `NeutralRadiusTrapezoid(rI, h, bI, bO)` and `NeutralRadiusTSection(rI, flangeWidth, flangeThickness, webThickness, webHeight)`: the neutral radius in m of a curved beam of that section (the flange of the T is at the inner fibre). All lengths in m.
+- `CurvedBeamEccentricityRectangle(rI, h)` and `CurvedBeamEccentricityCircle(rC, radius)`: the eccentricity `e = rC - rN` in m.
+- `InterferenceFitPressure(delta, r, rI, rO, eI, nuI, eO, nuO)`: the contact pressure of a press fit in Pa. `delta` (radial interference), `r` (contact radius), `rI` (bore of the shaft, 0 for a solid shaft) and `rO` (outer radius of the hub) in m, `eI` and `eO` in Pa, `nuI` and `nuO` Poisson ratios.
+- `InterferenceFitStresses(...)`: the same inputs; the `Pressure`, `HubContactHoop`, `HubOuterHoop`, `ShaftContactHoop` and `ShaftBoreHoop` stresses in Pa.
+- `InterferenceFitCapacity(pressure, mu, r, length)`: the `AxialForce` (N) and the `Torque` (N m) that the fit carries. `pressure` in Pa, `mu` no unit, `r` and `length` in m.
+- `FilletWeldGroupStress(welds, force, moment, torsion)`: the largest stress (`MaxStress`, Pa) at the ends of a group of straight fillet welds, with the centroid, the area and the second moments. A `Weld` is `{X1, Y1, X2, Y2, Leg}` in m; `force` is `[3]float64` in N, `moment` is `[2]float64` and `torsion` in N m.
+- `PowerScrewRaiseTorque(force, d, lead, mu, alpha, collarMu, collarD)` and `PowerScrewLowerTorque(...)`: the torque in N m to raise or lower the load (a negative lowering torque means that the screw overhauls). `force` in N, `d` and `lead` in m, `mu` and `collarMu` no unit, `alpha` (thread half angle) in rad, `collarD` in m.
+- `PowerScrewEfficiency(force, lead, torque)`: the efficiency (no unit).
+- `PowerScrewSelfLocking(d, lead, mu, alpha)`: true when the screw holds its load.
+- `ClutchTorqueUniformWear(faces, mu, force, rI, rO)` and `ClutchTorqueUniformPressure(...)`: the torque in N m of a disc clutch. `faces` is the number of friction faces, `force` in N, `rI` and `rO` in m.
+
 When not to use these: springs that buckle, springs that work hot, Hertz contact with plastic deformation, a joint with a soft gasket or a joint that slips, and a ductile material with a brittle criterion or the reverse.
 
 ## What is open
 
-The modules fatigue, drive, fracture and joint are not in the Go library yet. Settings from a text, a file or the environment, YAML output and `describe` are not in the Go library yet.
+The modules fatigue, drive and fracture are not in the Go library yet. Settings from a text, a file or the environment, YAML output and `describe` are not in the Go library yet.
 
 Not in Go: use a loop. The array calls (`_batch`) of the C library are not in the Go library; call the plain function for each element.
 
 ## Release notes
 
-- Unreleased: the modules `spring`, `contact`, `bolt` and `stress`, errors with kind and argument, the settings record, and the `U` and `Propagate` forms.
+- Unreleased: the modules `spring`, `contact`, `bolt`, `stress` and `joint`, errors with kind and argument, the settings record, and the `U` and `Propagate` forms.
