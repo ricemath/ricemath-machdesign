@@ -1,0 +1,2 @@
+- Plan: replace 'on: [push, pull_request]' in .github/workflows/ci.yml with the owner text; update any test/tool reading old line; add CHANGELOG line under Unreleased; run tools/gate.sh.
+- Edited ci.yml and CHANGELOG. tests/ci_workflows.rs does not read the old line; no test change. Running gate.
