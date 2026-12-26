@@ -4,8 +4,8 @@
 Machine design formulas for Ada 2022. Units are SI (Pa, m, N, rad). The Ada code is a port of the formulas of the
 Rust library `ricemath-machdesign`. It is not a binding: it needs no C library.
 
-This version has the spring, contact, bolt, drive and fracture functions, in their plain forms. The other modules
-(stress, fatigue, joint), calibrations and uncertain numbers are not in the Ada library yet.
+This version has the spring, contact, bolt, joint, drive and fracture functions, in their plain forms. The other modules
+(stress, fatigue), calibrations and uncertain numbers are not in the Ada library yet.
 
 ## Install
 
@@ -101,8 +101,25 @@ Not available in this version. The calls `_u` and `_propagate` are not in Ada ye
 | `Crossland_Criterion (Sqrt_J2_A, Sigma_H_Max, Alpha, Beta)` | square root of the `J2` amplitude and maximum hydrostatic stress in Pa, coefficients | safety factor `Beta / (Sqrt_J2_A + Alpha Sigma_H_Max)` |
 | `Sines_Beta (F)` | bending limit in Pa (above 0) | coefficient `Beta` |
 | `Crossland_Alpha (T, F)` | torsion and bending limit in Pa (above 0) | coefficient `Alpha` |
+| `Curved_Beam_Stress (Moment, Force, Area, R_C, E, R_I, R_O)` | moment in N m, force in N, area in m^2, centroid radius, eccentricity and inner and outer radius in m | `Curved_Beam_Stress_Result`: `Inner` and `Outer` stress in Pa |
+| `Neutral_Radius_Rectangle (R_I, H)` | inner radius and height in m (above 0) | neutral radius in m |
+| `Neutral_Radius_Circle (R_C, Radius)` | centroid radius and section radius in m (`Radius` below `R_C`) | neutral radius in m |
+| `Neutral_Radius_Trapezoid (R_I, H, B_I, B_O)` | inner radius and height in m, inner and outer width in m (not below 0, not both 0) | neutral radius in m |
+| `Neutral_Radius_T_Section (R_I, Flange_Width, Flange_Thickness, Web_Thickness, Web_Height)` | inner radius and the four section sizes in m (all above 0) | neutral radius in m |
+| `Curved_Beam_Eccentricity_Rectangle (R_I, H)` | inner radius and height in m | eccentricity in m |
+| `Curved_Beam_Eccentricity_Circle (R_C, Radius)` | centroid radius and section radius in m | eccentricity in m |
+| `Interference_Fit_Pressure (Interf, R, R_I, R_O, E_I, Nu_I, E_O, Nu_O)` | radial interference in m, fit radius, bore of the inner part (0 for a solid shaft) and outer radius of the hub in m, moduli in Pa, Poisson ratios | contact pressure in Pa |
+| `Interference_Fit_Stresses (Interf, R, R_I, R_O, E_I, Nu_I, E_O, Nu_O)` | as above | `Fit_Stresses_Result`: `Pressure`, `Hub_Contact_Hoop`, `Hub_Outer_Hoop`, `Shaft_Contact_Hoop`, `Shaft_Bore_Hoop` in Pa |
+| `Interference_Fit_Capacity (Pressure, Mu, R, Length)` | pressure in Pa, friction coefficient (not below 0), radius and length in m | `Fit_Capacity_Result`: `Axial_Force` in N, `Torque` in N m |
+| `Fillet_Weld_Group_Stress (Welds, Force, Moment, Torsion)` | `Weld_Array` of end points and leg in m, forces `Fx, Fy, Fz` in N, moments `Mx, My` in N m, torsion in N m | `Weld_Group_Result`: centroid, throat area, second moments, `Max_Stress` in Pa, its point and `Weld_Index` (from 1) |
+| `Power_Screw_Raise_Torque (Force, D, Lead, Mu, Alpha, Collar_Mu, Collar_D)` | load in N, diameter and lead in m, friction coefficient, thread half angle in rad, collar friction and diameter | torque to raise the load in N m |
+| `Power_Screw_Lower_Torque (Force, D, Lead, Mu, Alpha, Collar_Mu, Collar_D)` | as above | torque to lower the load in N m (below 0 when the screw overhauls) |
+| `Power_Screw_Efficiency (Force, Lead, Torque)` | load in N, lead in m, torque in N m (all above 0) | efficiency |
+| `Power_Screw_Self_Locking (D, Lead, Mu, Alpha)` | diameter and lead in m, friction coefficient, thread half angle in rad | `Lock_Result`: `Locked` |
+| `Clutch_Torque_Uniform_Wear (Faces, Mu, Force, R_I, R_O)` | number of faces, friction coefficient, force in N, inner and outer radius in m | torque in N m |
+| `Clutch_Torque_Uniform_Pressure (Faces, Mu, Force, R_I, R_O)` | as above | torque in N m |
 
 ## Release notes
 
 - 0.1.0: the four plain spring functions.
-- Unreleased: the other spring functions, the contact and the bolt functions.
+- Unreleased: the other spring functions, the contact, bolt, joint, drive and fracture functions.
