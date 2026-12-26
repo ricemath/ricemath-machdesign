@@ -29,7 +29,7 @@ OK Uncertain : uncertain: _u and correlation
 OK Coverage : coverage: header names
 
 FAIL Uncertain : uncertain: replay reference gradients
-    too few spring and bolt reference rows were read
+    reference rows read: 5
     at uncertain_tests.adb:141
 
 Total Tests Run:   28
