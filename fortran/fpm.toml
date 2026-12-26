@@ -12,3 +12,8 @@ auto-executables = false
 auto-tests = true
 auto-examples = false
 link = ["ricemath_machdesign_capi", "m"]
+
+[[example]]
+name = "readme"
+source-dir = "example"
+main = "readme.f90"

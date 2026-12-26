@@ -468,6 +468,42 @@ def build_cases(procs, generics):
     return "\n".join(o) + "\n"
 
 
+UNITS = [("_n_per_m", "N/m"), ("_kg_per_m3", "kg/m3"), ("_n_m", "N m"), ("_sqrt_pa", "Pa sqrt(m)"), ("_pa2", "Pa2"),
+         ("_pa3", "Pa3"), ("_mrev", "10^6 rev"), ("_m2", "m2"), ("_m3", "m3"), ("_m4", "m4"), ("_pa", "Pa"),
+         ("_rad", "rad"), ("_hz", "Hz"), ("_m", "m"), ("_n", "N")]
+START, END = "<!-- functions:start -->", "<!-- functions:end -->"
+
+
+def unit_of(name):
+    for suffix, unit in UNITS:
+        if name.endswith(suffix):
+            return unit
+    return "1"
+
+
+def build_function_list(procs, generics, docs):
+    """The section of fortran/README.md with each function: inputs with units, results, and the forms."""
+    o = []
+    for name, fn, _ in procs:
+        ins = [f"`{n}` ({unit_of(n)})" for k, n, e in fn.args if k not in ("D", "I", "s")]
+        outs = [f"`{n}` ({unit_of(n[4:])})" if k == "D" else f"`{n}` (integer)" for k, n, e in fn.args if k in ("D", "I")]
+        doc = docs.get(name + "_with" if name + "_with" in docs and fn.name.endswith("_with") else name, "").rstrip(".")
+        forms = ""
+        if name in generics:
+            forms = f" Also with `measured` arguments, and `{name}_propagate`."
+        if any(k == "s" for k, _, _ in fn.args):
+            forms += " Optional argument `settings`."
+        o.append(f"- `{name}`: {doc}. Inputs: {', '.join(ins) or 'none'}. Results: {', '.join(outs) or 'batch result'}.{forms}")
+    return "\n".join(o)
+
+
+def update_readme(text, listing):
+    a, b = text.find(START), text.find(END)
+    if a < 0 or b < a:
+        sys.exit("gen_fortran: fortran/README.md has no function list markers")
+    return text[: a + len(START)] + "\n" + listing + "\n" + text[b:]
+
+
 def build_codes(defines):
     o = [MARK, "module ricemath_machdesign_codes", "    use, intrinsic :: iso_c_binding, only: c_int32_t",
          "    implicit none", "    public", ""]
@@ -493,6 +529,9 @@ def main():
     files[OUT / "ricemath_machdesign_calls.f90"] = calls
     files[ROOT / "fortran" / "test" / "generated_cases.f90"] = build_cases(procs, generics)
     names = procs
+    readme = ROOT / "fortran" / "README.md"
+    if readme.exists():
+        files[readme] = update_readme(readme.read_text(), build_function_list(procs, generics, docs))
     if "--check" in sys.argv:
         bad = [str(p.relative_to(ROOT)) for p, t in files.items() if not p.exists() or p.read_text() != t]
         if bad:
