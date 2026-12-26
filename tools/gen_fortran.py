@@ -398,7 +398,74 @@ def build_calls(fns, docs):
               "        call from_c(res, out_result)", "        call finish(status, detail, stat, errmsg)",
               f"    end subroutine {name}_propagate", ""]
     o.append("end module ricemath_machdesign_calls")
-    return "\n".join(o) + "\n", sorted(n for n, _, _ in procs)
+    return "\n".join(o) + "\n", procs, generics
+
+
+def build_cases(procs, generics):
+    """Test module: valid calls replayed from reference rows, and one invalid call for each function."""
+    o = [MARK, "module generated_cases", "    use, intrinsic :: iso_c_binding", "    use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan",
+         "    use ricemath_machdesign", "    implicit none", "    private", "    public :: replay, run_invalid, unit_geometry", "",
+         "contains", "",
+         "    function unit_geometry(a) bind(c) result(y)", "        real(c_double), value :: a", "        real(c_double) :: y",
+         "        y = 1.0_c_double + 0.0_c_double * a", "    end function unit_geometry", ""]
+    simple = []
+    for name, fn, _ in procs:
+        kinds = [k for k, _, _ in fn.args if k != "s"]
+        if kinds and set(kinds) <= {"d", "D"} and "d" in kinds and "D" in kinds:
+            simple.append((name, fn))
+    o += ["    !> Call a function by name with plain numbers; `handled` is false when there is no such call.",
+          "    subroutine replay(name, x, y, handled, ok)", "        character(len=*), intent(in) :: name", "        real(dp), intent(in) :: x(:)",
+          "        real(dp), intent(out) :: y(:)", "        logical, intent(out) :: handled, ok", "        integer :: st",
+          "        handled = .false.", "        ok = .false.", "        y = 0.0_dp", "        select case (name)"]
+    for name, fn in simple:
+        ins = [n for k, n, _ in fn.args if k == "d"]
+        outs = [n for k, n, _ in fn.args if k == "D"]
+        o += [f"        case ('{name}')", f"            if (size(x) /= {len(ins)} .or. size(y) /= {len(outs)}) return", "            handled = .true."]
+        a = [f"{n}=x({i + 1})" for i, n in enumerate(ins)] + [f"{n}=y({i + 1})" for i, n in enumerate(outs)] + ["stat=st"]
+        o += wrap(f"            call {name}(", a, ")")
+        o += ["            ok = st == 0"]
+    o += ["        end select", "    end subroutine replay", ""]
+    o += ["    !> One invalid call for each function: each must give a non-zero `stat` and a text.",
+          "    subroutine run_invalid(count, failed)", "        integer, intent(out) :: count, failed",
+          "        real(dp) :: nan, y(24), out(2)", "        integer(c_int32_t) :: k(4)", "        integer :: st, bad",
+          "        character(len=200) :: msg", "        nan = ieee_value(1.0_dp, ieee_quiet_nan)",
+          "        y = 0.0_dp", "        out = 0.0_dp", "        k = 0_c_int32_t", "        count = 0", "        failed = 0", "        bad = 0"]
+    for name, fn, _ in procs:
+        a = []
+        yi = ki = 0
+        for kind, n, extra in fn.args:
+            if kind == "d":
+                a.append(f"{n}=nan")
+            elif kind == "i":
+                a.append(f"{n}=1_c_int32_t")
+            elif kind == "n":
+                a.append(f"{n}=4")
+            elif kind == "t":
+                a.append(f"{n}='no_such_set'")
+            elif kind in ("a", "q"):
+                a.append(f"{n}=[nan, nan]")
+            elif kind == "L":
+                a += [f"{n}=[nan]", f"{extra}=[nan]"]
+            elif kind == "w":
+                a.append(f"{n}=[weld(nan, nan, nan, nan, nan)]")
+            elif kind == "f":
+                a.append(f"{n}=unit_geometry")
+            elif kind == "D":
+                yi += 1
+                a.append(f"{n}=y({yi})")
+            elif kind == "I":
+                ki += 1
+                a.append(f"{n}=k({ki})")
+        if fn.batch:
+            a += ["out=out", "first_bad_index=bad"]
+        a += ["stat=st", "errmsg=msg"]
+        o += ["        st = 0", "        msg = ''", "        bad = 0"]
+        o += wrap(f"        call {name}(", a, ")")
+        cond = "(st /= 0 .and. len_trim(msg) > 0)" + (" .or. bad > 0" if fn.batch else "")
+        o += ["        count = count + 1", f"        if (.not. ({cond})) then", f"            failed = failed + 1",
+              f"            print '(a)', 'no error from {name}'", "        end if"]
+    o += ["    end subroutine run_invalid", "", "end module generated_cases"]
+    return "\n".join(o) + "\n"
 
 
 def build_codes(defines):
@@ -422,8 +489,10 @@ def build_codes(defines):
 def main():
     fns, docs, defines = parse()
     files = {OUT / "ricemath_machdesign_codes.f90": build_codes(defines)}
-    calls, names = build_calls(fns, docs)
+    calls, procs, generics = build_calls(fns, docs)
     files[OUT / "ricemath_machdesign_calls.f90"] = calls
+    files[ROOT / "fortran" / "test" / "generated_cases.f90"] = build_cases(procs, generics)
+    names = procs
     if "--check" in sys.argv:
         bad = [str(p.relative_to(ROOT)) for p, t in files.items() if not p.exists() or p.read_text() != t]
         if bad:
