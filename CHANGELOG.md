@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Perl package `Math::RiceMath::Machdesign` in `perl/` (not published): `FFI::Platypus` over the C library, a function for each call, the option `std_dev` for uncertain results, `Settings`, an exception class with kind, argument and reason, `tools/gen_perl.py`, perlcritic and perltidy in the gate, and the user page `perl/README.md`.
+
 - Java package `com.ricemath.machdesign` in `java/` (not published): the Foreign Function and Memory API over the C library, `Machdesign` with one static method for each call, `Settings`, `MachdesignException`, the `U` and `Propagate` forms, `tools/gen_java.py` (the gate checks it), test programs and the user page `java/README.md`.
 - Fortran package `ricemath_machdesign` in `fortran/` (fpm, not published): a subroutine for each call of the C header with `stat` and `errmsg`, generic forms with `measured`, `_propagate` forms, `md_settings` with the settings calls, `tools/gen_fortran.py` (checked by the gate), and tests that replay the reference rows and `spec/config_cases.tsv`.
 - MATLAB and GNU Octave package `ricemath.machdesign` in `matlab/` (not published): one .m file for each scalar function over one MEX gateway, arrays element by element, uncertain results with two outputs, settings calls, `describe`, `tools/gen_matlab.py` (the gate checks it) and Octave tests that replay the reference data and `spec/config_cases.tsv`.

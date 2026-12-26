@@ -89,6 +89,10 @@ my $s = Math::RiceMath::Machdesign::Settings->from_yaml("machdesign:\n  enduranc
 print endurance_limit_estimate( 8.0e8, { settings => $s } ), "\n";
 ```
 
+```text
+360000000
+```
+
 ## Arrays
 
 A function with the name `<name>_batch` takes one list reference for each input, all of the same length. It gives a
