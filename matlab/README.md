@@ -126,9 +126,9 @@ that give a kind or a calibration set come first: a kind is a number or a name (
 - `basquin_strength(cycles, sut_pa, se_pa, f)`: Fatigue strength at `cycles` (plain call). Units: cycles: 1; sut_pa: Pa; se_pa: Pa; f: 1. Result: strength_pa. Uncertain form.
 - `bearing_equivalent_radial_load(fr_n, fa_n, x, y, v)`: Equivalent radial load in N; `out_is_floored` is 1 when the load is raised to `v fr_n` (plain call). Units: fr_n: N; fa_n: N; x: 1; y: 1; v: 1. Result: load_n. Uncertain form.
 - `bearing_l10_hours(c10_n, p_n, exponent, speed_rev_per_s)`: Rating life in hours (plain call). Units: c10_n: N; p_n: N; exponent: 1; speed_rev_per_s: rev/s. Result: hours. Uncertain form.
-- `bearing_l10_hours_with(kind, c10_n, p_n, speed_rev_per_s)`: Rating life in hours, with a settings block (`kind`: RM_MACHDESIGN_BEARING_*). Units: kind: kind of rolling bearing; c10_n: N; p_n: N; speed_rev_per_s: rev/s. Result: hours. Optional argument `'settings'`.
+- `bearing_l10_hours_with(kind, c10_n, p_n, speed_rev_per_s)`: Rating life in hours, with a settings block. Units: kind: kind of rolling bearing; c10_n: N; p_n: N; speed_rev_per_s: rev/s. Result: hours. Optional argument `'settings'`.
 - `bearing_l10_life(c10_n, p_n, exponent)`: Rating life in 10^6 revolutions (plain call). Units: c10_n: N; p_n: N; exponent: 1. Result: life_mrev. Uncertain form.
-- `bearing_l10_life_with(kind, c10_n, p_n)`: Rating life in 10^6 revolutions, with a settings block (`kind`: RM_MACHDESIGN_BEARING_*). Units: kind: kind of rolling bearing; c10_n: N; p_n: N. Result: life_mrev. Optional argument `'settings'`.
+- `bearing_l10_life_with(kind, c10_n, p_n)`: Rating life in 10^6 revolutions, with a settings block. Units: kind: kind of rolling bearing; c10_n: N; p_n: N. Result: life_mrev. Optional argument `'settings'`.
 - `bolt_stiffness(ad_m2, at_m2, e_pa, l_t_m, l_d_m)`: Stiffness of the bolt in N/m (plain call). Units: ad_m2: m^2; at_m2: m^2; e_pa: Pa; l_t_m: m; l_d_m: m. Result: kb_n_per_m. Uncertain form.
 - `bolt_torque(k, d_m, force_n)`: Tightening torque in N m (plain call). Units: k: 1; d_m: m; force_n: N. Result: torque_n_m. Uncertain form.
 - `clutch_torque_uniform_pressure(faces, mu, force_n, r_i_m, r_o_m)`: Torque of a clutch in N m, uniform pressure (plain call). Units: faces: 1; mu: 1; force_n: N; r_i_m: m; r_o_m: m. Result: torque_n_m. Uncertain form.

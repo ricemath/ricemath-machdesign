@@ -154,3 +154,7 @@ and then the variables `RICEMATH_MACHDESIGN_*`; a call without `settings=` uses 
   Source: NASA TP-2013-215305 REV1 equation 8. `bearing_l10_life_with(&settings, BearingKind::Ball, ...)` uses it.
 - `bearing_exponent_roller` (numeric field, default 10/3, exact; range 3 to 4): the exponent for a roller bearing. The source reports
   10/3 (Lundberg and Palmgren, 1952) and says that computer codes use 4. It is a choice, not a measurement. `_sd` adds its standard deviation.
+
+## In MATLAB and GNU Octave
+
+The calls `settings`, `settings_from_file`, `settings_from_env`, `settings_apply_yaml`, `settings_set`, `settings_get`, `settings_yaml`, `describe`, `default_settings` and `set_default_settings` of the package `ricemath.machdesign` use the same config text, the same keys and the same order of the sources as the Python package. A call takes `'settings', block`. See `matlab/README.md`.

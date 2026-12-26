@@ -301,7 +301,7 @@ def readme_text(funcs, table) -> str:
         results = [o[4:] for o in outs] or [a.split("* ")[1][4:] for a in table[cname][1] if a.startswith("int32_t* out_")]
         extra = (" Uncertain form." if has_u else "") + (" Optional argument `'settings'`." if gp.SETTINGS in lead else "")
         lines.append(f"- `{pyname}({', '.join(a for _k, a in lead if _k != 'settings')}{', ' if lead and ins else ''}{', '.join(ins)})`: "
-                     f"{(comment or pyname).rstrip('.')}. Units: {'; '.join(units)}. Result: {', '.join(results)}.{extra}")
+                     f"{re.sub(r' \(`kind`: RM_MACHDESIGN_[A-Z_]+\*\)', '', comment or pyname).rstrip('.')}. Units: {'; '.join(units)}. Result: {', '.join(results)}.{extra}")
     open_text = ("## Not in the package\n\nThese functions of the C library take arrays, a callback or a record. The package does not wrap them yet: "
                  + ", ".join(f"`{n}`" for n in gp.OPEN_FORMS) + ".")
     text = README_HEAD.replace("@@KINDS@@", kinds_text).replace("@@FUNCTIONS@@", "\n".join(lines)).replace("@@OPEN@@", open_text)

@@ -14,6 +14,7 @@ python3 -I tools/gen_capi_batch.py --check
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_js.py --check
 python3 -I tools/gen_python.py --check
+python3 -I tools/gen_matlab.py --check
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
 """crates.io package: only the crate files, the required files, and a small archive."""
@@ -94,5 +95,16 @@ if ! command -v tsc >/dev/null 2>&1; then
 fi
 tsc -p wasm/js
 node wasm/js/test/run.mjs "$wasm_file" "$wasm_bits"
+echo "== MATLAB package: MEX build and Octave tests (replay, settings, coverage of the C header, user page)"
+for tool in octave-cli mkoctfile; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool" >&2
+        exit 1
+    fi
+done
+matlab_mex="$smoke_dir/matlab_mex"
+sh matlab/build.sh "$matlab_mex" "$smoke_dir/debug"
+RICEMATH_MEX_DIR="$matlab_mex" octave-cli --no-gui matlab/tests/run_tests.m
+RICEMATH_MEX_DIR="$matlab_mex" octave-cli --no-gui matlab/tests/run_readme.m
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'

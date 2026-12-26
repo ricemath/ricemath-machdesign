@@ -29,3 +29,5 @@ This part has no calibration set: each formula is a definition or a derivation. 
 (`cone_half_angle`, see `settings.md`), a choice and not a fit.
 
 The module `drive` ships no calibration set. Its two bearing exponents are settings (see `settings.md`).
+
+In MATLAB and GNU Octave, `ricemath.machdesign.calibrations()` gives the keys of these sets with their citations, and a function that takes a calibration set has the argument `set_key`. See `matlab/README.md`.

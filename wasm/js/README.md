@@ -76,3 +76,5 @@ When not to use this: a design that can hurt a person and has no tests, a part w
 formulas, or a load that changes with time and is not in the fatigue formulas.
 
 Licence: MIT OR Apache-2.0.
+
+The same library is also available for MATLAB and GNU Octave: see `matlab/README.md`.
