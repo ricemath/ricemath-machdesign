@@ -11,3 +11,4 @@ source-dir = "src"
 auto-executables = false
 auto-tests = true
 auto-examples = false
+link = ["ricemath_machdesign_capi", "m"]
