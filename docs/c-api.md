@@ -116,9 +116,23 @@ length error status 5 (argument out), output unchanged: yes
 
 The Perl module `Math::RiceMath::Machdesign` (`perl/`) calls this library with FFI::Platypus. It reads the library from `target/release` or `target/debug`, or from the file that `MATH_RICEMATH_MACHDESIGN_LIB` names. `tools/gen_perl.py` writes its function table from `capi/include/ricemath_machdesign.h`. The calls with arrays, structures and callbacks, and the `_batch` calls, are not in the module yet. See `perl/README.md`.
 
+## C archives
+
+A tag `v*` builds one archive for each platform (workflow `c-release.yml`); only a tag publishes it. To use one:
+
+```sh
+tar xzf ricemath-machdesign-capi-<version>-<target>.tar.gz     # .zip on Windows
+cc -std=c99 -I ricemath-machdesign-capi-<version>-<target>/include prog.c \
+   -L ricemath-machdesign-capi-<version>-<target>/lib -lricemath_machdesign_capi -lpthread -ldl -lm -o prog
+```
+
+The `include/` folder holds `ricemath_machdesign.h`; `lib/` holds the static and the shared library. On
+Windows link `ricemath_machdesign_capi.dll.lib` and keep the `.dll` next to the program.
+
 ## Excel add-in
 
 The folder `excel-xll/` has an Excel add-in (an XLL file) over the static C library. Each plain call that takes numbers
 is a worksheet function `MACHDESIGN_<NAME>`; each `_propagate` form is `MACHDESIGN_<NAME>_U`. The list of calls that
 are not in the add-in is `excel-xll/generated/open.tsv`. See `excel-xll/README.md`.
+
 Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.
