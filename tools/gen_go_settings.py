@@ -19,7 +19,7 @@ def camel(key: str) -> str:
 
 
 def render() -> str:
-    with open(ROOT / "spec" / "settings.tsv", newline="") as f:
+    with (ROOT / "spec" / "settings.tsv").open(newline="") as f:
         rows = list(csv.DictReader(f, delimiter="\t"))
     sets = [r for r in rows if r["kind"] == "set"]
     nums = [r for r in rows if r["kind"] == "numeric"]
@@ -44,16 +44,13 @@ def render() -> str:
     return subprocess.run(["gofmt"], input=text, capture_output=True, text=True, check=True).stdout
 
 
-def main() -> int:
-    text = render()
-    if "--check" in sys.argv:
-        if not OUT.is_file() or OUT.read_text() != text:
-            print("differs from tools/gen_go_settings.py output: go/settings_gen.go", file=sys.stderr)
-            return 1
-        return 0
-    OUT.write_text(text)
-    return 0
+def stale() -> bool:
+    """True when the committed go/settings_gen.go differs from the generator output."""
+    return not OUT.is_file() or OUT.read_text() != render()
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    if "--check" not in sys.argv:
+        OUT.write_text(render())
+    elif stale():
+        sys.exit("go/settings_gen.go differs from tools/gen_go_settings.py output")
