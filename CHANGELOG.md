@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Git no longer tracks the Ada test program `ada/tests/bin/test_runner` or its run output `ada/tests/bin/result.txt`; the gate's compiled-file check now also rejects any tracked file below `ada/tests/bin/`, and `.gitignore` lists `/ada/tests/bin/`. The gate builds and runs the test program in this run.
 - Git no longer tracks the Ada library files `ada/lib/ricemath_machdesign.ali` and `ada/lib/ricemath_machdesign-spring.ali`; the gate's compiled-file check now also matches `*.ali`, `.gitignore` lists `*.ali` and `/fortran/**/*.mod`, and `ada/gate.sh` makes `ada/tests/bin/` when absent.
 - Ada: the stress functions (plain forms: plane transform, Mohr circle, invariants, principal stresses, equivalent stresses and five safety factors) are in `ada/`, with a replay test of `tests/data/stress.tsv`; the open list of the coverage test no longer has `stress`.
 - Ada: the fatigue functions (endurance limit, size and surface factor, Marin product, Basquin line, five safety factors, Palmgren-Miner damage; plain forms) are in `ada/`, with a replay test of `tests/data/fatigue.tsv`.
