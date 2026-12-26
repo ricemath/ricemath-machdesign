@@ -68,7 +68,7 @@ def generate() -> str:
     out.append("")
     for func in funcs:
         name = func[0]
-        out.append(f"sub {name} {{ return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{{{name}}}, @_ ); }}")
+        out.append(f"sub {name} {{ my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{{{name}}}, @args ); }}")
     out.append("")
     out.append("our @EXPORT_OK = (qw(" + " ".join(f[0] for f in funcs) + "));")
     out.extend(["", "1;", ""])

@@ -727,76 +727,76 @@ our %FUNCTIONS = (
 # Forms of the C library that this file does not wrap (arrays, callbacks, structs).
 our @OPEN_FORMS = ('bolted_joint', 'clamped_member_stiffness', 'clamped_member_stiffness_with', 'fillet_weld_group_stress', 'hertz_cylinder_contact', 'hertz_sphere_contact', 'marin_endurance_limit', 'palmgren_miner_damage', 'paris_cycles_with_geometry');
 
-sub basquin_cycles { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{basquin_cycles}, @_ ); }
-sub basquin_strength { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{basquin_strength}, @_ ); }
-sub bearing_equivalent_radial_load { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{bearing_equivalent_radial_load}, @_ ); }
-sub bearing_l10_hours { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{bearing_l10_hours}, @_ ); }
-sub bearing_l10_hours_with { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{bearing_l10_hours_with}, @_ ); }
-sub bearing_l10_life { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{bearing_l10_life}, @_ ); }
-sub bearing_l10_life_with { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{bearing_l10_life_with}, @_ ); }
-sub bolt_stiffness { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{bolt_stiffness}, @_ ); }
-sub bolt_torque { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{bolt_torque}, @_ ); }
-sub clutch_torque_uniform_pressure { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{clutch_torque_uniform_pressure}, @_ ); }
-sub clutch_torque_uniform_wear { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{clutch_torque_uniform_wear}, @_ ); }
-sub coulomb_mohr_safety_factor { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{coulomb_mohr_safety_factor}, @_ ); }
-sub critical_crack_length { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{critical_crack_length}, @_ ); }
-sub crossland_alpha { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{crossland_alpha}, @_ ); }
-sub crossland_criterion { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{crossland_criterion}, @_ ); }
-sub curved_beam_eccentricity_circle { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{curved_beam_eccentricity_circle}, @_ ); }
-sub curved_beam_eccentricity_rectangle { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{curved_beam_eccentricity_rectangle}, @_ ); }
-sub curved_beam_stress { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{curved_beam_stress}, @_ ); }
-sub elastic_coefficient { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{elastic_coefficient}, @_ ); }
-sub elliptic { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{elliptic}, @_ ); }
-sub endurance_limit_estimate { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{endurance_limit_estimate}, @_ ); }
-sub fatigue_notch_factor { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{fatigue_notch_factor}, @_ ); }
-sub gear_tooth_bending_stress { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{gear_tooth_bending_stress}, @_ ); }
-sub gear_tooth_contact_stress { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{gear_tooth_contact_stress}, @_ ); }
-sub gerber { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{gerber}, @_ ); }
-sub helical_spring_active_coils { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{helical_spring_active_coils}, @_ ); }
-sub helical_spring_direct_shear_factor { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{helical_spring_direct_shear_factor}, @_ ); }
-sub helical_spring_rate { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{helical_spring_rate}, @_ ); }
-sub helical_spring_solid_length { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{helical_spring_solid_length}, @_ ); }
-sub helical_spring_stress { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{helical_spring_stress}, @_ ); }
-sub helical_spring_stress_k { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{helical_spring_stress_k}, @_ ); }
-sub helical_spring_surge_frequency { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{helical_spring_surge_frequency}, @_ ); }
-sub interference_fit_capacity { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{interference_fit_capacity}, @_ ); }
-sub interference_fit_pressure { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{interference_fit_pressure}, @_ ); }
-sub interference_fit_stresses { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{interference_fit_stresses}, @_ ); }
-sub langer_first_cycle { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{langer_first_cycle}, @_ ); }
-sub max_normal_stress_safety_factor { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{max_normal_stress_safety_factor}, @_ ); }
-sub mode_i_stress_intensity { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{mode_i_stress_intensity}, @_ ); }
-sub modified_goodman { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{modified_goodman}, @_ ); }
-sub modified_mohr_safety_factor { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{modified_mohr_safety_factor}, @_ ); }
-sub mohr_circle_2d { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{mohr_circle_2d}, @_ ); }
-sub neutral_radius_circle { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{neutral_radius_circle}, @_ ); }
-sub neutral_radius_rectangle { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{neutral_radius_rectangle}, @_ ); }
-sub neutral_radius_t_section { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{neutral_radius_t_section}, @_ ); }
-sub neutral_radius_trapezoid { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{neutral_radius_trapezoid}, @_ ); }
-sub notch_sensitivity_neuber { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{notch_sensitivity_neuber}, @_ ); }
-sub notch_sensitivity_peterson { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{notch_sensitivity_peterson}, @_ ); }
-sub octahedral_shear_stress { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{octahedral_shear_stress}, @_ ); }
-sub paris_c_to_si { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{paris_c_to_si}, @_ ); }
-sub paris_cycles { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{paris_cycles}, @_ ); }
-sub power_screw_efficiency { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{power_screw_efficiency}, @_ ); }
-sub power_screw_lower_torque { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{power_screw_lower_torque}, @_ ); }
-sub power_screw_raise_torque { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{power_screw_raise_torque}, @_ ); }
-sub power_screw_self_locking { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{power_screw_self_locking}, @_ ); }
-sub principal_stresses_3d { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{principal_stresses_3d}, @_ ); }
-sub shaft_diameter_de_elliptic { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{shaft_diameter_de_elliptic}, @_ ); }
-sub shaft_diameter_de_goodman { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{shaft_diameter_de_goodman}, @_ ); }
-sub shaft_safety_factor_de_elliptic { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{shaft_safety_factor_de_elliptic}, @_ ); }
-sub shaft_safety_factor_de_goodman { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{shaft_safety_factor_de_goodman}, @_ ); }
-sub sines_beta { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{sines_beta}, @_ ); }
-sub sines_criterion { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{sines_criterion}, @_ ); }
-sub size_factor { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{size_factor}, @_ ); }
-sub soderberg { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{soderberg}, @_ ); }
-sub stress_invariants_3d { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{stress_invariants_3d}, @_ ); }
-sub stress_transform_2d { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{stress_transform_2d}, @_ ); }
-sub surface_factor { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{surface_factor}, @_ ); }
-sub tresca_safety_factor { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{tresca_safety_factor}, @_ ); }
-sub tresca_stress { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{tresca_stress}, @_ ); }
-sub von_mises_safety_factor { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{von_mises_safety_factor}, @_ ); }
-sub von_mises_stress { return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{von_mises_stress}, @_ ); }
+sub basquin_cycles { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{basquin_cycles}, @args ); }
+sub basquin_strength { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{basquin_strength}, @args ); }
+sub bearing_equivalent_radial_load { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{bearing_equivalent_radial_load}, @args ); }
+sub bearing_l10_hours { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{bearing_l10_hours}, @args ); }
+sub bearing_l10_hours_with { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{bearing_l10_hours_with}, @args ); }
+sub bearing_l10_life { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{bearing_l10_life}, @args ); }
+sub bearing_l10_life_with { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{bearing_l10_life_with}, @args ); }
+sub bolt_stiffness { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{bolt_stiffness}, @args ); }
+sub bolt_torque { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{bolt_torque}, @args ); }
+sub clutch_torque_uniform_pressure { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{clutch_torque_uniform_pressure}, @args ); }
+sub clutch_torque_uniform_wear { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{clutch_torque_uniform_wear}, @args ); }
+sub coulomb_mohr_safety_factor { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{coulomb_mohr_safety_factor}, @args ); }
+sub critical_crack_length { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{critical_crack_length}, @args ); }
+sub crossland_alpha { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{crossland_alpha}, @args ); }
+sub crossland_criterion { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{crossland_criterion}, @args ); }
+sub curved_beam_eccentricity_circle { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{curved_beam_eccentricity_circle}, @args ); }
+sub curved_beam_eccentricity_rectangle { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{curved_beam_eccentricity_rectangle}, @args ); }
+sub curved_beam_stress { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{curved_beam_stress}, @args ); }
+sub elastic_coefficient { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{elastic_coefficient}, @args ); }
+sub elliptic { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{elliptic}, @args ); }
+sub endurance_limit_estimate { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{endurance_limit_estimate}, @args ); }
+sub fatigue_notch_factor { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{fatigue_notch_factor}, @args ); }
+sub gear_tooth_bending_stress { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{gear_tooth_bending_stress}, @args ); }
+sub gear_tooth_contact_stress { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{gear_tooth_contact_stress}, @args ); }
+sub gerber { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{gerber}, @args ); }
+sub helical_spring_active_coils { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{helical_spring_active_coils}, @args ); }
+sub helical_spring_direct_shear_factor { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{helical_spring_direct_shear_factor}, @args ); }
+sub helical_spring_rate { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{helical_spring_rate}, @args ); }
+sub helical_spring_solid_length { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{helical_spring_solid_length}, @args ); }
+sub helical_spring_stress { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{helical_spring_stress}, @args ); }
+sub helical_spring_stress_k { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{helical_spring_stress_k}, @args ); }
+sub helical_spring_surge_frequency { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{helical_spring_surge_frequency}, @args ); }
+sub interference_fit_capacity { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{interference_fit_capacity}, @args ); }
+sub interference_fit_pressure { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{interference_fit_pressure}, @args ); }
+sub interference_fit_stresses { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{interference_fit_stresses}, @args ); }
+sub langer_first_cycle { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{langer_first_cycle}, @args ); }
+sub max_normal_stress_safety_factor { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{max_normal_stress_safety_factor}, @args ); }
+sub mode_i_stress_intensity { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{mode_i_stress_intensity}, @args ); }
+sub modified_goodman { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{modified_goodman}, @args ); }
+sub modified_mohr_safety_factor { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{modified_mohr_safety_factor}, @args ); }
+sub mohr_circle_2d { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{mohr_circle_2d}, @args ); }
+sub neutral_radius_circle { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{neutral_radius_circle}, @args ); }
+sub neutral_radius_rectangle { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{neutral_radius_rectangle}, @args ); }
+sub neutral_radius_t_section { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{neutral_radius_t_section}, @args ); }
+sub neutral_radius_trapezoid { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{neutral_radius_trapezoid}, @args ); }
+sub notch_sensitivity_neuber { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{notch_sensitivity_neuber}, @args ); }
+sub notch_sensitivity_peterson { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{notch_sensitivity_peterson}, @args ); }
+sub octahedral_shear_stress { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{octahedral_shear_stress}, @args ); }
+sub paris_c_to_si { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{paris_c_to_si}, @args ); }
+sub paris_cycles { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{paris_cycles}, @args ); }
+sub power_screw_efficiency { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{power_screw_efficiency}, @args ); }
+sub power_screw_lower_torque { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{power_screw_lower_torque}, @args ); }
+sub power_screw_raise_torque { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{power_screw_raise_torque}, @args ); }
+sub power_screw_self_locking { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{power_screw_self_locking}, @args ); }
+sub principal_stresses_3d { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{principal_stresses_3d}, @args ); }
+sub shaft_diameter_de_elliptic { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{shaft_diameter_de_elliptic}, @args ); }
+sub shaft_diameter_de_goodman { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{shaft_diameter_de_goodman}, @args ); }
+sub shaft_safety_factor_de_elliptic { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{shaft_safety_factor_de_elliptic}, @args ); }
+sub shaft_safety_factor_de_goodman { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{shaft_safety_factor_de_goodman}, @args ); }
+sub sines_beta { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{sines_beta}, @args ); }
+sub sines_criterion { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{sines_criterion}, @args ); }
+sub size_factor { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{size_factor}, @args ); }
+sub soderberg { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{soderberg}, @args ); }
+sub stress_invariants_3d { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{stress_invariants_3d}, @args ); }
+sub stress_transform_2d { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{stress_transform_2d}, @args ); }
+sub surface_factor { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{surface_factor}, @args ); }
+sub tresca_safety_factor { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{tresca_safety_factor}, @args ); }
+sub tresca_stress { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{tresca_stress}, @args ); }
+sub von_mises_safety_factor { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{von_mises_safety_factor}, @args ); }
+sub von_mises_stress { my @args = @_; return Math::RiceMath::Machdesign::_invoke( $FUNCTIONS{von_mises_stress}, @args ); }
 
 our @EXPORT_OK = (qw(basquin_cycles basquin_strength bearing_equivalent_radial_load bearing_l10_hours bearing_l10_hours_with bearing_l10_life bearing_l10_life_with bolt_stiffness bolt_torque clutch_torque_uniform_pressure clutch_torque_uniform_wear coulomb_mohr_safety_factor critical_crack_length crossland_alpha crossland_criterion curved_beam_eccentricity_circle curved_beam_eccentricity_rectangle curved_beam_stress elastic_coefficient elliptic endurance_limit_estimate fatigue_notch_factor gear_tooth_bending_stress gear_tooth_contact_stress gerber helical_spring_active_coils helical_spring_direct_shear_factor helical_spring_rate helical_spring_solid_length helical_spring_stress helical_spring_stress_k helical_spring_surge_frequency interference_fit_capacity interference_fit_pressure interference_fit_stresses langer_first_cycle max_normal_stress_safety_factor mode_i_stress_intensity modified_goodman modified_mohr_safety_factor mohr_circle_2d neutral_radius_circle neutral_radius_rectangle neutral_radius_t_section neutral_radius_trapezoid notch_sensitivity_neuber notch_sensitivity_peterson octahedral_shear_stress paris_c_to_si paris_cycles power_screw_efficiency power_screw_lower_torque power_screw_raise_torque power_screw_self_locking principal_stresses_3d shaft_diameter_de_elliptic shaft_diameter_de_goodman shaft_safety_factor_de_elliptic shaft_safety_factor_de_goodman sines_beta sines_criterion size_factor soderberg stress_invariants_3d stress_transform_2d surface_factor tresca_safety_factor tresca_stress von_mises_safety_factor von_mises_stress));
 

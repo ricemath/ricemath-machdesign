@@ -13,7 +13,10 @@ our $VERSION = '0.1.0';
 my $ERROR  = 'Math::RiceMath::Machdesign::Error';
 my $PREFIX = 'RICEMATH_MACHDESIGN_';
 
-sub _native { return Math::RiceMath::Machdesign::native(@_) }
+sub _native {
+    my ( $name, @types ) = @_;
+    return Math::RiceMath::Machdesign::native( $name, @types );
+}
 
 sub _size {
     return Math::RiceMath::Machdesign::ffi()->function( 'rm_machdesign_settings_size' => [] => 'size_t' )->call;
@@ -37,7 +40,7 @@ sub DESTROY {
     return;
 }
 
-sub _address { return $_[0]{ptr} }
+sub _address { my ($self) = @_; return $self->{ptr}; }
 
 sub copy {
     my ($self) = @_;

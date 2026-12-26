@@ -55,12 +55,12 @@ sub new {
     return bless $self, $class;
 }
 
-sub kind     { return $_[0]{kind} }
-sub argument { return $_[0]{argument} }
-sub reason   { return $_[0]{reason} }
-sub line     { return $_[0]{line} }
-sub status   { return $_[0]{status} }
-sub file     { return $_[0]{file} }
+sub kind     { my ($self) = @_; return $self->{kind}; }
+sub argument { my ($self) = @_; return $self->{argument}; }
+sub reason   { my ($self) = @_; return $self->{reason}; }
+sub line     { my ($self) = @_; return $self->{line}; }
+sub status   { my ($self) = @_; return $self->{status}; }
+sub file     { my ($self) = @_; return $self->{file}; }
 
 sub message {
     my ($self) = @_;
