@@ -1,0 +1,1 @@
+- merge tree already clean (no markers, HEAD contains base a07eed0). Gate fails only: eslint missing on host. Wrote NEEDS_OWNER.json. No code change.
