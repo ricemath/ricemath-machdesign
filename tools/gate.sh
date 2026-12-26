@@ -14,6 +14,7 @@ python3 -I tools/gen_capi_batch.py --check
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_js.py --check
 python3 -I tools/gen_python.py --check
+python3 -I tools/gen_perl.py --check
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
 """crates.io package: only the crate files, the required files, and a small archive."""
@@ -94,5 +95,28 @@ if ! command -v tsc >/dev/null 2>&1; then
 fi
 tsc -p wasm/js
 node wasm/js/test/run.mjs "$wasm_file" "$wasm_bits"
+echo "== Perl package: tidy, critic, prove (perl/)"
+for tool in perl prove perltidy perlcritic; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool" >&2
+        exit 1
+    fi
+done
+if [ -d "$HOME/perl5/lib/perl5" ]; then
+    PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+    export PERL5LIB
+fi
+if ! perl -MFFI::Platypus=2.00 -e 1 2>/dev/null; then
+    echo "gate: missing Perl module: FFI::Platypus" >&2
+    exit 1
+fi
+perl_files="perl/Makefile.PL perl/lib/Math/RiceMath/Machdesign.pm perl/lib/Math/RiceMath/Machdesign/Error.pm perl/lib/Math/RiceMath/Machdesign/Settings.pm perl/t/*.t perl/t/lib_header.pl"
+for f in $perl_files; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -q - "$f" >/dev/null || { echo "gate: perltidy changes $f" >&2; exit 1; }
+done
+perlcritic --profile perl/.perlcriticrc perl/lib
+perlcritic --profile perl/.perlcriticrc-scripts perl/t perl/Makefile.PL
+case "$smoke_dir" in /*) perl_target="$smoke_dir" ;; *) perl_target="$PWD/$smoke_dir" ;; esac
+(cd perl && CARGO_TARGET_DIR="$perl_target" prove -l t)
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'
