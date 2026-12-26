@@ -380,8 +380,8 @@ func MarinEnduranceLimitU(sePrime Measured, factors [6]*Measured) (Uncertain, er
 
 // Life is a result of BasquinCycles: a number of cycles, or no failure expected.
 type Life struct {
-	Cycles             float64
-	NoFailureExpected  bool
+	Cycles            float64
+	NoFailureExpected bool
 }
 
 func basquinCheck(sut, se, f float64) error {
