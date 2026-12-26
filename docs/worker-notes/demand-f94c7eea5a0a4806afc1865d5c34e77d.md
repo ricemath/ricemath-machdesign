@@ -1,0 +1,2 @@
+- Plan: git rm the two bin files, add /ada/tests/bin/ to .gitignore, add bin folder to gate compiled-file step, resolve CHANGELOG conflict, run gate.
+- Removed both files with git rm; CHANGELOG markers resolved (kept both sides); gate step and .gitignore already present. Running gate next.

@@ -53,17 +53,37 @@ package body Ricemath_Machdesign.Fatigue is
    N_Reliab   : aliased constant String := "reliability";
    N_Misc     : aliased constant String := "miscellaneous";
 
-   function Endurance_Limit_Estimate (Sut : Long_Float) return Result is
+   function Endurance_Eval
+     (Ratio, Limit, Cap, Sut : Long_Float) return Result
+   is
       Bad : constant Result := Pos (Sut, "sut");
    begin
       if Bad.Status /= Ok then
          return Bad;
       end if;
-      if Sut <= Defaults.Nasa_Rp1123_Endurance_Sut_Limit then
-         return Make_Ok (Defaults.Nasa_Rp1123_Endurance_Ratio * Sut);
+      if Sut <= Limit then
+         return Make_Ok (Ratio * Sut);
       end if;
-      return Make_Ok (Defaults.Nasa_Rp1123_Endurance_Cap);
-   end Endurance_Limit_Estimate;
+      return Make_Ok (Cap);
+   end Endurance_Eval;
+
+   function Endurance_Limit_Estimate (Sut : Long_Float) return Result is
+     (Endurance_Eval
+        (Defaults.Nasa_Rp1123_Endurance_Ratio,
+         Defaults.Nasa_Rp1123_Endurance_Sut_Limit,
+         Defaults.Nasa_Rp1123_Endurance_Cap, Sut));
+
+   function Endurance_Limit_Estimate_With
+     (S : Settings.Settings_Record; Sut : Long_Float) return Result is
+   begin
+      if not Settings.Is_Valid (S) then
+         return Make_Error (Bad_Setting, "endurance_limit");
+      end if;
+      return Endurance_Eval
+        (Settings.Value (S, "endurance_limit.ratio"),
+         Settings.Value (S, "endurance_limit.sut_limit"),
+         Settings.Value (S, "endurance_limit.cap"), Sut);
+   end Endurance_Limit_Estimate_With;
 
    function Size_Factor (Diameter : Long_Float) return Result is
       Bad : constant Result := Pos (Diameter, "diameter");
