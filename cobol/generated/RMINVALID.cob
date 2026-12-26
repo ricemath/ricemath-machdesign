@@ -10,6 +10,22 @@ COPY RMTYPES.
 COPY RMARGS.
 01 W-COUNT BINARY-LONG VALUE 0.
 01 W-FAILED BINARY-LONG VALUE 0.
+01 PA-1 POINTER.
+01 PA-2 POINTER.
+01 PA-3 POINTER.
+01 PA-4 POINTER.
+01 PA-5 POINTER.
+01 PA-6 POINTER.
+01 PO-1 POINTER.
+01 PO-2 POINTER.
+01 PO-3 POINTER.
+01 PO-4 POINTER.
+01 PO-5 POINTER.
+01 PO-6 POINTER.
+01 PO-7 POINTER.
+01 PO-8 POINTER.
+01 PO-9 POINTER.
+01 PI-1 POINTER.
 PROCEDURE DIVISION.
 MAIN-PARA.
     PERFORM INIT-ARGS
@@ -220,29 +236,29 @@ CALL-STRESS-TRANSFORM-2D.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
+        BY VALUE PO-2
+        BY VALUE PO-3
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from stress_transform_2d" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from stress_transform_2d" END-IF.
 
 CALL-MOHR-CIRCLE-2D.
     CALL "rm_machdesign_mohr_circle_2d" USING
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
+        BY VALUE PO-2
+        BY VALUE PO-3
+        BY VALUE PO-4
+        BY VALUE PO-5
+        BY VALUE PO-6
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from mohr_circle_2d" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from mohr_circle_2d" END-IF.
 
 CALL-STRESS-INVARIANTS-3D.
     CALL "rm_machdesign_stress_invariants_3d" USING
@@ -252,13 +268,13 @@ CALL-STRESS-INVARIANTS-3D.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
+        BY VALUE PO-2
+        BY VALUE PO-3
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from stress_invariants_3d" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from stress_invariants_3d" END-IF.
 
 CALL-PRINCIPAL-STRESSES-3D.
     CALL "rm_machdesign_principal_stresses_3d" USING
@@ -268,24 +284,24 @@ CALL-PRINCIPAL-STRESSES-3D.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
+        BY VALUE PO-2
+        BY VALUE PO-3
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from principal_stresses_3d" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from principal_stresses_3d" END-IF.
 
 CALL-OCTAHEDRAL-SHEAR-STRESS.
     CALL "rm_machdesign_octahedral_shear_stress" USING
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from octahedral_shear_stress" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from octahedral_shear_stress" END-IF.
 
 CALL-VON-MISES-STRESS.
     CALL "rm_machdesign_von_mises_stress" USING
@@ -295,22 +311,22 @@ CALL-VON-MISES-STRESS.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from von_mises_stress" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from von_mises_stress" END-IF.
 
 CALL-TRESCA-STRESS.
     CALL "rm_machdesign_tresca_stress" USING
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from tresca_stress" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from tresca_stress" END-IF.
 
 CALL-VON-MISES-SAFETY-FACTOR.
     CALL "rm_machdesign_von_mises_safety_factor" USING
@@ -321,12 +337,12 @@ CALL-VON-MISES-SAFETY-FACTOR.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-I(1)
+        BY VALUE PO-1
+        BY VALUE PI-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from von_mises_safety_factor" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from von_mises_safety_factor" END-IF.
 
 CALL-TRESCA-SAFETY-FACTOR.
     CALL "rm_machdesign_tresca_safety_factor" USING
@@ -334,12 +350,12 @@ CALL-TRESCA-SAFETY-FACTOR.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-I(1)
+        BY VALUE PO-1
+        BY VALUE PI-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from tresca_safety_factor" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from tresca_safety_factor" END-IF.
 
 CALL-MAX-NORMAL-STRESS-SAFETY-FACTOR.
     CALL "rm_machdesign_max_normal_stress_safety_factor" USING
@@ -347,12 +363,12 @@ CALL-MAX-NORMAL-STRESS-SAFETY-FACTOR.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-I(1)
+        BY VALUE PO-1
+        BY VALUE PI-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from max_normal_stress_safety_factor" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from max_normal_stress_safety_factor" END-IF.
 
 CALL-COULOMB-MOHR-SAFETY-FACTOR.
     CALL "rm_machdesign_coulomb_mohr_safety_factor" USING
@@ -360,12 +376,12 @@ CALL-COULOMB-MOHR-SAFETY-FACTOR.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-I(1)
+        BY VALUE PO-1
+        BY VALUE PI-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from coulomb_mohr_safety_factor" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from coulomb_mohr_safety_factor" END-IF.
 
 CALL-MODIFIED-MOHR-SAFETY-FACTOR.
     CALL "rm_machdesign_modified_mohr_safety_factor" USING
@@ -373,69 +389,69 @@ CALL-MODIFIED-MOHR-SAFETY-FACTOR.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-I(1)
+        BY VALUE PO-1
+        BY VALUE PI-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from modified_mohr_safety_factor" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from modified_mohr_safety_factor" END-IF.
 
 CALL-ENDURANCE-LIMIT-ESTIMATE.
     CALL "rm_machdesign_endurance_limit_estimate" USING
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from endurance_limit_estimate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from endurance_limit_estimate" END-IF.
 
 CALL-ENDURANCE-LIMIT-ESTIMATE-WITH.
     CALL "rm_machdesign_endurance_limit_estimate_with" USING
         BY REFERENCE SETTINGS-BLOCK
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from endurance_limit_estimate_with" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from endurance_limit_estimate_with" END-IF.
 
 CALL-SIZE-FACTOR.
     CALL "rm_machdesign_size_factor" USING
         BY REFERENCE K-NOSET
         BY VALUE K-ELEVEN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from size_factor" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from size_factor" END-IF.
 
 CALL-SURFACE-FACTOR.
     CALL "rm_machdesign_surface_factor" USING
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from surface_factor" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from surface_factor" END-IF.
 
 CALL-MARIN-ENDURANCE-LIMIT.
     CALL "rm_machdesign_marin_endurance_limit" USING
         BY VALUE NAN
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-I(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
+        BY VALUE PA-4
+        BY VALUE PA-5
+        BY VALUE PA-6
+        BY VALUE PO-1
+        BY VALUE PI-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from marin_endurance_limit" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from marin_endurance_limit" END-IF.
 
 CALL-BASQUIN-STRENGTH.
     CALL "rm_machdesign_basquin_strength" USING
@@ -443,11 +459,11 @@ CALL-BASQUIN-STRENGTH.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from basquin_strength" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from basquin_strength" END-IF.
 
 CALL-BASQUIN-CYCLES.
     CALL "rm_machdesign_basquin_cycles" USING
@@ -455,12 +471,12 @@ CALL-BASQUIN-CYCLES.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-I(1)
+        BY VALUE PO-1
+        BY VALUE PI-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from basquin_cycles" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from basquin_cycles" END-IF.
 
 CALL-MODIFIED-GOODMAN.
     CALL "rm_machdesign_modified_goodman" USING
@@ -468,12 +484,12 @@ CALL-MODIFIED-GOODMAN.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-I(1)
+        BY VALUE PO-1
+        BY VALUE PI-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from modified_goodman" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from modified_goodman" END-IF.
 
 CALL-SODERBERG.
     CALL "rm_machdesign_soderberg" USING
@@ -481,12 +497,12 @@ CALL-SODERBERG.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-I(1)
+        BY VALUE PO-1
+        BY VALUE PI-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from soderberg" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from soderberg" END-IF.
 
 CALL-GERBER.
     CALL "rm_machdesign_gerber" USING
@@ -494,12 +510,12 @@ CALL-GERBER.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-I(1)
+        BY VALUE PO-1
+        BY VALUE PI-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from gerber" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from gerber" END-IF.
 
 CALL-ELLIPTIC.
     CALL "rm_machdesign_elliptic" USING
@@ -507,70 +523,70 @@ CALL-ELLIPTIC.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-I(1)
+        BY VALUE PO-1
+        BY VALUE PI-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from elliptic" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from elliptic" END-IF.
 
 CALL-LANGER-FIRST-CYCLE.
     CALL "rm_machdesign_langer_first_cycle" USING
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-I(1)
+        BY VALUE PO-1
+        BY VALUE PI-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from langer_first_cycle" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from langer_first_cycle" END-IF.
 
 CALL-PALMGREN-MINER-DAMAGE.
     CALL "rm_machdesign_palmgren_miner_damage" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY VALUE K-FOUR
-        BY REFERENCE NT(1)
+        BY VALUE PA-2
         BY VALUE K-FOUR
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from palmgren_miner_damage" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from palmgren_miner_damage" END-IF.
 
 CALL-HERTZ-SPHERE-CONTACT.
     CALL "rm_machdesign_hertz_sphere_contact" USING
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE NT(1)
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
+        BY VALUE PA-2
+        BY VALUE PO-1
+        BY VALUE PO-2
+        BY VALUE PO-3
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from hertz_sphere_contact" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from hertz_sphere_contact" END-IF.
 
 CALL-HERTZ-CYLINDER-CONTACT.
     CALL "rm_machdesign_hertz_cylinder_contact" USING
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE NT(1)
+        BY VALUE PA-2
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
+        BY VALUE PO-2
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from hertz_cylinder_contact" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from hertz_cylinder_contact" END-IF.
 
 CALL-BOLT-STIFFNESS.
     CALL "rm_machdesign_bolt_stiffness" USING
@@ -579,38 +595,38 @@ CALL-BOLT-STIFFNESS.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bolt_stiffness" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bolt_stiffness" END-IF.
 
 CALL-CLAMPED-MEMBER-STIFFNESS.
     CALL "rm_machdesign_clamped_member_stiffness" USING
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
         BY VALUE K-FOUR
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from clamped_member_stiffness" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from clamped_member_stiffness" END-IF.
 
 CALL-CLAMPED-MEMBER-STIFFNESS-WITH.
     CALL "rm_machdesign_clamped_member_stiffness_with" USING
         BY REFERENCE SETTINGS-BLOCK
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
         BY VALUE K-FOUR
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from clamped_member_stiffness_with" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from clamped_member_stiffness_with" END-IF.
 
 CALL-BOLTED-JOINT.
     CALL "rm_machdesign_bolted_joint" USING
@@ -621,46 +637,46 @@ CALL-BOLTED-JOINT.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE K-ONE
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
+        BY VALUE PO-2
+        BY VALUE PO-3
+        BY VALUE PO-4
+        BY VALUE PO-5
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bolted_joint" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bolted_joint" END-IF.
 
 CALL-BOLT-TORQUE.
     CALL "rm_machdesign_bolt_torque" USING
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bolt_torque" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bolt_torque" END-IF.
 
 CALL-HELICAL-SPRING-DIRECT-SHEAR-FACTOR.
     CALL "rm_machdesign_helical_spring_direct_shear_factor" USING
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_direct_shear_factor" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_direct_shear_factor" END-IF.
 
 CALL-HELICAL-SPRING-STRESS.
     CALL "rm_machdesign_helical_spring_stress" USING
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_stress" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_stress" END-IF.
 
 CALL-HELICAL-SPRING-STRESS-K.
     CALL "rm_machdesign_helical_spring_stress_k" USING
@@ -668,11 +684,11 @@ CALL-HELICAL-SPRING-STRESS-K.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_stress_k" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_stress_k" END-IF.
 
 CALL-HELICAL-SPRING-RATE.
     CALL "rm_machdesign_helical_spring_rate" USING
@@ -680,32 +696,32 @@ CALL-HELICAL-SPRING-RATE.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_rate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_rate" END-IF.
 
 CALL-HELICAL-SPRING-ACTIVE-COILS.
     CALL "rm_machdesign_helical_spring_active_coils" USING
         BY VALUE K-ONE
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_active_coils" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_active_coils" END-IF.
 
 CALL-HELICAL-SPRING-SOLID-LENGTH.
     CALL "rm_machdesign_helical_spring_solid_length" USING
         BY VALUE K-ONE
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_solid_length" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_solid_length" END-IF.
 
 CALL-HELICAL-SPRING-SURGE-FREQUENCY.
     CALL "rm_machdesign_helical_spring_surge_frequency" USING
@@ -715,11 +731,11 @@ CALL-HELICAL-SPRING-SURGE-FREQUENCY.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_surge_frequency" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_surge_frequency" END-IF.
 
 CALL-SHAFT-DIAMETER-DE-GOODMAN.
     CALL "rm_machdesign_shaft_diameter_de_goodman" USING
@@ -732,11 +748,11 @@ CALL-SHAFT-DIAMETER-DE-GOODMAN.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from shaft_diameter_de_goodman" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from shaft_diameter_de_goodman" END-IF.
 
 CALL-SHAFT-DIAMETER-DE-ELLIPTIC.
     CALL "rm_machdesign_shaft_diameter_de_elliptic" USING
@@ -749,11 +765,11 @@ CALL-SHAFT-DIAMETER-DE-ELLIPTIC.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from shaft_diameter_de_elliptic" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from shaft_diameter_de_elliptic" END-IF.
 
 CALL-SHAFT-SAFETY-FACTOR-DE-GOODMAN.
     CALL "rm_machdesign_shaft_safety_factor_de_goodman" USING
@@ -766,11 +782,11 @@ CALL-SHAFT-SAFETY-FACTOR-DE-GOODMAN.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from shaft_safety_factor_de_goodman" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from shaft_safety_factor_de_goodman" END-IF.
 
 CALL-SHAFT-SAFETY-FACTOR-DE-ELLIPTIC.
     CALL "rm_machdesign_shaft_safety_factor_de_elliptic" USING
@@ -783,11 +799,11 @@ CALL-SHAFT-SAFETY-FACTOR-DE-ELLIPTIC.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from shaft_safety_factor_de_elliptic" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from shaft_safety_factor_de_elliptic" END-IF.
 
 CALL-GEAR-TOOTH-BENDING-STRESS.
     CALL "rm_machdesign_gear_tooth_bending_stress" USING
@@ -796,11 +812,11 @@ CALL-GEAR-TOOTH-BENDING-STRESS.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from gear_tooth_bending_stress" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from gear_tooth_bending_stress" END-IF.
 
 CALL-GEAR-TOOTH-CONTACT-STRESS.
     CALL "rm_machdesign_gear_tooth_contact_stress" USING
@@ -811,11 +827,11 @@ CALL-GEAR-TOOTH-CONTACT-STRESS.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from gear_tooth_contact_stress" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from gear_tooth_contact_stress" END-IF.
 
 CALL-ELASTIC-COEFFICIENT.
     CALL "rm_machdesign_elastic_coefficient" USING
@@ -823,11 +839,11 @@ CALL-ELASTIC-COEFFICIENT.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from elastic_coefficient" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from elastic_coefficient" END-IF.
 
 CALL-BEARING-EQUIVALENT-RADIAL-LOAD.
     CALL "rm_machdesign_bearing_equivalent_radial_load" USING
@@ -836,23 +852,23 @@ CALL-BEARING-EQUIVALENT-RADIAL-LOAD.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-I(1)
+        BY VALUE PO-1
+        BY VALUE PI-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bearing_equivalent_radial_load" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bearing_equivalent_radial_load" END-IF.
 
 CALL-BEARING-L10-LIFE.
     CALL "rm_machdesign_bearing_l10_life" USING
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bearing_l10_life" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bearing_l10_life" END-IF.
 
 CALL-BEARING-L10-LIFE-WITH.
     CALL "rm_machdesign_bearing_l10_life_with" USING
@@ -860,11 +876,11 @@ CALL-BEARING-L10-LIFE-WITH.
         BY VALUE K-ONE
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bearing_l10_life_with" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bearing_l10_life_with" END-IF.
 
 CALL-BEARING-L10-HOURS.
     CALL "rm_machdesign_bearing_l10_hours" USING
@@ -872,11 +888,11 @@ CALL-BEARING-L10-HOURS.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bearing_l10_hours" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bearing_l10_hours" END-IF.
 
 CALL-BEARING-L10-HOURS-WITH.
     CALL "rm_machdesign_bearing_l10_hours_with" USING
@@ -885,73 +901,73 @@ CALL-BEARING-L10-HOURS-WITH.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bearing_l10_hours_with" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bearing_l10_hours_with" END-IF.
 
 CALL-FATIGUE-NOTCH-FACTOR.
     CALL "rm_machdesign_fatigue_notch_factor" USING
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from fatigue_notch_factor" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from fatigue_notch_factor" END-IF.
 
 CALL-NOTCH-SENSITIVITY-PETERSON.
     CALL "rm_machdesign_notch_sensitivity_peterson" USING
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from notch_sensitivity_peterson" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from notch_sensitivity_peterson" END-IF.
 
 CALL-NOTCH-SENSITIVITY-NEUBER.
     CALL "rm_machdesign_notch_sensitivity_neuber" USING
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from notch_sensitivity_neuber" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from notch_sensitivity_neuber" END-IF.
 
 CALL-MODE-I-STRESS-INTENSITY.
     CALL "rm_machdesign_mode_i_stress_intensity" USING
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from mode_i_stress_intensity" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from mode_i_stress_intensity" END-IF.
 
 CALL-CRITICAL-CRACK-LENGTH.
     CALL "rm_machdesign_critical_crack_length" USING
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from critical_crack_length" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from critical_crack_length" END-IF.
 
 CALL-PARIS-C-TO-SI.
     CALL "rm_machdesign_paris_c_to_si" USING
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from paris_c_to_si" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from paris_c_to_si" END-IF.
 
 CALL-PARIS-CYCLES.
     CALL "rm_machdesign_paris_cycles" USING
@@ -961,11 +977,11 @@ CALL-PARIS-CYCLES.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from paris_cycles" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from paris_cycles" END-IF.
 
 CALL-PARIS-CYCLES-WITH-GEOMETRY.
     CALL "rm_machdesign_paris_cycles_with_geometry" USING
@@ -974,14 +990,14 @@ CALL-PARIS-CYCLES-WITH-GEOMETRY.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY VALUE K-FOUR
         BY VALUE NULL
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from paris_cycles_with_geometry" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from paris_cycles_with_geometry" END-IF.
 
 CALL-SINES-CRITERION.
     CALL "rm_machdesign_sines_criterion" USING
@@ -989,11 +1005,11 @@ CALL-SINES-CRITERION.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from sines_criterion" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from sines_criterion" END-IF.
 
 CALL-CROSSLAND-CRITERION.
     CALL "rm_machdesign_crossland_criterion" USING
@@ -1001,30 +1017,30 @@ CALL-CROSSLAND-CRITERION.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from crossland_criterion" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from crossland_criterion" END-IF.
 
 CALL-SINES-BETA.
     CALL "rm_machdesign_sines_beta" USING
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from sines_beta" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from sines_beta" END-IF.
 
 CALL-CROSSLAND-ALPHA.
     CALL "rm_machdesign_crossland_alpha" USING
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from crossland_alpha" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from crossland_alpha" END-IF.
 
 CALL-CURVED-BEAM-STRESS.
     CALL "rm_machdesign_curved_beam_stress" USING
@@ -1035,32 +1051,32 @@ CALL-CURVED-BEAM-STRESS.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
+        BY VALUE PO-2
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from curved_beam_stress" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from curved_beam_stress" END-IF.
 
 CALL-NEUTRAL-RADIUS-RECTANGLE.
     CALL "rm_machdesign_neutral_radius_rectangle" USING
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from neutral_radius_rectangle" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from neutral_radius_rectangle" END-IF.
 
 CALL-NEUTRAL-RADIUS-CIRCLE.
     CALL "rm_machdesign_neutral_radius_circle" USING
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from neutral_radius_circle" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from neutral_radius_circle" END-IF.
 
 CALL-NEUTRAL-RADIUS-TRAPEZOID.
     CALL "rm_machdesign_neutral_radius_trapezoid" USING
@@ -1068,11 +1084,11 @@ CALL-NEUTRAL-RADIUS-TRAPEZOID.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from neutral_radius_trapezoid" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from neutral_radius_trapezoid" END-IF.
 
 CALL-NEUTRAL-RADIUS-T-SECTION.
     CALL "rm_machdesign_neutral_radius_t_section" USING
@@ -1081,31 +1097,31 @@ CALL-NEUTRAL-RADIUS-T-SECTION.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from neutral_radius_t_section" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from neutral_radius_t_section" END-IF.
 
 CALL-CURVED-BEAM-ECCENTRICITY-RECTANGLE.
     CALL "rm_machdesign_curved_beam_eccentricity_rectangle" USING
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from curved_beam_eccentricity_rectangle" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from curved_beam_eccentricity_rectangle" END-IF.
 
 CALL-CURVED-BEAM-ECCENTRICITY-CIRCLE.
     CALL "rm_machdesign_curved_beam_eccentricity_circle" USING
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from curved_beam_eccentricity_circle" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from curved_beam_eccentricity_circle" END-IF.
 
 CALL-INTERFERENCE-FIT-PRESSURE.
     CALL "rm_machdesign_interference_fit_pressure" USING
@@ -1117,11 +1133,11 @@ CALL-INTERFERENCE-FIT-PRESSURE.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from interference_fit_pressure" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from interference_fit_pressure" END-IF.
 
 CALL-INTERFERENCE-FIT-STRESSES.
     CALL "rm_machdesign_interference_fit_stresses" USING
@@ -1133,15 +1149,15 @@ CALL-INTERFERENCE-FIT-STRESSES.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
+        BY VALUE PO-2
+        BY VALUE PO-3
+        BY VALUE PO-4
+        BY VALUE PO-5
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from interference_fit_stresses" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from interference_fit_stresses" END-IF.
 
 CALL-INTERFERENCE-FIT-CAPACITY.
     CALL "rm_machdesign_interference_fit_capacity" USING
@@ -1149,16 +1165,16 @@ CALL-INTERFERENCE-FIT-CAPACITY.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
+        BY VALUE PO-2
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from interference_fit_capacity" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from interference_fit_capacity" END-IF.
 
 CALL-FILLET-WELD-GROUP-STRESS.
     CALL "rm_machdesign_fillet_weld_group_stress" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY VALUE K-FOUR
         BY VALUE NAN
         BY VALUE NAN
@@ -1166,20 +1182,20 @@ CALL-FILLET-WELD-GROUP-STRESS.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-T(1)
-        BY REFERENCE OUT-I(1)
+        BY VALUE PO-1
+        BY VALUE PO-2
+        BY VALUE PO-3
+        BY VALUE PO-4
+        BY VALUE PO-5
+        BY VALUE PO-6
+        BY VALUE PO-7
+        BY VALUE PO-8
+        BY VALUE PO-9
+        BY VALUE PI-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from fillet_weld_group_stress" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from fillet_weld_group_stress" END-IF.
 
 CALL-POWER-SCREW-RAISE-TORQUE.
     CALL "rm_machdesign_power_screw_raise_torque" USING
@@ -1190,11 +1206,11 @@ CALL-POWER-SCREW-RAISE-TORQUE.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from power_screw_raise_torque" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from power_screw_raise_torque" END-IF.
 
 CALL-POWER-SCREW-LOWER-TORQUE.
     CALL "rm_machdesign_power_screw_lower_torque" USING
@@ -1205,22 +1221,22 @@ CALL-POWER-SCREW-LOWER-TORQUE.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from power_screw_lower_torque" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from power_screw_lower_torque" END-IF.
 
 CALL-POWER-SCREW-EFFICIENCY.
     CALL "rm_machdesign_power_screw_efficiency" USING
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from power_screw_efficiency" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from power_screw_efficiency" END-IF.
 
 CALL-POWER-SCREW-SELF-LOCKING.
     CALL "rm_machdesign_power_screw_self_locking" USING
@@ -1228,11 +1244,11 @@ CALL-POWER-SCREW-SELF-LOCKING.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-I(1)
+        BY VALUE PI-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from power_screw_self_locking" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from power_screw_self_locking" END-IF.
 
 CALL-CLUTCH-TORQUE-UNIFORM-WEAR.
     CALL "rm_machdesign_clutch_torque_uniform_wear" USING
@@ -1241,11 +1257,11 @@ CALL-CLUTCH-TORQUE-UNIFORM-WEAR.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from clutch_torque_uniform_wear" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from clutch_torque_uniform_wear" END-IF.
 
 CALL-CLUTCH-TORQUE-UNIFORM-PRESSURE.
     CALL "rm_machdesign_clutch_torque_uniform_pressure" USING
@@ -1254,1277 +1270,1293 @@ CALL-CLUTCH-TORQUE-UNIFORM-PRESSURE.
         BY VALUE NAN
         BY VALUE NAN
         BY VALUE NAN
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from clutch_torque_uniform_pressure" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from clutch_torque_uniform_pressure" END-IF.
 
 CALL-BOLT-STIFFNESS-U.
     CALL "rm_machdesign_bolt_stiffness_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bolt_stiffness_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bolt_stiffness_u" END-IF.
 
 CALL-BOLT-STIFFNESS-PROPAGATE.
     CALL "rm_machdesign_bolt_stiffness_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bolt_stiffness_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bolt_stiffness_propagate" END-IF.
 
 CALL-BOLT-TORQUE-U.
     CALL "rm_machdesign_bolt_torque_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bolt_torque_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bolt_torque_u" END-IF.
 
 CALL-BOLT-TORQUE-PROPAGATE.
     CALL "rm_machdesign_bolt_torque_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bolt_torque_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bolt_torque_propagate" END-IF.
 
 CALL-SHAFT-DIAMETER-DE-GOODMAN-U.
     CALL "rm_machdesign_shaft_diameter_de_goodman_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from shaft_diameter_de_goodman_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from shaft_diameter_de_goodman_u" END-IF.
 
 CALL-SHAFT-DIAMETER-DE-GOODMAN-PROPAGATE.
     CALL "rm_machdesign_shaft_diameter_de_goodman_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from shaft_diameter_de_goodman_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from shaft_diameter_de_goodman_propagate" END-IF.
 
 CALL-SHAFT-DIAMETER-DE-ELLIPTIC-U.
     CALL "rm_machdesign_shaft_diameter_de_elliptic_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from shaft_diameter_de_elliptic_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from shaft_diameter_de_elliptic_u" END-IF.
 
 CALL-SHAFT-DIAMETER-DE-ELLIPTIC-PROPAGATE.
     CALL "rm_machdesign_shaft_diameter_de_elliptic_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from shaft_diameter_de_elliptic_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from shaft_diameter_de_elliptic_propagate" END-IF.
 
 CALL-SHAFT-SAFETY-FACTOR-DE-GOODMAN-U.
     CALL "rm_machdesign_shaft_safety_factor_de_goodman_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from shaft_safety_factor_de_goodman_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from shaft_safety_factor_de_goodman_u" END-IF.
 
 CALL-SHAFT-SAFETY-FACTOR-DE-GOODMAN-PROPAGATE.
     CALL "rm_machdesign_shaft_safety_factor_de_goodman_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from shaft_safety_factor_de_goodman_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from shaft_safety_factor_de_goodman_propagate" END-IF.
 
 CALL-SHAFT-SAFETY-FACTOR-DE-ELLIPTIC-U.
     CALL "rm_machdesign_shaft_safety_factor_de_elliptic_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from shaft_safety_factor_de_elliptic_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from shaft_safety_factor_de_elliptic_u" END-IF.
 
 CALL-SHAFT-SAFETY-FACTOR-DE-ELLIPTIC-PROPAGATE.
     CALL "rm_machdesign_shaft_safety_factor_de_elliptic_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from shaft_safety_factor_de_elliptic_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from shaft_safety_factor_de_elliptic_propagate" END-IF.
 
 CALL-GEAR-TOOTH-BENDING-STRESS-U.
     CALL "rm_machdesign_gear_tooth_bending_stress_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from gear_tooth_bending_stress_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from gear_tooth_bending_stress_u" END-IF.
 
 CALL-GEAR-TOOTH-BENDING-STRESS-PROPAGATE.
     CALL "rm_machdesign_gear_tooth_bending_stress_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from gear_tooth_bending_stress_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from gear_tooth_bending_stress_propagate" END-IF.
 
 CALL-GEAR-TOOTH-CONTACT-STRESS-U.
     CALL "rm_machdesign_gear_tooth_contact_stress_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from gear_tooth_contact_stress_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from gear_tooth_contact_stress_u" END-IF.
 
 CALL-GEAR-TOOTH-CONTACT-STRESS-PROPAGATE.
     CALL "rm_machdesign_gear_tooth_contact_stress_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from gear_tooth_contact_stress_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from gear_tooth_contact_stress_propagate" END-IF.
 
 CALL-ELASTIC-COEFFICIENT-U.
     CALL "rm_machdesign_elastic_coefficient_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from elastic_coefficient_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from elastic_coefficient_u" END-IF.
 
 CALL-ELASTIC-COEFFICIENT-PROPAGATE.
     CALL "rm_machdesign_elastic_coefficient_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from elastic_coefficient_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from elastic_coefficient_propagate" END-IF.
 
 CALL-BEARING-L10-LIFE-U.
     CALL "rm_machdesign_bearing_l10_life_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bearing_l10_life_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bearing_l10_life_u" END-IF.
 
 CALL-BEARING-L10-LIFE-PROPAGATE.
     CALL "rm_machdesign_bearing_l10_life_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bearing_l10_life_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bearing_l10_life_propagate" END-IF.
 
 CALL-BEARING-L10-HOURS-U.
     CALL "rm_machdesign_bearing_l10_hours_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bearing_l10_hours_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bearing_l10_hours_u" END-IF.
 
 CALL-BEARING-L10-HOURS-PROPAGATE.
     CALL "rm_machdesign_bearing_l10_hours_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bearing_l10_hours_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bearing_l10_hours_propagate" END-IF.
 
 CALL-BEARING-EQUIVALENT-RADIAL-LOAD-U.
     CALL "rm_machdesign_bearing_equivalent_radial_load_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bearing_equivalent_radial_load_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bearing_equivalent_radial_load_u" END-IF.
 
 CALL-BEARING-EQUIVALENT-RADIAL-LOAD-PROPAGATE.
     CALL "rm_machdesign_bearing_equivalent_radial_load_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bearing_equivalent_radial_load_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bearing_equivalent_radial_load_propagate" END-IF.
 
 CALL-MODIFIED-GOODMAN-U.
     CALL "rm_machdesign_modified_goodman_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from modified_goodman_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from modified_goodman_u" END-IF.
 
 CALL-MODIFIED-GOODMAN-PROPAGATE.
     CALL "rm_machdesign_modified_goodman_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from modified_goodman_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from modified_goodman_propagate" END-IF.
 
 CALL-SODERBERG-U.
     CALL "rm_machdesign_soderberg_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from soderberg_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from soderberg_u" END-IF.
 
 CALL-SODERBERG-PROPAGATE.
     CALL "rm_machdesign_soderberg_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from soderberg_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from soderberg_propagate" END-IF.
 
 CALL-GERBER-U.
     CALL "rm_machdesign_gerber_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from gerber_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from gerber_u" END-IF.
 
 CALL-GERBER-PROPAGATE.
     CALL "rm_machdesign_gerber_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from gerber_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from gerber_propagate" END-IF.
 
 CALL-ELLIPTIC-U.
     CALL "rm_machdesign_elliptic_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from elliptic_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from elliptic_u" END-IF.
 
 CALL-ELLIPTIC-PROPAGATE.
     CALL "rm_machdesign_elliptic_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from elliptic_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from elliptic_propagate" END-IF.
 
 CALL-LANGER-FIRST-CYCLE-U.
     CALL "rm_machdesign_langer_first_cycle_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from langer_first_cycle_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from langer_first_cycle_u" END-IF.
 
 CALL-LANGER-FIRST-CYCLE-PROPAGATE.
     CALL "rm_machdesign_langer_first_cycle_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from langer_first_cycle_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from langer_first_cycle_propagate" END-IF.
 
 CALL-SURFACE-FACTOR-U.
     CALL "rm_machdesign_surface_factor_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from surface_factor_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from surface_factor_u" END-IF.
 
 CALL-SURFACE-FACTOR-PROPAGATE.
     CALL "rm_machdesign_surface_factor_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from surface_factor_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from surface_factor_propagate" END-IF.
 
 CALL-BASQUIN-STRENGTH-U.
     CALL "rm_machdesign_basquin_strength_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from basquin_strength_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from basquin_strength_u" END-IF.
 
 CALL-BASQUIN-STRENGTH-PROPAGATE.
     CALL "rm_machdesign_basquin_strength_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from basquin_strength_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from basquin_strength_propagate" END-IF.
 
 CALL-BASQUIN-CYCLES-U.
     CALL "rm_machdesign_basquin_cycles_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from basquin_cycles_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from basquin_cycles_u" END-IF.
 
 CALL-BASQUIN-CYCLES-PROPAGATE.
     CALL "rm_machdesign_basquin_cycles_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from basquin_cycles_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from basquin_cycles_propagate" END-IF.
 
 CALL-FATIGUE-NOTCH-FACTOR-U.
     CALL "rm_machdesign_fatigue_notch_factor_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from fatigue_notch_factor_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from fatigue_notch_factor_u" END-IF.
 
 CALL-FATIGUE-NOTCH-FACTOR-PROPAGATE.
     CALL "rm_machdesign_fatigue_notch_factor_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from fatigue_notch_factor_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from fatigue_notch_factor_propagate" END-IF.
 
 CALL-NOTCH-SENSITIVITY-PETERSON-U.
     CALL "rm_machdesign_notch_sensitivity_peterson_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from notch_sensitivity_peterson_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from notch_sensitivity_peterson_u" END-IF.
 
 CALL-NOTCH-SENSITIVITY-PETERSON-PROPAGATE.
     CALL "rm_machdesign_notch_sensitivity_peterson_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from notch_sensitivity_peterson_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from notch_sensitivity_peterson_propagate" END-IF.
 
 CALL-NOTCH-SENSITIVITY-NEUBER-U.
     CALL "rm_machdesign_notch_sensitivity_neuber_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from notch_sensitivity_neuber_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from notch_sensitivity_neuber_u" END-IF.
 
 CALL-NOTCH-SENSITIVITY-NEUBER-PROPAGATE.
     CALL "rm_machdesign_notch_sensitivity_neuber_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from notch_sensitivity_neuber_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from notch_sensitivity_neuber_propagate" END-IF.
 
 CALL-MODE-I-STRESS-INTENSITY-U.
     CALL "rm_machdesign_mode_i_stress_intensity_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from mode_i_stress_intensity_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from mode_i_stress_intensity_u" END-IF.
 
 CALL-MODE-I-STRESS-INTENSITY-PROPAGATE.
     CALL "rm_machdesign_mode_i_stress_intensity_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from mode_i_stress_intensity_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from mode_i_stress_intensity_propagate" END-IF.
 
 CALL-CRITICAL-CRACK-LENGTH-U.
     CALL "rm_machdesign_critical_crack_length_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from critical_crack_length_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from critical_crack_length_u" END-IF.
 
 CALL-CRITICAL-CRACK-LENGTH-PROPAGATE.
     CALL "rm_machdesign_critical_crack_length_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from critical_crack_length_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from critical_crack_length_propagate" END-IF.
 
 CALL-PARIS-C-TO-SI-U.
     CALL "rm_machdesign_paris_c_to_si_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from paris_c_to_si_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from paris_c_to_si_u" END-IF.
 
 CALL-PARIS-C-TO-SI-PROPAGATE.
     CALL "rm_machdesign_paris_c_to_si_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from paris_c_to_si_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from paris_c_to_si_propagate" END-IF.
 
 CALL-PARIS-CYCLES-U.
     CALL "rm_machdesign_paris_cycles_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from paris_cycles_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from paris_cycles_u" END-IF.
 
 CALL-PARIS-CYCLES-PROPAGATE.
     CALL "rm_machdesign_paris_cycles_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from paris_cycles_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from paris_cycles_propagate" END-IF.
 
 CALL-SINES-CRITERION-U.
     CALL "rm_machdesign_sines_criterion_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from sines_criterion_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from sines_criterion_u" END-IF.
 
 CALL-SINES-CRITERION-PROPAGATE.
     CALL "rm_machdesign_sines_criterion_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from sines_criterion_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from sines_criterion_propagate" END-IF.
 
 CALL-CROSSLAND-CRITERION-U.
     CALL "rm_machdesign_crossland_criterion_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from crossland_criterion_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from crossland_criterion_u" END-IF.
 
 CALL-CROSSLAND-CRITERION-PROPAGATE.
     CALL "rm_machdesign_crossland_criterion_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from crossland_criterion_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from crossland_criterion_propagate" END-IF.
 
 CALL-SINES-BETA-U.
     CALL "rm_machdesign_sines_beta_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from sines_beta_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from sines_beta_u" END-IF.
 
 CALL-SINES-BETA-PROPAGATE.
     CALL "rm_machdesign_sines_beta_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from sines_beta_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from sines_beta_propagate" END-IF.
 
 CALL-CROSSLAND-ALPHA-U.
     CALL "rm_machdesign_crossland_alpha_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from crossland_alpha_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from crossland_alpha_u" END-IF.
 
 CALL-CROSSLAND-ALPHA-PROPAGATE.
     CALL "rm_machdesign_crossland_alpha_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from crossland_alpha_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from crossland_alpha_propagate" END-IF.
 
 CALL-NEUTRAL-RADIUS-RECTANGLE-U.
     CALL "rm_machdesign_neutral_radius_rectangle_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from neutral_radius_rectangle_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from neutral_radius_rectangle_u" END-IF.
 
 CALL-NEUTRAL-RADIUS-RECTANGLE-PROPAGATE.
     CALL "rm_machdesign_neutral_radius_rectangle_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from neutral_radius_rectangle_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from neutral_radius_rectangle_propagate" END-IF.
 
 CALL-NEUTRAL-RADIUS-CIRCLE-U.
     CALL "rm_machdesign_neutral_radius_circle_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from neutral_radius_circle_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from neutral_radius_circle_u" END-IF.
 
 CALL-NEUTRAL-RADIUS-CIRCLE-PROPAGATE.
     CALL "rm_machdesign_neutral_radius_circle_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from neutral_radius_circle_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from neutral_radius_circle_propagate" END-IF.
 
 CALL-NEUTRAL-RADIUS-TRAPEZOID-U.
     CALL "rm_machdesign_neutral_radius_trapezoid_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from neutral_radius_trapezoid_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from neutral_radius_trapezoid_u" END-IF.
 
 CALL-NEUTRAL-RADIUS-TRAPEZOID-PROPAGATE.
     CALL "rm_machdesign_neutral_radius_trapezoid_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from neutral_radius_trapezoid_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from neutral_radius_trapezoid_propagate" END-IF.
 
 CALL-NEUTRAL-RADIUS-T-SECTION-U.
     CALL "rm_machdesign_neutral_radius_t_section_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from neutral_radius_t_section_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from neutral_radius_t_section_u" END-IF.
 
 CALL-NEUTRAL-RADIUS-T-SECTION-PROPAGATE.
     CALL "rm_machdesign_neutral_radius_t_section_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from neutral_radius_t_section_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from neutral_radius_t_section_propagate" END-IF.
 
 CALL-CURVED-BEAM-ECCENTRICITY-RECTANGLE-U.
     CALL "rm_machdesign_curved_beam_eccentricity_rectangle_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from curved_beam_eccentricity_rectangle_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from curved_beam_eccentricity_rectangle_u" END-IF.
 
 CALL-CURVED-BEAM-ECCENTRICITY-RECTANGLE-PROPAGATE.
     CALL "rm_machdesign_curved_beam_eccentricity_rectangle_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from curved_beam_eccentricity_rectangle_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from curved_beam_eccentricity_rectangle_propagate" END-IF.
 
 CALL-CURVED-BEAM-ECCENTRICITY-CIRCLE-U.
     CALL "rm_machdesign_curved_beam_eccentricity_circle_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from curved_beam_eccentricity_circle_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from curved_beam_eccentricity_circle_u" END-IF.
 
 CALL-CURVED-BEAM-ECCENTRICITY-CIRCLE-PROPAGATE.
     CALL "rm_machdesign_curved_beam_eccentricity_circle_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from curved_beam_eccentricity_circle_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from curved_beam_eccentricity_circle_propagate" END-IF.
 
 CALL-INTERFERENCE-FIT-PRESSURE-U.
     CALL "rm_machdesign_interference_fit_pressure_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from interference_fit_pressure_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from interference_fit_pressure_u" END-IF.
 
 CALL-INTERFERENCE-FIT-PRESSURE-PROPAGATE.
     CALL "rm_machdesign_interference_fit_pressure_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from interference_fit_pressure_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from interference_fit_pressure_propagate" END-IF.
 
 CALL-POWER-SCREW-RAISE-TORQUE-U.
     CALL "rm_machdesign_power_screw_raise_torque_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from power_screw_raise_torque_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from power_screw_raise_torque_u" END-IF.
 
 CALL-POWER-SCREW-RAISE-TORQUE-PROPAGATE.
     CALL "rm_machdesign_power_screw_raise_torque_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from power_screw_raise_torque_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from power_screw_raise_torque_propagate" END-IF.
 
 CALL-POWER-SCREW-LOWER-TORQUE-U.
     CALL "rm_machdesign_power_screw_lower_torque_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from power_screw_lower_torque_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from power_screw_lower_torque_u" END-IF.
 
 CALL-POWER-SCREW-LOWER-TORQUE-PROPAGATE.
     CALL "rm_machdesign_power_screw_lower_torque_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from power_screw_lower_torque_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from power_screw_lower_torque_propagate" END-IF.
 
 CALL-POWER-SCREW-EFFICIENCY-U.
     CALL "rm_machdesign_power_screw_efficiency_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from power_screw_efficiency_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from power_screw_efficiency_u" END-IF.
 
 CALL-POWER-SCREW-EFFICIENCY-PROPAGATE.
     CALL "rm_machdesign_power_screw_efficiency_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from power_screw_efficiency_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from power_screw_efficiency_propagate" END-IF.
 
 CALL-CLUTCH-TORQUE-UNIFORM-WEAR-U.
     CALL "rm_machdesign_clutch_torque_uniform_wear_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from clutch_torque_uniform_wear_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from clutch_torque_uniform_wear_u" END-IF.
 
 CALL-CLUTCH-TORQUE-UNIFORM-WEAR-PROPAGATE.
     CALL "rm_machdesign_clutch_torque_uniform_wear_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from clutch_torque_uniform_wear_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from clutch_torque_uniform_wear_propagate" END-IF.
 
 CALL-CLUTCH-TORQUE-UNIFORM-PRESSURE-U.
     CALL "rm_machdesign_clutch_torque_uniform_pressure_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from clutch_torque_uniform_pressure_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from clutch_torque_uniform_pressure_u" END-IF.
 
 CALL-CLUTCH-TORQUE-UNIFORM-PRESSURE-PROPAGATE.
     CALL "rm_machdesign_clutch_torque_uniform_pressure_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from clutch_torque_uniform_pressure_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from clutch_torque_uniform_pressure_propagate" END-IF.
 
 CALL-HELICAL-SPRING-DIRECT-SHEAR-FACTOR-U.
     CALL "rm_machdesign_helical_spring_direct_shear_factor_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_direct_shear_factor_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_direct_shear_factor_u" END-IF.
 
 CALL-HELICAL-SPRING-DIRECT-SHEAR-FACTOR-PROPAGATE.
     CALL "rm_machdesign_helical_spring_direct_shear_factor_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_direct_shear_factor_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_direct_shear_factor_propagate" END-IF.
 
 CALL-HELICAL-SPRING-STRESS-U.
     CALL "rm_machdesign_helical_spring_stress_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_stress_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_stress_u" END-IF.
 
 CALL-HELICAL-SPRING-STRESS-PROPAGATE.
     CALL "rm_machdesign_helical_spring_stress_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_stress_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_stress_propagate" END-IF.
 
 CALL-HELICAL-SPRING-STRESS-K-U.
     CALL "rm_machdesign_helical_spring_stress_k_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_stress_k_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_stress_k_u" END-IF.
 
 CALL-HELICAL-SPRING-STRESS-K-PROPAGATE.
     CALL "rm_machdesign_helical_spring_stress_k_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_stress_k_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_stress_k_propagate" END-IF.
 
 CALL-HELICAL-SPRING-RATE-U.
     CALL "rm_machdesign_helical_spring_rate_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_rate_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_rate_u" END-IF.
 
 CALL-HELICAL-SPRING-RATE-PROPAGATE.
     CALL "rm_machdesign_helical_spring_rate_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_rate_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_rate_propagate" END-IF.
 
 CALL-OCTAHEDRAL-SHEAR-STRESS-U.
     CALL "rm_machdesign_octahedral_shear_stress_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from octahedral_shear_stress_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from octahedral_shear_stress_u" END-IF.
 
 CALL-OCTAHEDRAL-SHEAR-STRESS-PROPAGATE.
     CALL "rm_machdesign_octahedral_shear_stress_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from octahedral_shear_stress_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from octahedral_shear_stress_propagate" END-IF.
 
 CALL-VON-MISES-STRESS-U.
     CALL "rm_machdesign_von_mises_stress_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from von_mises_stress_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from von_mises_stress_u" END-IF.
 
 CALL-VON-MISES-STRESS-PROPAGATE.
     CALL "rm_machdesign_von_mises_stress_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from von_mises_stress_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from von_mises_stress_propagate" END-IF.
 
 CALL-TRESCA-STRESS-U.
     CALL "rm_machdesign_tresca_stress_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from tresca_stress_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from tresca_stress_u" END-IF.
 
 CALL-TRESCA-STRESS-PROPAGATE.
     CALL "rm_machdesign_tresca_stress_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from tresca_stress_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from tresca_stress_propagate" END-IF.
 
 CALL-VON-MISES-SAFETY-FACTOR-U.
     CALL "rm_machdesign_von_mises_safety_factor_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from von_mises_safety_factor_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from von_mises_safety_factor_u" END-IF.
 
 CALL-VON-MISES-SAFETY-FACTOR-PROPAGATE.
     CALL "rm_machdesign_von_mises_safety_factor_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from von_mises_safety_factor_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from von_mises_safety_factor_propagate" END-IF.
 
 CALL-TRESCA-SAFETY-FACTOR-U.
     CALL "rm_machdesign_tresca_safety_factor_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from tresca_safety_factor_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from tresca_safety_factor_u" END-IF.
 
 CALL-TRESCA-SAFETY-FACTOR-PROPAGATE.
     CALL "rm_machdesign_tresca_safety_factor_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from tresca_safety_factor_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from tresca_safety_factor_propagate" END-IF.
 
 CALL-MAX-NORMAL-STRESS-SAFETY-FACTOR-U.
     CALL "rm_machdesign_max_normal_stress_safety_factor_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from max_normal_stress_safety_factor_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from max_normal_stress_safety_factor_u" END-IF.
 
 CALL-MAX-NORMAL-STRESS-SAFETY-FACTOR-PROPAGATE.
     CALL "rm_machdesign_max_normal_stress_safety_factor_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from max_normal_stress_safety_factor_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from max_normal_stress_safety_factor_propagate" END-IF.
 
 CALL-COULOMB-MOHR-SAFETY-FACTOR-U.
     CALL "rm_machdesign_coulomb_mohr_safety_factor_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from coulomb_mohr_safety_factor_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from coulomb_mohr_safety_factor_u" END-IF.
 
 CALL-COULOMB-MOHR-SAFETY-FACTOR-PROPAGATE.
     CALL "rm_machdesign_coulomb_mohr_safety_factor_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from coulomb_mohr_safety_factor_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from coulomb_mohr_safety_factor_propagate" END-IF.
 
 CALL-MODIFIED-MOHR-SAFETY-FACTOR-U.
     CALL "rm_machdesign_modified_mohr_safety_factor_u" USING
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY REFERENCE OUT-U
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from modified_mohr_safety_factor_u" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from modified_mohr_safety_factor_u" END-IF.
 
 CALL-MODIFIED-MOHR-SAFETY-FACTOR-PROPAGATE.
     CALL "rm_machdesign_modified_mohr_safety_factor_propagate" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY REFERENCE OUT-U
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from modified_mohr_safety_factor_propagate" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from modified_mohr_safety_factor_propagate" END-IF.
 
 CALL-OCTAHEDRAL-SHEAR-STRESS-BATCH.
     CALL "rm_machdesign_octahedral_shear_stress_batch" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY VALUE K-FOUR
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY VALUE K-FOUR
         BY REFERENCE OUT-N
-        BY REFERENCE OUT-I(1)
+        BY VALUE PI-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from octahedral_shear_stress_batch" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from octahedral_shear_stress_batch" END-IF.
 
 CALL-TRESCA-STRESS-BATCH.
     CALL "rm_machdesign_tresca_stress_batch" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY VALUE K-FOUR
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY VALUE K-FOUR
         BY REFERENCE OUT-N
-        BY REFERENCE OUT-I(1)
+        BY VALUE PI-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from tresca_stress_batch" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from tresca_stress_batch" END-IF.
 
 CALL-HELICAL-SPRING-STRESS-BATCH.
     CALL "rm_machdesign_helical_spring_stress_batch" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY VALUE K-FOUR
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY VALUE K-FOUR
         BY REFERENCE OUT-N
-        BY REFERENCE OUT-I(1)
+        BY VALUE PI-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_stress_batch" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_stress_batch" END-IF.
 
 CALL-HELICAL-SPRING-RATE-BATCH.
     CALL "rm_machdesign_helical_spring_rate_batch" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
+        BY VALUE PA-4
         BY VALUE K-FOUR
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY VALUE K-FOUR
         BY REFERENCE OUT-N
-        BY REFERENCE OUT-I(1)
+        BY VALUE PI-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_rate_batch" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from helical_spring_rate_batch" END-IF.
 
 CALL-BOLT-TORQUE-BATCH.
     CALL "rm_machdesign_bolt_torque_batch" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
         BY VALUE K-FOUR
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY VALUE K-FOUR
         BY REFERENCE OUT-N
-        BY REFERENCE OUT-I(1)
+        BY VALUE PI-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bolt_torque_batch" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from bolt_torque_batch" END-IF.
 
 CALL-GEAR-TOOTH-BENDING-STRESS-BATCH.
     CALL "rm_machdesign_gear_tooth_bending_stress_batch" USING
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
+        BY VALUE PA-2
+        BY VALUE PA-3
+        BY VALUE PA-4
+        BY VALUE PA-5
         BY VALUE K-FOUR
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY VALUE K-FOUR
         BY REFERENCE OUT-N
-        BY REFERENCE OUT-I(1)
+        BY VALUE PI-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from gear_tooth_bending_stress_batch" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from gear_tooth_bending_stress_batch" END-IF.
 
 CALL-ENDURANCE-LIMIT-ESTIMATE-BATCH.
     CALL "rm_machdesign_endurance_limit_estimate_batch" USING
         BY REFERENCE SETTINGS-BLOCK
-        BY REFERENCE NT(1)
+        BY VALUE PA-1
         BY VALUE K-FOUR
-        BY REFERENCE OUT-T(1)
+        BY VALUE PO-1
         BY VALUE K-FOUR
         BY REFERENCE OUT-N
-        BY REFERENCE OUT-I(1)
+        BY VALUE PI-1
         BY REFERENCE RM-DETAIL
         RETURNING RC
     ADD 1 TO W-COUNT
-    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from endurance_limit_estimate_batch" END-IF
+    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from endurance_limit_estimate_batch" END-IF.
 
 INIT-ARGS.
-    PERFORM VARYING W-I FROM 1 BY 1 UNTIL W-I > 64
+    PERFORM VARYING W-I FROM 1 BY 1 UNTIL W-I > 256
         MOVE NAN TO NT(W-I)
     END-PERFORM
+    SET PA-1 TO ADDRESS OF NT(1)
+    SET PA-2 TO ADDRESS OF NT(65)
+    SET PA-3 TO ADDRESS OF NT(129)
+    SET PA-4 TO ADDRESS OF NT(193)
+    SET PA-5 TO ADDRESS OF NT(257)
+    SET PA-6 TO ADDRESS OF NT(321)
+    SET PO-1 TO ADDRESS OF OUT-T(1)
+    SET PO-2 TO ADDRESS OF OUT-T(17)
+    SET PO-3 TO ADDRESS OF OUT-T(33)
+    SET PO-4 TO ADDRESS OF OUT-T(49)
+    SET PO-5 TO ADDRESS OF OUT-T(65)
+    SET PO-6 TO ADDRESS OF OUT-T(81)
+    SET PO-7 TO ADDRESS OF OUT-T(97)
+    SET PO-8 TO ADDRESS OF OUT-T(113)
+    SET PO-9 TO ADDRESS OF OUT-T(129)
+    SET PI-1 TO ADDRESS OF OUT-I(1)
     CALL "rm_machdesign_settings_default" USING BY REFERENCE SETTINGS-BLOCK RM-DETAIL RETURNING RC
 

@@ -201,29 +201,46 @@ def invalid_program(fns):
          "01 W-COUNT BINARY-LONG VALUE 0.", "01 W-FAILED BINARY-LONG VALUE 0.", "PROCEDURE DIVISION.", "MAIN-PARA.",
          "    PERFORM INIT-ARGS"]
     paras = []
+    most = {"A": 0, "OD": 0, "OI": 0}
     for name, params in fns.items():
         ks = classify(params)
         if ks is None or name in ("settings_size", "settings_align") or name.startswith("settings_"):
             continue
         p = "CALL-" + cobol_name(name)
         o.append(f"    PERFORM {p}")
-        args = []
+        args, na, no, ni = [], 0, 0, 0
+        most["A"], most["OD"], most["OI"] = (max(most["A"], sum(k == "A" for k, _ in ks)), max(most["OD"], sum(k == "OD" for k, _ in ks)),
+                                             max(most["OI"], sum(k == "OI" for k, _ in ks)))
         for k, n in ks:
-            args.append({
-                "D": "BY VALUE NAN", "I": "BY VALUE K-ONE", "N": "BY VALUE K-FOUR", "Tn": "BY VALUE K-ELEVEN",
-                "S": "BY REFERENCE SETTINGS-BLOCK", "T": "BY REFERENCE K-NOSET", "A": "BY REFERENCE NT(1)",
-                "OD": "BY REFERENCE OUT-T(1)", "OI": "BY REFERENCE OUT-I(1)", "ON": "BY REFERENCE OUT-N",
-                "OU": "BY REFERENCE OUT-U", "E": "BY REFERENCE RM-DETAIL", "F": "BY VALUE NULL",
-            }[k])
+            if k == "A":
+                na += 1
+                args.append(f"BY VALUE PA-{na}")
+            elif k == "OD":
+                no += 1
+                args.append(f"BY VALUE PO-{no}")
+            elif k == "OI":
+                ni += 1
+                args.append(f"BY VALUE PI-{ni}")
+            else:
+                args.append({
+                    "D": "BY VALUE NAN", "I": "BY VALUE K-ONE", "N": "BY VALUE K-FOUR", "Tn": "BY VALUE K-ELEVEN",
+                    "S": "BY REFERENCE SETTINGS-BLOCK", "T": "BY REFERENCE K-NOSET", "ON": "BY REFERENCE OUT-N",
+                    "OU": "BY REFERENCE OUT-U", "E": "BY REFERENCE RM-DETAIL", "F": "BY VALUE NULL",
+                }[k])
         paras += [f"{p}.", f'    CALL "rm_machdesign_{name}" USING']
         paras += ["        " + a for a in args]
         paras += ["        RETURNING RC", "    ADD 1 TO W-COUNT",
-                  f'    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from {name}" END-IF', ""]
+                  f'    IF RC = 0 ADD 1 TO W-FAILED DISPLAY "no error from {name}" END-IF.', ""]
     o += ['    DISPLAY "invalid inputs: " W-COUNT " calls refused, " W-FAILED " not refused"',
           "    IF W-COUNT = 0 OR W-FAILED NOT = 0 MOVE 1 TO RETURN-CODE END-IF", "    STOP RUN.", ""]
     o += paras
-    o += ["INIT-ARGS.", "    PERFORM VARYING W-I FROM 1 BY 1 UNTIL W-I > 64", "        MOVE NAN TO NT(W-I)",
-          "    END-PERFORM", "    CALL \"rm_machdesign_settings_default\" USING BY REFERENCE SETTINGS-BLOCK RM-DETAIL RETURNING RC", ""]
+    decl = [f"01 PA-{i} POINTER." for i in range(1, most["A"] + 1)] + [f"01 PO-{i} POINTER." for i in range(1, most["OD"] + 1)] \
+        + [f"01 PI-{i} POINTER." for i in range(1, most["OI"] + 1)]
+    o[o.index("PROCEDURE DIVISION."):o.index("PROCEDURE DIVISION.")] = decl
+    o += ["INIT-ARGS.", "    PERFORM VARYING W-I FROM 1 BY 1 UNTIL W-I > 256", "        MOVE NAN TO NT(W-I)",
+          "    END-PERFORM"] + [f"    SET PA-{i} TO ADDRESS OF NT({1 + 64 * (i - 1)})" for i in range(1, most["A"] + 1)] \
+        + [f"    SET PO-{i} TO ADDRESS OF OUT-T({1 + 16 * (i - 1)})" for i in range(1, most["OD"] + 1)] \
+        + [f"    SET PI-{i} TO ADDRESS OF OUT-I({i})" for i in range(1, most["OI"] + 1)] + [ "    CALL \"rm_machdesign_settings_default\" USING BY REFERENCE SETTINGS-BLOCK RM-DETAIL RETURNING RC", ""]
     return o
 
 
