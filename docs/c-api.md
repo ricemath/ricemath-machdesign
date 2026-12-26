@@ -115,4 +115,10 @@ length error status 5 (argument out), output unchanged: yes
 ## Use from Perl
 
 The Perl module `Math::RiceMath::Machdesign` (`perl/`) calls this library with FFI::Platypus. It reads the library from `target/release` or `target/debug`, or from the file that `MATH_RICEMATH_MACHDESIGN_LIB` names. `tools/gen_perl.py` writes its function table from `capi/include/ricemath_machdesign.h`. The calls with arrays, structures and callbacks, and the `_batch` calls, are not in the module yet. See `perl/README.md`.
+
+## Excel add-in
+
+The folder `excel-xll/` has an Excel add-in (an XLL file) over the static C library. Each plain call that takes numbers
+is a worksheet function `MACHDESIGN_<NAME>`; each `_propagate` form is `MACHDESIGN_<NAME>_U`. The list of calls that
+are not in the add-in is `excel-xll/generated/open.tsv`. See `excel-xll/README.md`.
 Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.
