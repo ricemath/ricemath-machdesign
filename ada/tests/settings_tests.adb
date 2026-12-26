@@ -2,6 +2,7 @@ with Ada.Characters.Handling;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Text_IO;
+with Ada.Unchecked_Conversion;
 with AUnit.Assertions;
 with Ricemath_Machdesign;          use Ricemath_Machdesign;
 with Ricemath_Machdesign.Bolt;
@@ -17,6 +18,9 @@ package body Settings_Tests is
    Cases_File : constant String := "../spec/config_cases.tsv";
    Const_File : constant String := "../spec/constants.tsv";
    LF : constant Character := ASCII.LF;
+   type Bits is mod 2 ** 64;
+   function To_Float is new Ada.Unchecked_Conversion (Bits, Long_Float);
+   Nan : constant Long_Float := To_Float (16#7FF8_0000_0000_0000#);
    Layers : constant Bolt.Layer_Array := [(0.02, 2.0e11), (0.03, 1.0e11)];
 
    function Near (A, B : Long_Float) return Boolean is
@@ -50,7 +54,7 @@ package body Settings_Tests is
       for K in Error_Kind loop
          declare
             Img : constant String := Error_Kind'Image (K);
-            Flat : String (1 .. Img'Length) := Img;
+            Flat : constant String (1 .. Img'Length) := Img;
             Out_Text : Unbounded_String;
          begin
             for C of Flat loop
@@ -281,8 +285,8 @@ package body Settings_Tests is
               "env var");
       Apply_Env_Var (S, "RICEMATH_MACHDESIGN_NOPE", "1", Used, R);
       Assert (R.Error.Kind = Unknown_Key, "env var unknown key");
-      S.Values (1) := Long_Float'Last * 2.0;
-      Assert (not Is_Valid (S), "an infinite value is not valid");
+      S.Values (1) := Nan;
+      Assert (not Is_Valid (S), "a value that is not a number is not valid");
       Set_Default (S);
       Assert (S = Default, "Set_Default");
    end Changes_And_Errors;
