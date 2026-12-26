@@ -79,3 +79,11 @@ The package reads no file and no environment. Every call gives its memory back, 
 list of `cobol/README.md` from `capi/include/ricemath_machdesign.h`; the gate fails when they differ. The gate (`tools/cobol_build.sh`)
 fails when `cobc` is missing, runs the tests (`rm_replay` reads tests/data, `rm_settings` reads spec/config_cases.tsv,
 `rm_coverage` reads the header) and `tools/check_cobol_readme.py` checks the user page (`<!-- user-page -->`).
+
+## Excel add-in (excel-xll/)
+
+`excel-xll/` is the Excel XLL add-in over the static C library (not published). `tools/gen_excel_xll.py` writes `excel-xll/src/udf_list.h`,
+`udf_u_list.h`, `excel-xll/generated/` and the user page `excel-xll/README.md` from `capi/include/ricemath_machdesign.h`; the gate fails
+when they differ. `excel-xll/src/engine.c` is portable and has no call to Excel; `addin_win.c` is the only Windows code. The gate replays the
+reference data and `spec/config_cases.tsv` with `excel-xll/test/host.c`, builds the file with the mingw cross compiler (`excel-xll/build.sh`) and
+checks its exports and registration text with `tools/check_excel_xll.py`. A missing tool is an error. `tests/excel_xll_coverage.rs` reads the header.

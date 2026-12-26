@@ -21,7 +21,7 @@ let (value, lower, upper) = linear_from_log10(Measured::new(2.0, 0.30103).unwrap
 assert!((value - 100.0).abs() < 1e-9 && lower < value && value < upper);
 ```
 
-The units are SI. A function has the forms `name`, `name_with`, `name_u`, `name_propagate` and, for a calibrated estimate, `name_budget`.
+The units are SI. The Excel add-in (`excel-xll/`) gives these functions as `MACHDESIGN_<NAME>` and `MACHDESIGN_<NAME>_U`; see `excel-xll/README.md`. A function has the forms `name`, `name_with`, `name_u`, `name_propagate` and, for a calibrated estimate, `name_budget`.
 
 ## Module `exact`
 

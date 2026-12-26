@@ -21,7 +21,7 @@ Reports and student projects write these formulas again, with the constants type
 3. **It is small.** Rust, `no_std`, no memory allocation, one dependency (`libm`). Packages for Python and other
    languages use the same core, so each language gives the same numbers.
 
-A C library (`capi/`) has the same functions, including batch calls for arrays; see `docs/c-api.md`. A WebAssembly build (`wasm/`) exports the same calls; see `docs/wasm.md`. An Ada library (`ada/`, spring functions so far) is described in `ada/README.md`.
+A C library (`capi/`) has the same functions, including batch calls for arrays; see `docs/c-api.md`. A WebAssembly build (`wasm/`) exports the same calls; see `docs/wasm.md`. An add-in for Excel (`excel-xll/`) has the same functions as worksheet functions; see `excel-xll/README.md`. An Ada library (`ada/`, spring functions so far) is described in `ada/README.md`.
 
 A COBOL package (`cobol/`) calls the same functions from GnuCOBOL with copybooks and tests; see `cobol/README.md`.
 
