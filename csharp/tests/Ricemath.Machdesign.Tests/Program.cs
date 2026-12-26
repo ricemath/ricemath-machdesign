@@ -373,7 +373,7 @@ Run("page: the example of csharp/README.md runs and prints its output", () =>
         File.WriteAllText(Path.Combine(dir, "Program.cs"), code);
         var info = new ProcessStartInfo("dotnet", "run --project Example.csproj") { WorkingDirectory = dir, RedirectStandardOutput = true, RedirectStandardError = true };
         info.Environment["DOTNET_NOLOGO"] = "1";
-        info.Environment["CARGO_TARGET_DIR"] = Environment.GetEnvironmentVariable("CARGO_TARGET_DIR") ?? Path.Combine(root, "target");
+        info.Environment["CARGO_TARGET_DIR"] = Path.GetFullPath(Environment.GetEnvironmentVariable("CARGO_TARGET_DIR") ?? Path.Combine(root, "target"));
         using Process process = Process.Start(info)!;
         string output = process.StandardOutput.ReadToEnd();
         string err = process.StandardError.ReadToEnd();
