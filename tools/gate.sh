@@ -160,6 +160,32 @@ cc -std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -Icapi/include excel
 "$xll_host" "$smoke_dir"
 xll_file=$(sh excel-xll/build.sh | tail -n 1)
 python3 -I tools/check_excel_xll.py "$xll_file"
+echo "== COBOL package: generator, GnuCOBOL build with -Wall, replay, settings, invalid-call tests, user page example"
+python3 -I tools/gen_cobol.py --check
+if ! command -v cobc >/dev/null 2>&1; then
+    echo "gate: missing tool: cobc" >&2
+    exit 1
+fi
+cobol_out="$smoke_dir/cobol"
+mkdir -p "$cobol_out"
+cobol_lib="$smoke_dir/debug/libricemath_machdesign_capi.a"
+for t in "test_invalid cobol/generated/test_invalid.cob cobol/src/rmsettings.cob" \
+    "test_reference cobol/tests/test_reference.cob cobol/generated/rmreplay.cob cobol/src/rmtsv.cob" \
+    "test_settings cobol/tests/test_settings.cob cobol/src/rmsettings.cob" \
+    "readme cobol/example/readme.cob cobol/src/rmsettings.cob"; do
+    # shellcheck disable=SC2086
+    set -- $t
+    name=$1
+    shift
+    cobc -x -free -fstatic-call -Wall -Wno-others -I cobol/copy -o "$cobol_out/$name" "$@" "$cobol_lib" -lpthread -ldl -lm
+    if [ "$name" != readme ]; then
+        "$cobol_out/$name"
+    fi
+done
+"$cobol_out/readme" | diff - cobol/example/readme.expected
+while IFS= read -r line; do
+    grep -qF -- "$line" cobol/README.md || { echo "gate: COBOL user page lacks the example output: $line" >&2; exit 1; }
+done < cobol/example/readme.expected
 sh ada/gate.sh
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'

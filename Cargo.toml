@@ -15,10 +15,10 @@ include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
-    "!/capi/**", "!/wasm/**", "!/matlab/**", "!/r/**", "!/go/**",
+    "!/capi/**", "!/wasm/**", "!/matlab/**", "!/r/**", "!/go/**", "!/cobol/**",
     # Tests of the repository (they read spec/ or tools/); not in the package.
     "!/tests/settings_data.rs", "!/tests/ci_workflows.rs",
-    "!/tests/excel_xll_coverage.rs",
+    "!/tests/excel_xll_coverage.rs", "!/tests/cobol_coverage.rs",
 ]
 publish = false
 
