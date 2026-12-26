@@ -1,6 +1,0 @@
-- Plan: replace 'on: [push, pull_request]' in .github/workflows/ci.yml with the owner text; update any test/tool reading old line; add CHANGELOG line under Unreleased; run tools/gate.sh.
-- Edited ci.yml and CHANGELOG. tests/ci_workflows.rs does not read the old line; no test change. Running gate.
-- 2026-12-26T04:46:09Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/ci.yml, CHANGELOG.md, docs/worker-notes/demand-ed79634c1ba04e7fab7475def439bd02.md.
-- 2026-12-26T04:47:09Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: .github/workflows/ci.yml, CHANGELOG.md, docs/worker-notes/demand-ed79634c1ba04e7fab7475def439bd02.md.
-- 2026-12-26T04:48:10Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: .github/workflows/ci.yml, CHANGELOG.md, docs/worker-notes/demand-ed79634c1ba04e7fab7475def439bd02.md.
-- Gate exit 0, last line GATE GREEN. Committing.
