@@ -1,5 +1,7 @@
 --  Endurance limit, finite life and fatigue safety factors. SI units (m, Pa).
 --  Plain forms only. Stresses in Pa, diameters in m, cycles are counts.
+with Ricemath_Machdesign.Checks;
+
 package Ricemath_Machdesign.Fatigue is
 
    function Endurance_Limit_Estimate (Sut : Long_Float) return Result;
