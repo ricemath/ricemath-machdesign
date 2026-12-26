@@ -46,7 +46,8 @@ package body Ricemath_Machdesign.Evals is
          return Failed (Make_Error (Out_Of_Range, "values"));
       end if;
       declare
-         Chk : constant Result := Checks.Check (Checks.Values (V), N, From);
+         Z   : constant Checks.Values (1 .. V'Length) := Checks.Values (V);
+         Chk : constant Result := Checks.Check (Z, N, From);
       begin
          if Chk.Status /= Ok then
             return Failed (Chk);
