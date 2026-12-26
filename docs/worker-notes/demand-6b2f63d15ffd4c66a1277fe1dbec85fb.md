@@ -1,0 +1,2 @@
+- Task: remove ada/tests/bin/{test_runner,result.txt} from git; gate step and .gitignore already cover it at HEAD (from earlier revision commits).
+- Plan: verify DoD by grep/ls-files, run tools/gate.sh in this checkout (no ada/tests/bin), keep the deletion (task text requires it; review findings ask to restore - conflict, reported).
