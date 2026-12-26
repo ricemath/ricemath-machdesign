@@ -199,4 +199,6 @@ Each function has the plain form, the form with `Measured` arguments and, when i
 
 The same library is also available for Fortran (`fortran/README.md`), C (`docs/c-api.md`) and JavaScript (`wasm/js/README.md`).
 
+The same functions are in an Excel add-in (folder `excel-xll/`, see `excel-xll/README.md`).
+
 An Ada library with the same function names is in `ada/` (see `ada/README.md`).
