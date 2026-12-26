@@ -83,7 +83,7 @@ sub aligned {
 
 sub text_at {
     my ( $address, $length ) = @_;
-    return if !$address;
+    return q{} if !$address;
     return Encode::decode( 'UTF-8', buffer_to_scalar( $address, $length ) );
 }
 
