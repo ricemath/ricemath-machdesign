@@ -20,7 +20,10 @@ def read_exports(path):
         sys.exit(f"check_excel_xll: missing tool x86_64-w64-mingw32-objdump: {error}")
     if dump.returncode != 0:
         sys.exit("check_excel_xll: objdump failed:\n" + dump.stderr)
-    return set(re.findall(r"\]\s+\+base\[\s*\d+\]\s+[0-9a-f]+\s+(\w+)\s*$", dump.stdout, re.MULTILINE))
+    table = dump.stdout.split("[Ordinal/Name Pointer] Table", 1)
+    if len(table) != 2:
+        sys.exit("check_excel_xll: no export name table in the objdump output")
+    return set(re.findall(r"^\s*\[\s*\d+\]\s+(\w+)\s*$", table[1], re.MULTILINE))
 
 
 def read_rows():
