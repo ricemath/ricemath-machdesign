@@ -16,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from gen_python import calibrations, enum_values, unit_of  # noqa: E402
+from gen_python import calibrations, enum_values, unit_of
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "csharp" / "generated"
