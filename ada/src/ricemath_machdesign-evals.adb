@@ -580,7 +580,7 @@ package body Ricemath_Machdesign.Evals is
    --  The common checks of the Basquin line: sut, se, f at positions 2 .. 4
    --  (sut above 0, se above 0, f from 0.5 to 1, f sut above se).
    function Basquin_Check (V : Vector; Csv : String) return Eval is
-      Ev : Eval := Chk (V, Csv, 4, 1, 3);
+      Ev : constant Eval := Chk (V, Csv, 4, 1, 3);
    begin
       if Ev.Status /= Ok then
          return Ev;

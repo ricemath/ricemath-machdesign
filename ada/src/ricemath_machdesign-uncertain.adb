@@ -264,6 +264,9 @@ package body Ricemath_Machdesign.Uncertain is
    function Expm1_Over_X (A : Dual) return Dual is
       X : constant Long_Float := A.V;
       G, Dg, Term : Long_Float;
+      Coef : constant Vector (1 .. 7) :=
+        [1.0 / 2.0, 1.0 / 3.0, 1.0 / 8.0, 1.0 / 30.0, 1.0 / 144.0,
+         1.0 / 840.0, 1.0 / 5760.0];
    begin
       if X = 0.0 then
          return Chain (A, 1.0, 0.5);
@@ -281,10 +284,8 @@ package body Ricemath_Machdesign.Uncertain is
       end if;
       if abs X < 0.05 then
          Dg := 0.0;
-         for C of reverse [1.0 / 2.0, 1.0 / 3.0, 1.0 / 8.0, 1.0 / 30.0,
-                           1.0 / 144.0, 1.0 / 840.0, 1.0 / 5760.0]
-         loop
-            Dg := Dg * X + C;
+         for I in reverse Coef'Range loop
+            Dg := Dg * X + Coef (I);
          end loop;
       else
          Dg := (Fn.Exp (X) * (X - 1.0) + 1.0) / (X * X);
