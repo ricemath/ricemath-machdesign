@@ -227,3 +227,7 @@ assert_eq!(out, [40.0, 4.0]);
 ```
 
 Functions: `octahedral_shear_stress_batch`, `tresca_stress_batch`, `helical_spring_stress_batch`, `helical_spring_rate_batch`, `bolt_torque_batch`, `gear_tooth_bending_stress_batch`, `endurance_limit_estimate_batch` (takes `&Settings`).
+
+## Excel
+
+The Excel functions (`excel/README.md`) have the same names in capital letters, for example `RICEMATH.MACHDESIGN.BOLT_TORQUE`, and the form `_U` with a standard deviation for each input.

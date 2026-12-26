@@ -14,6 +14,7 @@ python3 -I tools/gen_capi_batch.py --check
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_js.py --check
 python3 -I tools/gen_python.py --check
+python3 -I tools/gen_excel.py --check
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
 """crates.io package: only the crate files, the required files, and a small archive."""
@@ -94,5 +95,13 @@ if ! command -v tsc >/dev/null 2>&1; then
 fi
 tsc -p wasm/js
 node wasm/js/test/run.mjs "$wasm_file" "$wasm_bits"
+echo "== Excel package: strict types, eslint, Node tests, user page example"
+if ! command -v eslint >/dev/null 2>&1; then
+    echo "gate: missing tool: eslint" >&2
+    exit 1
+fi
+tsc -p excel
+eslint excel/dist
+node excel/test/run.mjs "$wasm_file" "$wasm_bits"
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'

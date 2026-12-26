@@ -29,3 +29,5 @@ This part has no calibration set: each formula is a definition or a derivation. 
 (`cone_half_angle`, see `settings.md`), a choice and not a fit.
 
 The module `drive` ships no calibration set. Its two bearing exponents are settings (see `settings.md`).
+
+In Excel the calibration sets are the same; a set is chosen with `SETTINGS_FROM_YAML` (see `excel/README.md`).

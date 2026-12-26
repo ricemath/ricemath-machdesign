@@ -111,3 +111,7 @@ se[2] = invalid
 se[3] = 700.0 MPa
 length error status 5 (argument out), output unchanged: yes
 ```
+
+## Excel
+
+The Excel (Office.js) package in `excel/` has the same calls, one function for each call, in the namespace `RICEMATH.MACHDESIGN`. It uses the C header as the list of functions and the C parser for settings. See `excel/README.md`.
