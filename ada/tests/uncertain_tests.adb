@@ -245,7 +245,7 @@ package body Uncertain_Tests is
       Replay ("../tests/data/mach_drive.tsv", True, Rows);
       Assert (Rows = 38 + 22 + 24 + 19, "drive reference rows read:" & Natural'Image (Rows));
       Replay ("../tests/data/mach_joint.tsv", True, Rows);
-      Assert (Rows = 38 + 22 + 24 + 19 + 22, "joint reference rows read:" & Natural'Image (Rows));
+      Assert (Rows = 38 + 22 + 24 + 19 + 27, "joint reference rows read:" & Natural'Image (Rows));
    end Reference;
 
    --  One invalid input for each function: the status and the argument.
