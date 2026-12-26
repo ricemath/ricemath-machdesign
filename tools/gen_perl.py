@@ -95,7 +95,12 @@ def build_module(rows):
         o.append(f"    {key} => {{" + ", ".join(f"{v} => {i}" for i, v in enumerate(values)) + "},")
     o += [");", "", "our %OPEN = ("]
     o += [f"    {k} => {quote(v)}," for k, v in js.OPEN.items()]
-    o += [");", "", "our @FUNCTIONS = sort keys %CALLS;", ""]
+    o += [");", "", "our @FUNCTIONS = sort keys %CALLS;", "",
+          "sub kind_name { my ($code) = @_; return $KINDS{$code} // 'UnknownError'; }",
+          "sub warning_name { my ($code) = @_; return $WARNINGS{$code} // 'Unknown'; }",
+          "sub call_row { my ($name) = @_; return $CALLS{$name}; }",
+          "sub enum_value { my ($key, $word) = @_; return $ENUMS{$key} ? $ENUMS{$key}{$word} : undef; }",
+          "sub open_calls { return {%OPEN}; }", ""]
     for name, *_ in rows:
         o.append(f"sub {name} {{ return _invoke({quote(name)}, @_); }}")
     o += ["", "1;", ""]
