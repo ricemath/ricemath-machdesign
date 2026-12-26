@@ -201,7 +201,7 @@ The calls `settings`, `settings_from_file`, `settings_from_env`, `settings_apply
 
 The R package `ricemathmachdesign` (`r/`) reads the file of `RICEMATH_CONFIG` and the variables `RICEMATH_MACHDESIGN_*` when it is loaded, and no other file. `settings()`, `settings_from_file()`, `settings_from_env()`, `set_default_settings()`, `settings_yaml()` and `describe_settings()` work as in Python; a settings object is never changed in place. The parser is the one of the C library. An error is a condition of class `ricemath_machdesign_error` with `kind`, `argument` and `reason`.
 
-Ada: the spring, contact, bolt, joint, stress, drive, fracture and fatigue functions (plain forms, and the `_with` forms that take a `Settings_Record`) are in `ada/` (see `ada/README.md`). The Ada package `Ricemath_Machdesign.Settings` reads settings from a text, a file and the variables `RICEMATH_MACHDESIGN_*`, and writes them as YAML. Uncertain numbers (`_u`, `_propagate`) are not in the Ada library yet.
+Ada: the spring, contact, bolt, joint, stress, drive, fracture and fatigue functions (plain forms, and the `_with` forms that take a `Settings_Record`) are in `ada/` (see `ada/README.md`). The Ada package `Ricemath_Machdesign.Settings` reads settings from a text, a file and the variables `RICEMATH_MACHDESIGN_*`, and writes them as YAML. Uncertain numbers: the `_u` and `_propagate` forms of the spring, bolt and stress functions are in the Ada package `Ricemath_Machdesign.Forms`; the forms of the drive, fatigue, fracture and joint functions are not in the Ada library yet.
 
 ## In Go
 

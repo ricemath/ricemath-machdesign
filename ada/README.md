@@ -4,8 +4,9 @@
 Machine design formulas for Ada 2022. Units are SI (Pa, m, N, rad). The Ada code is a port of the formulas of the
 Rust library `ricemath-machdesign`. It is not a binding: it needs no C library.
 
-This version has the spring, contact, bolt, joint, stress, drive, fracture and fatigue functions, in their plain forms. The other modules
-(calibrations and uncertain numbers) are not in the Ada library yet.
+This version has the spring, contact, bolt, joint, stress, drive, fracture and fatigue functions, in their plain forms, and
+the forms with a standard deviation (`_U` and `_Propagate`) of the spring, bolt and stress functions. The calibration sets
+and the `_U` forms of the drive, fatigue, fracture and joint functions are not in the Ada library yet.
 
 ## Install
 
@@ -24,8 +25,10 @@ Add `with "ricemath_machdesign.gpr";` to your project file. With Alire, add the 
 with Ada.Text_IO;
 with Ricemath_Machdesign;          use Ricemath_Machdesign;
 with Ricemath_Machdesign.Drive;
+with Ricemath_Machdesign.Forms;
 with Ricemath_Machdesign.Settings;
 with Ricemath_Machdesign.Spring;
+with Ricemath_Machdesign.Uncertain; use Ricemath_Machdesign.Uncertain;
 
 procedure Spring_Example is
    R : constant Result := Spring.Helical_Spring_Rate
@@ -34,7 +37,13 @@ procedure Spring_Example is
      (G => 80.0e9, D => 0.002, D_Mean => 0.016, Na => 0.0);
    S : Settings.Settings_Record := Settings.Default;
    C : Settings.Config_Result;
+   --  Bolt torque with a standard deviation for the coefficient and the diameter.
+   U : constant Uncertain_Result := Forms.Bolt_Torque_U
+     (K => (Value => 0.2, Std_Dev => 0.02), D => (Value => 0.01, Std_Dev => 0.001),
+      Force => Exact (1.0e4));
 begin
+   Ada.Text_IO.Put_Line
+     ("torque:" & Long_Float'Image (U.Value) & " +/-" & Long_Float'Image (U.Std_Dev));
    if Succeeded (R) then
       Ada.Text_IO.Put_Line ("rate:" & Long_Float'Image (R.Value));
    end if;
@@ -59,6 +68,7 @@ end Spring_Example;
 Output:
 
 ```
+torque: 2.00000000000000E+01 +/- 2.82842712474619E+00
 rate: 3.90625000000000E+03
 error: argument `na` is outside its range
 life: 1.60000000000000E+01
@@ -85,8 +95,16 @@ after an error. `Yaml` writes the settings as config text and `Fingerprint` give
 
 The forms with settings are `Clamped_Member_Stiffness_With` (Bolt), `Bearing_L10_Life_With` and
 `Bearing_L10_Hours_With` (Drive) and `Endurance_Limit_Estimate_With` (Fatigue): each takes a `Settings_Record`.
-The plain function of the same name uses the defaults. The calls `_u` and `_propagate` (also for the joint and stress
-functions) are not in Ada yet. The fatigue functions use the default sets `nasa_rp1123` (size factor) and
+The plain function of the same name uses the defaults. The forms with a standard deviation are in the package `Ricemath_Machdesign.Forms`, for the spring, bolt
+and stress functions: `Bolt_Torque_U (K, D, Force)` takes one `Measured` (`Value` and `Std_Dev`; `Exact (x)` has a
+standard deviation of 0) for each real input, in the order of the plain function, and gives an `Uncertain_Result`
+(`Status`, `Argument`, `Value`, `Std_Dev`, `Warning`). `Bolt_Torque_Propagate (Values, Std_Devs, Correlation)` takes one
+value and one standard deviation for each input, an optional correlation matrix (the inputs are independent when
+it is left out) and gives a `Propagated` record: the `Output` and the partial derivative of each input in `Gradient`.
+A negative standard deviation gives `Bad_Std_Dev`, a matrix that is not symmetric, has a diagonal other than 1 or is not
+positive semidefinite gives `Bad_Correlation`, and a result with no finite derivative (no load) gives `Unavailable`.
+`Warning` is `Near_Limit` when a place where the formula changes is within two standard deviations. For the tensor
+functions (`Von_Mises_Stress_U`, `Von_Mises_Safety_Factor_U`) the tensor is a `Measured_Tensor`. The fatigue functions use the default sets `nasa_rp1123` (size factor) and
 `nasa_rp1123_endurance`. The array calls (`_batch`): Not in Ada: use a loop.
 
 ## Functions

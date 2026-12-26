@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ada: uncertain numbers (`Ricemath_Machdesign.Uncertain`) and the `_u` and `_propagate` forms of the spring, bolt and stress functions (`Ricemath_Machdesign.Forms`, from `tools/gen_ada_uncertain.py`), with a replay test of the reference gradients; the coverage test now checks these names, with an open list for drive, fatigue, fracture and joint.
 - Ada: the settings (`Ricemath_Machdesign.Settings`: settings record with the defaults, read from a text, a file and the variables `RICEMATH_MACHDESIGN_*`, write as YAML, describe) and the `_With` forms that take them are in `ada/`, with a replay test of `spec/config_cases.tsv`; the open list of the coverage test is empty.
 - Git no longer tracks the Ada library files `ada/lib/ricemath_machdesign.ali` and `ada/lib/ricemath_machdesign-spring.ali`; the gate's compiled-file check now also matches `*.ali`, `.gitignore` lists `*.ali` and `/fortran/**/*.mod`, and `ada/gate.sh` makes `ada/tests/bin/` when absent.
 - Ada: the stress functions (plain forms: plane transform, Mohr circle, invariants, principal stresses, equivalent stresses and five safety factors) are in `ada/`, with a replay test of `tests/data/stress.tsv`; the open list of the coverage test no longer has `stress`.
