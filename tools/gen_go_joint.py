@@ -56,7 +56,7 @@ func {go}({pa} float64) (float64, error) {{
 // {go}Propagate is the form with correlated inputs ({", ".join(args)}). A nil correlation means independent inputs.
 func {go}Propagate(values, stdDevs [{n}]float64, correlation [][]float64) (Propagated, error) {{
 	res, err := {ev}(values[:])
-	return propagate(e, err, stdDevs[:], correlation)
+	return propagate(res, err, stdDevs[:], correlation)
 }}
 
 // {go}U is the form with standard deviations (inputs independent).
