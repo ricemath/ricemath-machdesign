@@ -6,3 +6,4 @@ turn ~21: gen_java.py works (86 calls), fixing javac errors
 turn ~27: tests written; running java/build_and_test.sh
 turn ~33: tests pass; docs/gate/changelog edited; running full gate
 - 2026-12-26T00:05:32Z launcher: no commit for 60 s; 522 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, PLAN.md, README.md, docs/c-api.md, docs/pages/calibrations.md, docs/pages/functions.md, docs/pages/settings.md, docs/wasm.md, docs/worker-notes/demand-a86ac037fbf54d4892dcbdfee4428b13.md, java/README.head.md, java/README.md.
+- 2026-12-26T00:06:35Z launcher: no commit for 61 s; 585 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, PLAN.md, README.md, docs/c-api.md, docs/pages/calibrations.md, docs/pages/functions.md, docs/pages/settings.md, docs/wasm.md, docs/worker-notes/demand-a86ac037fbf54d4892dcbdfee4428b13.md, java/README.head.md, java/README.md.
