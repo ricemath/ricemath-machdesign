@@ -1,0 +1,17 @@
+# Calls of the C header that are not in the add-in: name, reason.
+bolt_torque_batch	Excel fills a range with one call for each cell
+clamped_member_stiffness	the argument layer_thickness_m (const double*) is a list, a text or a function
+clamped_member_stiffness_with	the argument layer_thickness_m (const double*) is a list, a text or a function
+endurance_limit_estimate_batch	Excel fills a range with one call for each cell
+fillet_weld_group_stress	the argument welds (const rm_machdesign_weld*) is a list, a text or a function
+gear_tooth_bending_stress_batch	Excel fills a range with one call for each cell
+helical_spring_rate_batch	Excel fills a range with one call for each cell
+helical_spring_stress_batch	Excel fills a range with one call for each cell
+hertz_cylinder_contact	the argument d1_m (const double*) is a list, a text or a function
+hertz_sphere_contact	the argument d1_m (const double*) is a list, a text or a function
+marin_endurance_limit	the argument surface (const double*) is a list, a text or a function
+octahedral_shear_stress_batch	Excel fills a range with one call for each cell
+palmgren_miner_damage	the argument applied (const double*) is a list, a text or a function
+paris_cycles_with_geometry	the argument kic_pa_sqrt_m (const double*) is a list, a text or a function
+size_factor	the argument set_key (const uint8_t*) is a list, a text or a function
+tresca_stress_batch	Excel fills a range with one call for each cell

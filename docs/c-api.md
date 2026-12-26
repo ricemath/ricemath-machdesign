@@ -118,4 +118,9 @@ se[3] = 700.0 MPa
 length error status 5 (argument out), output unchanged: yes
 ```
 
+## Excel add-in
+
+The folder `excel-xll/` has an Excel add-in (an XLL file) over the static C library. Each plain call that takes numbers
+is a worksheet function `MACHDESIGN_<NAME>`; each `_propagate` form is `MACHDESIGN_<NAME>_U`. The list of calls that
+are not in the add-in is `excel-xll/generated/open.tsv`. See `excel-xll/README.md`.
 Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.

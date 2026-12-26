@@ -70,3 +70,11 @@ they differ. `runtime.js` is the only hand-written code that calls the wasm file
 The package reads no file and no environment. Every call gives its memory back, also after an error. The gate runs
 `tsc -p wasm/js` (strict) and `node wasm/js/test/run.mjs`, which also runs the example of `wasm/js/README.md`
 (the page has the mark `<!-- user-page -->`) and compares its output with the page.
+
+## Excel add-in (excel-xll/)
+
+`excel-xll/` is the Excel XLL add-in over the static C library (not published). `tools/gen_excel_xll.py` writes `excel-xll/src/udf_list.h`,
+`udf_u_list.h`, `excel-xll/generated/` and the user page `excel-xll/README.md` from `capi/include/ricemath_machdesign.h`; the gate fails
+when they differ. `excel-xll/src/engine.c` is portable and has no call to Excel; `addin_win.c` is the only Windows code. The gate replays the
+reference data and `spec/config_cases.tsv` with `excel-xll/test/host.c`, builds the file with the mingw cross compiler (`excel-xll/build.sh`) and
+checks its exports and registration text with `tools/check_excel_xll.py`. A missing tool is an error. `tests/excel_xll_coverage.rs` reads the header.
