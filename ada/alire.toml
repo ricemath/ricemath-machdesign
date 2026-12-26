@@ -1,0 +1,12 @@
+name = "ricemath_machdesign"
+description = "Machine design formulas with cited settings (Ada port of ricemath-machdesign)"
+version = "0.1.0"
+licenses = "MIT OR Apache-2.0"
+authors = ["Kevin J. Rice"]
+maintainers = ["Kevin J. Rice"]
+maintainers-logins = ["kevinjrice"]
+
+[build-switches]
+"*".ada_version = "Ada2022"
+"*".style_checks = "No"
+"*".compile_checks = "Warnings"

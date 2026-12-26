@@ -231,3 +231,5 @@ Functions: `octahedral_shear_stress_batch`, `tresca_stress_batch`, `helical_spri
 ## Excel
 
 The Excel functions (`excel/README.md`) have the same names in capital letters, for example `RICEMATH.MACHDESIGN.BOLT_TORQUE`, and the form `_U` with a standard deviation for each input.
+
+Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.

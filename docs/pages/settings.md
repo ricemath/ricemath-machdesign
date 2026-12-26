@@ -158,3 +158,4 @@ and then the variables `RICEMATH_MACHDESIGN_*`; a call without `settings=` uses 
 ## In Excel
 
 A function that uses a constant of a paper takes an optional last argument `settings` (config text). `SETTINGS_DEFAULT`, `SETTINGS_FROM_YAML`, `SETTINGS_FROM_ENV`, `SETTINGS_SET_DEFAULT`, `SETTINGS_YAML`, `SETTINGS_GET` and `SETTINGS_DESCRIBE` are the same calls as in Python. See `excel/README.md`.
+Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and calibrations are not in the Ada library yet.
