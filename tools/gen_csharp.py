@@ -267,11 +267,36 @@ def machdesign_file(funcs) -> str:
     return "\n".join(out) + "\n"
 
 
+def readme_functions(funcs) -> str:
+    """The list of functions of csharp/README.md: the words and units of the C header comments."""
+    lines = []
+    for name, _, lead, ins, outs, has_u, comment, flags in funcs:
+        units = [f"{camel(a)}: {ENUMS[a][2].rstrip('.').lower()}" for k, a in lead if k == "enum"]
+        units += ["setKey: key of the calibration set (see `Calibrations()`)" for k, _ in lead if k == "key"]
+        units += [f"{camel(a)}: {unit_of(a)}" for a in ins]
+        text = (comment or name).replace("`out_", "`")
+        extra = " Takes `Settings? settings`." if SETTINGS in lead else ""
+        lines.append(f"- `{pascal(name)}`: {text}{extra}" + (f" Units: {'; '.join(units)}." if units else ""))
+    opens = ", ".join(f"`{pascal(n)}`" for n in sorted(set(OPEN_FORMS)))
+    lines.extend(["", f"These functions take arrays, a callback or a structure and are not in this assembly yet: {opens}."])
+    return "\n".join(lines)
+
+
+def readme_text(funcs) -> str:
+    path = ROOT / "csharp" / "README.md"
+    text = path.read_text() if path.is_file() else ""
+    start, end = "<!-- functions:start -->\n", "<!-- functions:end -->"
+    if start not in text or end not in text:
+        return text
+    head, rest = text.split(start, 1)
+    return head + start + readme_functions(funcs) + "\n" + end + rest.split(end, 1)[1]
+
+
 def generate() -> dict[str, str]:
     table = parse()
     funcs = collect(table)
     native = native_file(table)
-    return {"Native.g.cs": native, "Machdesign.g.cs": machdesign_file(funcs)}
+    return {"Native.g.cs": native, "Machdesign.g.cs": machdesign_file(funcs), "../README.md": readme_text(funcs)}
 
 
 def main() -> int:
@@ -279,6 +304,7 @@ def main() -> int:
     if "--check" in sys.argv:
         bad = [n for n, t in files.items() if not (OUT / n).is_file() or (OUT / n).read_text() != t]
         extra = [p.name for p in OUT.glob("*.cs") if p.name not in files] if OUT.is_dir() else []
+        bad = [n.removeprefix("../") for n in bad]
         for n in bad + extra:
             print(f"csharp/generated/{n} differs from tools/gen_csharp.py output", file=sys.stderr)
         return 1 if bad or extra else 0
