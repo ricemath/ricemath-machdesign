@@ -1,6 +1,7 @@
 with Ada.Strings.Fixed;
 with Ada.Strings.Maps;
 with Ada.Text_IO;
+with Ada.Unchecked_Conversion;
 with AUnit.Assertions;
 with Ricemath_Machdesign;        use Ricemath_Machdesign;
 with Ricemath_Machdesign.Stress; use Ricemath_Machdesign.Stress;
@@ -11,6 +12,9 @@ package body Stress_Tests is
 
    Reference : constant String := "../tests/data/stress.tsv";
    Tol       : constant Long_Float := 1.0e-12;  --  as the Rust replay tests
+
+   type Bits is mod 2 ** 64;
+   function To_Float is new Ada.Unchecked_Conversion (Bits, Long_Float);
 
    type Args is array (Positive range <>) of Long_Float;
 
@@ -65,8 +69,8 @@ package body Stress_Tests is
                   Key  : constant String := Line (Line'First .. T1 - 1);
                   Base : constant String :=
                     Ada.Strings.Fixed.Trim
-                      (Key, Ada.Strings.Maps.To_Set ("0123456789"),
-                       Ada.Strings.Maps.Null_Set);
+                      (Key, Ada.Strings.Maps.Null_Set,
+                       Ada.Strings.Maps.To_Set ("0123456789"));
                   X    : constant Args := Split (Line (T1 + 1 .. T2 - 1));
                   Y    : constant Args := Split (Line (T2 + 1 .. T3 - 1));
                   Ok_Row : Boolean := True;
@@ -167,25 +171,22 @@ package body Stress_Tests is
 
    procedure Invalid (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Nan : constant Long_Float := 0.0 / 0.0 * 0.0;
-      Zero : constant Long_Float := 0.0;
-      Bad : constant Tensor := (XX => Long_Float'Last * 2.0 * (1.0 + Zero),
-                                others => 0.0);
+      Nan : constant Long_Float := To_Float (16#7FF8_0000_0000_0000#);
+      Bad : constant Tensor := (XX => Nan, others => 0.0);
       Tn  : constant Tensor := (XX => 1.0, others => 0.0);
       R   : Result;
       S   : Safety_Result;
-      pragma Unreferenced (Nan);
    begin
       declare
          A : constant Transform_Result :=
-           Stress_Transform_2d (1.0, 2.0, 3.0, Long_Float'Last * 2.0 * (1.0 + Zero));
+           Stress_Transform_2d (1.0, 2.0, 3.0, Nan);
       begin
          Assert (A.Status = Not_Finite and then Arg (A.Argument) = "theta",
                  "transform theta");
       end;
       declare
          A : constant Mohr_Result :=
-           Mohr_Circle_2d (1.0, Long_Float'Last * 2.0 * (1.0 + Zero), 3.0);
+           Mohr_Circle_2d (1.0, Nan, 3.0);
       begin
          Assert (A.Status = Not_Finite and then Arg (A.Argument) = "sigma_y",
                  "mohr sigma_y");
@@ -199,13 +200,13 @@ package body Stress_Tests is
          Assert (B.Status = Not_Finite and then Arg (B.Argument) = "xx",
                  "principal xx");
       end;
-      R := Octahedral_Shear_Stress (1.0, Long_Float'Last * 2.0 * (1.0 + Zero), 0.0);
+      R := Octahedral_Shear_Stress (1.0, Nan, 0.0);
       Assert (R.Status = Not_Finite and then Arg (R.Argument) = "sigma_2",
               "octahedral");
       R := Von_Mises_Stress (Bad);
       Assert (R.Status = Not_Finite and then Arg (R.Argument) = "xx",
               "von mises");
-      R := Tresca_Stress (1.0, 2.0, Long_Float'Last * 2.0 * (1.0 + Zero));
+      R := Tresca_Stress (1.0, 2.0, Nan);
       Assert (R.Status = Not_Finite and then Arg (R.Argument) = "sigma_3",
               "tresca");
       S := Von_Mises_Safety_Factor (Tn, 0.0);
