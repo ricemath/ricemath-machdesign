@@ -21,8 +21,6 @@ func chk(values []float64, names []string, rule []int) error {
 	return nil
 }
 
-func (a dual) cos() dual { return a.chain(math.Cos(a.v), -math.Sin(a.v)) }
-
 // propagateN is the body of the Propagate forms with more than one result.
 func propagateN(evs []eval, err error, stdDevs []float64, correlation [][]float64) ([]Propagated, error) {
 	if err != nil {
