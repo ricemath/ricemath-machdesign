@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write go/joint_gen.go: the plain, Propagate and U forms of the module joint.
 
 The evaluations (go/joint.go) are written by hand from src/joint.rs. Use --check to
