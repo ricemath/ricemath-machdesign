@@ -95,7 +95,7 @@ package Ricemath_Machdesign.Joint is
       return Result;
    --  e = R^2 / (2 (r_c + sqrt (r_c^2 - R^2))), in m.
 
-   --  Press fits (thick cylinders). Interf is the diametral-radius
+   --  Press fits (thick cylinders). Interf is the radial
    --  interference in m, radii in m, moduli in Pa.
 
    function Interference_Fit_Pressure
