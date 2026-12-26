@@ -39,8 +39,6 @@ package body Fatigue_Tests is
    function Call
      (Base : String; A : Checks.Values; Known : out Boolean) return Result
    is
-      F : constant Factor := (Used => True, Value => 0.0);
-      pragma Unreferenced (F);
       S : Safety_Result;
       L : Life_Result;
       Mr : Marin_Result;
@@ -57,8 +55,10 @@ package body Fatigue_Tests is
          return Surface_Factor (A (1), A (2), A (3));
       elsif Base = "marin_endurance_limit" then
          Mr := Marin_Endurance_Limit
-           (A (1), [(True, A (2)), (True, A (3)), (True, A (4)),
-                    (True, A (5)), (True, A (6)), (True, A (7))]);
+           (A (1), (Surface => (True, A (2)), Size => (True, A (3)),
+                    Load => (True, A (4)), Temperature => (True, A (5)),
+                    Reliability => (True, A (6)),
+                    Miscellaneous => (True, A (7))));
          if Mr.Status /= Ok then
             return Make_Error (Mr.Status, Names.To_String (Mr.Argument));
          end if;
