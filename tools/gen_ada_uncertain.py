@@ -59,10 +59,10 @@ def spec() -> str:
          "with Ricemath_Machdesign.Uncertain; use Ricemath_Machdesign.Uncertain;\n\n",
          "package Ricemath_Machdesign.Forms is\n"]
     for name, module, args in FUNCTIONS:
-        t.append(f"\n   --  {module}: {name}\n")
-        t.append(f"   function {name}_U\n     ({params(args)}) return Uncertain_Result;\n")
-        t.append(f"   function {name}_Propagate\n     (Values, Std_Devs : Vector;\n"
-                 f"      Correlation : Matrix := No_Correlation) return Propagated;\n")
+        t.extend((f"\n   --  {module}: {name}\n",
+                 f"   function {name}_U\n     ({params(args)}) return Uncertain_Result;\n",
+                 f"   function {name}_Propagate\n     (Values, Std_Devs : Vector;\n"
+                 f"      Correlation : Matrix := No_Correlation) return Propagated;\n"))
     t.append("\nend Ricemath_Machdesign.Forms;\n")
     return "".join(t)
 
@@ -70,12 +70,12 @@ def spec() -> str:
 def body() -> str:
     t = [FIRST, "with Ricemath_Machdesign.Evals;\n\n", "package body Ricemath_Machdesign.Forms is\n"]
     for name, module, args in FUNCTIONS:
-        t.append(f"\n   function {name}_Propagate\n     (Values, Std_Devs : Vector;\n"
+        t.extend((f"\n   function {name}_Propagate\n     (Values, Std_Devs : Vector;\n"
                  f"      Correlation : Matrix := No_Correlation) return Propagated is\n"
-                 f"     (Finish (Evals.{name} (Values), Std_Devs, Correlation));\n")
-        t.append(f"\n   function {name}_U\n     ({params(args)}) return Uncertain_Result is\n"
+                 f"     (Finish (Evals.{name} (Values), Std_Devs, Correlation));\n",
+                 f"\n   function {name}_U\n     ({params(args)}) return Uncertain_Result is\n"
                  f"     (Finish (Evals.{name} ([{parts(args, 'Value')}]),\n"
-                 f"              [{parts(args, 'Std_Dev')}]).Output);\n")
+                 f"              [{parts(args, 'Std_Dev')}]).Output);\n"))
     t.append("\nend Ricemath_Machdesign.Forms;\n")
     return "".join(t)
 
