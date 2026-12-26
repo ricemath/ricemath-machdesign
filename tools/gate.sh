@@ -5,6 +5,9 @@ cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 export RUSTUP_AUTO_INSTALL=0
 export PATH="$HOME/.cargo/bin:$PATH"
+# Shared JS tool directory (eslint, tsc); same default as the sibling projects.
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py --self-test
 python3 -I tools/check_exact_numbers.py
