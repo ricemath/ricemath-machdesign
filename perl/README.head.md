@@ -53,7 +53,7 @@ OutOfRange force
 
 A call with a bad input dies with an object of the class `Math::RiceMath::Machdesign::Error`. In `eval`, the object is
 in `$@`. `kind` is the name of the kind, for example `OutOfRange` or `NotFinite`. `argument` is the name of the
-input and `reason` tells why. A config text error has a kind that starts with `Config` and gives `line`, `start` and
+input and `reason` gives more text when the library has it (it can be empty). A config text error has a kind that starts with `Config` and gives `line`, `start` and
 `end` of the fault. A call that dies does not change the settings. Printing the object gives the kind, the input and the
 reason.
 

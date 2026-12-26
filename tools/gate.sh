@@ -83,6 +83,12 @@ for tool in perl prove perlcritic perltidy; do
         exit 1
     fi
 done
+# Perl modules of a user without root rights are in the folder $HOME/perl5 (the layout of local::lib).
+if [ -d "$HOME/perl5/lib/perl5" ]; then
+    perl_arch=$(perl -MConfig -e 'print $Config{archname}')
+    PERL5LIB="$HOME/perl5/lib/perl5:$HOME/perl5/lib/perl5/$perl_arch${PERL5LIB:+:$PERL5LIB}"
+    export PERL5LIB
+fi
 for module in FFI::Platypus FFI::CheckLib; do
     if ! perl "-M$module" -e 1 >/dev/null 2>&1; then
         echo "gate: missing Perl module: $module" >&2

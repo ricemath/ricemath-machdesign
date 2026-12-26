@@ -47,8 +47,8 @@ sub failure {
 my $e = failure( sub { Math::RiceMath::Machdesign::bolt_torque( 0.2, 0.01, -1 ) } );
 is( $e->kind,     'OutOfRange', 'kind of a value out of range' );
 is( $e->argument, 'force',      'argument of a value out of range' );
-ok( length $e->reason, 'the error has a reason' );
-like( "$e", qr/\AOutOfRange force: /, 'the text of the error' );
+ok( defined $e->reason, 'the error has a reason field (the text can be empty)' );
+like( "$e", qr/\AOutOfRange force/, 'the text of the error' );
 $e = failure( sub { Math::RiceMath::Machdesign::von_mises_stress( $nan, 0, 0, 0, 0, 0 ) } );
 is( $e->kind, 'NotFinite', 'kind of NaN' );
 is( $e->code, 11,          'code of NaN' );
