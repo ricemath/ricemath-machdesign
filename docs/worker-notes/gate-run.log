@@ -465,4 +465,46 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
    Compiling ricemath-machdesign-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-177742-517e5389bfd54c81baeb6f14375c43a4/demand-ecd44d8afc1b47b09193459a1997bb2a-20261226-023443/work/capi)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.85s
 == Python package: settings tests (the package loads the library that was just built)
-...
+..............................
+----------------------------------------------------------------------
+Ran 30 tests in 9.695s
+
+OK
+== Python user page: text and examples (python/README.md)
+== Java package: javac -Werror, javadoc doclint, replay, coverage, errors, threads, user page example
+coverage: 86 calls, 55 with uncertain forms
+errors: 86 functions with an invalid input
+replay: 72 reference rows
+settings: 41 config cases
+threads: 4 threads, 8000 calls
+page example: output matches
+== Perl package: generator, perlcritic, perltidy, prove (replay, settings, errors, coverage, user page example)
+gen_perl: 86 calls, files are current
+perl/lib/Math/RiceMath/Machdesign.pm source OK
+perl/lib/Math/RiceMath/Machdesign/Error.pm source OK
+perl/lib/Math/RiceMath/Machdesign/Generated.pm source OK
+perl/lib/Math/RiceMath/Machdesign/Settings.pm source OK
+perl/lib/Math/RiceMath/Machdesign/Native.pm source OK
+perl/t/lib/TestHelper.pm source OK
+perl/Makefile.PL source OK
+perl/t/00_coverage.t source OK
+perl/t/01_replay.t source OK
+perl/t/02_errors.t source OK
+perl/t/03_settings.t source OK
+perl/t/04_uncertain.t source OK
+perl/t/05_page.t source OK
+perl/t/00_coverage.t ... ok
+# replay: 72 reference rows
+perl/t/01_replay.t ..... ok
+perl/t/02_errors.t ..... ok
+# settings: 41 config cases
+perl/t/03_settings.t ... ok
+perl/t/04_uncertain.t .. ok
+perl/t/05_page.t ....... ok
+All tests successful.
+Files=6, Tests=847,  2 wallclock secs ( 0.13 usr  0.02 sys +  1.01 cusr  0.14 csys =  1.30 CPU)
+Result: PASS
+== C example: output compared with capi/examples/batch.expected
+smoke ok
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+== microcontroller: the library builds without the standard library
