@@ -508,3 +508,23 @@ Result: PASS
 smoke ok
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
 == microcontroller: the library builds without the standard library
+   Compiling libm v0.2.16
+   Compiling ricemath-machdesign v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-177742-517e5389bfd54c81baeb6f14375c43a4/demand-ecd44d8afc1b47b09193459a1997bb2a-20261226-023443/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.09s
+   Compiling ricemath-machdesign v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-177742-517e5389bfd54c81baeb6f14375c43a4/demand-ecd44d8afc1b47b09193459a1997bb2a-20261226-023443/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.51s
+== WebAssembly: build the file, replay config cases and reference rows with the bits of the Rust call
+   Compiling libm v0.2.16
+   Compiling ricemath-machdesign v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-177742-517e5389bfd54c81baeb6f14375c43a4/demand-ecd44d8afc1b47b09193459a1997bb2a-20261226-023443/work)
+   Compiling ricemath-machdesign-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-177742-517e5389bfd54c81baeb6f14375c43a4/demand-ecd44d8afc1b47b09193459a1997bb2a-20261226-023443/work/capi)
+   Compiling ricemath-machdesign-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-177742-517e5389bfd54c81baeb6f14375c43a4/demand-ecd44d8afc1b47b09193459a1997bb2a-20261226-023443/work/wasm)
+    Finished `release` profile [optimized] target(s) in 9.20s
+wasm replay: 41 config cases, 3 reference rows, 0 failures
+== R package: install into a temporary library, run testthat, run the examples of r/README.md
+functions: ...................................................................................................................................................................................................................................................................................................................................................................
+settings: ...................................................................................................................................
+
+══ DONE ════════════════════════════════════════════════════════════════════════
+== JavaScript package: types in strict mode, Node tests, user page example
+machdesign js: 10 tests passed
+== C# assembly: format, build (warnings are errors, no package source), tests, user page example
