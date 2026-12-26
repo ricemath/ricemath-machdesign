@@ -84,7 +84,7 @@ package body Uncertain_Tests is
             T3   : constant Natural :=
               (if T2 = 0 then 0 else Ada.Strings.Fixed.Index (Line, "" & ASCII.HT, T2 + 1));
          begin
-            if T3 /= 0 and then Line (T3 + 1) /= '-'
+            if T3 /= 0 and then Line (T3 + 1 .. Line'Last) /= "-"
               and then Ada.Strings.Fixed.Index (Line, "inf") = 0
             then
                declare
