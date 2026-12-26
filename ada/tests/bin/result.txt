@@ -1,13 +1,17 @@
-coverage: 14 of 92 plain functions ported
+coverage: 38 of 92 plain functions ported
 
 OK Spring : spring: replay reference rows
 OK Spring : spring: invalid inputs give a status
 OK Port : port: replay surge, contact and bolt rows
 OK Port : port: end types of the spring
 OK Port : port: invalid inputs give a status
+OK Drive and fracture : drive: replay the reference rows
+OK Drive and fracture : fracture: replay the reference rows
+OK Drive and fracture : drive: invalid inputs give a status
+OK Drive and fracture : fracture: invalid inputs give a status
 OK Coverage : coverage: header names
 
-Total Tests Run:   6
-Successful Tests:  6
+Total Tests Run:   10
+Successful Tests:  10
 Failed Assertions: 0
 Unexpected Errors: 0

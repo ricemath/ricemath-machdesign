@@ -203,9 +203,9 @@ package body Drive_Tests is
       L := Bearing_Equivalent_Radial_Load (1000.0, -1.0, 0.5, 1.0, 1.0);
       Assert (L.Status = Out_Of_Range
               and then Names.To_String (L.Argument) = "fa", "load fa");
-      L := Bearing_Equivalent_Radial_Load (1000.0, 1.0, 0.5, 1.0, 1.0);
+      L := Bearing_Equivalent_Radial_Load (1000.0, 1.0, 1.5, 1.0, 1.0);
       Assert (L.Status = Ok and then not L.Floored
-              and then L.Load = 0.5 * 1000.0 + 1.0, "load formula");
+              and then L.Load = 1.5 * 1000.0 + 1.0, "load formula");
       L := Bearing_Equivalent_Radial_Load (1000.0, 0.0, 0.5, 0.0, 1.0);
       Assert (L.Floored and then L.Load = 1000.0, "load floor");
       Expect (Bearing_L10_Life (5000.0, 0.0, 3.0),
