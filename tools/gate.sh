@@ -12,6 +12,7 @@ python3 -I tools/gen_capi_calls.py --check
 python3 -I tools/gen_capi_uncertain.py --check
 python3 -I tools/gen_capi_batch.py --check
 python3 -I tools/gen_capi.py --check
+python3 -I tools/gen_js.py --check
 python3 -I tools/gen_python.py --check
 python3 -I tools/gen_r.py --check
 echo "== crates.io package: file list and size"
@@ -98,5 +99,12 @@ RM_R_CAPI_LIB="$(cd "$smoke_dir/debug" && pwd)/libricemath_machdesign_capi.a" R 
 RICEMATH_REPO_ROOT="$PWD" RICEMATH_RUST_BITS="$(cd "$(dirname "$wasm_bits")" && pwd)/$(basename "$wasm_bits")" R_LIBS="$r_lib" Rscript -e \
     'library(testthat); library(ricemathmachdesign); test_dir("r/tests/testthat", package = "ricemathmachdesign", load_package = "installed", reporter = "summary", stop_on_failure = TRUE)'
 R_LIBS="$r_lib" Rscript -e 'l <- readLines("r/README.md"); i <- FALSE; code <- character(); for (x in l) { if (startsWith(x, "```")) { i <- startsWith(x, "```r"); next }; if (i) code <- c(code, x) }; eval(parse(text = code), globalenv())' > /dev/null
+echo "== JavaScript package: types in strict mode, Node tests, user page example"
+if ! command -v tsc >/dev/null 2>&1; then
+    echo "gate: missing tool: tsc" >&2
+    exit 1
+fi
+tsc -p wasm/js
+node wasm/js/test/run.mjs "$wasm_file" "$wasm_bits"
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'

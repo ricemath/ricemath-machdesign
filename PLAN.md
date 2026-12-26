@@ -66,3 +66,4 @@ Search of 2026-12-25 for a function or calibration set whose only named source i
 - Fitted coefficients that a task left out, when a source that can be read has them.
 - The Python package: the settings loader, the function wrappers, `describe()`, the batch calls, the wheel contract test and the user page are done (`python/`); recipe pages are open.
 - The R package (`r/`): settings, scalar functions with `std_dev`, errors, tests in the gate and the user page are done; arrays, callbacks, structs, correlation and batch calls are open.
+- JavaScript package: `wasm/js/` is done (calls, `Settings`, errors, types, user page). Not done: publishing, a bundler build, and `parisCyclesWithGeometry`.
