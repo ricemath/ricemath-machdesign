@@ -130,25 +130,26 @@ func TestSpringEnds(t *testing.T) {
 }
 
 func TestSpringUncertainValue(t *testing.T) {
-	// Independent inputs: the standard deviation is the root of the sum of squares.
-	f, d, dm := Exact(100), Exact(0.002), Exact(0.016)
-	f, _ = NewMeasured(100, 2)
-	u, err := HelicalSpringStressU(f, dm, d)
+	// Independent inputs: only force has a standard deviation.
+	force, err := NewMeasured(100, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
-	p, _ := HelicalSpringStressPropagate([3]float64{100, 0.016, 0.002}, [3]float64{2, 0, 0}, nil)
+	u, err := HelicalSpringStressU(force, Exact(0.016), Exact(0.002))
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := HelicalSpringStressPropagate([3]float64{100, 0.016, 0.002}, [3]float64{2, 0, 0}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
 	close(t, "value", u.Value, p.Output.Value, 1e-15)
 	close(t, "std_dev", u.StdDev, math.Abs(p.Gradient[0])*2, 1e-12)
-	// A full positive correlation of two equal relative inputs.
+	// Full correlation of force and d_mean: the two terms add with their signs.
 	corr := [][]float64{{1, 1, 0}, {1, 1, 0}, {0, 0, 1}}
 	q, err := HelicalSpringStressPropagate([3]float64{100, 0.016, 0.002}, [3]float64{1, 0.001, 0}, corr)
 	if err != nil {
 		t.Fatal(err)
-	}
-	want := math.Abs(q.Gradient[0] + q.Gradient[1]*0.001)
-	if q.Output.StdDev < 0 || want < 0 {
-		t.Fatal("negative std dev")
 	}
 	close(t, "corr", q.Output.StdDev, math.Abs(q.Gradient[0]*1+q.Gradient[1]*0.001), 1e-12)
 }
