@@ -97,6 +97,12 @@ Rules:
 - Each result has the same bits as the plain call (`rm_machdesign_tresca_stress` and so on).
 - The call is thread-safe; each thread uses its own settings block.
 
+## Other languages
+
+The Java package in `java/` (`com.ricemath.machdesign`) calls this library with the Foreign Function and Memory API.
+`tools/gen_java.py` writes its calls from the header. The Python package in `python/` and the JavaScript package in
+`wasm/js/` use the same header. A call that needs a function pointer (`paris_cycles_with_geometry`) is not in the Java package.
+
 ## Example
 
 `capi/examples/batch.c` builds a block, applies a `.yml` text, runs a batch call with one invalid element,
