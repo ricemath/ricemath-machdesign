@@ -158,7 +158,7 @@ package body Uncertain_Tests is
                            --  An entry that is exactly 0 can come out as a rounding residue.
                            Assert
                              (abs (P.Gradient (I) - Grad (I))
-                              <= (if abs Grad (I) < 1.0e-14 * abs Want then 1.0e-12 * abs Want
+                              <= (if not Per_Entry and then abs Grad (I) < 1.0e-14 * abs Want then 1.0e-12 * abs Want
                                   elsif Per_Entry and then abs Grad (I) >= 1.0e-12 * Scale
                                   then 1.0e-8 * abs Grad (I) else 1.0e-9 * Scale),
                               Key & " gradient" & Integer'Image (I));
