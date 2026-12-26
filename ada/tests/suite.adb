@@ -6,6 +6,7 @@ with Joint_Tests;
 with Stress_Tests;
 with Fatigue_Tests;
 with Settings_Tests;
+with Uncertain_Tests;
 
 package body Suite is
    Spring_Case   : aliased Spring_Tests.Test_Case;
@@ -16,6 +17,7 @@ package body Suite is
    Stress_Case   : aliased Stress_Tests.Test_Case;
    Fatigue_Case  : aliased Fatigue_Tests.Test_Case;
    Settings_Case : aliased Settings_Tests.Test_Case;
+   Uncertain_Case : aliased Uncertain_Tests.Test_Case;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
@@ -28,6 +30,7 @@ package body Suite is
       S.Add_Test (Stress_Case'Access);
       S.Add_Test (Fatigue_Case'Access);
       S.Add_Test (Settings_Case'Access);
+      S.Add_Test (Uncertain_Case'Access);
       S.Add_Test (Coverage_Case'Access);
       return S;
    end Suite;
