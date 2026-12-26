@@ -10,11 +10,8 @@
 //! When not to use this module: a joint with a soft gasket, a joint that slips (a shear joint), a joint with a load
 //! that changes much over time without a fatigue check, and a joint with plastic clamped members.
 
-#![allow(
-    clippy::many_single_char_names,
-    clippy::similar_names,
-    clippy::too_many_arguments
-)]
+#![expect(clippy::similar_names, reason = "formula symbols differ by one letter")]
+#![expect(clippy::too_many_arguments, reason = "formula inputs are many scalar arguments")]
 
 use crate::dual::{Dual, all_positive, forms1};
 use crate::error::Error;

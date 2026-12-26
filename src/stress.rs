@@ -13,13 +13,10 @@
 //! When not to use this module: a part with a notch or a crack, a material that creeps, or a load that changes
 //! with time (see the modules `fatigue` and `fracture`).
 
-#![allow(
-    clippy::many_single_char_names,
-    clippy::similar_names,
-    clippy::doc_markdown,
-    clippy::manual_midpoint,
-    clippy::needless_range_loop
-)]
+#![expect(clippy::similar_names, reason = "formula symbols differ by one letter")]
+#![expect(clippy::doc_markdown, reason = "the form of the formula is kept")]
+#![expect(clippy::manual_midpoint, reason = "the form of the formula is kept")]
+#![expect(clippy::needless_range_loop, reason = "index loops mirror the formula")]
 
 use crate::error::Error;
 use crate::uncertain::{

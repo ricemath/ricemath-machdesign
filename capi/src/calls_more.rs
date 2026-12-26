@@ -39,7 +39,7 @@ pub struct rm_machdesign_weld {
 }
 
 /// Function of the crack length `a` in m that gives the geometry factor `Y` (a null pointer is refused).
-#[allow(non_camel_case_types)]
+#[expect(non_camel_case_types, reason = "C names of the C interface")]
 pub type rm_machdesign_geometry_fn = Option<extern "C" fn(f64) -> f64>;
 
 /// The welds of the caller: `n` records; a null pointer with `n > 0` is refused.

@@ -12,14 +12,11 @@
 //! When not to use this module: short cracks, cracks with load history effects (overloads, closure), and any
 //! part where a crack can hurt people. Use a fracture control plan with inspection.
 
-#![allow(
-    clippy::cast_precision_loss,
-    clippy::doc_markdown,
-    clippy::many_single_char_names,
-    clippy::similar_names,
-    clippy::too_many_arguments,
-    clippy::trivially_copy_pass_by_ref
-)]
+#![expect(clippy::cast_precision_loss, reason = "index to f64 conversion is exact for the sizes used")]
+#![expect(clippy::doc_markdown, reason = "the form of the formula is kept")]
+#![expect(clippy::similar_names, reason = "formula symbols differ by one letter")]
+#![expect(clippy::too_many_arguments, reason = "formula inputs are many scalar arguments")]
+#![expect(clippy::trivially_copy_pass_by_ref, reason = "trait signatures need references")]
 
 use crate::dual::{Dual, all_positive, forms1};
 use crate::error::Error;

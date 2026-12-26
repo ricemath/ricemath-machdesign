@@ -1,6 +1,5 @@
 //! Press fit, power screw and clutch with a standard deviation (module `joint`).
 
-#![allow(clippy::many_single_char_names)]
 
 use ricemath_machdesign::Measured;
 use ricemath_machdesign::joint::{

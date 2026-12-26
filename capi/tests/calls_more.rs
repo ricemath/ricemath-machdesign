@@ -1,7 +1,8 @@
 //! The C calls of drive, fracture and joint give the bits of the Rust calls on the rows of the
 //! reference files in tests/data, refuse one bad input each, and follow the settings.
 
-#![allow(clippy::too_many_lines, clippy::type_complexity)]
+#![expect(clippy::too_many_lines, reason = "long table-like function")]
+#![expect(clippy::type_complexity, reason = "tuple tables of fixtures")]
 
 use ricemath_machdesign as rm;
 use ricemath_machdesign::drive::BearingKind;

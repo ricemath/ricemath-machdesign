@@ -77,7 +77,7 @@ pub const RM_MACHDESIGN_WARNING_OUTSIDE_CALIBRATION: i32 = 2;
 /// Detail of an error. Text fields point to static text (not NUL-terminated).
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
-#[allow(non_camel_case_types)]
+#[expect(non_camel_case_types, reason = "C names of the C interface")]
 pub struct rm_machdesign_detail {
     /// The status code of the error.
     pub kind: i32,
@@ -100,7 +100,7 @@ pub struct rm_machdesign_detail {
 /// A measured number.
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[allow(non_camel_case_types)]
+#[expect(non_camel_case_types, reason = "C names of the C interface")]
 pub struct rm_machdesign_measured {
     /// The value.
     pub value: f64,
@@ -111,7 +111,7 @@ pub struct rm_machdesign_measured {
 /// An uncertain result.
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
-#[allow(non_camel_case_types)]
+#[expect(non_camel_case_types, reason = "C names of the C interface")]
 pub struct rm_machdesign_uncertain {
     /// The value.
     pub value: f64,
@@ -128,7 +128,7 @@ pub struct rm_machdesign_uncertain {
 /// An uncertainty budget.
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
-#[allow(non_camel_case_types)]
+#[expect(non_camel_case_types, reason = "C names of the C interface")]
 pub struct rm_machdesign_budget {
     /// The nominal value.
     pub value: f64,
@@ -151,7 +151,7 @@ pub struct rm_machdesign_budget {
 /// The description of one setting. Text fields point to static text (not NUL-terminated).
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
-#[allow(non_camel_case_types)]
+#[expect(non_camel_case_types, reason = "C names of the C interface")]
 pub struct rm_machdesign_setting_info {
     /// The key.
     pub key: *const u8,

@@ -13,15 +13,12 @@
 //! When not to use this module: aluminium and other metals with no endurance limit, corrosion, or a part whose
 //! failure can hurt a person and that has no tests.
 
-#![allow(
-    clippy::many_single_char_names,
-    clippy::similar_names,
-    clippy::doc_markdown,
-    clippy::needless_range_loop,
-    clippy::too_many_arguments,
-    clippy::manual_midpoint,
-    clippy::trivially_copy_pass_by_ref
-)]
+#![expect(clippy::similar_names, reason = "formula symbols differ by one letter")]
+#![expect(clippy::doc_markdown, reason = "the form of the formula is kept")]
+#![expect(clippy::needless_range_loop, reason = "index loops mirror the formula")]
+#![expect(clippy::too_many_arguments, reason = "formula inputs are many scalar arguments")]
+#![expect(clippy::manual_midpoint, reason = "the form of the formula is kept")]
+#![expect(clippy::trivially_copy_pass_by_ref, reason = "trait signatures need references")]
 
 use crate::error::Error;
 use crate::exact::ratio;

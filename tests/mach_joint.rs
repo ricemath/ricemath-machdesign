@@ -1,12 +1,9 @@
 //! Tests of the module `joint` against the fixtures of `tools/oracle/mach_joint.py`.
 
-#![allow(
-    clippy::unreadable_literal,
-    clippy::many_single_char_names,
-    clippy::cast_precision_loss,
-    clippy::too_many_lines,
-    clippy::similar_names
-)]
+#![expect(clippy::unreadable_literal, reason = "digits are copied from the source")]
+#![expect(clippy::cast_precision_loss, reason = "index to f64 conversion is exact for the sizes used")]
+#![expect(clippy::too_many_lines, reason = "long table-like function")]
+#![expect(clippy::similar_names, reason = "formula symbols differ by one letter")]
 
 use ricemath_machdesign::joint::*;
 use ricemath_machdesign::{Error, Measured, UncertainError};

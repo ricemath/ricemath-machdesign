@@ -18,7 +18,7 @@ pub const fn fraction(num: i64, den: i64) -> Option<f64> {
         return None;
     }
     // Both conversions are exact (at most 2^53) and the one division is correctly rounded.
-    #[allow(clippy::cast_precision_loss)]
+    #[expect(clippy::cast_precision_loss, reason = "index to f64 conversion is exact for the sizes used")]
     Some(num as f64 / den as f64)
 }
 
@@ -27,7 +27,7 @@ pub const fn fraction(num: i64, den: i64) -> Option<f64> {
 /// ```ignore
 /// const FOUR_OVER_405: f64 = ratio(4, 405);
 /// ```
-#[allow(dead_code)]
+#[expect(dead_code, reason = "used by some feature sets only")]
 pub(crate) const fn ratio(num: i64, den: i64) -> f64 {
     match fraction(num, den) {
         Some(v) => v,

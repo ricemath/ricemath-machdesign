@@ -1,11 +1,8 @@
 //! The C calls of stress, fatigue, contact, bolt and spring give the bits of the Rust calls on the
 //! rows of the reference files in tests/data, refuse one bad input each, and follow the settings.
 
-#![allow(
-    clippy::too_many_lines,
-    clippy::type_complexity,
-    clippy::many_single_char_names
-)]
+#![expect(clippy::too_many_lines, reason = "long table-like function")]
+#![expect(clippy::type_complexity, reason = "tuple tables of fixtures")]
 
 use ricemath_machdesign as rm;
 use ricemath_machdesign::fatigue::MarinFactors;

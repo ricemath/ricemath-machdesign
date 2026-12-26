@@ -309,25 +309,25 @@ pub fn log10_from_linear(value: Measured<f64>) -> Result<Measured<f64>, Error> {
 }
 
 /// Square root of the sum of the squares of the three parts of a budget.
-#[allow(dead_code)]
+#[expect(dead_code, reason = "used by some feature sets only")]
 pub(crate) fn budget_total(from_inputs: f64, from_settings: f64, scatter: f64) -> f64 {
     libm::sqrt(from_inputs * from_inputs + from_settings * from_settings + scatter * scatter)
 }
 
 /// Scatter part of a budget for a result in log10: the scatter in dex.
-#[allow(dead_code)]
+#[expect(dead_code, reason = "used by some feature sets only")]
 pub(crate) fn scatter_part_log10(scatter_dex: f64) -> f64 {
     scatter_dex
 }
 
 /// Scatter part of a budget for a linear result: `ln(10) * value * scatter` (first order).
-#[allow(dead_code)]
+#[expect(dead_code, reason = "used by some feature sets only")]
 pub(crate) fn scatter_part_linear(value: f64, scatter_dex: f64) -> f64 {
     core::f64::consts::LN_10 * libm::fabs(value) * scatter_dex
 }
 
 /// Make a `Budget` from its parts.
-#[allow(dead_code)]
+#[expect(dead_code, reason = "used by some feature sets only")]
 pub(crate) fn make_budget(
     value: f64,
     from_inputs: f64,

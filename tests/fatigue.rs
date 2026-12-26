@@ -1,10 +1,7 @@
 //! Tests of the module `fatigue` against the fixtures of tools/oracle/fatigue.py.
 
-#![allow(
-    clippy::many_single_char_names,
-    clippy::cast_precision_loss,
-    clippy::needless_range_loop
-)]
+#![expect(clippy::cast_precision_loss, reason = "index to f64 conversion is exact for the sizes used")]
+#![expect(clippy::needless_range_loop, reason = "index loops mirror the formula")]
 
 use ricemath_machdesign::fatigue::*;
 use ricemath_machdesign::settings::SizeFactor;

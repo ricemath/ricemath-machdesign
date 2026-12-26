@@ -1,6 +1,5 @@
 //! Hertz contact, a bolted joint and a spring, each with the standard deviation of the result.
 
-#![allow(clippy::many_single_char_names)]
 use ricemath_machdesign::Measured;
 use ricemath_machdesign::bolt::bolted_joint_u;
 use ricemath_machdesign::contact::hertz_sphere_contact_u;
