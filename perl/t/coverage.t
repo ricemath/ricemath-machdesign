@@ -16,11 +16,21 @@ cmp_ok( scalar keys %wrapped, '>', 0, 'the generated file lists functions' );
 
 # Names of the settings calls and the Perl method of each.
 my %method = (
-    settings_size => 'new', settings_align => 'new', settings_default => 'new', settings_get => 'get',
-    settings_set => 'set', settings_set_fraction => 'set_fraction', settings_set_named => 'set',
-    settings_apply_yaml => 'apply_yaml', settings_apply_env_text => 'apply_env_text',
-    settings_apply_env_var => 'apply_environ', settings_yaml => 'yaml', settings_fingerprint => 'fingerprint',
-    settings_validate => 'validate', settings_info_count => 'describe', settings_info => 'describe',
+    settings_size           => 'new',
+    settings_align          => 'new',
+    settings_default        => 'new',
+    settings_get            => 'get',
+    settings_set            => 'set',
+    settings_set_fraction   => 'set_fraction',
+    settings_set_named      => 'set',
+    settings_apply_yaml     => 'apply_yaml',
+    settings_apply_env_text => 'apply_env_text',
+    settings_apply_env_var  => 'apply_environ',
+    settings_yaml           => 'yaml',
+    settings_fingerprint    => 'fingerprint',
+    settings_validate       => 'validate',
+    settings_info_count     => 'describe',
+    settings_info           => 'describe',
 );
 for my $name (@names) {
     if ( $name =~ /^settings_/ ) {
@@ -46,6 +56,6 @@ for my $name (@names) {
 # Each wrapped function has a C function of the same name in the header, and is a callable sub.
 for my $name ( sort keys %wrapped ) {
     ok( exists $header->{ $wrapped{$name}{cname} }, "$name: C function $wrapped{$name}{cname} is in the header" );
-    ok( Math::RiceMath::Machdesign->can($name), "$name is a sub" );
+    ok( Math::RiceMath::Machdesign->can($name),     "$name is a sub" );
 }
 done_testing;

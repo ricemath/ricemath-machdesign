@@ -7,7 +7,7 @@ my %spec = %Math::RiceMath::Machdesign::Functions::FUNCTIONS;
 cmp_ok( scalar keys %spec, '>', 0, 'functions found' );
 my $nan = 9**9**9 - 9**9**9;
 for my $name ( sort keys %spec ) {
-    my $s = $spec{$name};
+    my $s    = $spec{$name};
     my @args = map { $_ eq 'key' ? 'nasa_rp1123' : $_ eq 'settings' ? () : 0 } @{ $s->{lead} };
     push @args, (1.0) x @{ $s->{inputs} };
     $args[-1] = $nan;

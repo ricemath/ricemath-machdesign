@@ -18,5 +18,5 @@ cmp_ok( $d->{std_dev}, '>', $b->{std_dev}, 'positive correlation raises the std_
 eval { helical_spring_active_coils( 'SQUARED', 10, { std_dev => [0] } ) };
 is( $@->kind, 'Unavailable', 'a function without the form refuses std_dev' );
 is( helical_spring_active_coils( 'SQUARED', 10 ), 8, 'enum by name' );
-is( helical_spring_active_coils( 2, 10 ), 8, 'enum by number' );
+is( helical_spring_active_coils( 2,         10 ), 8, 'enum by number' );
 done_testing;

@@ -16,11 +16,12 @@ for my $row (@rows) {
     $text =~ s/\\n/\n/g;
     $text =~ s/\\r/\r/g;
     $text =~ s/\\t/\t/g;
-    my $s      = Math::RiceMath::Machdesign::Settings->new;
-    my $method = $form eq 'yaml' ? 'apply_yaml' : 'apply_env_text';
+    my $s       = Math::RiceMath::Machdesign::Settings->new;
+    my $method  = $form eq 'yaml' ? 'apply_yaml' : 'apply_env_text';
     my $applied = eval { $s->$method($text) };
     my $error   = $@;
-    my @w = split / /, $expect;
+    my @w       = split / /, $expect;
+
     if ( $w[0] eq 'ok' ) {
         is( $applied, $w[1], "$id: applied $w[1]" ) or diag("$error");
     }
@@ -31,7 +32,7 @@ for my $row (@rows) {
     }
     for my $check ( grep { length } split /;/, $checks // q{} ) {
         my ( $key, $vals ) = split /=/, $check;
-        my ( $v, $sd ) = split / /, $vals;
+        my ( $v,   $sd )   = split / /, $vals;
         my $got = $s->get($key);
         is( $got->{value} + 0,   $v + 0,  "$id: $key value" );
         is( $got->{std_dev} + 0, $sd + 0, "$id: $key std_dev" );

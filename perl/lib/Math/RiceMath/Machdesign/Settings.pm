@@ -3,9 +3,9 @@ package Math::RiceMath::Machdesign::Settings;
 use strict;
 use warnings;
 
-use FFI::Platypus::Buffer qw(scalar_to_pointer buffer_to_scalar);
-use FFI::Platypus::Memory qw(malloc free memcpy);
-use Scalar::Util qw(looks_like_number);
+use FFI::Platypus::Buffer      qw(scalar_to_pointer buffer_to_scalar);
+use FFI::Platypus::Memory      qw(malloc free memcpy);
+use Scalar::Util               qw(looks_like_number);
 use Math::RiceMath::Machdesign ();
 
 our $VERSION = '0.1.0';
@@ -22,7 +22,7 @@ sub _size {
 # Settings with the default numbers.
 sub new {
     my ($class) = @_;
-    my $self = bless { origins => {} }, $class;
+    my $self    = bless { origins => {} }, $class;
     $self->{size} = _size();
     $self->{ptr}  = malloc( $self->{size} ) or die $ERROR->new( kind => 'Internal', reason => 'no memory' );
     my $detail = Math::RiceMath::Machdesign::new_detail();
@@ -112,8 +112,11 @@ sub apply_environ {
         my $detail = Math::RiceMath::Machdesign::new_detail();
         my $before = $self->_flat;
         my $status = _native( 'settings_apply_env_var', 'opaque', 'opaque', 'size_t', 'opaque', 'size_t', 'opaque', 'opaque' )->(
-            $self->{ptr}, scalar_to_pointer($key), length $key, scalar_to_pointer($value), length $value,
-            scalar_to_pointer($used), scalar_to_pointer($detail)
+            $self->{ptr}, scalar_to_pointer($key), length $key,
+            scalar_to_pointer($value),
+            length $value,
+            scalar_to_pointer($used),
+            scalar_to_pointer($detail)
         );
         Math::RiceMath::Machdesign::check_status( $status, $detail, key => $name );
         $self->_mark( $before, 'environment variable', $name );
@@ -151,16 +154,14 @@ sub _set {
     my $status;
     if ( !ref $value && defined $value && !looks_like_number($value) ) {
         my $set = _bytes($value);
-        $status = _native( 'settings_set_named', 'opaque', 'opaque', 'size_t', 'opaque', 'size_t', 'opaque' )->(
-            $self->{ptr}, scalar_to_pointer($name), length $name, scalar_to_pointer($set), length $set, scalar_to_pointer($detail)
-        );
+        $status = _native( 'settings_set_named', 'opaque', 'opaque', 'size_t', 'opaque', 'size_t', 'opaque' )
+            ->( $self->{ptr}, scalar_to_pointer($name), length $name, scalar_to_pointer($set), length $set, scalar_to_pointer($detail) );
     }
     else {
         my ( $number, $sd ) = ref $value eq 'ARRAY' ? @{$value} : ( $value, 0 );
         Math::RiceMath::Machdesign::_number( $number, $key );
-        $status = _native( 'settings_set', 'opaque', 'opaque', 'size_t', 'double', 'double', 'opaque' )->(
-            $self->{ptr}, scalar_to_pointer($name), length $name, $number + 0, ( $sd // 0 ) + 0, scalar_to_pointer($detail)
-        );
+        $status = _native( 'settings_set', 'opaque', 'opaque', 'size_t', 'double', 'double', 'opaque' )
+            ->( $self->{ptr}, scalar_to_pointer($name), length $name, $number + 0, ( $sd // 0 ) + 0, scalar_to_pointer($detail) );
     }
     Math::RiceMath::Machdesign::check_status( $status, $detail, key => $key );
     return;
@@ -185,8 +186,8 @@ sub yaml {
     my $needed = pack 'Q', 0;
     my $detail = Math::RiceMath::Machdesign::new_detail();
     my $call   = _native( 'settings_yaml', ('opaque') x 2, 'size_t', ('opaque') x 2 );
-    Math::RiceMath::Machdesign::check_status(
-        $call->( $self->{ptr}, undef, 0, scalar_to_pointer($needed), scalar_to_pointer($detail) ), $detail );
+    Math::RiceMath::Machdesign::check_status( $call->( $self->{ptr}, undef, 0, scalar_to_pointer($needed), scalar_to_pointer($detail) ),
+        $detail );
     my $size   = unpack 'Q', $needed;
     my $buffer = "\0" x ( $size || 1 );
     Math::RiceMath::Machdesign::check_status(
@@ -224,9 +225,9 @@ sub _flat {
         ( my $code = $line ) =~ s/\s*\#.*//;
         next if $code !~ /\S/;
         my ( $name, $value ) = $code =~ /^\s*([^:]+):\s*(.*)$/ or next;
-        if ( $code =~ /^\s{4}/ ) { $flat{"$field.$name"} = $value }
-        elsif ( length $value ) { $flat{$name} = $value }
-        else                    { $field = $name }
+        if    ( $code =~ /^\s{4}/ ) { $flat{"$field.$name"} = $value }
+        elsif ( length $value )     { $flat{$name}          = $value }
+        else                        { $field                = $name }
     }
     return \%flat;
 }
@@ -252,9 +253,10 @@ sub _info {
     for my $index ( 0 .. $count - 1 ) {
         my $out    = "\0" x 84;
         my $detail = Math::RiceMath::Machdesign::new_detail();
-        my $status = _native( 'settings_info', 'size_t', 'opaque', 'opaque' )->( $index, scalar_to_pointer($out), scalar_to_pointer($detail) );
+        my $status =
+            _native( 'settings_info', 'size_t', 'opaque', 'opaque' )->( $index, scalar_to_pointer($out), scalar_to_pointer($detail) );
         Math::RiceMath::Machdesign::check_status( $status, $detail );
-        my @f = unpack 'Q10', $out;
+        my @f    = unpack 'Q10', $out;
         my @text = map { $f[ 2 * $_ ] ? buffer_to_scalar( $f[ 2 * $_ ], $f[ 2 * $_ + 1 ] ) : q{} } 0 .. 2;
         $info{ $text[0] } = [ @text[ 1, 2 ] ];
     }
@@ -281,7 +283,7 @@ sub describe {
             value    => $m->{value},
             std_dev  => $m->{std_dev},
             unit     => length $unit ? $unit : q{-},
-            citation => $comment // $citation,
+            citation => $comment               // $citation,
             origin   => $self->{origins}{$key} // 'default',
         };
         push @order, $key;

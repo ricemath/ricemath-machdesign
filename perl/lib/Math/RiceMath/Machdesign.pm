@@ -8,14 +8,14 @@ use Config;
 use File::Spec;
 use FFI::Platypus 2.00;
 use FFI::Platypus::Buffer qw(scalar_to_pointer buffer_to_scalar);
-use Scalar::Util qw(looks_like_number blessed);
+use Scalar::Util          qw(looks_like_number blessed);
 use Math::RiceMath::Machdesign::Error;
 use Math::RiceMath::Machdesign::Functions ();
 
 our $VERSION = '0.1.0';
 
 use Exporter 'import';
-our @EXPORT_OK = ( @Math::RiceMath::Machdesign::Functions::EXPORT_OK, qw(settings set_default calibrations ffi check_status) );
+our @EXPORT_OK   = ( @Math::RiceMath::Machdesign::Functions::EXPORT_OK, qw(settings set_default calibrations ffi check_status) );
 our %EXPORT_TAGS = ( all => \@EXPORT_OK );
 
 my $ERROR = 'Math::RiceMath::Machdesign::Error';
@@ -23,19 +23,22 @@ my ( $FFI, %CACHE, $DEFAULT );
 
 # Folders of a build from source: the variable MATH_RICEMATH_MACHDESIGN_LIB (a file), CARGO_TARGET_DIR, then ../target.
 sub _candidates {
-    my $name = $^O eq 'darwin' ? 'libricemath_machdesign_capi.dylib' : 'libricemath_machdesign_capi.so';
-    my $here = File::Spec->rel2abs( ( File::Spec->splitpath(__FILE__) )[1] );
+    my $name  = $^O eq 'darwin' ? 'libricemath_machdesign_capi.dylib' : 'libricemath_machdesign_capi.so';
+    my $here  = File::Spec->rel2abs( ( File::Spec->splitpath(__FILE__) )[1] );
     my @roots = grep { defined && length } ( $ENV{CARGO_TARGET_DIR} );
     push @roots, File::Spec->catdir( $here, ( File::Spec->updir ) x 5, 'target' );
     push @roots, File::Spec->catdir( $here, ( File::Spec->updir ) x 4, 'target' );
-    my @found = grep { -f } map { my $r = $_; map { File::Spec->catfile( $r, $_, $name ) } qw(release debug) } @roots;
+    my @found = grep { -f } map {
+        my $r = $_;
+        map { File::Spec->catfile( $r, $_, $name ) } qw(release debug)
+    } @roots;
     @found = sort { ( stat $b )[9] <=> ( stat $a )[9] } @found;
     unshift @found, $ENV{MATH_RICEMATH_MACHDESIGN_LIB} if $ENV{MATH_RICEMATH_MACHDESIGN_LIB};
     return @found;
 }
 
 sub ffi {
-    return $FFI if $FFI;
+    return $FFI                                                   if $FFI;
     Carp::croak('Math::RiceMath::Machdesign needs a 64 bit perl') if $Config{ptrsize} != 8;
     my @paths = _candidates();
     Carp::croak('library of ricemath-machdesign-capi not found; build it with cargo build --release -p ricemath-machdesign-capi')
@@ -100,14 +103,15 @@ sub calibrations { return {%Math::RiceMath::Machdesign::Functions::CALIBRATIONS}
 # --- one call -------------------------------------------------------------------------------------------------------
 sub _invoke {
     my ( $spec, @args ) = @_;
-    my $opt = ref $args[-1] eq 'HASH' ? pop @args : {};
-    my @lead = grep { $_ ne 'settings' } @{ $spec->{lead} };
+    my $opt   = ref $args[-1] eq 'HASH' ? pop @args : {};
+    my @lead  = grep { $_ ne 'settings' } @{ $spec->{lead} };
     my @names = ( @lead, @{ $spec->{inputs} } );
     $ERROR->throw( kind => 'BadArgument', argument => 'arguments', reason => 'expected ' . scalar(@names) . ' arguments' )
         if @args != @names;
     my @lead_values = splice @args, 0, scalar @lead;
-    my @numbers = map { _number( $args[$_], $spec->{inputs}[$_] ) } 0 .. $#args;
-    my %known = map { $_ => 1 } qw(settings std_dev correlation);
+    my @numbers     = map { _number( $args[$_], $spec->{inputs}[$_] ) } 0 .. $#args;
+    my %known       = map { $_ => 1 } qw(settings std_dev correlation);
+
     for my $name ( keys %{$opt} ) {
         $ERROR->throw( kind => 'BadArgument', argument => $name, reason => 'unknown option' ) if !$known{$name};
     }
@@ -129,9 +133,9 @@ sub _lead_args {
         if ( $kind eq 'key' ) {
             my $bytes = "$value";
             utf8::encode($bytes);
-            push @keep, $bytes;
-            push @types, 'opaque', 'size_t';
-            push @args, scalar_to_pointer($bytes), length $bytes;
+            push @keep,  $bytes;
+            push @types, 'opaque',                  'size_t';
+            push @args,  scalar_to_pointer($bytes), length $bytes;
         }
         else {
             my $members = $Math::RiceMath::Machdesign::Functions::ENUMS{$kind};
@@ -153,7 +157,7 @@ sub _plain {
     }
     my ( $lt, $la, $keep ) = _lead_args( $spec, [ @{$lead_values} ] );
     push @types, @{$lt}, ('double') x @{$numbers};
-    push @args,  @{$la}, @{$numbers};
+    push @args, @{$la}, @{$numbers};
     my @out  = (0.0) x @{ $spec->{outputs} };
     my @flag = (0) x $spec->{flags};
     push @types, ('double*') x @out, ('sint32*') x @flag, 'opaque';
@@ -172,10 +176,11 @@ sub _uncertain {
     my $sds = $opt->{std_dev} // [ (0) x $n ];
     $ERROR->throw( kind => 'BadArgument', argument => 'std_dev', reason => "expected a list of $n numbers" )
         if ref $sds ne 'ARRAY' || @{$sds} != $n;
-    my @sd = map { _number( $sds->[$_], 'std_dev' ) } 0 .. $n - 1;
+    my @sd     = map { _number( $sds->[$_], 'std_dev' ) } 0 .. $n - 1;
     my $out    = "\0" x 40;
     my $detail = new_detail();
     my $status;
+
     if ( defined $opt->{correlation} ) {
         my $rows = $opt->{correlation};
         $ERROR->throw( kind => 'BadCorrelation', argument => 'correlation', reason => "expected a $n x $n matrix" )
@@ -184,8 +189,7 @@ sub _uncertain {
         my $s = pack 'd*', @sd;
         my $c = pack 'd*', map { @{$_} } @{$rows};
         my $g = "\0" x ( 8 * $n );
-        $status = native( "$spec->{cname}_propagate", ('opaque') x 6 )
-            ->( map { scalar_to_pointer($_) } $v, $s, $c, $out, $g, $detail );
+        $status = native( "$spec->{cname}_propagate", ('opaque') x 6 )->( map { scalar_to_pointer($_) } $v, $s, $c, $out, $g, $detail );
     }
     else {
         my $in = pack 'd*', map { ( $values->[$_], $sd[$_] ) } 0 .. $n - 1;
