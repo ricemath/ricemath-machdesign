@@ -118,6 +118,10 @@ se[3] = 700.0 MPa
 length error status 5 (argument out), output unchanged: yes
 ```
 
+## Excel (Office.js)
+
+The Excel (Office.js) package in `excel/` has the same calls, one function for each call, in the namespace `RICEMATH.MACHDESIGN`. It uses the C header as the list of functions and the C parser for settings. See `excel/README.md`.
+
 The Fortran package (`fortran/`) calls these functions through `iso_c_binding`; `tools/gen_fortran.py` writes its calls from this header. See `fortran/README.md`.
 
 The COBOL package (`cobol/`) calls these functions directly with `CALL "rm_machdesign_..."` (GnuCOBOL, `cobc -x -fstatic-call`); `tools/gen_cobol.py` writes its copybook of codes, its replay programs and its function list from this header. See `cobol/README.md`.

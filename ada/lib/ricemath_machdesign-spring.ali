@@ -42,9 +42,9 @@ D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
 D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
-D ricemath_machdesign.ads  20261226025407 e9e91fd2 ricemath_machdesign%s
-D ricemath_machdesign-spring.ads  20261226025407 d9773e20 ricemath_machdesign.spring%s
-D ricemath_machdesign-spring.adb  20261226025407 9613ede2 ricemath_machdesign.spring%b
+D ricemath_machdesign.ads  20261226025832 e9e91fd2 ricemath_machdesign%s
+D ricemath_machdesign-spring.ads  20261226025832 d9773e20 ricemath_machdesign.spring%s
+D ricemath_machdesign-spring.adb  20261226025832 9613ede2 ricemath_machdesign.spring%b
 D system.ads		20250523110204 14286b0f system%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
 D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
