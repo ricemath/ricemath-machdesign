@@ -79,3 +79,11 @@ of `csharp/README.md` from `capi/include/ricemath_machdesign.h`; the gate fails 
 `Settings.cs` and `Loader.cs`; it parses no text (the C library does). The gate runs `dotnet format --verify-no-changes` and the test
 program `csharp/tests/Ricemath.Machdesign.Tests`, which also runs the example of `csharp/README.md` (the page has the mark
 `<!-- user-page -->`) and compares its output with the page. A missing `dotnet` is an error.
+
+## Excel add-in (excel-xll/)
+
+`excel-xll/` is the Excel XLL add-in over the static C library (not published). `tools/gen_excel_xll.py` writes `excel-xll/src/udf_list.h`,
+`udf_u_list.h`, `excel-xll/generated/` and the user page `excel-xll/README.md` from `capi/include/ricemath_machdesign.h`; the gate fails
+when they differ. `excel-xll/src/engine.c` is portable and has no call to Excel; `addin_win.c` is the only Windows code. The gate replays the
+reference data and `spec/config_cases.tsv` with `excel-xll/test/host.c`, builds the file with the mingw cross compiler (`excel-xll/build.sh`) and
+checks its exports and registration text with `tools/check_excel_xll.py`. A missing tool is an error. `tests/excel_xll_coverage.rs` reads the header.

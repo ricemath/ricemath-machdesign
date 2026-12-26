@@ -141,6 +141,12 @@ The class `Settings` of the assembly `Ricemath.Machdesign` has the same keys: `S
 `Machdesign.SetDefaultSettings(settings)`. A call takes an optional last argument `Settings? settings`. The C library
 parses the text. See `csharp/README.md`.
 
+## In Excel
+
+The add-in in `excel-xll/` takes the settings as YAML text in an optional last argument. The functions
+`MACHDESIGN_SETTINGS_YAML`, `_FROM_FILE`, `_FROM_ENV`, `_FROM_ENV_TEXT`, `_SET_DEFAULT`, `_GET` and `_DESCRIBE` write, read and
+show the settings. The C library parses the text. See `excel-xll/README.md`.
+
 ## Fatigue settings
 
 - `size_factor` (set field, default `nasa_rp1123`): the size factor relations of a shaft. Keys: `size_factor.reference_diameter`,
