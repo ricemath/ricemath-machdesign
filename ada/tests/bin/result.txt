@@ -24,9 +24,21 @@ OK Settings : settings: written text gives the same
 OK Settings : settings: set, select and errors
 OK Settings : settings: file and environment
 OK Settings : settings: the _with forms read the settings
+OK Uncertain : uncertain: _u and correlation
 OK Coverage : coverage: header names
 
-Total Tests Run:   25
-Successful Tests:  25
+ERROR Uncertain : uncertain: replay reference gradients
+    CONSTRAINT_ERROR
+    Exception Message: bad input for 'Value: "inf"
+    Traceback:
+
+ERROR Uncertain : uncertain: invalid inputs give a status
+    CONSTRAINT_ERROR
+    Exception Message: ricemath_machdesign-checks.adb:12 index check failed
+    Traceback:
+
+
+Total Tests Run:   28
+Successful Tests:  26
 Failed Assertions: 0
-Unexpected Errors: 0
+Unexpected Errors: 2
