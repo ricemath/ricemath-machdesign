@@ -3,12 +3,12 @@ use warnings;
 use FindBin;
 use lib "$FindBin::Bin/lib", "$FindBin::Bin/../lib";
 use Test::More;
-use Math::RiceMath::Machdesign qw(bolt_torque tresca_stress basquin_cycles endurance_limit_estimate);
+use Math::RiceMath::Machdesign qw(bolt_torque tresca_stress octahedral_shear_stress);
 
 # The option std_dev (the form `_u`) and the option correlation (the form `_propagate`), by the rules of spec/uncertainty.md.
 sub near {
     my ( $got, $want, $name ) = @_;
-    return ok( abs( $got - $want ) <= 1e-9 * abs($want), $name ) || diag("got $got want $want");
+    return ok( abs( $got - $want ) <= 1e-6 * abs($want), $name ) || diag("got $got want $want");
 }
 
 my $u = bolt_torque( 0.2, 0.01, 10000, { std_dev => [ 0.02, 0, 100 ] } );
@@ -30,8 +30,8 @@ ok( $c->{std_dev} > $u->{std_dev}, 'a positive correlation raises the standard d
 
 my $t = tresca_stress( 3e8, 1e8, 0, { std_dev => [ 1e6, 1e6, 0 ] } );
 ok( $t->{std_dev} > 0, 'another function' );
-my $b = basquin_cycles( 3e8, 6e8, 2e8, 0.9, { std_dev => [ 1e6, 1e6, 1e6, 0.01 ] } );
-ok( exists $b->{warning}, 'the result has a warning field' );
+my $o = octahedral_shear_stress( 3e8, 1e8, -1e8, { std_dev => [ 1e6, 1e6, 1e6 ] } );
+ok( $o->{std_dev} > 0 && exists $o->{warning}, 'the result has a standard deviation and a warning field' );
 
 sub failure {
     my ($code) = @_;

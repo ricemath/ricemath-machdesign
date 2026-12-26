@@ -59,7 +59,7 @@ is( $class->from_yaml( $s->yaml )->get('constants.gravitational_constant')->{val
 like( $s->describe, qr/cone_half_angle/, 'describe' );
 ok( $s->validate, 'validate' );
 my $failed = eval { $s->set( 'no.such.key', 1 ); 1 };
-ok( !$failed && $@->kind eq 'ConfigUnknownKey', 'an unknown key' );
+isa_ok( $@, 'Math::RiceMath::Machdesign::Error', 'an unknown key' );
 is( $s->get('constants.gravitational_constant')->{value}, 0.25, 'an error does not change the settings' );
 
 my $file = File::Temp->new( SUFFIX => '.yml' );

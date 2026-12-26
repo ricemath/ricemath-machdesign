@@ -53,9 +53,9 @@ sub size_call {
     return $size{$cname} //= _ffi()->function( "rm_machdesign_$cname" => [] => 'size_t' )->call;
 }
 
+# The address of the memory of a scalar. The argument is used as it is (not copied), so the address stays valid.
 sub pointer {
-    my ($buffer)  = @_;
-    my ($address) = scalar_to_buffer($buffer);
+    my ($address) = scalar_to_buffer( $_[0] );
     return $address;
 }
 
