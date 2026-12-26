@@ -198,11 +198,17 @@ package body Coverage_Tests is
                         then
                            Append (Missing, " " & Name);
                         end if;
-                        Append (if Is_Form then Incomplete_F else Incomplete,
-                                To_String (Module) & " ");
+                        if Is_Form then
+                           Append (Incomplete_F, To_String (Module) & " ");
+                        else
+                           Append (Incomplete, To_String (Module) & " ");
+                        end if;
                      end if;
-                     Append (if Is_Form then Seen_F else Seen,
-                             To_String (Module) & " ");
+                     if Is_Form then
+                        Append (Seen_F, To_String (Module) & " ");
+                     else
+                        Append (Seen, To_String (Module) & " ");
+                     end if;
                   end if;
                end;
             end if;
