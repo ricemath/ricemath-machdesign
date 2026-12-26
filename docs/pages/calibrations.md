@@ -31,6 +31,9 @@ This part has no calibration set: each formula is a definition or a derivation. 
 The module `drive` ships no calibration set. Its two bearing exponents are settings (see `settings.md`).
 
 Perl: `Math::RiceMath::Machdesign::calibrations()` returns the keys of the calibration sets with their citations; a call that takes a set has the argument `set_key` (see `perl/README.md`).
+
+In Fortran, a calibration set is a text argument (for example `size_factor('nasa_rp1123', diameter_m, kb)`) or a call of `settings_set_named`; see `fortran/README.md`.
+
 In MATLAB and GNU Octave, `ricemath.machdesign.calibrations()` gives the keys of these sets with their citations, and a function that takes a calibration set has the argument `set_key`. See `matlab/README.md`.
 
 The Excel add-in (`excel-xll/`) uses the same sets; a settings text selects a set in the same way as in the other languages.

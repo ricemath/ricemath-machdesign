@@ -164,6 +164,11 @@ show the settings. The C library parses the text. See `excel-xll/README.md`.
 ## In Perl
 
 The module `Math::RiceMath::Machdesign` (`perl/`) has the class `Math::RiceMath::Machdesign::Settings` with `new`, `from_file`, `from_env`, `apply_yaml`, `apply_env_text`, `apply_environ`, `get`, `set`, `yaml`, `describe` and `copy`. `set_default` changes the settings of the program, and a call takes the option `settings`. The parser is the one of the C library. See `perl/README.md`.
+
+## In Fortran
+
+The Fortran package has the same calls as the Python package: `settings_init` (the defaults), `settings_from_file`, `settings_from_env` (the variables `RICEMATH_MACHDESIGN_*`), `settings_set_default`, `settings_to_yaml` and `settings_describe`. The parser is the one of the C library. See `fortran/README.md`.
+
 ## In MATLAB and GNU Octave
 
 The calls `settings`, `settings_from_file`, `settings_from_env`, `settings_apply_yaml`, `settings_set`, `settings_get`, `settings_yaml`, `describe`, `default_settings` and `set_default_settings` of the package `ricemath.machdesign` use the same config text, the same keys and the same order of the sources as the Python package. A call takes `'settings', block`. See `matlab/README.md`.

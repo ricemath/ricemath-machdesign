@@ -231,6 +231,11 @@ Functions: `octahedral_shear_stress_batch`, `tresca_stress_batch`, `helical_spri
 ## Perl
 
 The module `Math::RiceMath::Machdesign` (`perl/`) has each function of the modules above that takes plain numbers, under the same name. The form with `_u` or `_propagate` is the option `std_dev` (and `correlation`) of the call. A function with several results returns a hash reference. See `perl/README.md` for each function with its inputs, units and results.
+
+## Fortran
+
+The Fortran package in `fortran/` has each function of this page as a subroutine with the same name and the same SI units; see `fortran/README.md` for the list of the inputs and results.
+
 ## In MATLAB and GNU Octave
 
 The package `ricemath.machdesign` (folder `matlab/`) has each function of this page that takes numbers, with the same name and argument names. Arrays work element by element. With two outputs, or with a `measured` input, a function that has the `_u` form gives the uncertain result. See `matlab/README.md`.
