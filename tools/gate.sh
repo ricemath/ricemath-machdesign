@@ -5,6 +5,9 @@ cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 export RUSTUP_AUTO_INSTALL=0
 export PATH="$HOME/.cargo/bin:$PATH"
+# Shared JS tool directory (eslint, tsc); same default as the sibling projects.
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py --self-test
 python3 -I tools/check_exact_numbers.py
@@ -15,6 +18,7 @@ python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_js.py --check
 python3 -I tools/gen_java.py --check
 python3 -I tools/gen_python.py --check
+python3 -I tools/gen_excel.py --check
 python3 -I tools/gen_matlab.py --check
 python3 -I tools/gen_excel_xll.py --check
 python3 -I tools/gen_r.py --check
@@ -111,6 +115,14 @@ if ! command -v tsc >/dev/null 2>&1; then
 fi
 tsc -p wasm/js
 node wasm/js/test/run.mjs "$wasm_file" "$wasm_bits"
+echo "== Excel package: strict types, eslint, Node tests, user page example"
+if ! command -v eslint >/dev/null 2>&1; then
+    echo "gate: missing tool: eslint" >&2
+    exit 1
+fi
+tsc -p excel
+eslint --config excel/eslint.config.mjs excel/dist
+node excel/test/run.mjs "$wasm_file" "$wasm_bits"
 echo "== Go library: gofmt, go vet, golangci-lint, tests with the race detector, user page example"
 for tool in go gofmt golangci-lint; do
     if ! command -v "$tool" >/dev/null 2>&1; then

@@ -1,0 +1,5741 @@
+{
+  "allowCustomDataForDataTypeAny": true,
+  "functions": [
+    {
+      "id": "STRESS_TRANSFORM_2D",
+      "name": "STRESS_TRANSFORM_2D",
+      "description": "Stresses on axes turned by `theta_rad`.",
+      "parameters": [
+        {
+          "name": "sigma_x",
+          "description": "sigma_x (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_y",
+          "description": "sigma_y (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tau_xy",
+          "description": "tau_xy (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "theta",
+          "description": "theta (rad)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MOHR_CIRCLE_2D",
+      "name": "MOHR_CIRCLE_2D",
+      "description": "Mohr circle of a plane stress state.",
+      "parameters": [
+        {
+          "name": "sigma_x",
+          "description": "sigma_x (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_y",
+          "description": "sigma_y (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tau_xy",
+          "description": "tau_xy (pa)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STRESS_INVARIANTS_3D",
+      "name": "STRESS_INVARIANTS_3D",
+      "description": "The three invariants of a stress tensor.",
+      "parameters": [
+        {
+          "name": "sigma_xx",
+          "description": "sigma_xx (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_yy",
+          "description": "sigma_yy (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_zz",
+          "description": "sigma_zz (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_xy",
+          "description": "sigma_xy (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_yz",
+          "description": "sigma_yz (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_zx",
+          "description": "sigma_zx (pa)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PRINCIPAL_STRESSES_3D",
+      "name": "PRINCIPAL_STRESSES_3D",
+      "description": "Principal stresses, largest first.",
+      "parameters": [
+        {
+          "name": "sigma_xx",
+          "description": "sigma_xx (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_yy",
+          "description": "sigma_yy (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_zz",
+          "description": "sigma_zz (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_xy",
+          "description": "sigma_xy (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_yz",
+          "description": "sigma_yz (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_zx",
+          "description": "sigma_zx (pa)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OCTAHEDRAL_SHEAR_STRESS",
+      "name": "OCTAHEDRAL_SHEAR_STRESS",
+      "description": "Octahedral shear stress.",
+      "parameters": [
+        {
+          "name": "s1",
+          "description": "s1 (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2",
+          "description": "s2 (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s3",
+          "description": "s3 (pa)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OCTAHEDRAL_SHEAR_STRESS_U",
+      "name": "OCTAHEDRAL_SHEAR_STRESS_U",
+      "description": "Octahedral shear stress. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "s1",
+          "description": "s1",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2",
+          "description": "s2",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s3",
+          "description": "s3",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s1_sd",
+          "description": "standard deviation of s1",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2_sd",
+          "description": "standard deviation of s2",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s3_sd",
+          "description": "standard deviation of s3",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "VON_MISES_STRESS",
+      "name": "VON_MISES_STRESS",
+      "description": "Von Mises stress.",
+      "parameters": [
+        {
+          "name": "sigma_xx",
+          "description": "sigma_xx (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_yy",
+          "description": "sigma_yy (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_zz",
+          "description": "sigma_zz (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_xy",
+          "description": "sigma_xy (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_yz",
+          "description": "sigma_yz (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_zx",
+          "description": "sigma_zx (pa)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VON_MISES_STRESS_U",
+      "name": "VON_MISES_STRESS_U",
+      "description": "Von Mises stress. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "sigma_xx",
+          "description": "sigma_xx",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_yy",
+          "description": "sigma_yy",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_zz",
+          "description": "sigma_zz",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_xy",
+          "description": "sigma_xy",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_yz",
+          "description": "sigma_yz",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_zx",
+          "description": "sigma_zx",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_xx_sd",
+          "description": "standard deviation of sigma_xx",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_yy_sd",
+          "description": "standard deviation of sigma_yy",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_zz_sd",
+          "description": "standard deviation of sigma_zz",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_xy_sd",
+          "description": "standard deviation of sigma_xy",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_yz_sd",
+          "description": "standard deviation of sigma_yz",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_zx_sd",
+          "description": "standard deviation of sigma_zx",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRESCA_STRESS",
+      "name": "TRESCA_STRESS",
+      "description": "Tresca stress.",
+      "parameters": [
+        {
+          "name": "s1",
+          "description": "s1 (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2",
+          "description": "s2 (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s3",
+          "description": "s3 (pa)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRESCA_STRESS_U",
+      "name": "TRESCA_STRESS_U",
+      "description": "Tresca stress. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "s1",
+          "description": "s1",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2",
+          "description": "s2",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s3",
+          "description": "s3",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s1_sd",
+          "description": "standard deviation of s1",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2_sd",
+          "description": "standard deviation of s2",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s3_sd",
+          "description": "standard deviation of s3",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "VON_MISES_SAFETY_FACTOR",
+      "name": "VON_MISES_SAFETY_FACTOR",
+      "description": "Von Mises safety factor; `out_no_load` is 1 when the stress is 0 (the factor is then infinity).",
+      "parameters": [
+        {
+          "name": "sigma_xx",
+          "description": "sigma_xx (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_yy",
+          "description": "sigma_yy (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_zz",
+          "description": "sigma_zz (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_xy",
+          "description": "sigma_xy (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_yz",
+          "description": "sigma_yz (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_zx",
+          "description": "sigma_zx (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy",
+          "description": "sy (pa)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "VON_MISES_SAFETY_FACTOR_U",
+      "name": "VON_MISES_SAFETY_FACTOR_U",
+      "description": "Von Mises safety factor; `out_no_load` is 1 when the stress is 0 (the factor is then infinity). Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "sigma_xx",
+          "description": "sigma_xx",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_yy",
+          "description": "sigma_yy",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_zz",
+          "description": "sigma_zz",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_xy",
+          "description": "sigma_xy",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_yz",
+          "description": "sigma_yz",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_zx",
+          "description": "sigma_zx",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy",
+          "description": "sy",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_xx_sd",
+          "description": "standard deviation of sigma_xx",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_yy_sd",
+          "description": "standard deviation of sigma_yy",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_zz_sd",
+          "description": "standard deviation of sigma_zz",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_xy_sd",
+          "description": "standard deviation of sigma_xy",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_yz_sd",
+          "description": "standard deviation of sigma_yz",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_zx_sd",
+          "description": "standard deviation of sigma_zx",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy_sd",
+          "description": "standard deviation of sy",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRESCA_SAFETY_FACTOR",
+      "name": "TRESCA_SAFETY_FACTOR",
+      "description": "Tresca safety factor; `out_no_load` is 1 when the stress is 0.",
+      "parameters": [
+        {
+          "name": "s1",
+          "description": "s1 (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2",
+          "description": "s2 (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s3",
+          "description": "s3 (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy",
+          "description": "sy (pa)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRESCA_SAFETY_FACTOR_U",
+      "name": "TRESCA_SAFETY_FACTOR_U",
+      "description": "Tresca safety factor; `out_no_load` is 1 when the stress is 0. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "s1",
+          "description": "s1",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2",
+          "description": "s2",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s3",
+          "description": "s3",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy",
+          "description": "sy",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s1_sd",
+          "description": "standard deviation of s1",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2_sd",
+          "description": "standard deviation of s2",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s3_sd",
+          "description": "standard deviation of s3",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy_sd",
+          "description": "standard deviation of sy",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MAX_NORMAL_STRESS_SAFETY_FACTOR",
+      "name": "MAX_NORMAL_STRESS_SAFETY_FACTOR",
+      "description": "Safety factor of the maximum normal stress theory; `out_no_load` is 1 when the stress is 0.",
+      "parameters": [
+        {
+          "name": "s1",
+          "description": "s1 (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s3",
+          "description": "s3 (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut",
+          "description": "sut (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "suc",
+          "description": "suc (pa)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MAX_NORMAL_STRESS_SAFETY_FACTOR_U",
+      "name": "MAX_NORMAL_STRESS_SAFETY_FACTOR_U",
+      "description": "Safety factor of the maximum normal stress theory; `out_no_load` is 1 when the stress is 0. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "s1",
+          "description": "s1",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s3",
+          "description": "s3",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut",
+          "description": "sut",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "suc",
+          "description": "suc",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s1_sd",
+          "description": "standard deviation of s1",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s3_sd",
+          "description": "standard deviation of s3",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut_sd",
+          "description": "standard deviation of sut",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "suc_sd",
+          "description": "standard deviation of suc",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COULOMB_MOHR_SAFETY_FACTOR",
+      "name": "COULOMB_MOHR_SAFETY_FACTOR",
+      "description": "Safety factor of the Coulomb-Mohr theory; `out_no_load` is 1 when the stress is 0.",
+      "parameters": [
+        {
+          "name": "s1",
+          "description": "s1 (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s3",
+          "description": "s3 (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut",
+          "description": "sut (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "suc",
+          "description": "suc (pa)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COULOMB_MOHR_SAFETY_FACTOR_U",
+      "name": "COULOMB_MOHR_SAFETY_FACTOR_U",
+      "description": "Safety factor of the Coulomb-Mohr theory; `out_no_load` is 1 when the stress is 0. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "s1",
+          "description": "s1",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s3",
+          "description": "s3",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut",
+          "description": "sut",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "suc",
+          "description": "suc",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s1_sd",
+          "description": "standard deviation of s1",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s3_sd",
+          "description": "standard deviation of s3",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut_sd",
+          "description": "standard deviation of sut",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "suc_sd",
+          "description": "standard deviation of suc",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MODIFIED_MOHR_SAFETY_FACTOR",
+      "name": "MODIFIED_MOHR_SAFETY_FACTOR",
+      "description": "Safety factor of the modified Mohr theory; `out_no_load` is 1 when the stress is 0.",
+      "parameters": [
+        {
+          "name": "s1",
+          "description": "s1 (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s3",
+          "description": "s3 (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut",
+          "description": "sut (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "suc",
+          "description": "suc (pa)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MODIFIED_MOHR_SAFETY_FACTOR_U",
+      "name": "MODIFIED_MOHR_SAFETY_FACTOR_U",
+      "description": "Safety factor of the modified Mohr theory; `out_no_load` is 1 when the stress is 0. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "s1",
+          "description": "s1",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s3",
+          "description": "s3",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut",
+          "description": "sut",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "suc",
+          "description": "suc",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s1_sd",
+          "description": "standard deviation of s1",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s3_sd",
+          "description": "standard deviation of s3",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut_sd",
+          "description": "standard deviation of sut",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "suc_sd",
+          "description": "standard deviation of suc",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ENDURANCE_LIMIT_ESTIMATE",
+      "name": "ENDURANCE_LIMIT_ESTIMATE",
+      "description": "Estimate of the endurance limit of a test bar.",
+      "parameters": [
+        {
+          "name": "sut",
+          "description": "sut (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "settings",
+          "description": "settings",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SIZE_FACTOR",
+      "name": "SIZE_FACTOR",
+      "description": "Size factor of a named set (`nasa_rp1123`); an unknown key gives RM_MACHDESIGN_CONFIG_UNKNOWN_SET.",
+      "parameters": [
+        {
+          "name": "set_key",
+          "description": "set_key",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "diameter (m)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SURFACE_FACTOR",
+      "name": "SURFACE_FACTOR",
+      "description": "Surface factor with the coefficients `a` and `b`.",
+      "parameters": [
+        {
+          "name": "sut",
+          "description": "sut (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "a",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "b",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SURFACE_FACTOR_U",
+      "name": "SURFACE_FACTOR_U",
+      "description": "Surface factor with the coefficients `a` and `b`. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "sut",
+          "description": "sut",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "a",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "b",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut_sd",
+          "description": "standard deviation of sut",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a_sd",
+          "description": "standard deviation of a",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b_sd",
+          "description": "standard deviation of b",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MARIN_ENDURANCE_LIMIT",
+      "name": "MARIN_ENDURANCE_LIMIT",
+      "description": "Endurance limit with the Marin factors; a null factor is not used. `out_used` has 6 entries.",
+      "parameters": [
+        {
+          "name": "se_prime",
+          "description": "se_prime (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "surface",
+          "description": "surface",
+          "dimensionality": "matrix",
+          "optional": true
+        },
+        {
+          "name": "size",
+          "description": "size",
+          "dimensionality": "matrix",
+          "optional": true
+        },
+        {
+          "name": "load",
+          "description": "load",
+          "dimensionality": "matrix",
+          "optional": true
+        },
+        {
+          "name": "temperature",
+          "description": "temperature",
+          "dimensionality": "matrix",
+          "optional": true
+        },
+        {
+          "name": "reliability",
+          "description": "reliability",
+          "dimensionality": "matrix",
+          "optional": true
+        },
+        {
+          "name": "miscellaneous",
+          "description": "miscellaneous",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BASQUIN_STRENGTH",
+      "name": "BASQUIN_STRENGTH",
+      "description": "Fatigue strength at `cycles`.",
+      "parameters": [
+        {
+          "name": "cycles",
+          "description": "cycles",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut",
+          "description": "sut (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se",
+          "description": "se (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "f",
+          "description": "f",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BASQUIN_STRENGTH_U",
+      "name": "BASQUIN_STRENGTH_U",
+      "description": "Fatigue strength at `cycles`. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "cycles",
+          "description": "cycles",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut",
+          "description": "sut",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se",
+          "description": "se",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "f",
+          "description": "f",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "cycles_sd",
+          "description": "standard deviation of cycles",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut_sd",
+          "description": "standard deviation of sut",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se_sd",
+          "description": "standard deviation of se",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "f_sd",
+          "description": "standard deviation of f",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BASQUIN_CYCLES",
+      "name": "BASQUIN_CYCLES",
+      "description": "Cycles to failure; `out_no_failure` is 1 when no failure is expected (cycles are then infinity).",
+      "parameters": [
+        {
+          "name": "sa_reversed",
+          "description": "sa_reversed (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut",
+          "description": "sut (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se",
+          "description": "se (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "f",
+          "description": "f",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BASQUIN_CYCLES_U",
+      "name": "BASQUIN_CYCLES_U",
+      "description": "Cycles to failure; `out_no_failure` is 1 when no failure is expected (cycles are then infinity). Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "sa_reversed",
+          "description": "sa_reversed",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut",
+          "description": "sut",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se",
+          "description": "se",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "f",
+          "description": "f",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sa_reversed_sd",
+          "description": "standard deviation of sa_reversed",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut_sd",
+          "description": "standard deviation of sut",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se_sd",
+          "description": "standard deviation of se",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "f_sd",
+          "description": "standard deviation of f",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MODIFIED_GOODMAN",
+      "name": "MODIFIED_GOODMAN",
+      "description": "Safety factor of the modified Goodman line; `out_no_load` is 1 when the stress is 0.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "sa (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sm",
+          "description": "sm (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se",
+          "description": "se (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut",
+          "description": "sut (pa)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MODIFIED_GOODMAN_U",
+      "name": "MODIFIED_GOODMAN_U",
+      "description": "Safety factor of the modified Goodman line; `out_no_load` is 1 when the stress is 0. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "sa",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sm",
+          "description": "sm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se",
+          "description": "se",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut",
+          "description": "sut",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sa_sd",
+          "description": "standard deviation of sa",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sm_sd",
+          "description": "standard deviation of sm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se_sd",
+          "description": "standard deviation of se",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut_sd",
+          "description": "standard deviation of sut",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SODERBERG",
+      "name": "SODERBERG",
+      "description": "Safety factor of the Soderberg line; `out_no_load` is 1 when the stress is 0.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "sa (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sm",
+          "description": "sm (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se",
+          "description": "se (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy",
+          "description": "sy (pa)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SODERBERG_U",
+      "name": "SODERBERG_U",
+      "description": "Safety factor of the Soderberg line; `out_no_load` is 1 when the stress is 0. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "sa",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sm",
+          "description": "sm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se",
+          "description": "se",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy",
+          "description": "sy",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sa_sd",
+          "description": "standard deviation of sa",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sm_sd",
+          "description": "standard deviation of sm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se_sd",
+          "description": "standard deviation of se",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy_sd",
+          "description": "standard deviation of sy",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GERBER",
+      "name": "GERBER",
+      "description": "Safety factor of the Gerber line; `out_no_load` is 1 when the stress is 0.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "sa (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sm",
+          "description": "sm (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se",
+          "description": "se (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut",
+          "description": "sut (pa)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GERBER_U",
+      "name": "GERBER_U",
+      "description": "Safety factor of the Gerber line; `out_no_load` is 1 when the stress is 0. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "sa",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sm",
+          "description": "sm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se",
+          "description": "se",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut",
+          "description": "sut",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sa_sd",
+          "description": "standard deviation of sa",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sm_sd",
+          "description": "standard deviation of sm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se_sd",
+          "description": "standard deviation of se",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut_sd",
+          "description": "standard deviation of sut",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ELLIPTIC",
+      "name": "ELLIPTIC",
+      "description": "Safety factor of the elliptic line; `out_no_load` is 1 when the stress is 0.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "sa (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sm",
+          "description": "sm (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se",
+          "description": "se (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy",
+          "description": "sy (pa)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ELLIPTIC_U",
+      "name": "ELLIPTIC_U",
+      "description": "Safety factor of the elliptic line; `out_no_load` is 1 when the stress is 0. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "sa",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sm",
+          "description": "sm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se",
+          "description": "se",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy",
+          "description": "sy",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sa_sd",
+          "description": "standard deviation of sa",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sm_sd",
+          "description": "standard deviation of sm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se_sd",
+          "description": "standard deviation of se",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy_sd",
+          "description": "standard deviation of sy",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LANGER_FIRST_CYCLE",
+      "name": "LANGER_FIRST_CYCLE",
+      "description": "Safety factor against first-cycle yield; `out_no_load` is 1 when the stress is 0.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "sa (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sm",
+          "description": "sm (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy",
+          "description": "sy (pa)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LANGER_FIRST_CYCLE_U",
+      "name": "LANGER_FIRST_CYCLE_U",
+      "description": "Safety factor against first-cycle yield; `out_no_load` is 1 when the stress is 0. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "sa",
+          "description": "sa",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sm",
+          "description": "sm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy",
+          "description": "sy",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sa_sd",
+          "description": "standard deviation of sa",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sm_sd",
+          "description": "standard deviation of sm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy_sd",
+          "description": "standard deviation of sy",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PALMGREN_MINER_DAMAGE",
+      "name": "PALMGREN_MINER_DAMAGE",
+      "description": "Palmgren-Miner damage sum of the cycles `applied` and `to_failure`.",
+      "parameters": [
+        {
+          "name": "applied",
+          "description": "applied",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "to_failure",
+          "description": "to_failure",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HERTZ_SPHERE_CONTACT",
+      "name": "HERTZ_SPHERE_CONTACT",
+      "description": "Hertz contact of two spheres; a null diameter is a flat plane.",
+      "parameters": [
+        {
+          "name": "force",
+          "description": "force (n)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e1",
+          "description": "e1 (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu1",
+          "description": "nu1",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d1",
+          "description": "d1 (m)",
+          "dimensionality": "matrix",
+          "optional": true
+        },
+        {
+          "name": "e2",
+          "description": "e2 (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu2",
+          "description": "nu2",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d2",
+          "description": "d2 (m)",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HERTZ_CYLINDER_CONTACT",
+      "name": "HERTZ_CYLINDER_CONTACT",
+      "description": "Hertz contact of two parallel cylinders; a null diameter is a flat plane.",
+      "parameters": [
+        {
+          "name": "force",
+          "description": "force (n)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e1",
+          "description": "e1 (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu1",
+          "description": "nu1",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d1",
+          "description": "d1 (m)",
+          "dimensionality": "matrix",
+          "optional": true
+        },
+        {
+          "name": "e2",
+          "description": "e2 (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu2",
+          "description": "nu2",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d2",
+          "description": "d2 (m)",
+          "dimensionality": "matrix",
+          "optional": true
+        },
+        {
+          "name": "length",
+          "description": "length (m)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BOLT_STIFFNESS",
+      "name": "BOLT_STIFFNESS",
+      "description": "Stiffness of the bolt in N/m.",
+      "parameters": [
+        {
+          "name": "ad",
+          "description": "ad (m2)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "at",
+          "description": "at (m2)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "e (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "l_t",
+          "description": "l_t (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "l_d",
+          "description": "l_d (m)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BOLT_STIFFNESS_U",
+      "name": "BOLT_STIFFNESS_U",
+      "description": "Stiffness of the bolt in N/m. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "ad",
+          "description": "ad",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "at",
+          "description": "at",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "e",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "l_t",
+          "description": "l_t",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "l_d",
+          "description": "l_d",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ad_sd",
+          "description": "standard deviation of ad",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "at_sd",
+          "description": "standard deviation of at",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_sd",
+          "description": "standard deviation of e",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "l_t_sd",
+          "description": "standard deviation of l_t",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "l_d_sd",
+          "description": "standard deviation of l_d",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CLAMPED_MEMBER_STIFFNESS",
+      "name": "CLAMPED_MEMBER_STIFFNESS",
+      "description": "Stiffness of the clamped members in N/m. Layers: 1 to 8, as thickness and modulus arrays.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "d (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_w",
+          "description": "d_w (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "layers",
+          "description": "layers",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "settings",
+          "description": "settings",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BOLTED_JOINT",
+      "name": "BOLTED_JOINT",
+      "description": "Factors of a preloaded bolted joint.",
+      "parameters": [
+        {
+          "name": "kb",
+          "description": "kb (n_per_m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "km",
+          "description": "km (n_per_m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "fi",
+          "description": "fi (n)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "p (n)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "at",
+          "description": "at (m2)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sp",
+          "description": "sp (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_bolts",
+          "description": "n_bolts",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BOLT_TORQUE",
+      "name": "BOLT_TORQUE",
+      "description": "Tightening torque in N m.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "k",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d",
+          "description": "d (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "force",
+          "description": "force (n)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BOLT_TORQUE_U",
+      "name": "BOLT_TORQUE_U",
+      "description": "Tightening torque in N m. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "k",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d",
+          "description": "d",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "force",
+          "description": "force",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k_sd",
+          "description": "standard deviation of k",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_sd",
+          "description": "standard deviation of d",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "force_sd",
+          "description": "standard deviation of force",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HELICAL_SPRING_DIRECT_SHEAR_FACTOR",
+      "name": "HELICAL_SPRING_DIRECT_SHEAR_FACTOR",
+      "description": "Direct shear factor of a helical spring.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "c",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HELICAL_SPRING_DIRECT_SHEAR_FACTOR_U",
+      "name": "HELICAL_SPRING_DIRECT_SHEAR_FACTOR_U",
+      "description": "Direct shear factor of a helical spring. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "c",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c_sd",
+          "description": "standard deviation of c",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HELICAL_SPRING_STRESS",
+      "name": "HELICAL_SPRING_STRESS",
+      "description": "Shear stress of a helical spring.",
+      "parameters": [
+        {
+          "name": "force",
+          "description": "force (n)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_mean",
+          "description": "d_mean (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d",
+          "description": "d (m)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HELICAL_SPRING_STRESS_U",
+      "name": "HELICAL_SPRING_STRESS_U",
+      "description": "Shear stress of a helical spring. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "force",
+          "description": "force",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_mean",
+          "description": "d_mean",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d",
+          "description": "d",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "force_sd",
+          "description": "standard deviation of force",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_mean_sd",
+          "description": "standard deviation of d_mean",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_sd",
+          "description": "standard deviation of d",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HELICAL_SPRING_STRESS_K",
+      "name": "HELICAL_SPRING_STRESS_K",
+      "description": "Shear stress of a helical spring with the factor `k`.",
+      "parameters": [
+        {
+          "name": "force",
+          "description": "force (n)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_mean",
+          "description": "d_mean (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d",
+          "description": "d (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "k",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HELICAL_SPRING_STRESS_K_U",
+      "name": "HELICAL_SPRING_STRESS_K_U",
+      "description": "Shear stress of a helical spring with the factor `k`. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "force",
+          "description": "force",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_mean",
+          "description": "d_mean",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d",
+          "description": "d",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "k",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "force_sd",
+          "description": "standard deviation of force",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_mean_sd",
+          "description": "standard deviation of d_mean",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_sd",
+          "description": "standard deviation of d",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k_sd",
+          "description": "standard deviation of k",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HELICAL_SPRING_RATE",
+      "name": "HELICAL_SPRING_RATE",
+      "description": "Spring rate in N/m.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "g (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d",
+          "description": "d (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_mean",
+          "description": "d_mean (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "na",
+          "description": "na",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HELICAL_SPRING_RATE_U",
+      "name": "HELICAL_SPRING_RATE_U",
+      "description": "Spring rate in N/m. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "g",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d",
+          "description": "d",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_mean",
+          "description": "d_mean",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "na",
+          "description": "na",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "g_sd",
+          "description": "standard deviation of g",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_sd",
+          "description": "standard deviation of d",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_mean_sd",
+          "description": "standard deviation of d_mean",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "na_sd",
+          "description": "standard deviation of na",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HELICAL_SPRING_ACTIVE_COILS",
+      "name": "HELICAL_SPRING_ACTIVE_COILS",
+      "description": "Active coils from the total coils (`end_type`: RM_MACHDESIGN_END_*).",
+      "parameters": [
+        {
+          "name": "end_type",
+          "description": "end_type",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nt",
+          "description": "nt",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HELICAL_SPRING_SOLID_LENGTH",
+      "name": "HELICAL_SPRING_SOLID_LENGTH",
+      "description": "Solid length in m (`end_type`: RM_MACHDESIGN_END_*).",
+      "parameters": [
+        {
+          "name": "end_type",
+          "description": "end_type",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d",
+          "description": "d (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nt",
+          "description": "nt",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HELICAL_SPRING_SURGE_FREQUENCY",
+      "name": "HELICAL_SPRING_SURGE_FREQUENCY",
+      "description": "Surge frequency in Hz (`hold`: RM_MACHDESIGN_HOLD_*).",
+      "parameters": [
+        {
+          "name": "hold",
+          "description": "hold",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "g",
+          "description": "g (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d",
+          "description": "d (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_mean",
+          "description": "d_mean (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "na",
+          "description": "na",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rho",
+          "description": "rho (kg_per_m3)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHAFT_DIAMETER_DE_GOODMAN",
+      "name": "SHAFT_DIAMETER_DE_GOODMAN",
+      "description": "Diameter of a solid round shaft in m, distortion energy and Goodman line.",
+      "parameters": [
+        {
+          "name": "ma",
+          "description": "ma (n_m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mm",
+          "description": "mm (n_m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ta",
+          "description": "ta (n_m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tm",
+          "description": "tm (n_m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se",
+          "description": "se (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut",
+          "description": "sut (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kf",
+          "description": "kf",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kfs",
+          "description": "kfs",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "n",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHAFT_DIAMETER_DE_GOODMAN_U",
+      "name": "SHAFT_DIAMETER_DE_GOODMAN_U",
+      "description": "Diameter of a solid round shaft in m, distortion energy and Goodman line. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "ma",
+          "description": "ma",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mm",
+          "description": "mm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ta",
+          "description": "ta",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tm",
+          "description": "tm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se",
+          "description": "se",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut",
+          "description": "sut",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kf",
+          "description": "kf",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kfs",
+          "description": "kfs",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "n",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ma_sd",
+          "description": "standard deviation of ma",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mm_sd",
+          "description": "standard deviation of mm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ta_sd",
+          "description": "standard deviation of ta",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tm_sd",
+          "description": "standard deviation of tm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se_sd",
+          "description": "standard deviation of se",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut_sd",
+          "description": "standard deviation of sut",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kf_sd",
+          "description": "standard deviation of kf",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kfs_sd",
+          "description": "standard deviation of kfs",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_sd",
+          "description": "standard deviation of n",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHAFT_DIAMETER_DE_ELLIPTIC",
+      "name": "SHAFT_DIAMETER_DE_ELLIPTIC",
+      "description": "Diameter of a solid round shaft in m, distortion energy and elliptic line.",
+      "parameters": [
+        {
+          "name": "ma",
+          "description": "ma (n_m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mm",
+          "description": "mm (n_m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ta",
+          "description": "ta (n_m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tm",
+          "description": "tm (n_m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se",
+          "description": "se (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy",
+          "description": "sy (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kf",
+          "description": "kf",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kfs",
+          "description": "kfs",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "n",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHAFT_DIAMETER_DE_ELLIPTIC_U",
+      "name": "SHAFT_DIAMETER_DE_ELLIPTIC_U",
+      "description": "Diameter of a solid round shaft in m, distortion energy and elliptic line. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "ma",
+          "description": "ma",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mm",
+          "description": "mm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ta",
+          "description": "ta",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tm",
+          "description": "tm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se",
+          "description": "se",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy",
+          "description": "sy",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kf",
+          "description": "kf",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kfs",
+          "description": "kfs",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "n",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ma_sd",
+          "description": "standard deviation of ma",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mm_sd",
+          "description": "standard deviation of mm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ta_sd",
+          "description": "standard deviation of ta",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tm_sd",
+          "description": "standard deviation of tm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se_sd",
+          "description": "standard deviation of se",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy_sd",
+          "description": "standard deviation of sy",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kf_sd",
+          "description": "standard deviation of kf",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kfs_sd",
+          "description": "standard deviation of kfs",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_sd",
+          "description": "standard deviation of n",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHAFT_SAFETY_FACTOR_DE_GOODMAN",
+      "name": "SHAFT_SAFETY_FACTOR_DE_GOODMAN",
+      "description": "Safety factor of a given shaft diameter, Goodman line.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "d (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ma",
+          "description": "ma (n_m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mm",
+          "description": "mm (n_m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ta",
+          "description": "ta (n_m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tm",
+          "description": "tm (n_m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se",
+          "description": "se (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut",
+          "description": "sut (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kf",
+          "description": "kf",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kfs",
+          "description": "kfs",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHAFT_SAFETY_FACTOR_DE_GOODMAN_U",
+      "name": "SHAFT_SAFETY_FACTOR_DE_GOODMAN_U",
+      "description": "Safety factor of a given shaft diameter, Goodman line. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "d",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ma",
+          "description": "ma",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mm",
+          "description": "mm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ta",
+          "description": "ta",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tm",
+          "description": "tm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se",
+          "description": "se",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut",
+          "description": "sut",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kf",
+          "description": "kf",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kfs",
+          "description": "kfs",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_sd",
+          "description": "standard deviation of d",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ma_sd",
+          "description": "standard deviation of ma",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mm_sd",
+          "description": "standard deviation of mm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ta_sd",
+          "description": "standard deviation of ta",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tm_sd",
+          "description": "standard deviation of tm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se_sd",
+          "description": "standard deviation of se",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sut_sd",
+          "description": "standard deviation of sut",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kf_sd",
+          "description": "standard deviation of kf",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kfs_sd",
+          "description": "standard deviation of kfs",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHAFT_SAFETY_FACTOR_DE_ELLIPTIC",
+      "name": "SHAFT_SAFETY_FACTOR_DE_ELLIPTIC",
+      "description": "Safety factor of a given shaft diameter, elliptic line.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "d (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ma",
+          "description": "ma (n_m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mm",
+          "description": "mm (n_m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ta",
+          "description": "ta (n_m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tm",
+          "description": "tm (n_m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se",
+          "description": "se (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy",
+          "description": "sy (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kf",
+          "description": "kf",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kfs",
+          "description": "kfs",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHAFT_SAFETY_FACTOR_DE_ELLIPTIC_U",
+      "name": "SHAFT_SAFETY_FACTOR_DE_ELLIPTIC_U",
+      "description": "Safety factor of a given shaft diameter, elliptic line. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "d",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ma",
+          "description": "ma",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mm",
+          "description": "mm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ta",
+          "description": "ta",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tm",
+          "description": "tm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se",
+          "description": "se",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy",
+          "description": "sy",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kf",
+          "description": "kf",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kfs",
+          "description": "kfs",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_sd",
+          "description": "standard deviation of d",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ma_sd",
+          "description": "standard deviation of ma",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mm_sd",
+          "description": "standard deviation of mm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ta_sd",
+          "description": "standard deviation of ta",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tm_sd",
+          "description": "standard deviation of tm",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "se_sd",
+          "description": "standard deviation of se",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy_sd",
+          "description": "standard deviation of sy",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kf_sd",
+          "description": "standard deviation of kf",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kfs_sd",
+          "description": "standard deviation of kfs",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEAR_TOOTH_BENDING_STRESS",
+      "name": "GEAR_TOOTH_BENDING_STRESS",
+      "description": "Bending stress of a gear tooth in Pa.",
+      "parameters": [
+        {
+          "name": "wt",
+          "description": "wt (n)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "b (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m",
+          "description": "m (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "y",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "k",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GEAR_TOOTH_BENDING_STRESS_U",
+      "name": "GEAR_TOOTH_BENDING_STRESS_U",
+      "description": "Bending stress of a gear tooth in Pa. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "wt",
+          "description": "wt",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "b",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m",
+          "description": "m",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "y",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "k",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wt_sd",
+          "description": "standard deviation of wt",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b_sd",
+          "description": "standard deviation of b",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m_sd",
+          "description": "standard deviation of m",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y_sd",
+          "description": "standard deviation of y",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k_sd",
+          "description": "standard deviation of k",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEAR_TOOTH_CONTACT_STRESS",
+      "name": "GEAR_TOOTH_CONTACT_STRESS",
+      "description": "Contact stress of a gear tooth in Pa; an internal gear has a negative `d2_m`.",
+      "parameters": [
+        {
+          "name": "wt",
+          "description": "wt (n)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "b (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d1",
+          "description": "d1 (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d2",
+          "description": "d2 (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "pressure_angle",
+          "description": "pressure_angle (rad)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ze",
+          "description": "ze (sqrt_pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "k",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GEAR_TOOTH_CONTACT_STRESS_U",
+      "name": "GEAR_TOOTH_CONTACT_STRESS_U",
+      "description": "Contact stress of a gear tooth in Pa; an internal gear has a negative `d2_m`. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "wt",
+          "description": "wt",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "b",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d1",
+          "description": "d1",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d2",
+          "description": "d2",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "pressure_angle",
+          "description": "pressure_angle",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ze",
+          "description": "ze",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "k",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wt_sd",
+          "description": "standard deviation of wt",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b_sd",
+          "description": "standard deviation of b",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d1_sd",
+          "description": "standard deviation of d1",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d2_sd",
+          "description": "standard deviation of d2",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "pressure_angle_sd",
+          "description": "standard deviation of pressure_angle",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ze_sd",
+          "description": "standard deviation of ze",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k_sd",
+          "description": "standard deviation of k",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ELASTIC_COEFFICIENT",
+      "name": "ELASTIC_COEFFICIENT",
+      "description": "Elastic coefficient of a gear pair in sqrt(Pa).",
+      "parameters": [
+        {
+          "name": "e1",
+          "description": "e1 (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu1",
+          "description": "nu1",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e2",
+          "description": "e2 (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu2",
+          "description": "nu2",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ELASTIC_COEFFICIENT_U",
+      "name": "ELASTIC_COEFFICIENT_U",
+      "description": "Elastic coefficient of a gear pair in sqrt(Pa). Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "e1",
+          "description": "e1",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu1",
+          "description": "nu1",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e2",
+          "description": "e2",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu2",
+          "description": "nu2",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e1_sd",
+          "description": "standard deviation of e1",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu1_sd",
+          "description": "standard deviation of nu1",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e2_sd",
+          "description": "standard deviation of e2",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu2_sd",
+          "description": "standard deviation of nu2",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BEARING_EQUIVALENT_RADIAL_LOAD",
+      "name": "BEARING_EQUIVALENT_RADIAL_LOAD",
+      "description": "Equivalent radial load in N; `out_is_floored` is 1 when the load is raised to `v fr_n`.",
+      "parameters": [
+        {
+          "name": "fr",
+          "description": "fr (n)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "fa",
+          "description": "fa (n)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "x",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "y",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "v",
+          "description": "v",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BEARING_EQUIVALENT_RADIAL_LOAD_U",
+      "name": "BEARING_EQUIVALENT_RADIAL_LOAD_U",
+      "description": "Equivalent radial load in N; `out_is_floored` is 1 when the load is raised to `v fr_n`. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "fr",
+          "description": "fr",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "fa",
+          "description": "fa",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "x",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "y",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "v",
+          "description": "v",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "fr_sd",
+          "description": "standard deviation of fr",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "fa_sd",
+          "description": "standard deviation of fa",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_sd",
+          "description": "standard deviation of x",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y_sd",
+          "description": "standard deviation of y",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "v_sd",
+          "description": "standard deviation of v",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BEARING_L10_LIFE",
+      "name": "BEARING_L10_LIFE",
+      "description": "Rating life in 10^6 revolutions.",
+      "parameters": [
+        {
+          "name": "c10",
+          "description": "c10 (n)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "p (n)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "exponent",
+          "description": "exponent",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "settings",
+          "description": "settings",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BEARING_L10_LIFE_U",
+      "name": "BEARING_L10_LIFE_U",
+      "description": "Rating life in 10^6 revolutions. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c10",
+          "description": "c10",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "p",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "exponent",
+          "description": "exponent",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c10_sd",
+          "description": "standard deviation of c10",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_sd",
+          "description": "standard deviation of p",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "exponent_sd",
+          "description": "standard deviation of exponent",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BEARING_L10_HOURS",
+      "name": "BEARING_L10_HOURS",
+      "description": "Rating life in hours.",
+      "parameters": [
+        {
+          "name": "c10",
+          "description": "c10 (n)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "p (n)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "exponent",
+          "description": "exponent",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "speed_rev_per_s",
+          "description": "speed_rev_per_s",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "settings",
+          "description": "settings",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BEARING_L10_HOURS_U",
+      "name": "BEARING_L10_HOURS_U",
+      "description": "Rating life in hours. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c10",
+          "description": "c10",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "p",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "exponent",
+          "description": "exponent",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "speed_rev_per_s",
+          "description": "speed_rev_per_s",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c10_sd",
+          "description": "standard deviation of c10",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_sd",
+          "description": "standard deviation of p",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "exponent_sd",
+          "description": "standard deviation of exponent",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "speed_rev_per_s_sd",
+          "description": "standard deviation of speed_rev_per_s",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FATIGUE_NOTCH_FACTOR",
+      "name": "FATIGUE_NOTCH_FACTOR",
+      "description": "Fatigue notch factor.",
+      "parameters": [
+        {
+          "name": "kt",
+          "description": "kt",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q",
+          "description": "q",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FATIGUE_NOTCH_FACTOR_U",
+      "name": "FATIGUE_NOTCH_FACTOR_U",
+      "description": "Fatigue notch factor. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "kt",
+          "description": "kt",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q",
+          "description": "q",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kt_sd",
+          "description": "standard deviation of kt",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q_sd",
+          "description": "standard deviation of q",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NOTCH_SENSITIVITY_PETERSON",
+      "name": "NOTCH_SENSITIVITY_PETERSON",
+      "description": "Notch sensitivity of Peterson.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "r (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "a (m)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NOTCH_SENSITIVITY_PETERSON_U",
+      "name": "NOTCH_SENSITIVITY_PETERSON_U",
+      "description": "Notch sensitivity of Peterson. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "r",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "a",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "standard deviation of r",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a_sd",
+          "description": "standard deviation of a",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NOTCH_SENSITIVITY_NEUBER",
+      "name": "NOTCH_SENSITIVITY_NEUBER",
+      "description": "Notch sensitivity of Neuber.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "r (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rho",
+          "description": "rho (m)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NOTCH_SENSITIVITY_NEUBER_U",
+      "name": "NOTCH_SENSITIVITY_NEUBER_U",
+      "description": "Notch sensitivity of Neuber. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "r",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rho",
+          "description": "rho",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "standard deviation of r",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rho_sd",
+          "description": "standard deviation of rho",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MODE_I_STRESS_INTENSITY",
+      "name": "MODE_I_STRESS_INTENSITY",
+      "description": "Mode I stress intensity in Pa sqrt(m).",
+      "parameters": [
+        {
+          "name": "sigma",
+          "description": "sigma (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "a (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "y",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MODE_I_STRESS_INTENSITY_U",
+      "name": "MODE_I_STRESS_INTENSITY_U",
+      "description": "Mode I stress intensity in Pa sqrt(m). Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "sigma",
+          "description": "sigma",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "a",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "y",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_sd",
+          "description": "standard deviation of sigma",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a_sd",
+          "description": "standard deviation of a",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y_sd",
+          "description": "standard deviation of y",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CRITICAL_CRACK_LENGTH",
+      "name": "CRITICAL_CRACK_LENGTH",
+      "description": "Critical crack length in m.",
+      "parameters": [
+        {
+          "name": "kic_pa_sqrt",
+          "description": "kic_pa_sqrt (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma",
+          "description": "sigma (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "y",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CRITICAL_CRACK_LENGTH_U",
+      "name": "CRITICAL_CRACK_LENGTH_U",
+      "description": "Critical crack length in m. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "kic_pa_sqrt",
+          "description": "kic_pa_sqrt",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma",
+          "description": "sigma",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "y",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kic_pa_sqrt_sd",
+          "description": "standard deviation of kic_pa_sqrt",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_sd",
+          "description": "standard deviation of sigma",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y_sd",
+          "description": "standard deviation of y",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PARIS_C_TO_SI",
+      "name": "PARIS_C_TO_SI",
+      "description": "Paris coefficient in SI units from mm per cycle and MPa sqrt(m).",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "c",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m",
+          "description": "m",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARIS_C_TO_SI_U",
+      "name": "PARIS_C_TO_SI_U",
+      "description": "Paris coefficient in SI units from mm per cycle and MPa sqrt(m). Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "c",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m",
+          "description": "m",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c_sd",
+          "description": "standard deviation of c",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m_sd",
+          "description": "standard deviation of m",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PARIS_CYCLES",
+      "name": "PARIS_CYCLES",
+      "description": "Cycles of crack growth from `a0_m` to `af_m` with a constant `y`.",
+      "parameters": [
+        {
+          "name": "a0",
+          "description": "a0 (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "af",
+          "description": "af (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "delta_sigma",
+          "description": "delta_sigma (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "y",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c",
+          "description": "c",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m",
+          "description": "m",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARIS_CYCLES_U",
+      "name": "PARIS_CYCLES_U",
+      "description": "Cycles of crack growth from `a0_m` to `af_m` with a constant `y`. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "a0",
+          "description": "a0",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "af",
+          "description": "af",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "delta_sigma",
+          "description": "delta_sigma",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "y",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c",
+          "description": "c",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m",
+          "description": "m",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a0_sd",
+          "description": "standard deviation of a0",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "af_sd",
+          "description": "standard deviation of af",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "delta_sigma_sd",
+          "description": "standard deviation of delta_sigma",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y_sd",
+          "description": "standard deviation of y",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c_sd",
+          "description": "standard deviation of c",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m_sd",
+          "description": "standard deviation of m",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SINES_CRITERION",
+      "name": "SINES_CRITERION",
+      "description": "Safety factor of the Sines criterion.",
+      "parameters": [
+        {
+          "name": "tau_oct_a",
+          "description": "tau_oct_a (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_h_mean",
+          "description": "sigma_h_mean (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha",
+          "description": "alpha",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "beta",
+          "description": "beta (pa)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SINES_CRITERION_U",
+      "name": "SINES_CRITERION_U",
+      "description": "Safety factor of the Sines criterion. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "tau_oct_a",
+          "description": "tau_oct_a",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_h_mean",
+          "description": "sigma_h_mean",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha",
+          "description": "alpha",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "beta",
+          "description": "beta",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tau_oct_a_sd",
+          "description": "standard deviation of tau_oct_a",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_h_mean_sd",
+          "description": "standard deviation of sigma_h_mean",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha_sd",
+          "description": "standard deviation of alpha",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "beta_sd",
+          "description": "standard deviation of beta",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CROSSLAND_CRITERION",
+      "name": "CROSSLAND_CRITERION",
+      "description": "Safety factor of the Crossland criterion.",
+      "parameters": [
+        {
+          "name": "sqrt_j2_a",
+          "description": "sqrt_j2_a (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_h_max",
+          "description": "sigma_h_max (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha",
+          "description": "alpha",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "beta",
+          "description": "beta (pa)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CROSSLAND_CRITERION_U",
+      "name": "CROSSLAND_CRITERION_U",
+      "description": "Safety factor of the Crossland criterion. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "sqrt_j2_a",
+          "description": "sqrt_j2_a",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_h_max",
+          "description": "sigma_h_max",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha",
+          "description": "alpha",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "beta",
+          "description": "beta",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sqrt_j2_a_sd",
+          "description": "standard deviation of sqrt_j2_a",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_h_max_sd",
+          "description": "standard deviation of sigma_h_max",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha_sd",
+          "description": "standard deviation of alpha",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "beta_sd",
+          "description": "standard deviation of beta",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SINES_BETA",
+      "name": "SINES_BETA",
+      "description": "Coefficient `beta` of the Sines criterion from the bending limit.",
+      "parameters": [
+        {
+          "name": "f",
+          "description": "f (pa)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SINES_BETA_U",
+      "name": "SINES_BETA_U",
+      "description": "Coefficient `beta` of the Sines criterion from the bending limit. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "f",
+          "description": "f",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "f_sd",
+          "description": "standard deviation of f",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CROSSLAND_ALPHA",
+      "name": "CROSSLAND_ALPHA",
+      "description": "Coefficient `alpha` of the Crossland criterion from the torsion and bending limits.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "t (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "f",
+          "description": "f (pa)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CROSSLAND_ALPHA_U",
+      "name": "CROSSLAND_ALPHA_U",
+      "description": "Coefficient `alpha` of the Crossland criterion from the torsion and bending limits. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "t",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "f",
+          "description": "f",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "standard deviation of t",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "f_sd",
+          "description": "standard deviation of f",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CURVED_BEAM_STRESS",
+      "name": "CURVED_BEAM_STRESS",
+      "description": "Stresses at the inner and outer fibre of a curved beam in Pa.",
+      "parameters": [
+        {
+          "name": "moment",
+          "description": "moment (n_m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "force",
+          "description": "force (n)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "area",
+          "description": "area (m2)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_c",
+          "description": "r_c (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "e (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "r_i (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "r_o (m)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEUTRAL_RADIUS_RECTANGLE",
+      "name": "NEUTRAL_RADIUS_RECTANGLE",
+      "description": "Neutral radius of a rectangle in m.",
+      "parameters": [
+        {
+          "name": "r_i",
+          "description": "r_i (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "h",
+          "description": "h (m)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NEUTRAL_RADIUS_RECTANGLE_U",
+      "name": "NEUTRAL_RADIUS_RECTANGLE_U",
+      "description": "Neutral radius of a rectangle in m. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "r_i",
+          "description": "r_i",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "h",
+          "description": "h",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i_sd",
+          "description": "standard deviation of r_i",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "h_sd",
+          "description": "standard deviation of h",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEUTRAL_RADIUS_CIRCLE",
+      "name": "NEUTRAL_RADIUS_CIRCLE",
+      "description": "Neutral radius of a circle in m.",
+      "parameters": [
+        {
+          "name": "r_c",
+          "description": "r_c (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "radius",
+          "description": "radius (m)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NEUTRAL_RADIUS_CIRCLE_U",
+      "name": "NEUTRAL_RADIUS_CIRCLE_U",
+      "description": "Neutral radius of a circle in m. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "r_c",
+          "description": "r_c",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "radius",
+          "description": "radius",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_c_sd",
+          "description": "standard deviation of r_c",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "radius_sd",
+          "description": "standard deviation of radius",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEUTRAL_RADIUS_TRAPEZOID",
+      "name": "NEUTRAL_RADIUS_TRAPEZOID",
+      "description": "Neutral radius of a trapezoid in m.",
+      "parameters": [
+        {
+          "name": "r_i",
+          "description": "r_i (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "h",
+          "description": "h (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b_i",
+          "description": "b_i (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b_o",
+          "description": "b_o (m)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NEUTRAL_RADIUS_TRAPEZOID_U",
+      "name": "NEUTRAL_RADIUS_TRAPEZOID_U",
+      "description": "Neutral radius of a trapezoid in m. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "r_i",
+          "description": "r_i",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "h",
+          "description": "h",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b_i",
+          "description": "b_i",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b_o",
+          "description": "b_o",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i_sd",
+          "description": "standard deviation of r_i",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "h_sd",
+          "description": "standard deviation of h",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b_i_sd",
+          "description": "standard deviation of b_i",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b_o_sd",
+          "description": "standard deviation of b_o",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEUTRAL_RADIUS_T_SECTION",
+      "name": "NEUTRAL_RADIUS_T_SECTION",
+      "description": "Neutral radius of a T section in m.",
+      "parameters": [
+        {
+          "name": "r_i",
+          "description": "r_i (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "flange_width",
+          "description": "flange_width (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "flange_thickness",
+          "description": "flange_thickness (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "web_thickness",
+          "description": "web_thickness (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "web_height",
+          "description": "web_height (m)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NEUTRAL_RADIUS_T_SECTION_U",
+      "name": "NEUTRAL_RADIUS_T_SECTION_U",
+      "description": "Neutral radius of a T section in m. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "r_i",
+          "description": "r_i",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "flange_width",
+          "description": "flange_width",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "flange_thickness",
+          "description": "flange_thickness",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "web_thickness",
+          "description": "web_thickness",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "web_height",
+          "description": "web_height",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i_sd",
+          "description": "standard deviation of r_i",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "flange_width_sd",
+          "description": "standard deviation of flange_width",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "flange_thickness_sd",
+          "description": "standard deviation of flange_thickness",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "web_thickness_sd",
+          "description": "standard deviation of web_thickness",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "web_height_sd",
+          "description": "standard deviation of web_height",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CURVED_BEAM_ECCENTRICITY_RECTANGLE",
+      "name": "CURVED_BEAM_ECCENTRICITY_RECTANGLE",
+      "description": "Eccentricity of a rectangle in m.",
+      "parameters": [
+        {
+          "name": "r_i",
+          "description": "r_i (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "h",
+          "description": "h (m)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CURVED_BEAM_ECCENTRICITY_RECTANGLE_U",
+      "name": "CURVED_BEAM_ECCENTRICITY_RECTANGLE_U",
+      "description": "Eccentricity of a rectangle in m. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "r_i",
+          "description": "r_i",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "h",
+          "description": "h",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i_sd",
+          "description": "standard deviation of r_i",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "h_sd",
+          "description": "standard deviation of h",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CURVED_BEAM_ECCENTRICITY_CIRCLE",
+      "name": "CURVED_BEAM_ECCENTRICITY_CIRCLE",
+      "description": "Eccentricity of a circle in m.",
+      "parameters": [
+        {
+          "name": "r_c",
+          "description": "r_c (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "radius",
+          "description": "radius (m)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CURVED_BEAM_ECCENTRICITY_CIRCLE_U",
+      "name": "CURVED_BEAM_ECCENTRICITY_CIRCLE_U",
+      "description": "Eccentricity of a circle in m. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "r_c",
+          "description": "r_c",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "radius",
+          "description": "radius",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_c_sd",
+          "description": "standard deviation of r_c",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "radius_sd",
+          "description": "standard deviation of radius",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INTERFERENCE_FIT_PRESSURE",
+      "name": "INTERFERENCE_FIT_PRESSURE",
+      "description": "Pressure of a press fit in Pa.",
+      "parameters": [
+        {
+          "name": "delta",
+          "description": "delta (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "r (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "r_i (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "r_o (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_i",
+          "description": "e_i (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_i",
+          "description": "nu_i",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_o",
+          "description": "e_o (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_o",
+          "description": "nu_o",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INTERFERENCE_FIT_PRESSURE_U",
+      "name": "INTERFERENCE_FIT_PRESSURE_U",
+      "description": "Pressure of a press fit in Pa. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "delta",
+          "description": "delta",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "r",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "r_i",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "r_o",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_i",
+          "description": "e_i",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_i",
+          "description": "nu_i",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_o",
+          "description": "e_o",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_o",
+          "description": "nu_o",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "delta_sd",
+          "description": "standard deviation of delta",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "standard deviation of r",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i_sd",
+          "description": "standard deviation of r_i",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o_sd",
+          "description": "standard deviation of r_o",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_i_sd",
+          "description": "standard deviation of e_i",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_i_sd",
+          "description": "standard deviation of nu_i",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_o_sd",
+          "description": "standard deviation of e_o",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_o_sd",
+          "description": "standard deviation of nu_o",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INTERFERENCE_FIT_STRESSES",
+      "name": "INTERFERENCE_FIT_STRESSES",
+      "description": "Pressure and hoop stresses of a press fit in Pa.",
+      "parameters": [
+        {
+          "name": "delta",
+          "description": "delta (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "r (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "r_i (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "r_o (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_i",
+          "description": "e_i (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_i",
+          "description": "nu_i",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_o",
+          "description": "e_o (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_o",
+          "description": "nu_o",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INTERFERENCE_FIT_CAPACITY",
+      "name": "INTERFERENCE_FIT_CAPACITY",
+      "description": "Axial force in N and torque in N m that a press fit holds.",
+      "parameters": [
+        {
+          "name": "pressure",
+          "description": "pressure (pa)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "mu",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "r (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "length",
+          "description": "length (m)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FILLET_WELD_GROUP_STRESS",
+      "name": "FILLET_WELD_GROUP_STRESS",
+      "description": "Largest stress of a group of fillet welds; `out_weld` is the index of the weld that holds the point.",
+      "parameters": [
+        {
+          "name": "welds",
+          "description": "welds",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "fx",
+          "description": "fx (n)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "fy",
+          "description": "fy (n)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "fz",
+          "description": "fz (n)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mx",
+          "description": "mx (n_m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "my",
+          "description": "my (n_m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "torsion",
+          "description": "torsion (n_m)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POWER_SCREW_RAISE_TORQUE",
+      "name": "POWER_SCREW_RAISE_TORQUE",
+      "description": "Torque to raise the load in N m.",
+      "parameters": [
+        {
+          "name": "force",
+          "description": "force (n)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d",
+          "description": "d (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lead",
+          "description": "lead (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "mu",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha",
+          "description": "alpha (rad)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "collar_mu",
+          "description": "collar_mu",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "collar_d",
+          "description": "collar_d (m)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POWER_SCREW_RAISE_TORQUE_U",
+      "name": "POWER_SCREW_RAISE_TORQUE_U",
+      "description": "Torque to raise the load in N m. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "force",
+          "description": "force",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d",
+          "description": "d",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lead",
+          "description": "lead",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "mu",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha",
+          "description": "alpha",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "collar_mu",
+          "description": "collar_mu",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "collar_d",
+          "description": "collar_d",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "force_sd",
+          "description": "standard deviation of force",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_sd",
+          "description": "standard deviation of d",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lead_sd",
+          "description": "standard deviation of lead",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu_sd",
+          "description": "standard deviation of mu",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha_sd",
+          "description": "standard deviation of alpha",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "collar_mu_sd",
+          "description": "standard deviation of collar_mu",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "collar_d_sd",
+          "description": "standard deviation of collar_d",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POWER_SCREW_LOWER_TORQUE",
+      "name": "POWER_SCREW_LOWER_TORQUE",
+      "description": "Torque to lower the load in N m.",
+      "parameters": [
+        {
+          "name": "force",
+          "description": "force (n)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d",
+          "description": "d (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lead",
+          "description": "lead (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "mu",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha",
+          "description": "alpha (rad)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "collar_mu",
+          "description": "collar_mu",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "collar_d",
+          "description": "collar_d (m)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POWER_SCREW_LOWER_TORQUE_U",
+      "name": "POWER_SCREW_LOWER_TORQUE_U",
+      "description": "Torque to lower the load in N m. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "force",
+          "description": "force",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d",
+          "description": "d",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lead",
+          "description": "lead",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "mu",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha",
+          "description": "alpha",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "collar_mu",
+          "description": "collar_mu",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "collar_d",
+          "description": "collar_d",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "force_sd",
+          "description": "standard deviation of force",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_sd",
+          "description": "standard deviation of d",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lead_sd",
+          "description": "standard deviation of lead",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu_sd",
+          "description": "standard deviation of mu",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha_sd",
+          "description": "standard deviation of alpha",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "collar_mu_sd",
+          "description": "standard deviation of collar_mu",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "collar_d_sd",
+          "description": "standard deviation of collar_d",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POWER_SCREW_EFFICIENCY",
+      "name": "POWER_SCREW_EFFICIENCY",
+      "description": "Efficiency of a power screw.",
+      "parameters": [
+        {
+          "name": "force",
+          "description": "force (n)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lead",
+          "description": "lead (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "torque",
+          "description": "torque (n_m)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POWER_SCREW_EFFICIENCY_U",
+      "name": "POWER_SCREW_EFFICIENCY_U",
+      "description": "Efficiency of a power screw. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "force",
+          "description": "force",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lead",
+          "description": "lead",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "torque",
+          "description": "torque",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "force_sd",
+          "description": "standard deviation of force",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lead_sd",
+          "description": "standard deviation of lead",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "torque_sd",
+          "description": "standard deviation of torque",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POWER_SCREW_SELF_LOCKING",
+      "name": "POWER_SCREW_SELF_LOCKING",
+      "description": "`out_is_self_locking` is 1 when the screw is self locking.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "d (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lead",
+          "description": "lead (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "mu",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha",
+          "description": "alpha (rad)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CLUTCH_TORQUE_UNIFORM_WEAR",
+      "name": "CLUTCH_TORQUE_UNIFORM_WEAR",
+      "description": "Torque of a clutch in N m, uniform wear.",
+      "parameters": [
+        {
+          "name": "faces",
+          "description": "faces",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "mu",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "force",
+          "description": "force (n)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "r_i (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "r_o (m)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CLUTCH_TORQUE_UNIFORM_WEAR_U",
+      "name": "CLUTCH_TORQUE_UNIFORM_WEAR_U",
+      "description": "Torque of a clutch in N m, uniform wear. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "faces",
+          "description": "faces",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "mu",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "force",
+          "description": "force",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "r_i",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "r_o",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "faces_sd",
+          "description": "standard deviation of faces",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu_sd",
+          "description": "standard deviation of mu",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "force_sd",
+          "description": "standard deviation of force",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i_sd",
+          "description": "standard deviation of r_i",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o_sd",
+          "description": "standard deviation of r_o",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CLUTCH_TORQUE_UNIFORM_PRESSURE",
+      "name": "CLUTCH_TORQUE_UNIFORM_PRESSURE",
+      "description": "Torque of a clutch in N m, uniform pressure.",
+      "parameters": [
+        {
+          "name": "faces",
+          "description": "faces",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "mu",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "force",
+          "description": "force (n)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "r_i (m)",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "r_o (m)",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CLUTCH_TORQUE_UNIFORM_PRESSURE_U",
+      "name": "CLUTCH_TORQUE_UNIFORM_PRESSURE_U",
+      "description": "Torque of a clutch in N m, uniform pressure. Gives value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "faces",
+          "description": "faces",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "mu",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "force",
+          "description": "force",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "r_i",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "r_o",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "faces_sd",
+          "description": "standard deviation of faces",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu_sd",
+          "description": "standard deviation of mu",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "force_sd",
+          "description": "standard deviation of force",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i_sd",
+          "description": "standard deviation of r_i",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o_sd",
+          "description": "standard deviation of r_o",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "square matrix of correlations",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SETTINGS_DEFAULT",
+      "name": "SETTINGS_DEFAULT",
+      "description": "The default settings as config text.",
+      "parameters": [],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SETTINGS_FROM_YAML",
+      "name": "SETTINGS_FROM_YAML",
+      "description": "Apply the text of a .yml file (section machdesign) to the settings; gives config text.",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "The text of the file.",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SETTINGS_FROM_ENV",
+      "name": "SETTINGS_FROM_ENV",
+      "description": "Apply the lines NAME=value of an .env file or of RICEMATH_MACHDESIGN_* variables; gives config text.",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "The text of the lines.",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SETTINGS_SET_DEFAULT",
+      "name": "SETTINGS_SET_DEFAULT",
+      "description": "Use this config text as the default settings of all calls; gives its fingerprint.",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "Config text; empty gives back the library defaults.",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SETTINGS_YAML",
+      "name": "SETTINGS_YAML",
+      "description": "Write settings as config text (a check and a normal form).",
+      "parameters": [
+        {
+          "name": "settings",
+          "description": "Config text; the default settings when empty.",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SETTINGS_GET",
+      "name": "SETTINGS_GET",
+      "description": "A value and its standard deviation.",
+      "parameters": [
+        {
+          "name": "key",
+          "description": "A key such as constants.gravitational_constant.",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "settings",
+          "description": "Config text.",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SETTINGS_DESCRIBE",
+      "name": "SETTINGS_DESCRIBE",
+      "description": "A table with key, value, standard deviation, source and origin of each setting.",
+      "parameters": [
+        {
+          "name": "settings",
+          "description": "Config text; the default settings when empty.",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}

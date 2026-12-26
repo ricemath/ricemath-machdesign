@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Excel (Office.js) package in `excel/` (not published): custom functions `RICEMATH.MACHDESIGN.*` with `_U` forms, settings functions, `tools/gen_excel.py`, tests in Node and the user page `excel/README.md`.
 - Go library `github.com/ricemath/ricemath-machdesign/go` in `go/` (pure Go, standard library only, not published), PARTIAL: modules spring and contact, `errors.Is` and `errors.As` errors with kind and argument, the forms `U` and `Propagate` of the functions that have them in the C header, tests that replay `tests/data/mach_cbs.tsv`, a coverage test that reads the C header, a gate step and the user page `go/README.md`. Open: the modules stress, fatigue, bolt, drive, fracture and joint, and settings. No result changes.
 - Java package `com.ricemath.machdesign` in `java/` (not published): the Foreign Function and Memory API over the C library, `Machdesign` with one static method for each call, `Settings`, `MachdesignException`, the `U` and `Propagate` forms, `tools/gen_java.py` (the gate checks it), test programs and the user page `java/README.md`.
 - Fortran package `ricemath_machdesign` in `fortran/` (fpm, not published): a subroutine for each call of the C header with `stat` and `errmsg`, generic forms with `measured`, `_propagate` forms, `md_settings` with the settings calls, `tools/gen_fortran.py` (checked by the gate), and tests that replay the reference rows and `spec/config_cases.tsv`.

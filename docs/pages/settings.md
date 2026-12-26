@@ -170,6 +170,10 @@ show the settings. The C library parses the text. See `excel-xll/README.md`.
 - `bearing_exponent_roller` (numeric field, default 10/3, exact; range 3 to 4): the exponent for a roller bearing. The source reports
   10/3 (Lundberg and Palmgren, 1952) and says that computer codes use 4. It is a choice, not a measurement. `_sd` adds its standard deviation.
 
+## In Excel
+
+A function that uses a constant of a paper takes an optional last argument `settings` (config text). `SETTINGS_DEFAULT`, `SETTINGS_FROM_YAML`, `SETTINGS_FROM_ENV`, `SETTINGS_SET_DEFAULT`, `SETTINGS_YAML`, `SETTINGS_GET` and `SETTINGS_DESCRIBE` are the same calls as in Python. See `excel/README.md`.
+
 ## In Fortran
 
 The Fortran package has the same calls as the Python package: `settings_init` (the defaults), `settings_from_file`, `settings_from_env` (the variables `RICEMATH_MACHDESIGN_*`), `settings_set_default`, `settings_to_yaml` and `settings_describe`. The parser is the one of the C library. See `fortran/README.md`.
