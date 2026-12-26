@@ -21,7 +21,7 @@ let (value, lower, upper) = linear_from_log10(Measured::new(2.0, 0.30103).unwrap
 assert!((value - 100.0).abs() < 1e-9 && lower < value && value < upper);
 ```
 
-The units are SI. A function has the forms `name`, `name_with`, `name_u`, `name_propagate` and, for a calibrated estimate, `name_budget`.
+The units are SI. The C library and the packages for Python, JavaScript and Java have these functions with the same names (in `camelCase` for Java and JavaScript; see `java/README.md`). A function has the forms `name`, `name_with`, `name_u`, `name_propagate` and, for a calibrated estimate, `name_budget`.
 
 ## Module `exact`
 

@@ -4,3 +4,4 @@ turn ~12: writing java runtime (Native/Settings/records) then tools/gen_java.py 
 turn ~17: runtime+Settings written; writing tools/gen_java.py (Machdesign.java + README functions)
 turn ~21: gen_java.py works (86 calls), fixing javac errors
 turn ~27: tests written; running java/build_and_test.sh
+turn ~33: tests pass; docs/gate/changelog edited; running full gate
