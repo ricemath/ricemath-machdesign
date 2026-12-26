@@ -1,3 +1,4 @@
+coverage: 120 of 202 functions ported
 
 OK Spring : spring: replay reference rows
 OK Spring : spring: invalid inputs give a status
@@ -26,12 +27,9 @@ OK Settings : settings: the _with forms read the settings
 OK Uncertain : uncertain: replay reference gradients
 OK Uncertain : uncertain: invalid inputs give a status
 OK Uncertain : uncertain: _u and correlation
-
-FAIL Coverage : coverage: header names
-    bolt_stiffness_u has no module in src/
-    at coverage_tests.adb:175
+OK Coverage : coverage: header names
 
 Total Tests Run:   28
-Successful Tests:  27
-Failed Assertions: 1
+Successful Tests:  28
+Failed Assertions: 0
 Unexpected Errors: 0
