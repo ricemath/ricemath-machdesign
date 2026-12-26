@@ -4,7 +4,7 @@
 
 - Git no longer tracks the Ada library files `ada/lib/ricemath_machdesign.ali` and `ada/lib/ricemath_machdesign-spring.ali`; the gate's compiled-file check now also matches `*.ali`, `.gitignore` lists `*.ali` and `/fortran/**/*.mod`, and `ada/gate.sh` makes `ada/tests/bin/` when absent.
 - Ada: the stress functions (plain forms: plane transform, Mohr circle, invariants, principal stresses, equivalent stresses and five safety factors) are in `ada/`, with a replay test of `tests/data/stress.tsv`; the open list of the coverage test no longer has `stress`.
->- Ada: the fatigue functions (endurance limit, size and surface factor, Marin product, Basquin line, five safety factors, Palmgren-Miner damage; plain forms) are in `ada/`, with a replay test of `tests/data/fatigue.tsv`.
+- Ada: the fatigue functions (endurance limit, size and surface factor, Marin product, Basquin line, five safety factors, Palmgren-Miner damage; plain forms) are in `ada/`, with a replay test of `tests/data/fatigue.tsv`.
 - Go library: the modules `drive` and `fracture` (all functions with their `U`, `Propagate` and `With` forms, replay tests of `tests/data/mach_drive.tsv` and `tests/data/mach_fracture.tsv`); `TestCoverage` now covers them. No result changes.
 - Go library: the module `joint` (curved beams, press fits, fillet weld groups, power screws, clutches) with the `U` and `Propagate` forms, from `tools/gen_go_joint.py`.
 - Ada: the drive and fracture functions (shafts, gears, bearings, notch factors, Paris law, Sines and Crossland) are in `ada/`, with AUnit replay of `tests/data/mach_drive.tsv` and `tests/data/mach_fracture.tsv`; the `_u` and `_propagate` forms follow with the uncertain-number types.
