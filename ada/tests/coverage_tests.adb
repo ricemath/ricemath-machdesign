@@ -1,80 +1,193 @@
+with Ada.Characters.Handling;
+with Ada.Directories;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with AUnit.Assertions;
 
+--  Every plain function of the C header must be in the Ada library, unless
+--  its module is on the list of open modules. A complete module must not be
+--  on the list. The test runs from the folder ada/.
 package body Coverage_Tests is
 
    use AUnit.Assertions;
 
-   Header : constant String := "../capi/include/ricemath_machdesign.h";
-   Prefix : constant String := "int32_t rm_machdesign_";
+   Header   : constant String := "../capi/include/ricemath_machdesign.h";
+   Rust_Dir : constant String := "../src";
+   Ada_Dir  : constant String := "src";
+   Prefix   : constant String := "int32_t rm_machdesign_";
 
-   --  Plain functions that the Ada library has, separated by spaces.
-   Ported : constant String :=
-     " helical_spring_direct_shear_factor helical_spring_stress"
-     & " helical_spring_stress_k helical_spring_rate ";
+   --  The modules of src/ that the Ada library does not finish yet, each
+   --  between spaces. Remove a module here when its functions are all in Ada.
+   Open_Modules : constant String :=
+     " drive fracture stress fatigue settings ";
 
    function Ends_With (S, Suffix : String) return Boolean is
      (S'Length >= Suffix'Length
       and then S (S'Last - Suffix'Length + 1 .. S'Last) = Suffix);
 
-   --  Reads the C header: every plain function name, one per line of the
-   --  result (separated by a space).
-   procedure Read_Header (Names : out Unbounded_String; Count : out Natural) is
+   function Starts_With (S, P : String) return Boolean is
+     (S'Length >= P'Length and then S (S'First .. S'First + P'Length - 1) = P);
+
+   function Read_File (Path : String) return String is
       File : Ada.Text_IO.File_Type;
+      Text : Unbounded_String;
    begin
-      Names := To_Unbounded_String (" ");
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         Append (Text, Ada.Text_IO.Get_Line (File) & ASCII.LF);
+      end loop;
+      Ada.Text_IO.Close (File);
+      return To_String (Text);
+   end Read_File;
+
+   --  True when Text has Pattern followed by a space, a line end or "(" or "<".
+   function Has_Word (Text, Pattern : String) return Boolean is
+      From : Positive := Text'First;
+   begin
+      loop
+         declare
+            At_Index : constant Natural :=
+              Ada.Strings.Fixed.Index (Text, Pattern, From);
+            After    : constant Natural := At_Index + Pattern'Length;
+         begin
+            if At_Index = 0 then
+               return False;
+            end if;
+            if After > Text'Last
+              or else Text (After) in ' ' | ASCII.LF | '(' | '<' | ';'
+            then
+               return True;
+            end if;
+            From := At_Index + 1;
+         end;
+      end loop;
+   end Has_Word;
+
+   --  All the text of the files that match Pattern in Dir, one string each.
+   type Source is record
+      Module : Unbounded_String;
+      Text   : Unbounded_String;
+   end record;
+   type Sources is array (1 .. 64) of Source;
+
+   procedure Load
+     (Dir, Pattern : String; List : out Sources; Count : out Natural)
+   is
+      use Ada.Directories;
+      Search : Search_Type;
+      Item   : Directory_Entry_Type;
+   begin
       Count := 0;
+      Start_Search (Search, Dir, Pattern);
+      while More_Entries (Search) loop
+         Get_Next_Entry (Search, Item);
+         Count := Count + 1;
+         List (Count).Module := To_Unbounded_String (Base_Name (Simple_Name (Item)));
+         List (Count).Text := To_Unbounded_String
+           (Ada.Characters.Handling.To_Lower (Read_File (Full_Name (Item))));
+      end loop;
+      End_Search (Search);
+   end Load;
+
+   procedure Cover (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Rust, Ada_Src : Sources;
+      N_Rust, N_Ada : Natural;
+      File          : Ada.Text_IO.File_Type;
+      Total, Have   : Natural := 0;
+      Missing       : Unbounded_String;
+      --  Modules that have at least one missing function.
+      Incomplete    : Unbounded_String := To_Unbounded_String (" ");
+      Seen          : Unbounded_String := To_Unbounded_String (" ");
+   begin
+      Load (Rust_Dir, "*.rs", Rust, N_Rust);
+      Load (Ada_Dir, "*.ads", Ada_Src, N_Ada);
+      Assert (N_Rust > 0 and then N_Ada > 0, "source folders not found");
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Header);
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
             L : constant String := Ada.Text_IO.Get_Line (File);
          begin
-            if L'Length > Prefix'Length
-              and then L (L'First .. L'First + Prefix'Length - 1) = Prefix
-            then
+            if Starts_With (L, Prefix) then
                declare
                   Paren : constant Natural := Ada.Strings.Fixed.Index (L, "(");
                   Name  : constant String :=
                     L (L'First + Prefix'Length .. Paren - 1);
+                  Module : Unbounded_String;
+                  Found  : Boolean := False;
                begin
                   if not (Ends_With (Name, "_u")
                           or else Ends_With (Name, "_propagate")
                           or else Ends_With (Name, "_batch"))
                   then
-                     Append (Names, Name & " ");
-                     Count := Count + 1;
+                     Total := Total + 1;
+                     if Starts_With (Name, "settings_") then
+                        Module := To_Unbounded_String ("settings");
+                     else
+                        for I in 1 .. N_Rust loop
+                           if Has_Word (To_String (Rust (I).Text),
+                                        "pub fn " & Name)
+                           then
+                              Module := Rust (I).Module;
+                              exit;
+                           end if;
+                        end loop;
+                     end if;
+                     Assert (Module /= Null_Unbounded_String,
+                             Name & " has no module in src/");
+                     for I in 1 .. N_Ada loop
+                        if Has_Word (To_String (Ada_Src (I).Text),
+                                     "function " & Name)
+                        then
+                           Found := True;
+                        end if;
+                     end loop;
+                     if Found then
+                        Have := Have + 1;
+                     else
+                        if Ada.Strings.Fixed.Index
+                             (Open_Modules, " " & To_String (Module) & " ") = 0
+                        then
+                           Append (Missing, " " & Name);
+                        end if;
+                        Append (Incomplete, To_String (Module) & " ");
+                     end if;
+                     Append (Seen, To_String (Module) & " ");
                   end if;
                end;
             end if;
          end;
       end loop;
       Ada.Text_IO.Close (File);
-   end Read_Header;
+      Assert (Total > 0, "no function name found in the C header");
+      Assert (Length (Missing) = 0,
+              "functions missing from the Ada library:" & To_String (Missing));
 
-   procedure Cover (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      Names : Unbounded_String;
-      Count : Natural;
-   begin
-      Read_Header (Names, Count);
-      Assert (Count > 0, "no function name found in the C header");
+      --  A module on the open list must still have a missing function.
       declare
-         First : Positive := Ported'First + 1;
+         First : Positive := Open_Modules'First + 1;
       begin
-         for I in Ported'First + 1 .. Ported'Last loop
-            if Ported (I) = ' ' then
-               Assert (Ada.Strings.Fixed.Index
-                         (To_String (Names), " " & Ported (First .. I - 1) & " ") > 0,
-                       Ported (First .. I - 1) & " is not in the C header");
+         for I in Open_Modules'First + 1 .. Open_Modules'Last loop
+            if Open_Modules (I) = ' ' then
+               declare
+                  M : constant String := Open_Modules (First .. I - 1);
+               begin
+                  Assert (Ada.Strings.Fixed.Index
+                            (To_String (Seen), " " & M & " ") > 0,
+                          "module " & M & " on the open list has no function");
+                  Assert (Ada.Strings.Fixed.Index
+                            (To_String (Incomplete), M & " ") > 0,
+                          "module " & M & " is complete: remove it from the"
+                          & " open list");
+               end;
                First := I + 1;
             end if;
          end loop;
       end;
       Ada.Text_IO.Put_Line
-        ("coverage: 4 of"
-         & Natural'Image (Count) & " plain functions ported");
+        ("coverage:" & Natural'Image (Have) & " of"
+         & Natural'Image (Total) & " plain functions ported");
    end Cover;
 
    overriding procedure Register_Tests (T : in out Test_Case) is
