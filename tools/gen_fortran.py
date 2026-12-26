@@ -64,6 +64,35 @@ def wrap(head, items, tail="", indent=8):
     return out
 
 
+_SIMPLE_KIND = {"double": "d", "size_t": "n", "int32_t": "i", "uint32_t": "i", "rm_machdesign_geometry_fn": "f"}
+
+
+def _classify_dptr(batch, n, nxt):
+    """Kind, extra and count of words used for a `const double*` argument."""
+    if nxt == n + "_len":
+        return "a", None, 2
+    if n == "layer_thickness_m":
+        return "L", nxt, 3
+    return ("q" if batch else "o"), None, 1
+
+
+def _classify_one(name, t, n, nxt, batch):
+    """Return (kind, extra, words used) for one C argument."""
+    if n.startswith("out_"):
+        return ("D" if t == "double*" else "I"), None, 1
+    if t == "const uint8_t*" and n == "settings":
+        return "s", None, 1
+    if t == "const uint8_t*" and nxt == n + "_len":
+        return "t", None, 2
+    if t == "const double*":
+        return _classify_dptr(batch, n, nxt)
+    if t == "const rm_machdesign_weld*":
+        return "w", None, 2
+    if t in _SIMPLE_KIND:
+        return _SIMPLE_KIND[t], None, 1
+    sys.exit(f"gen_fortran: {name}: argument {n} of type {t}")
+
+
 def classify(name, params):
     """Return the list of arguments: (kind, name, extra) with kinds d i t a o L w f s q and outputs D I."""
     batch = name.endswith("_batch")
@@ -72,36 +101,11 @@ def classify(name, params):
         t, n = params[i]
         nxt = params[i + 1][1] if i + 1 < len(params) else ""
         if n == "detail" or (batch and n in BATCH_SKIP):
-            pass
-        elif n.startswith("out_"):
-            args.append(("D" if t == "double*" else "I", n, None))
-        elif t == "const uint8_t*" and n == "settings":
-            args.append(("s", n, None))
-        elif t == "const uint8_t*" and nxt == n + "_len":
-            args.append(("t", n, None))
             i += 1
-        elif t == "const double*" and nxt == n + "_len":
-            args.append(("a", n, None))
-            i += 1
-        elif t == "const double*" and n == "layer_thickness_m":
-            args.append(("L", n, params[i + 1][1]))
-            i += 2
-        elif t == "const rm_machdesign_weld*":
-            args.append(("w", n, None))
-            i += 1
-        elif t == "const double*":
-            args.append(("q" if batch else "o", n, None))
-        elif t == "rm_machdesign_geometry_fn":
-            args.append(("f", n, None))
-        elif t == "double":
-            args.append(("d", n, None))
-        elif t == "size_t":
-            args.append(("n", n, None))
-        elif t in ("int32_t", "uint32_t"):
-            args.append(("i", n, None))
-        else:
-            sys.exit(f"gen_fortran: {name}: argument {n} of type {t}")
-        i += 1
+            continue
+        kind, extra, used = _classify_one(name, t, n, nxt, batch)
+        args.append((kind, n, extra))
+        i += used
     uses_size = any(k in "atLwq" for k, _, _ in args)
     for _, n, _ in args:
         if n in RESERVED or (uses_size and n in ("size", "len")):
@@ -116,51 +120,50 @@ class Fn:
         self.batch = name.endswith("_batch")
 
 
+_IFACE_FIXED = {
+    "const uint8_t*": "character(kind=c_char), intent(in) :: {n}(*)",
+    "const rm_machdesign_measured*": "type(measured), intent(in) :: {n}(*)",
+    "const rm_machdesign_weld*": "type(weld), intent(in) :: {n}(*)",
+    "rm_machdesign_geometry_fn": "type(c_funptr), value :: {n}",
+    "double": "real(c_double), value :: {n}",
+    "int32_t": "integer(c_int32_t), value :: {n}",
+    "uint32_t": "integer(c_int32_t), value :: {n}",
+    "size_t": "integer(c_size_t), value :: {n}",
+    "int32_t*": "integer(c_int32_t), intent(out) :: {n}",
+    "size_t*": "integer(c_size_t), intent(out) :: {n}",
+    "rm_machdesign_uncertain*": "type(uncertain_c), intent(out) :: {n}",
+}
+
+
+def _iface_dptr(fn, n):
+    if n == "correlation":
+        return f"type(c_ptr), value :: {n}"
+    if n not in ("values", "std_devs") and n in OPTIONAL_PTR.get(fn.name, ()):
+        return f"real(c_double), intent(in), optional :: {n}"
+    return f"real(c_double), intent(in) :: {n}(*)"
+
+
+def _iface_decl(fn, t, n):
+    if n == "detail":
+        return f"type(detail_c), intent(out) :: {n}"
+    if n == "settings":
+        return f"integer(c_int64_t), intent(in) :: {n}(*)"
+    if t == "const double*":
+        return _iface_dptr(fn, n)
+    if t == "double*":
+        return f"real(c_double), intent(out) :: {n}" + ("(*)" if n in ("out", "out_gradient") else "")
+    if t in _IFACE_FIXED:
+        return _IFACE_FIXED[t].format(n=n)
+    sys.exit(f"gen_fortran: {fn.name}: interface type {t}")
+
+
 def iface_lines(fn):
     """The bind(c) interface of one C function."""
     names = [n for _, n in fn.params]
     o = wrap(f"    function c_{fn.name}(", names, ") result(status) &")
     o.append(f"            bind(c, name='rm_machdesign_{fn.name}')")
     o += ["        import", "        integer(c_int32_t) :: status"]
-    for t, n in fn.params:
-        if n == "detail":
-            o.append(f"        type(detail_c), intent(out) :: {n}")
-        elif n == "settings":
-            o.append(f"        integer(c_int64_t), intent(in) :: {n}(*)")
-        elif t == "const uint8_t*":
-            o.append(f"        character(kind=c_char), intent(in) :: {n}(*)")
-        elif t == "const double*":
-            opt = n in OPTIONAL_PTR.get(fn.name, ())
-            if n in ("values", "std_devs"):
-                o.append(f"        real(c_double), intent(in) :: {n}(*)")
-            elif n == "correlation":
-                o.append(f"        type(c_ptr), value :: {n}")
-            elif opt:
-                o.append(f"        real(c_double), intent(in), optional :: {n}")
-            else:
-                o.append(f"        real(c_double), intent(in) :: {n}(*)")
-        elif t == "const rm_machdesign_measured*":
-            o.append(f"        type(measured), intent(in) :: {n}(*)")
-        elif t == "const rm_machdesign_weld*":
-            o.append(f"        type(weld), intent(in) :: {n}(*)")
-        elif t == "rm_machdesign_geometry_fn":
-            o.append(f"        type(c_funptr), value :: {n}")
-        elif t == "double":
-            o.append(f"        real(c_double), value :: {n}")
-        elif t in ("int32_t", "uint32_t"):
-            o.append(f"        integer(c_int32_t), value :: {n}")
-        elif t == "size_t":
-            o.append(f"        integer(c_size_t), value :: {n}")
-        elif t == "double*":
-            o.append(f"        real(c_double), intent(out) :: {n}" + ("(*)" if n in ("out", "out_gradient") else ""))
-        elif t == "int32_t*":
-            o.append(f"        integer(c_int32_t), intent(out) :: {n}")
-        elif t == "size_t*":
-            o.append(f"        integer(c_size_t), intent(out) :: {n}")
-        elif t == "rm_machdesign_uncertain*":
-            o.append(f"        type(uncertain_c), intent(out) :: {n}")
-        else:
-            sys.exit(f"gen_fortran: {fn.name}: interface type {t}")
+    o += ["        " + _iface_decl(fn, t, n) for t, n in fn.params]
     o.append(f"    end function c_{fn.name}")
     return o
 
@@ -168,64 +171,48 @@ def iface_lines(fn):
 OPTIONAL_PTR = {}
 
 
+def _k_layers(fn, n, e):
+    pre = [f"if (size({n}) /= size({e})) then",
+           "    call fail(md_bad_argument, 'the layer lists differ in length', stat, errmsg)",
+           "    return", "end if"]
+    return ([f"real(dp), intent(in) :: {n}(:)", f"real(dp), intent(in) :: {e}(:)"],
+            [n, e, f"int(size({n}), c_size_t)"], pre)
+
+
+def _k_optional(fn, n, e):
+    OPTIONAL_PTR.setdefault(fn.name, set()).add(n)
+    return [f"real(dp), intent(in), optional :: {n}"], [n], []
+
+
+_KIND_HANDLERS = {
+    "d": lambda fn, n, e: ([f"real(dp), intent(in) :: {n}"], [n], []),
+    "i": lambda fn, n, e: ([f"integer(c_int32_t), intent(in) :: {n}"], [n], []),
+    "n": lambda fn, n, e: ([f"integer, intent(in) :: {n}"], [f"int({n}, c_size_t)"], []),
+    "t": lambda fn, n, e: ([f"character(len=*), intent(in) :: {n}"], [n, f"int(len({n}), c_size_t)"], []),
+    "a": lambda fn, n, e: ([f"real(dp), intent(in) :: {n}(:)"], [n, f"int(size({n}), c_size_t)"], []),
+    "o": _k_optional,
+    "L": _k_layers,
+    "w": lambda fn, n, e: ([f"type(weld), intent(in) :: {n}(:)"], [n, f"int(size({n}), c_size_t)"], []),
+    "f": lambda fn, n, e: ([f"procedure(geometry_fn) :: {n}"], [f"c_funloc({n})"], []),
+    "q": lambda fn, n, e: ([f"real(dp), intent(in) :: {n}(:)"], [n], []),
+    "D": lambda fn, n, e: ([f"real(dp), intent(out) :: {n}"], [n], [f"{n} = ieee_value(1.0_dp, ieee_quiet_nan)"]),
+    "I": lambda fn, n, e: ([f"integer(c_int32_t), intent(out) :: {n}"], [n], [f"{n} = 0_c_int32_t"]),
+    "s": lambda fn, n, e: ([], ["SETTINGS"], []),
+}
+
+
 def decl_and_call(fn):
     """Dummy declarations, the C call actual arguments, and pre/post statements for a plain or batch call."""
-    decl, call, pre, post = [], [], [], []
+    decl, call, pre = [], [], []
     for kind, n, extra in fn.args:
-        if kind == "d":
-            decl.append(f"real(dp), intent(in) :: {n}")
-            call.append(n)
-        elif kind == "i":
-            decl.append(f"integer(c_int32_t), intent(in) :: {n}")
-            call.append(n)
-        elif kind == "n":
-            decl.append(f"integer, intent(in) :: {n}")
-            call.append(f"int({n}, c_size_t)")
-        elif kind == "t":
-            decl.append(f"character(len=*), intent(in) :: {n}")
-            call += [n, f"int(len({n}), c_size_t)"]
-        elif kind == "a":
-            decl.append(f"real(dp), intent(in) :: {n}(:)")
-            call += [n, f"int(size({n}), c_size_t)"]
-        elif kind == "o":
-            decl.append(f"real(dp), intent(in), optional :: {n}")
-            call.append(n)
-            OPTIONAL_PTR.setdefault(fn.name, set()).add(n)
-        elif kind == "L":
-            decl.append(f"real(dp), intent(in) :: {n}(:)")
-            decl.append(f"real(dp), intent(in) :: {extra}(:)")
-            call += [n, extra, f"int(size({n}), c_size_t)"]
-            pre.append(f"if (size({n}) /= size({extra})) then")
-            pre.append("    call fail(md_bad_argument, 'the layer lists differ in length', stat, errmsg)")
-            pre.append("    return")
-            pre.append("end if")
-        elif kind == "w":
-            decl.append(f"type(weld), intent(in) :: {n}(:)")
-            call += [n, f"int(size({n}), c_size_t)"]
-        elif kind == "f":
-            decl.append(f"procedure(geometry_fn) :: {n}")
-            call.append(f"c_funloc({n})")
-        elif kind == "q":
-            decl.append(f"real(dp), intent(in) :: {n}(:)")
-            call.append(n)
-        elif kind == "D":
-            decl.append(f"real(dp), intent(out) :: {n}")
-            pre.append(f"{n} = ieee_value(1.0_dp, ieee_quiet_nan)")
-            call.append(n)
-        elif kind == "I":
-            decl.append(f"integer(c_int32_t), intent(out) :: {n}")
-            pre.append(f"{n} = 0_c_int32_t")
-            call.append(n)
-        elif kind == "s":
-            call.append("SETTINGS")
-    return decl, call, pre, post
+        d, c, p = _KIND_HANDLERS[kind](fn, n, extra)
+        decl += d
+        call += c
+        pre += p
+    return decl, call, pre, []
 
 
-def emit_plain(fn, base_name):
-    """One subroutine for a plain, `_with` or batch C function. Returns (lines, specific name)."""
-    decl, call, pre, _ = decl_and_call(fn)
-    has_s = any(k == "s" for k, _, _ in fn.args)
-    # arguments with a second list (layers) add their own name
+def _arg_names(fn):
     names = []
     for k, n, e in fn.args:
         if k == "s":
@@ -233,64 +220,79 @@ def emit_plain(fn, base_name):
         names.append(n)
         if k == "L":
             names.append(e)
+    return names
+
+
+_BATCH_DECL = ["real(dp), intent(out) :: out(:)",
+               "integer, intent(out), optional :: first_bad_index",
+               "integer, intent(out), optional :: first_bad_status",
+               "integer(c_size_t) :: bad_index", "integer(c_int32_t) :: bad_status"]
+
+
+def _batch_body(fn):
+    """Pre-call lines and the C actual arguments of a batch call."""
+    qs = [n for k, n, _ in fn.args if k == "q"]
+    o = []
+    for q in qs[1:]:
+        o += [f"        if (size({q}) /= size({qs[0]})) then",
+              "            call fail(md_length_mismatch, 'the lists differ in length', stat, errmsg)",
+              "            return", "        end if"]
+    o += ["        out = 0.0_dp", "        bad_index = 0_c_size_t", "        bad_status = 0_c_int32_t"]
+    cargs = []
+    for k, n, _ in fn.args:
+        cargs.append("SETTINGS" if k == "s" else n)
+        if k == "q" and n == qs[-1]:
+            cargs += [f"int(size({qs[0]}), c_size_t)", "out", "int(size(out), c_size_t)", "bad_index", "bad_status"]
+    return o, cargs
+
+
+def _settings_call(fn, call):
+    c1 = [c.replace("SETTINGS", "settings%block") for c in call]
+    c2 = [c.replace("SETTINGS", "fallback%block") for c in call]
+    o = ["        if (given(settings)) then"]
+    o += ["    " + x for x in wrap(f"        status = c_{fn.name}(", c1 + ["detail"], ")")]
+    o += ["        else", "            call settings_init(fallback)"]
+    o += ["    " + x for x in wrap(f"        status = c_{fn.name}(", c2 + ["detail"], ")")]
+    return o + ["        end if"]
+
+
+_BATCH_TAIL = ["        if (present(first_bad_index)) then", "            first_bad_index = 0",
+               "            if (bad_status /= 0_c_int32_t) first_bad_index = int(bad_index) + 1",
+               "        end if",
+               "        if (present(first_bad_status)) first_bad_status = int(bad_status)"]
+
+
+def emit_plain(fn, base_name):
+    """One subroutine for a plain, `_with` or batch C function. Returns lines."""
+    decl, call, pre, _ = decl_and_call(fn)
+    has_s = any(k == "s" for k, _, _ in fn.args)
+    names = _arg_names(fn)
+    body = []
     if fn.batch:
-        qs = [n for k, n, _ in fn.args if k == "q"]
-        names = [n for n in names] + ["out", "first_bad_index", "first_bad_status"]
-        decl += ["real(dp), intent(out) :: out(:)",
-                 "integer, intent(out), optional :: first_bad_index",
-                 "integer, intent(out), optional :: first_bad_status",
-                 "integer(c_size_t) :: bad_index", "integer(c_int32_t) :: bad_status"]
+        names += ["out", "first_bad_index", "first_bad_status"]
+        decl += _BATCH_DECL
+        body, call = _batch_body(fn)
     if has_s:
         names.append("settings")
-        decl.append("type(md_settings), intent(in), optional :: settings")
-        decl.append("type(md_settings) :: fallback")
+        decl += ["type(md_settings), intent(in), optional :: settings", "type(md_settings) :: fallback"]
     names += ["stat", "errmsg"]
     decl += ["integer, intent(out), optional :: stat", "character(len=*), intent(out), optional :: errmsg",
              "type(detail_c) :: detail", "integer(c_int32_t) :: status"]
     o = [f"    ! {fn.doc}"]
     o += wrap(f"    subroutine {base_name}(", names, ")")
-    o += ["        " + d for d in decl]
-    o += ["        " + p for p in pre]
+    o += ["        " + d for d in decl] + ["        " + p for p in pre] + body
+    o += _settings_call(fn, call) if has_s else wrap(f"        status = c_{fn.name}(", call + ["detail"], ")")
     if fn.batch:
-        qs = [n for k, n, _ in fn.args if k == "q"]
-        for q in qs[1:]:
-            o += [f"        if (size({q}) /= size({qs[0]})) then",
-                  "            call fail(md_length_mismatch, 'the lists differ in length', stat, errmsg)",
-                  "            return", "        end if"]
-        o += ["        out = 0.0_dp",
-              "        bad_index = 0_c_size_t", "        bad_status = 0_c_int32_t"]
-        cargs = []
-        for k, n, _ in fn.args:
-            cargs.append("SETTINGS" if k == "s" else n)
-            if k == "q" and n == qs[-1]:
-                cargs += [f"int(size({qs[0]}), c_size_t)", "out", "int(size(out), c_size_t)", "bad_index", "bad_status"]
-        call = cargs
-    if has_s:
-        o += ["        if (given(settings)) then"]
-        c1 = [c.replace("SETTINGS", "settings%block") for c in call]
-        c2 = [c.replace("SETTINGS", "fallback%block") for c in call]
-        o += ["    " + l for l in wrap(f"        status = c_{fn.name}(", c1 + ["detail"], ")")]
-        o += ["        else", "            call settings_init(fallback)"]
-        o += ["    " + l for l in wrap(f"        status = c_{fn.name}(", c2 + ["detail"], ")")]
-        o += ["        end if"]
-    else:
-        o += wrap(f"        status = c_{fn.name}(", call + ["detail"], ")")
-    if fn.batch:
-        o += ["        if (present(first_bad_index)) then", "            first_bad_index = 0",
-              "            if (bad_status /= 0_c_int32_t) first_bad_index = int(bad_index) + 1",
-              "        end if",
-              "        if (present(first_bad_status)) first_bad_status = int(bad_status)"]
-    o += ["        call finish(status, detail, stat, errmsg)", f"    end subroutine {base_name}", ""]
-    return o
+        o += _BATCH_TAIL
+    return o + ["        call finish(status, detail, stat, errmsg)", f"    end subroutine {base_name}", ""]
 
 
-def build_calls(fns, docs):
+def _select_base(fns, docs):
     base = {}
     for name, params in fns.items():
         if name.startswith("settings_") or name.endswith(("_u", "_propagate")) and name[: name.rfind("_")] in fns:
             continue
         base[name] = Fn(name, params, docs[name])
-    # merge `X_with` into X when the arguments are the same
     merged = {}
     for name in list(base):
         if name.endswith("_with") and name[:-5] in base:
@@ -300,97 +302,165 @@ def build_calls(fns, docs):
     for p in merged:
         del base[p]
         del base[p + "_with"]
-    o = [MARK, "module ricemath_machdesign_calls",
-         "    use, intrinsic :: iso_c_binding", "    use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan",
-         "    use ricemath_machdesign_codes", "    use ricemath_machdesign_base",
-         "    implicit none", "    private", ""]
+    return base, merged
+
+
+def _find_generics(fns, base, merged):
     generics = {}
-    # forms
     for name, fn in list(base.items()) + [(m, None) for m in merged]:
         has_u = name + "_u" in fns
         if has_u != ((name + "_propagate") in fns):
             sys.exit(f"gen_fortran: {name}: _u and _propagate differ")
         if has_u:
             generics[name] = fn
-    for name, fn in list(base.items()):
-        for k, n, e in fn.args:
-            pass
-    # interface block
-    ifaces = []
+    return generics
+
+
+_HEAD = ["module ricemath_machdesign_calls",
+         "    use, intrinsic :: iso_c_binding", "    use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan",
+         "    use ricemath_machdesign_codes", "    use ricemath_machdesign_base",
+         "    implicit none", "    private", ""]
+_GEOM = ["    abstract interface",
+         "        function geometry_fn(a) bind(c) result(y)", "            import :: c_double",
+         "            real(c_double), value :: a", "            real(c_double) :: y", "        end function geometry_fn",
+         "    end interface", "", "    interface"]
+
+
+def _measured_lines(name, reals, doc):
+    n_in = len(reals)
+    o = [f"    ! {doc}"]
+    o += wrap(f"    subroutine {name}_measured(", reals + ["out_result", "stat", "errmsg"], ")")
+    o += [f"        type(measured), intent(in) :: {r}" for r in reals]
+    o += ["        type(uncertain), intent(out) :: out_result", "        integer, intent(out), optional :: stat",
+          "        character(len=*), intent(out), optional :: errmsg", "        type(detail_c) :: detail",
+          "        type(uncertain_c) :: res", "        integer(c_int32_t) :: status",
+          f"        type(measured) :: inputs({n_in})"]
+    o += wrap("        inputs = [", reals, "]")
+    return o + [f"        status = c_{name}_u(inputs, res, detail)", "        call from_c(res, out_result)",
+                "        call finish(status, detail, stat, errmsg)", f"    end subroutine {name}_measured", ""]
+
+
+def _propagate_lines(name, n_in, doc):
+    o = [f"    ! {doc}"]
+    o += wrap(f"    subroutine {name}_propagate(", ["values", "std_devs", "out_result", "gradient", "correlation", "stat", "errmsg"], ")")
+    return o + ["        real(dp), intent(in) :: values(:)", "        real(dp), intent(in) :: std_devs(:)",
+                "        type(uncertain), intent(out) :: out_result", "        real(dp), intent(out) :: gradient(:)",
+                "        real(dp), intent(in), optional, target :: correlation(:, :)",
+                "        integer, intent(out), optional :: stat", "        character(len=*), intent(out), optional :: errmsg",
+                "        type(detail_c) :: detail", "        type(uncertain_c) :: res", "        integer(c_int32_t) :: status",
+                f"        real(dp), target :: flat({n_in * n_in})",
+                f"        if (size(values) /= {n_in} .or. size(std_devs) /= {n_in} .or. size(gradient) /= {n_in}) then",
+                "            call fail(md_bad_argument, 'the lists need one element for each input', stat, errmsg)",
+                "            return", "        end if",
+                "        gradient = 0.0_dp",
+                "        if (present(correlation)) then",
+                f"            if (size(correlation, 1) /= {n_in} .or. size(correlation, 2) /= {n_in}) then",
+                "                call fail(md_bad_argument, 'the correlation matrix is not square with one row for each input', stat, errmsg)",
+                "                return", "            end if",
+                f"            flat = reshape(transpose(correlation), [{n_in * n_in}])",
+                f"            status = c_{name}_propagate(values, std_devs, c_loc(flat), res, gradient, detail)",
+                "        else",
+                f"            status = c_{name}_propagate(values, std_devs, c_null_ptr, res, gradient, detail)",
+                "        end if",
+                "        call from_c(res, out_result)", "        call finish(status, detail, stat, errmsg)",
+                f"    end subroutine {name}_propagate", ""]
+
+
+def _all_ifaces(fns, docs, base, merged, generics):
     all_c = list(base.values()) + list(merged.values())
     for fn in all_c:
         decl_and_call(fn)  # fills OPTIONAL_PTR
+    ifaces = []
     for fn in all_c:
         ifaces += iface_lines(Fn(fn.name, fn.params, fn.doc))
     for name in generics:
         for suffix in ("_u", "_propagate"):
             ifaces += iface_lines(Fn(name + suffix, fns[name + suffix], docs[name + suffix]))
-    o += ["    abstract interface",
-          "        function geometry_fn(a) bind(c) result(y)", "            import :: c_double",
-          "            real(c_double), value :: a", "            real(c_double) :: y", "        end function geometry_fn",
-          "    end interface", "", "    interface"] + ifaces + ["    end interface", ""]
-    procs = []
-    for name, fn in base.items():
-        out_name = name + "_real" if name in generics else name
-        procs.append((name, fn, out_name))
-    for plain_name, w in merged.items():
-        out_name = plain_name + "_real" if plain_name in generics else plain_name
-        procs.append((plain_name, w, out_name))
-    pub_names = ["geometry_fn"]
-    for name, fn, out_name in procs:
-        pub_names.append(out_name)
+    return ifaces
+
+
+def _public_lines(procs, generics):
+    pub = ["geometry_fn"] + [out_name for _, _, out_name in procs]
     for name in generics:
-        pub_names += [name, name + "_measured", name + "_propagate"]
-    o += [f"    public :: {', '.join(pub_names[:1])}"]
-    for n in pub_names[1:]:
-        o.append(f"    public :: {n}")
-    o.append("")
+        pub += [name, name + "_measured", name + "_propagate"]
+    o = [f"    public :: {n}" for n in pub] + [""]
     for name in generics:
         o += [f"    interface {name}", f"        module procedure {name}_real, {name}_measured", f"    end interface {name}", ""]
-    o += ["contains", ""]
+    return o
+
+
+def build_calls(fns, docs):
+    base, merged = _select_base(fns, docs)
+    generics = _find_generics(fns, base, merged)
+    ifaces = _all_ifaces(fns, docs, base, merged, generics)
+    o = [MARK] + _HEAD + _GEOM + ifaces + ["    end interface", ""]
+    procs = [(name, fn, name + "_real" if name in generics else name) for name, fn in base.items()]
+    procs += [(p, w, p + "_real" if p in generics else p) for p, w in merged.items()]
+    o += _public_lines(procs, generics) + ["contains", ""]
     for name, fn, out_name in procs:
         o += emit_plain(fn, out_name)
     for name in generics:
         plain = next(f for n, f, _ in procs if n == name)
         reals = [n for k, n, _ in plain.args if k == "d"]
-        if len(reals) != len(fns[name + "_u"][0:0]) + sum(1 for k, _, _ in plain.args if k == "d"):
-            pass
-        n_in = len(reals)
-        o += [f"    ! {docs[name + '_u']}"]
-        o += wrap(f"    subroutine {name}_measured(", reals + ["out_result", "stat", "errmsg"], ")")
-        o += [f"        type(measured), intent(in) :: {r}" for r in reals]
-        o += ["        type(uncertain), intent(out) :: out_result", "        integer, intent(out), optional :: stat",
-              "        character(len=*), intent(out), optional :: errmsg", "        type(detail_c) :: detail",
-              "        type(uncertain_c) :: res", "        integer(c_int32_t) :: status",
-              f"        type(measured) :: inputs({n_in})"]
-        o += wrap("        inputs = [", reals, "]")
-        o += [f"        status = c_{name}_u(inputs, res, detail)", "        call from_c(res, out_result)",
-              "        call finish(status, detail, stat, errmsg)", f"    end subroutine {name}_measured", ""]
-        o += [f"    ! {docs[name + '_propagate']}"]
-        o += wrap(f"    subroutine {name}_propagate(", ["values", "std_devs", "out_result", "gradient", "correlation", "stat", "errmsg"], ")")
-        o += ["        real(dp), intent(in) :: values(:)", "        real(dp), intent(in) :: std_devs(:)",
-              "        type(uncertain), intent(out) :: out_result", "        real(dp), intent(out) :: gradient(:)",
-              "        real(dp), intent(in), optional, target :: correlation(:, :)",
-              "        integer, intent(out), optional :: stat", "        character(len=*), intent(out), optional :: errmsg",
-              "        type(detail_c) :: detail", "        type(uncertain_c) :: res", "        integer(c_int32_t) :: status",
-              f"        real(dp), target :: flat({n_in * n_in})",
-              f"        if (size(values) /= {n_in} .or. size(std_devs) /= {n_in} .or. size(gradient) /= {n_in}) then",
-              "            call fail(md_bad_argument, 'the lists need one element for each input', stat, errmsg)",
-              "            return", "        end if",
-              "        gradient = 0.0_dp",
-              "        if (present(correlation)) then",
-              f"            if (size(correlation, 1) /= {n_in} .or. size(correlation, 2) /= {n_in}) then",
-              "                call fail(md_bad_argument, 'the correlation matrix is not square with one row for each input', stat, errmsg)",
-              "                return", "            end if",
-              f"            flat = reshape(transpose(correlation), [{n_in * n_in}])",
-              f"            status = c_{name}_propagate(values, std_devs, c_loc(flat), res, gradient, detail)",
-              "        else",
-              f"            status = c_{name}_propagate(values, std_devs, c_null_ptr, res, gradient, detail)",
-              "        end if",
-              "        call from_c(res, out_result)", "        call finish(status, detail, stat, errmsg)",
-              f"    end subroutine {name}_propagate", ""]
+        o += _measured_lines(name, reals, docs[name + "_u"])
+        o += _propagate_lines(name, len(reals), docs[name + "_propagate"])
     o.append("end module ricemath_machdesign_calls")
     return "\n".join(o) + "\n", procs, generics
+
+
+_INVALID_ARG = {
+    "d": lambda n, e: [f"{n}=nan"],
+    "i": lambda n, e: [f"{n}=1_c_int32_t"],
+    "n": lambda n, e: [f"{n}=4"],
+    "t": lambda n, e: [f"{n}='no_such_set'"],
+    "a": lambda n, e: [f"{n}=[nan, nan]"],
+    "q": lambda n, e: [f"{n}=[nan, nan]"],
+    "L": lambda n, e: [f"{n}=[nan]", f"{e}=[nan]"],
+    "w": lambda n, e: [f"{n}=[weld(nan, nan, nan, nan, nan)]"],
+    "f": lambda n, e: [f"{n}=unit_geometry"],
+}
+
+
+def _invalid_args(fn):
+    a, yi, ki = [], 0, 0
+    for kind, n, extra in fn.args:
+        if kind == "D":
+            yi += 1
+            a.append(f"{n}=y({yi})")
+        elif kind == "I":
+            ki += 1
+            a.append(f"{n}=k({ki})")
+        elif kind in _INVALID_ARG:
+            a += _INVALID_ARG[kind](n, extra)
+    if fn.batch:
+        a += ["out=out", "first_bad_index=bad"]
+    return a + ["stat=st", "errmsg=msg"]
+
+
+def _invalid_call(name, fn):
+    o = ["        st = 0", "        msg = ''", "        bad = 0"]
+    o += wrap(f"        call {name}(", _invalid_args(fn), ")")
+    cond = "(st /= 0 .and. len_trim(msg) > 0)" + (" .or. bad > 0" if fn.batch else "")
+    return o + ["        count = count + 1", f"        if (.not. ({cond})) then", "            failed = failed + 1",
+                f"            print '(a)', 'no error from {name}'", "        end if"]
+
+
+def _replay_lines(procs):
+    o = ["    !> Call a function by name with plain numbers; `handled` is false when there is no such call.",
+         "    subroutine replay(name, x, y, handled, ok)", "        character(len=*), intent(in) :: name", "        real(dp), intent(in) :: x(:)",
+         "        real(dp), intent(out) :: y(:)", "        logical, intent(out) :: handled, ok", "        integer :: st",
+         "        handled = .false.", "        ok = .false.", "        y = 0.0_dp", "        select case (name)"]
+    for name, fn, _ in procs:
+        kinds = [k for k, _, _ in fn.args if k != "s"]
+        if not (kinds and set(kinds) <= {"d", "D"} and "d" in kinds and "D" in kinds):
+            continue
+        ins = [n for k, n, _ in fn.args if k == "d"]
+        outs = [n for k, n, _ in fn.args if k == "D"]
+        o += [f"        case ('{name}')", f"            if (size(x) /= {len(ins)} .or. size(y) /= {len(outs)}) return", "            handled = .true."]
+        a = [f"{n}=x({i + 1})" for i, n in enumerate(ins)] + [f"{n}=y({i + 1})" for i, n in enumerate(outs)] + ["stat=st"]
+        o += wrap(f"            call {name}(", a, ")")
+        o += ["            ok = st == 0"]
+    return o + ["        end select", "    end subroutine replay", ""]
 
 
 def build_cases(procs, generics):
@@ -400,70 +470,16 @@ def build_cases(procs, generics):
          "contains", "",
          "    function unit_geometry(a) bind(c) result(y)", "        real(c_double), value :: a", "        real(c_double) :: y",
          "        y = 1.0_c_double + 0.0_c_double * a", "    end function unit_geometry", ""]
-    simple = []
-    for name, fn, _ in procs:
-        kinds = [k for k, _, _ in fn.args if k != "s"]
-        if kinds and set(kinds) <= {"d", "D"} and "d" in kinds and "D" in kinds:
-            simple.append((name, fn))
-    o += ["    !> Call a function by name with plain numbers; `handled` is false when there is no such call.",
-          "    subroutine replay(name, x, y, handled, ok)", "        character(len=*), intent(in) :: name", "        real(dp), intent(in) :: x(:)",
-          "        real(dp), intent(out) :: y(:)", "        logical, intent(out) :: handled, ok", "        integer :: st",
-          "        handled = .false.", "        ok = .false.", "        y = 0.0_dp", "        select case (name)"]
-    for name, fn in simple:
-        ins = [n for k, n, _ in fn.args if k == "d"]
-        outs = [n for k, n, _ in fn.args if k == "D"]
-        o += [f"        case ('{name}')", f"            if (size(x) /= {len(ins)} .or. size(y) /= {len(outs)}) return", "            handled = .true."]
-        a = [f"{n}=x({i + 1})" for i, n in enumerate(ins)] + [f"{n}=y({i + 1})" for i, n in enumerate(outs)] + ["stat=st"]
-        o += wrap(f"            call {name}(", a, ")")
-        o += ["            ok = st == 0"]
-    o += ["        end select", "    end subroutine replay", ""]
+    o += _replay_lines(procs)
     o += ["    !> One invalid call for each function: each must give a non-zero `stat` and a text.",
           "    subroutine run_invalid(count, failed)", "        integer, intent(out) :: count, failed",
           "        real(dp) :: nan, y(24), out(2)", "        integer(c_int32_t) :: k(4)", "        integer :: st, bad",
           "        character(len=200) :: msg", "        nan = ieee_value(1.0_dp, ieee_quiet_nan)",
           "        y = 0.0_dp", "        out = 0.0_dp", "        k = 0_c_int32_t", "        count = 0", "        failed = 0", "        bad = 0"]
     for name, fn, _ in procs:
-        a = []
-        yi = ki = 0
-        for kind, n, extra in fn.args:
-            if kind == "d":
-                a.append(f"{n}=nan")
-            elif kind == "i":
-                a.append(f"{n}=1_c_int32_t")
-            elif kind == "n":
-                a.append(f"{n}=4")
-            elif kind == "t":
-                a.append(f"{n}='no_such_set'")
-            elif kind in ("a", "q"):
-                a.append(f"{n}=[nan, nan]")
-            elif kind == "L":
-                a += [f"{n}=[nan]", f"{extra}=[nan]"]
-            elif kind == "w":
-                a.append(f"{n}=[weld(nan, nan, nan, nan, nan)]")
-            elif kind == "f":
-                a.append(f"{n}=unit_geometry")
-            elif kind == "D":
-                yi += 1
-                a.append(f"{n}=y({yi})")
-            elif kind == "I":
-                ki += 1
-                a.append(f"{n}=k({ki})")
-        if fn.batch:
-            a += ["out=out", "first_bad_index=bad"]
-        a += ["stat=st", "errmsg=msg"]
-        o += ["        st = 0", "        msg = ''", "        bad = 0"]
-        o += wrap(f"        call {name}(", a, ")")
-        cond = "(st /= 0 .and. len_trim(msg) > 0)" + (" .or. bad > 0" if fn.batch else "")
-        o += ["        count = count + 1", f"        if (.not. ({cond})) then", "            failed = failed + 1",
-              f"            print '(a)', 'no error from {name}'", "        end if"]
+        o += _invalid_call(name, fn)
     o += ["    end subroutine run_invalid", "", "end module generated_cases"]
     return "\n".join(o) + "\n"
-
-
-UNITS = [("_n_per_m", "N/m"), ("_kg_per_m3", "kg/m3"), ("_n_m", "N m"), ("_sqrt_pa", "Pa sqrt(m)"), ("_pa2", "Pa2"),
-         ("_pa3", "Pa3"), ("_mrev", "10^6 rev"), ("_m2", "m2"), ("_m3", "m3"), ("_m4", "m4"), ("_pa", "Pa"),
-         ("_rad", "rad"), ("_hz", "Hz"), ("_m", "m"), ("_n", "N")]
-START, END = "<!-- functions:start -->", "<!-- functions:end -->"
 
 
 def unit_of(name):
