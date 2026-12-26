@@ -14,6 +14,7 @@ python3 -I tools/gen_capi_batch.py --check
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_js.py --check
 python3 -I tools/gen_python.py --check
+python3 -I tools/gen_r.py --check
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
 """crates.io package: only the crate files, the required files, and a small archive."""
@@ -87,6 +88,17 @@ wasm_file=$(sh wasm/build.sh | tail -n 1)
 wasm_bits="${CARGO_TARGET_DIR:-target}/wasm_rust_bits.tsv"
 nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-machdesign-wasm --example rust_bits > "$wasm_bits"
 node tools/wasm_replay.mjs "$wasm_file" "$wasm_bits"
+echo "== R package: install into a temporary library, run testthat, run the examples of r/README.md"
+if ! command -v Rscript >/dev/null 2>&1; then
+    echo "gate: missing Rscript" >&2
+    exit 1
+fi
+r_lib=$(mktemp -d)
+RM_R_CAPI_LIB="$(cd "$smoke_dir/debug" && pwd)/libricemath_machdesign_capi.a" R CMD INSTALL --preclean --no-test-load --library="$r_lib" r > "$r_lib/install.log" 2>&1 \
+    || { cat "$r_lib/install.log"; exit 1; }
+RICEMATH_REPO_ROOT="$PWD" RICEMATH_RUST_BITS="$(cd "$(dirname "$wasm_bits")" && pwd)/$(basename "$wasm_bits")" R_LIBS="$r_lib" Rscript -e \
+    'library(testthat); library(ricemathmachdesign); test_dir("r/tests/testthat", package = "ricemathmachdesign", load_package = "installed", reporter = "summary", stop_on_failure = TRUE)'
+R_LIBS="$r_lib" Rscript -e 'l <- readLines("r/README.md"); i <- FALSE; code <- character(); for (x in l) { if (startsWith(x, "```")) { i <- startsWith(x, "```r"); next }; if (i) code <- c(code, x) }; eval(parse(text = code), globalenv())' > /dev/null
 echo "== JavaScript package: types in strict mode, Node tests, user page example"
 if ! command -v tsc >/dev/null 2>&1; then
     echo "gate: missing tool: tsc" >&2
