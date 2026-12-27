@@ -9,7 +9,7 @@ export PATH="$HOME/.cargo/bin:$PATH"
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 echo "== no compiled file is tracked by git (the build makes them)"
-tracked=$(git ls-files | grep -E '\.(so|dylib|dll|o|a|mex|mexa64|mexw64|pyd|ali)$' || true)
+tracked=$(git ls-files | grep -E '\.(so|dylib|dll|o|a|mex|mexa64|mexw64|pyd|ali)$|^ada/tests/bin/' || true)
 if [ -n "$tracked" ]; then
     echo "gate: git tracks compiled files: $tracked" >&2
     exit 1
