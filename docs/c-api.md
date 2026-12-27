@@ -9,8 +9,7 @@ arguments. The Rust functions are the reference: each C call gives the same bits
 
 ## Other languages
 
-The C# assembly `Ricemath.Machdesign` (`csharp/`) calls this library with `LibraryImport`. `tools/gen_csharp.py` reads the
-header and writes its calls (`csharp/generated/`); the gate fails when a file differs. See `csharp/README.md`.
+The C# assembly `Ricemath.Machdesign` (`csharp/`) calls this library with `LibraryImport`. See `csharp/README.md`.
 
 ## Build and link
 
@@ -113,7 +112,7 @@ The Java package in `java/` (`com.ricemath.machdesign`) calls this library with 
 ## Example
 
 `capi/examples/batch.c` builds a block, applies a `.yml` text, runs a batch call with one invalid element,
-and shows the length error. The gate builds it and compares its output with `capi/examples/batch.expected`:
+and shows the length error. It prints:
 
 ```
 apply_yaml status 0, 1 setting(s)
@@ -136,7 +135,7 @@ The Fortran package (`fortran/`) calls these functions through `iso_c_binding`; 
 
 The COBOL package (`cobol/`) calls these functions directly with `CALL "rm_machdesign_..."` (GnuCOBOL, `cobc -x -fstatic-call`); `tools/gen_cobol.py` writes its copybook of codes, its replay programs and its function list from this header. See `cobol/README.md`.
 
-The Go library (`go/`) is a pure Go port and does not call this library. It has the same function names in PascalCase and the same error kinds; `go/coverage_test.go` reads this header to find the functions that a ported module must have. See `go/README.md`.
+The Go library (`go/`) is a pure Go port and does not call this library. It has the same function names in PascalCase and the same error kinds. See `go/README.md`.
 
 ## MATLAB and GNU Octave
 
@@ -166,6 +165,15 @@ Ada: the spring functions are in `ada/` (see `ada/README.md`). Settings and cali
 ## Release notes
 
 - Unreleased: the C library is not published yet. It has the plain calls, the `_with` calls, the `_u` and `_propagate` calls and the batch calls.
+
+## Technical notes
+
+`tools/gen_csharp.py` reads the
+header and writes its calls (`csharp/generated/`); the gate fails when a file differs.
+
+The C example is `capi/examples/batch.c`. The gate builds it and compares its output with `capi/examples/batch.expected`.
+
+`go/coverage_test.go` reads this header to find the functions that a ported module must have.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
