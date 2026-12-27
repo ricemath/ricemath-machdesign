@@ -19,6 +19,7 @@ cc -std=c99 -Icapi/include prog.c target/release/libricemath_machdesign_capi.a -
 ```
 
 The build gives a static library (`.a`) and a shared library (`.so`, `.dylib` or `.dll`) in `target/release/`.
+The shared library does not name the build folder: on Linux its SONAME is `libricemath_machdesign_capi.so`, and on macOS its install name is `@rpath/libricemath_machdesign_capi.dylib`, so a program finds it through an rpath or a standard folder.
 Add `--features simd` to the `cargo build` command to use the SIMD feature of the root crate; the
 results have the same bits. No function allocates memory, keeps state between calls, or lets a panic cross
 the boundary.
