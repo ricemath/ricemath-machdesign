@@ -1,4 +1,4 @@
-//! Test of the repository script tools/check_exact_numbers.py. It starts python3, so it is not in the package.
+//! Test of the repository script `tools/check_exact_numbers.py`. It starts `python3`, so it is not in the package.
 #![cfg(test)]
 
 use std::fs;
