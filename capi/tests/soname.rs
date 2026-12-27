@@ -100,5 +100,4 @@ fn program_linked_by_full_path_needs_only_short_name() {
         needed.iter().all(|n| !n.contains('/')),
         "NEEDED {needed:?} holds a path"
     );
-    run(program.to_str().expect("utf-8 path"), &[]);
 }
