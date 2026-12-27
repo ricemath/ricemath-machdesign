@@ -114,7 +114,7 @@ class Settings:
         """An independent copy."""
         other = Settings()
         ctypes.memmove(other._addr, self._addr, self._size)
-        object.__setattr__(other, "_origins", dict(self._origins))
+        object.__setattr__(other, "_origins", self._origins.copy())
         return other
 
     # -- apply --------------------------------------------------------------------------------
