@@ -26,3 +26,6 @@ r/src/*.dll
 
 # Fortran module files (not go/go.mod)
 /fortran/**/*.mod
+
+# Ada test program and its run output (built by ada/gate.sh; never tracked)
+/ada/tests/bin/
