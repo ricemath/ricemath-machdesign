@@ -10,3 +10,4 @@ Perl tests, the C example, microcontroller builds, WebAssembly replay, R tests a
 - 2026-12-27T01:52:08Z launcher: no commit for 60 s; 304 s elapsed. Files changed so far: docs/c-api.md, docs/worker-notes/demand-61b3f66a9ba6497e8ad5c56ce87e8baa.md, tests/pages.rs.
 - 2026-12-27T01:53:08Z launcher: no commit for 60 s; 364 s elapsed. Files changed so far: docs/c-api.md, docs/worker-notes/demand-61b3f66a9ba6497e8ad5c56ce87e8baa.md, tests/pages.rs.
 The full gate is still running; no failure has been reported. I am waiting for completion before closing the task.
+Completed: the full project gate exited 0 with final line GATE GREEN. The three Rust page tests and all 17 page checks passed. The base comparison confirms unchanged code blocks, table rows and function names. The work changes page prose, adds its Rust regression assertion, and records these checks here.
