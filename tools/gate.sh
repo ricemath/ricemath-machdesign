@@ -95,7 +95,7 @@ cc -std=c99 -Wall -Wextra -Werror -Icapi/include capi/tests/smoke.c \
 echo "== Python wheel: the licence files in the built wheel equal the root files"
 cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 wheel_dir=$(mktemp -d)
-python3 -I -m pip wheel --no-deps --no-build-isolation -q -w "$wheel_dir" python || { rm -f python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE; exit 1; }
+python3 -I -m pip wheel --no-deps --no-build-isolation -q -w "$wheel_dir" ./python || { rm -f python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE; exit 1; }
 rm -f python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE
 python3 -I - "$wheel_dir" <<'EOF'
 """Compare LICENSE-MIT, LICENSE-APACHE and NOTICE in the built wheel with the root files."""
