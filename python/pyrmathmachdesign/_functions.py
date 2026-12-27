@@ -14,15 +14,23 @@ from ._settings import Settings
 
 
 # The end type of a helical spring.
-SpringEnd = enum.IntEnum('SpringEnd', {'PLAIN': 0, 'PLAIN_GROUND': 1, 'SQUARED': 2, 'SQUARED_GROUND': 3})
+class SpringEnd(enum.IntEnum):
+    PLAIN = 0
+    PLAIN_GROUND = 1
+    SQUARED = 2
+    SQUARED_GROUND = 3
 
 
 # The how the ends of a spring are held.
-SpringHold = enum.IntEnum('SpringHold', {'BOTH_HELD': 0, 'ONE_FREE': 1})
+class SpringHold(enum.IntEnum):
+    BOTH_HELD = 0
+    ONE_FREE = 1
 
 
 # The kind of rolling bearing.
-BearingKind = enum.IntEnum('BearingKind', {'BALL': 0, 'ROLLER': 1})
+class BearingKind(enum.IntEnum):
+    BALL = 0
+    ROLLER = 1
 
 
 _CALIBRATIONS = {

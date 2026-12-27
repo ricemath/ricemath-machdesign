@@ -89,6 +89,12 @@ nice -n 10 cargo build --offline --locked -j 2 -p ricemath-machdesign-capi
 smoke_dir="${CARGO_TARGET_DIR:-target}"
 cc -std=c99 -Wall -Wextra -Werror -Icapi/include capi/tests/smoke.c \
     "$smoke_dir/debug/libricemath_machdesign_capi.a" -lpthread -ldl -lm -o "$smoke_dir/capi_smoke"
+echo "== Python public types: pyright --verifytypes reports 100 percent (docstrings are not checked)"
+if ! command -v pyright >/dev/null 2>&1; then
+    echo "gate: missing tool: pyright" >&2
+    exit 1
+fi
+PYTHONPATH=python pyright --verifytypes pyrmathmachdesign --ignoreexternal
 echo "== Python package: settings tests (the package loads the library that was just built)"
 CARGO_TARGET_DIR="$smoke_dir" python3 -I -m unittest discover -s python/tests
 echo "== Python user page: text and examples (python/README.md)"

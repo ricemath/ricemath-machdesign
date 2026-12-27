@@ -54,3 +54,60 @@ fn check_fails_and_names_a_page_without_the_footer() {
     let err = String::from_utf8_lossy(&out.stderr);
     assert!(err.contains("README.md: missing: justanyone.com"), "{err}");
 }
+
+#[test]
+fn c_api_page_keeps_build_checks_in_technical_notes() {
+    // Given the C page, when read by section, then build checks follow all user sections.
+    let page = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/c-api.md"))
+        .expect("the C API page is readable");
+    let (user, notes) = page
+        .split_once("\n## Technical notes\n")
+        .expect("the C API page has technical notes");
+    let (notes, footer) = notes
+        .split_once("\n---\n")
+        .expect("notes precede the footer");
+    assert!(!notes.contains("\n## "));
+    let mut code = false;
+    for line in user.lines() {
+        if line.starts_with("```") {
+            code = !code;
+            continue;
+        }
+        if code {
+            continue;
+        }
+        let lower = line.to_ascii_lowercase();
+        for words in [
+            "the gate",
+            "gate.sh",
+            "gate green",
+            "owner step",
+            "owner check",
+            "the owner",
+            "owner decision",
+            "later task",
+            "later row",
+            "(d54)",
+            "(d55)",
+        ] {
+            assert!(!lower.contains(words), "unexpected user text: {line}");
+        }
+    }
+    for line in page.lines() {
+        assert!(!line.starts_with('#') || !line.contains("(owner steps)"));
+        assert!(
+            ![
+                "## Status",
+                "## Lint and tests",
+                "## Lint",
+                "## Tests",
+                "## Test"
+            ]
+            .contains(&line)
+        );
+    }
+    let (_, after_copyright) = footer
+        .split_once("at your option.")
+        .expect("the licence footer is preserved");
+    assert_eq!(after_copyright.trim(), "<!-- user-page -->");
+}
