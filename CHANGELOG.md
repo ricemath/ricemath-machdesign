@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- NOTICE carries the licence texts of the crates that the compiled packages contain. The wheel, the npm package and the C archive ship NOTICE with LICENSE-MIT and LICENSE-APACHE; a gate step checks NOTICE and the wheel.
+
 - Git no longer tracks the Ada test program `ada/tests/bin/test_runner` or its run output `ada/tests/bin/result.txt`; the gate's compiled-file check now also rejects any tracked file below `ada/tests/bin/`, and `.gitignore` lists `/ada/tests/bin/`. The gate builds and runs the test program in this run.
 - User pages: the language line and the footer on each user page, `docs/pages/under-construction.md`, the sections Install, Quick start, Functions and Release notes in `README.md`, release notes on each language page, `tools/check_pages.py` in the gate, and `tests/pages.rs`. No result changes.
 - Ada: the `_u` and `_propagate` forms of the drive and joint functions (`Ricemath_Machdesign.Forms`, from `tools/gen_ada_uncertain.py`), with a replay test of `tests/data/mach_drive.tsv` and `tests/data/mach_joint.tsv`; the coverage test has no open module for these forms.

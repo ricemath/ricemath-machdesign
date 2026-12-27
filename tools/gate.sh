@@ -17,6 +17,9 @@ fi
 python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py --self-test
 python3 -I tools/check_exact_numbers.py
+echo "== third-party licence texts: NOTICE is current; language copies equal the root file"
+python3 -I tools/third_party_notices.py --check
+cmp NOTICE go/NOTICE
 echo "== user pages: mark, language line, footer, release notes"
 python3 -I tools/check_pages.py
 python3 -I tools/gen_capi_calls.py --check
@@ -89,6 +92,32 @@ nice -n 10 cargo build --offline --locked -j 2 -p ricemath-machdesign-capi
 smoke_dir="${CARGO_TARGET_DIR:-target}"
 cc -std=c99 -Wall -Wextra -Werror -Icapi/include capi/tests/smoke.c \
     "$smoke_dir/debug/libricemath_machdesign_capi.a" -lpthread -ldl -lm -o "$smoke_dir/capi_smoke"
+echo "== Python wheel: the licence files in the built wheel equal the root files"
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+wheel_dir=$(mktemp -d)
+python3 -I -m pip wheel --no-deps --no-build-isolation -q -w "$wheel_dir" ./python || { rm -f python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE; exit 1; }
+rm -f python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE
+python3 -I - "$wheel_dir" <<'EOF'
+"""Compare LICENSE-MIT, LICENSE-APACHE and NOTICE in the built wheel with the root files."""
+import glob
+import sys
+import zipfile
+from pathlib import Path
+
+wheels = glob.glob(sys.argv[1] + "/*.whl")
+if len(wheels) != 1:
+    sys.exit(f"wheel: expected one wheel, found {len(wheels)}")
+with zipfile.ZipFile(wheels[0]) as archive:
+    names = archive.namelist()
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        inside = [n for n in names if n.endswith("/licenses/" + name) or n.endswith("/" + name)]
+        if not inside:
+            sys.exit(f"wheel: {name} is not in the wheel")
+        if archive.read(inside[0]) != Path(name).read_bytes():
+            sys.exit(f"wheel: {name} differs from the root file")
+print("wheel: LICENSE-MIT, LICENSE-APACHE and NOTICE equal the root files")
+EOF
+rm -rf "$wheel_dir"
 echo "== Python public types: pyright --verifytypes reports 100 percent (docstrings are not checked)"
 if ! command -v pyright >/dev/null 2>&1; then
     echo "gate: missing tool: pyright" >&2

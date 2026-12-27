@@ -13,7 +13,7 @@
   },
   "files": [
     "index.js", "runtime.js", "functions.js", "calls.js", "index.d.ts", "machdesign.wasm",
-    "README.md", "LICENSE-MIT", "LICENSE-APACHE"
+    "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"
   ],
   "sideEffects": false,
   "keywords": ["mechanical", "fatigue", "bolt", "spring", "stress", "wasm"],
