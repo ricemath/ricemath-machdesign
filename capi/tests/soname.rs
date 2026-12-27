@@ -26,7 +26,15 @@ fn run(program: &str, args: &[&str]) -> String {
 fn build_shared_library() -> PathBuf {
     let target = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("soname-target");
     let status = Command::new("cargo")
-        .args(["build", "--offline", "--locked", "-j", "2", "-p", "ricemath-machdesign-capi"])
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "-j",
+            "2",
+            "-p",
+            "ricemath-machdesign-capi",
+        ])
         .env("CARGO_TARGET_DIR", &target)
         .status()
         .expect("cargo could not start");
@@ -54,7 +62,12 @@ fn shared_library_has_short_soname() {
     let lib = build_shared_library();
     let dynamic = run("readelf", &["-d", lib.to_str().expect("utf-8 path")]);
     let soname = readelf_names(&dynamic, "Library soname");
-    assert_eq!(soname, vec![SHORT_NAME.to_string()], "SONAME of {}", lib.display());
+    assert_eq!(
+        soname,
+        vec![SHORT_NAME.to_string()],
+        "SONAME of {}",
+        lib.display()
+    );
 }
 
 #[test]
