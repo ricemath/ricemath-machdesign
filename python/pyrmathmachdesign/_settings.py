@@ -6,7 +6,7 @@ import ctypes
 import os
 from collections.abc import Mapping
 from fractions import Fraction
-from typing import Any, Literal, NamedTuple, overload
+from typing import Any, ClassVar, Literal, NamedTuple, overload
 
 from . import _native as n
 from ._errors import RicemathError, SettingsFileError, make_error
@@ -78,6 +78,10 @@ class Settings:
     """
 
     _set_fields: frozenset[str] | None = None
+    _raw: ctypes.Array[ctypes.c_char]
+    _size: int
+    _addr: int
+    _origins: dict[str, str]
 
     def __init__(self) -> None:
         size, align = n.settings_size(), n.settings_align()
@@ -340,7 +344,7 @@ class Settings:
     def __eq__(self, other: object) -> bool:
         return isinstance(other, Settings) and self.yaml() == other.yaml()
 
-    __hash__ = None  # type: ignore[assignment]
+    __hash__: ClassVar[None]  # type: ignore[assignment]
 
     def __repr__(self) -> str:
         return f"Settings(fingerprint=0x{self.fingerprint():016x})"

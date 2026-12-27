@@ -130,8 +130,10 @@ def header_lines():
            "", "from __future__ import annotations", "", "import enum", "from typing import NamedTuple", "",
            "from . import _core", "from ._core import Matrix, Number, Uncertain", "from ._settings import Settings", "", ""]
     for cls, prefix, text in ENUMS.values():
-        members = ", ".join(f"{n!r}: {v}" for n, v in enum_values(prefix))
-        out.extend([f"# The {text}.", f"{cls} = enum.IntEnum({cls!r}, {{{members}}})", "", ""])
+        out.append(f"# The {text}.")
+        out.append(f"class {cls}(enum.IntEnum):")
+        out.extend(f"    {n} = {v}" for n, v in enum_values(prefix))
+        out.extend(["", ""])
     out.append("_CALIBRATIONS = {")
     out.extend(f"    {k!r}: {v!r}," for k, v in calibrations().items())
     out.extend(["}", "", "",
