@@ -8,6 +8,7 @@ capi/tests/batch.rs 2
 capi/tests/c_api.rs 6
 capi/tests/calls.rs 10
 capi/tests/calls_more.rs 10
+capi/tests/soname.rs 2
 capi/tests/uncertain.rs 7
 examples/mach_cbs.rs 2
 examples/mach_drive.rs 2
