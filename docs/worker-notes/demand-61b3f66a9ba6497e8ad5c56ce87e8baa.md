@@ -5,3 +5,5 @@ The new Rust page assertion failed because Technical notes was missing; I moved 
 All three Rust page tests and the page checker pass. The gate passed lint and is running workspace tests. The first base comparison received shortened command output; I am checking preservation using direct git output to a temporary file.
 The supplied base text contains shortened long lines, including the footer, while the checkout has full lines. Code blocks, table rows and function names compare equal to that base; the edit leaves the full checkout footer and Languages line untouched. Workspace tests passed; the gate is continuing through language checks.
 The final page has Technical notes immediately before the footer. The focused Rust tests pass in under one second, and whitespace checks pass. Java replay, settings, coverage, invalid calls and thread checks have passed so far.
+Java checks and its page example passed. Perl lint passed, and the full gate remains running. No further page edits are needed.
+Perl tests, the C example, microcontroller builds, WebAssembly replay, R tests and JavaScript checks passed. The gate is now checking C# and the remaining packages.
