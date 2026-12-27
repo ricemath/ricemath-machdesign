@@ -91,6 +91,8 @@ import tempfile
 
 repo = os.getcwd()
 target = os.path.join(repo, "target", "package-test")
+# A new unpack folder has a new CARGO_MANIFEST_DIR; old build files would keep the old one.
+shutil.rmtree(target, ignore_errors=True)
 for old in glob.glob(os.path.join(repo, "target", "package", "ricemath-machdesign-*.crate")):
     os.remove(old)
 run = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
