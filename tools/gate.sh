@@ -77,6 +77,66 @@ if size > LIMIT:
     sys.exit(f"crates.io package: archive is {size} bytes, more than {LIMIT}")
 print(f"crates.io package: {len(paths)} files, {size} bytes")
 EOF
+echo "== crates.io package: unpack and test it as the user gets it (no python3, node or git)"
+python3 -I - <<'EOF2'
+"""Package test: cargo package, unpack in a new folder outside the repository, cargo test there."""
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+repo = os.getcwd()
+target = os.path.join(repo, "target", "package-test")
+for old in glob.glob(os.path.join(repo, "target", "package", "ricemath-machdesign-*.crate")):
+    os.remove(old)
+run = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+                     capture_output=True, text=True)
+if run.returncode != 0:
+    sys.exit("package test: cargo package failed:\n" + run.stderr)
+crates = glob.glob(os.path.join(repo, "target", "package", "ricemath-machdesign-*.crate"))
+if len(crates) != 1:
+    sys.exit("package test: expected exactly one .crate file, found " + str(len(crates)))
+work = tempfile.mkdtemp(prefix="pkgtest-")
+try:
+    bindir = os.path.join(work, "bin")
+    os.mkdir(bindir)
+    for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(tool)
+        if found:
+            os.symlink(found, os.path.join(bindir, tool))
+    for tool in ("python3", "node", "git"):
+        path = os.path.join(bindir, tool)
+        with open(path, "w") as handle:
+            handle.write("#!/bin/sh\necho 'package test: " + tool + " is not available' >&2\nexit 127\n")
+        os.chmod(path, 0o755)
+    unpack = os.path.join(work, "unpacked")
+    os.mkdir(unpack)
+    with tarfile.open(crates[0]) as tar:
+        tar.extractall(unpack, filter="data")
+    roots = glob.glob(os.path.join(unpack, "ricemath-machdesign-*"))
+    if len(roots) != 1:
+        sys.exit("package test: the .crate file has no single top folder")
+    env = dict(os.environ)
+    env["PATH"] = bindir
+    env["CARGO_TARGET_DIR"] = target
+    env["CARGO_HOME"] = os.environ.get("CARGO_HOME", os.path.join(os.path.expanduser("~"), ".cargo"))
+    result = subprocess.run(["cargo", "test", "--offline"], cwd=roots[0], env=env,
+                            capture_output=True, text=True)
+    out = result.stdout + result.stderr
+    if result.returncode != 0:
+        print(out)
+        sys.exit("package test: cargo test failed in the unpacked package")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", out))
+    print("package test: " + str(total) + " tests passed in the unpacked package")
+    if total == 0:
+        sys.exit("package test: no test ran")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+EOF2
 nice -n 10 cargo fmt --all --check
 echo "== lint standard v1: tables, exceptions and ruff"
 python3 -I tools/lint/check_lints.py

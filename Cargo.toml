@@ -19,6 +19,7 @@ include = [
     # Tests of the repository (they read spec/ or tools/); not in the package.
     "!/tests/settings_data.rs", "!/tests/ci_workflows.rs",
     "!/tests/excel_xll_coverage.rs", "!/tests/cobol_coverage.rs",
+    "!/tests/pages.rs", "!/tests/notice_licences.rs", "!/tests/repo_exact_check.rs",
 ]
 publish = false
 
