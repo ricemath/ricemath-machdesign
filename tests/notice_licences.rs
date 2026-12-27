@@ -13,13 +13,19 @@ fn read(path: &str) -> String {
 fn notice_has_the_licence_section_of_libm() {
     let notice = read("NOTICE");
     assert!(notice.contains("==== Licence texts of the code that compiled packages contain ===="));
-    assert!(notice.contains("---- libm "), "NOTICE lacks the libm section");
+    assert!(
+        notice.contains("---- libm "),
+        "NOTICE lacks the libm section"
+    );
 }
 
 #[test]
 fn npm_package_lists_notice() {
     let package = read("wasm/js/package.json");
-    assert!(package.contains("\"NOTICE\""), "wasm/js/package.json does not list NOTICE");
+    assert!(
+        package.contains("\"NOTICE\""),
+        "wasm/js/package.json does not list NOTICE"
+    );
 }
 
 #[test]
