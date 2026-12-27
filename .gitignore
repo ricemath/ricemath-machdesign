@@ -26,3 +26,6 @@ r/src/*.dll
 
 # Fortran module files (not go/go.mod)
 /fortran/**/*.mod
+python/LICENSE-MIT
+python/LICENSE-APACHE
+python/NOTICE
