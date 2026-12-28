@@ -13,6 +13,16 @@
 //! 3. The library is `no_std`, does not allocate memory and has one dependency (`libm`).
 //!
 //! Status: in development. The first functions are not yet in this version.
+//!
+//! For a target without the standard library, disable the default `std` feature in `Cargo.toml`:
+//!
+//! ```toml
+//! [dependencies]
+//! ricemath-machdesign = { path = "../ricemath-machdesign", default-features = false }
+//! ```
+//!
+//! The `std` feature implements `std::error::Error` for the error types; without it, the crate uses `no_std`.
+//! The optional `simd` feature enables SIMD kernels for batch calls.
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
