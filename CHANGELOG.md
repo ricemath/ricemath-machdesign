@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Verified a minimal external crate with `default-features = false` using `nice -n 10 cargo build -j 2 --offline --locked --target thumbv7em-none-eabihf --manifest-path /tmp/machdesign-no-std-OiAJCT/Cargo.toml`; the build finished successfully.
+
 - The gate and the platform jobs (native, Alpine, emulated) test the unpacked crate package, as a user gets it. `Cargo.toml` leaves out `tests/pages.rs`, `tests/notice_licences.rs` and `tests/repo_exact_check.rs` (they read the repository or start python3); the gate still runs them.
 
 - The C shared library no longer names the build folder: a program linked with it finds it in its install folder (Linux SONAME `libricemath_machdesign_capi.so`, macOS install name `@rpath/libricemath_machdesign_capi.dylib`). The release workflow checks these names and runs the library from a new folder.
