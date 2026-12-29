@@ -55,9 +55,7 @@ func goFunctions(t *testing.T) map[string]bool {
 // openModules is the one list of the modules of src/ that are not ported yet.
 // A module leaves this list when its last function is ported; the test fails
 // when a complete module stays on the list.
-var openModules = map[string]bool{
-	"batch": true,
-}
+var openModules = map[string]bool{}
 
 // TestCoverageOfHeader reads the C header and the Rust modules. Each function of
 // the header that belongs to a module (also its _u and _propagate forms) must
@@ -92,6 +90,9 @@ func TestCoverageOfHeader(t *testing.T) {
 		}
 		fns := map[string]bool{}
 		for _, m := range pubFn.FindAllStringSubmatch(string(text), -1) {
+			if m[1] == "batch_kernel" {
+				continue // Rust kernel diagnostic; it has no C or Go numerical call.
+			}
 			fns[m[1]] = true
 		}
 		var missing []string

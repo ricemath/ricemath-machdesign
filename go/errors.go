@@ -25,6 +25,8 @@ const (
 	KindBadCorrelation
 	// KindUnavailable: the uncertainty cannot be given at this point.
 	KindUnavailable
+	// KindLengthMismatch: an input slice length differs from the output length.
+	KindLengthMismatch
 )
 
 func (k Kind) String() string {
@@ -39,6 +41,8 @@ func (k Kind) String() string {
 		return "BadStdDev"
 	case KindBadCorrelation:
 		return "BadCorrelation"
+	case KindLengthMismatch:
+		return "LengthMismatch"
 	case KindUnavailable:
 		return "Unavailable"
 	}
@@ -65,11 +69,14 @@ var (
 	ErrBadStdDev      = &Error{Kind: KindBadStdDev}
 	ErrBadCorrelation = &Error{Kind: KindBadCorrelation}
 	ErrUnavailable    = &Error{Kind: KindUnavailable}
+	ErrLengthMismatch = &Error{Kind: KindLengthMismatch}
 )
 
 // Error gives the same words as the Rust crate.
 func (e *Error) Error() string {
 	switch e.Kind {
+	case KindLengthMismatch:
+		return "slice lengths differ"
 	case KindOutOfRange:
 		return fmt.Sprintf("argument `%s` is outside its range", e.Argument)
 	case KindNotFinite:
