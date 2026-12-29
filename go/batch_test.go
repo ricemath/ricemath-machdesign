@@ -135,6 +135,14 @@ func TestBatchElementErrors(t *testing.T) {
 					}
 				}
 			}
+			// A singleton has no later element to mask its first error.
+			one := batchColumns(t, c, 1)
+			one[0][0] = math.NaN()
+			var singleton *BatchElementError
+			singleOut := make([]float64, 1)
+			if err := c.batch(one, singleOut); !errors.As(err, &singleton) || singleton.Index != 0 || !math.IsNaN(singleOut[0]) {
+				t.Fatalf("singleton: %v", err)
+			}
 			cols := batchColumns(t, c, 1000)
 			cols[0][70], cols[0][999] = math.NaN(), math.NaN()
 			var first *BatchElementError

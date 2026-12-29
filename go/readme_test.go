@@ -51,3 +51,26 @@ func TestReadmeExample(t *testing.T) {
 		t.Errorf("output differs:\n%s\nvs\n%s", got, want)
 	}
 }
+
+// Given the Go user page, when the batch table is read, then it names every batch call.
+func TestBatchReadme(t *testing.T) {
+	page, err := os.ReadFile(fixture.Path("go", "README.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(page)
+	for _, name := range []string{
+		"OctahedralShearStressBatch", "TrescaStressBatch", "HelicalSpringStressBatch",
+		"HelicalSpringRateBatch", "BoltTorqueBatch", "GearToothBendingStressBatch",
+		"EnduranceLimitEstimateBatch",
+	} {
+		if !strings.Contains(text, "| `"+name+"(") {
+			t.Errorf("batch table is missing %s", name)
+		}
+	}
+	for _, stale := range []string{"Not in Go: use a loop", "array calls (`_batch`) are not in Go"} {
+		if strings.Contains(text, stale) {
+			t.Errorf("outdated batch documentation: %s", stale)
+		}
+	}
+}
