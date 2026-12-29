@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Go library: seven batch calls write scalar-identical results into caller-provided slices, reject mismatched lengths without writing, and report the first invalid element while filling invalid results with NaN. The Go coverage test has no open module; the user page lists the batch calls.
+
 - Verified a minimal external crate with `default-features = false` using `nice -n 10 cargo build -j 2 --offline --locked --target thumbv7em-none-eabihf --manifest-path /tmp/machdesign-no-std-OiAJCT/Cargo.toml`; the build finished successfully.
 
 - The gate and the platform jobs (native, Alpine, emulated) test the unpacked crate package, as a user gets it. `Cargo.toml` leaves out `tests/pages.rs`, `tests/notice_licences.rs` and `tests/repo_exact_check.rs` (they read the repository or start python3); the gate still runs them.

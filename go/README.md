@@ -122,7 +122,7 @@ Module `stress` (stresses in Pa, angles in rad; a tensor is `StressTensor3D{XX, 
 - `VonMisesSafetyFactor(tensor, sy)` and `TrescaSafetyFactor(s1, s2, s3, sy)`: `sy` divided by the equivalent stress. `sy` above 0. The result is a `SafetyFactor` with `NoLoad` true when the load is 0.
 - `MaxNormalStressSafetyFactor(s1, s3, sut, suc)`, `CoulombMohrSafetyFactor(s1, s3, sut, suc)` and `ModifiedMohrSafetyFactor(s1, s3, sut, suc)`: safety factors of the static criteria. `s1` is not below `s3`; `sut` and `suc` (strengths in tension and compression) are above 0, and for the modified Mohr criterion `suc` is not below `sut`.
 
-Module `fatigue` (stresses in Pa, diameters in m; `sa` is the alternating stress, `sm` the mean stress, `se` the corrected endurance limit; each function also has the `U` and `Propagate` forms except `EnduranceLimitEstimateWith`, and the array calls (`_batch`) are not in Go: use a loop):
+Module `fatigue` (stresses in Pa, diameters in m; `sa` is the alternating stress, `sm` the mean stress, `se` the corrected endurance limit; each function also has the `U` and `Propagate` forms except `EnduranceLimitEstimateWith`):
 
 - `EnduranceLimitEstimate(sut)` and `EnduranceLimitEstimateWith(settings, sut)`: `Se'` in Pa, 0.5 `sut` up to 1400 MPa, else 700 MPa (set `nasa_rp1123_endurance`). `sut` above 0. The `U` and `Propagate` forms take the settings as the first argument.
 - `SizeFactor(set, diameter)`: the size factor `kb` (no unit) for a diameter above 0 and at most 0.25 m. `set` is `SizeFactorNASARP1123` or `SizeFactorByKey("nasa_rp1123")`.
@@ -172,15 +172,29 @@ Module `joint` (SI units: N, N m, m, m^2, Pa, rad; each function has the `U` and
 
 When not to use these: gear or bearing choice for a product (use the full standard and the data of the maker), springs that buckle, springs that work hot, Hertz contact with plastic deformation, a joint with a soft gasket or a joint that slips, and a ductile material with a brittle criterion or the reverse.
 
+Batch calls take one slice for each input and write into the caller's `out` slice. Every result has the same bits as its scalar call. All slices must have the same length; empty slices succeed. A `*LengthMismatchError` names the first input with a different length and gives `Expected` (the output length) and `Found` (the input length); it writes nothing. Use `errors.Is(err, machdesign.ErrLengthMismatch)` to check this kind.
+
+An invalid element is filled with NaN, and the batch continues. A `*BatchElementError` reports the first invalid element's zero-based `Index` and wraps its scalar error, so `errors.Is` and `errors.As` work as for a scalar call. Inputs and output must not overlap in memory.
+
+| Batch function (returns `error`) | Scalar function |
+|---|---|
+| `OctahedralShearStressBatch(s1, s2, s3, out)` | `OctahedralShearStress` |
+| `TrescaStressBatch(s1, s2, s3, out)` | `TrescaStress` |
+| `HelicalSpringStressBatch(force, dMean, d, out)` | `HelicalSpringStress` |
+| `HelicalSpringRateBatch(g, d, dMean, na, out)` | `HelicalSpringRate` |
+| `BoltTorqueBatch(k, d, force, out)` | `BoltTorque` |
+| `GearToothBendingStressBatch(wt, b, m, y, k, out)` | `GearToothBendingStress` |
+| `EnduranceLimitEstimateBatch(settings, sut, out)` | `EnduranceLimitEstimateWith` |
+
+`EnduranceLimitEstimateBatch` takes a `Settings` value; use `DefaultSettings()` for the plain scalar defaults. Invalid settings give NaN for each element and report the first element's `ErrBadSetting`. An empty batch evaluates no elements and succeeds even with invalid settings.
+
 ## What is open
 
 Settings from a text, a file or the environment, YAML output and `describe` are not in the Go library yet.
 
-Not in Go: use a loop. The array calls (`_batch`) of the C library are not in the Go library; call the plain function for each element.
-
 ## Release notes
 
-- Unreleased: the modules `spring`, `contact`, `bolt`, `stress`, `fatigue`, `drive`, `fracture` and `joint`, errors with kind and argument, the settings record, and the `U` and `Propagate` forms.
+- Unreleased: the modules `spring`, `contact`, `bolt`, `stress`, `fatigue`, `drive`, `fracture` and `joint`, errors with kind and argument, the settings record, the `U` and `Propagate` forms, and seven batch calls with caller-provided output slices.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
