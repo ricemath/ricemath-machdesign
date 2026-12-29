@@ -69,6 +69,7 @@ var (
 	ErrBadStdDev      = &Error{Kind: KindBadStdDev}
 	ErrBadCorrelation = &Error{Kind: KindBadCorrelation}
 	ErrUnavailable    = &Error{Kind: KindUnavailable}
+	// ErrLengthMismatch matches a LengthMismatchError through errors.Is.
 	ErrLengthMismatch = &Error{Kind: KindLengthMismatch}
 )
 

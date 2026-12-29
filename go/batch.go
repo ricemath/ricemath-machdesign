@@ -8,9 +8,12 @@ import (
 // LengthMismatchError reports an input whose length differs from the output.
 // No output is written on this error. Use errors.Is with ErrLengthMismatch.
 type LengthMismatchError struct {
+	// Argument is the first input whose length differs from out.
 	Argument string
+	// Expected is the output length.
 	Expected int
-	Found    int
+	// Found is the input length.
+	Found int
 }
 
 // Error describes the mismatched input and the output length.
@@ -46,7 +49,7 @@ func runBatch(names []string, inputs [][]float64, out []float64, scalar func([]f
 			return &LengthMismatchError{Argument: names[k], Expected: len(out), Found: len(input)}
 		}
 	}
-	// The largest batch call has five inputs. Stack memory holds one element.
+	// The largest batch call has five inputs. One fixed buffer holds an element.
 	var values [5]float64
 	var first error
 	for i := range out {
@@ -70,6 +73,7 @@ func runBatch(names []string, inputs [][]float64, out []float64, scalar func([]f
 // All slices must have the same length; empty slices succeed. Length mismatches
 // write nothing. Invalid elements become NaN; a BatchElementError reports the
 // first invalid index and wraps its scalar error while remaining elements run.
+// Inputs and out must not overlap in memory.
 func OctahedralShearStressBatch(s1, s2, s3, out []float64) error {
 	return runBatch([]string{"s1", "s2", "s3"}, [][]float64{s1, s2, s3}, out, func(x []float64) (float64, error) {
 		return OctahedralShearStress(x[0], x[1], x[2])
@@ -80,6 +84,7 @@ func OctahedralShearStressBatch(s1, s2, s3, out []float64) error {
 // All slices must have the same length; empty slices succeed. Length mismatches
 // write nothing. Invalid elements become NaN; a BatchElementError reports the
 // first invalid index and wraps its scalar error while remaining elements run.
+// Inputs and out must not overlap in memory.
 func TrescaStressBatch(s1, s2, s3, out []float64) error {
 	return runBatch([]string{"s1", "s2", "s3"}, [][]float64{s1, s2, s3}, out, func(x []float64) (float64, error) {
 		return TrescaStress(x[0], x[1], x[2])
@@ -90,6 +95,7 @@ func TrescaStressBatch(s1, s2, s3, out []float64) error {
 // All slices must have the same length; empty slices succeed. Length mismatches
 // write nothing. Invalid elements become NaN; a BatchElementError reports the
 // first invalid index and wraps its scalar error while remaining elements run.
+// Inputs and out must not overlap in memory.
 func HelicalSpringStressBatch(force, dMean, d, out []float64) error {
 	return runBatch([]string{"force", "d_mean", "d"}, [][]float64{force, dMean, d}, out, func(x []float64) (float64, error) {
 		return HelicalSpringStress(x[0], x[1], x[2])
@@ -100,6 +106,7 @@ func HelicalSpringStressBatch(force, dMean, d, out []float64) error {
 // All slices must have the same length; empty slices succeed. Length mismatches
 // write nothing. Invalid elements become NaN; a BatchElementError reports the
 // first invalid index and wraps its scalar error while remaining elements run.
+// Inputs and out must not overlap in memory.
 func HelicalSpringRateBatch(g, d, dMean, na, out []float64) error {
 	return runBatch([]string{"g", "d", "d_mean", "na"}, [][]float64{g, d, dMean, na}, out, func(x []float64) (float64, error) {
 		return HelicalSpringRate(x[0], x[1], x[2], x[3])
@@ -110,6 +117,7 @@ func HelicalSpringRateBatch(g, d, dMean, na, out []float64) error {
 // All slices must have the same length; empty slices succeed. Length mismatches
 // write nothing. Invalid elements become NaN; a BatchElementError reports the
 // first invalid index and wraps its scalar error while remaining elements run.
+// Inputs and out must not overlap in memory.
 func BoltTorqueBatch(k, d, force, out []float64) error {
 	return runBatch([]string{"k", "d", "force"}, [][]float64{k, d, force}, out, func(x []float64) (float64, error) {
 		return BoltTorque(x[0], x[1], x[2])
@@ -120,6 +128,7 @@ func BoltTorqueBatch(k, d, force, out []float64) error {
 // All slices must have the same length; empty slices succeed. Length mismatches
 // write nothing. Invalid elements become NaN; a BatchElementError reports the
 // first invalid index and wraps its scalar error while remaining elements run.
+// Inputs and out must not overlap in memory.
 func GearToothBendingStressBatch(wt, b, m, y, k, out []float64) error {
 	return runBatch([]string{"wt", "b", "m", "y", "k"}, [][]float64{wt, b, m, y, k}, out, func(x []float64) (float64, error) {
 		return GearToothBendingStress(x[0], x[1], x[2], x[3], x[4])
@@ -130,6 +139,7 @@ func GearToothBendingStressBatch(wt, b, m, y, k, out []float64) error {
 // All slices must have the same length; empty slices succeed. Length mismatches
 // write nothing. Invalid elements become NaN; a BatchElementError reports the
 // first invalid index and wraps its scalar error while remaining elements run.
+// Inputs and out must not overlap in memory.
 func EnduranceLimitEstimateBatch(settings Settings, sut, out []float64) error {
 	return runBatch([]string{"sut"}, [][]float64{sut}, out, func(x []float64) (float64, error) {
 		return EnduranceLimitEstimateWith(settings, x[0])
