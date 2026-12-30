@@ -131,9 +131,9 @@ pub fn endurance_limit_estimate_with(settings: &Settings, sut: f64) -> Result<f6
     settings.validate().map_err(|_| Error::BadSetting {
         key: "endurance_limit",
     })?;
-    Ok(endurance_eval(&settings.endurance_limit, &[sut])?
+    endurance_eval(&settings.endurance_limit, &[sut])?
         .0
-        .scalar()?)
+        .scalar()
 }
 
 /// The low-level form of `endurance_limit_estimate`: correlated inputs and the gradient.
