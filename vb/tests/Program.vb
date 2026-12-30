@@ -55,8 +55,8 @@ Module Program
 
     ' The row of tests/data/*.tsv with this name: input values, then output values.
     Private Function Row(root As String, name As String) As Double()()
-        For Each path As String In Directory.GetFiles(Path.Combine(root, "tests", "data"), "*.tsv")
-            For Each line As String In File.ReadAllLines(path)
+        For Each tsv As String In Directory.GetFiles(System.IO.Path.Combine(root, "tests", "data"), "*.tsv")
+            For Each line As String In File.ReadAllLines(tsv)
                 Dim cols As String() = line.Split(ControlChars.Tab)
                 If cols.Length >= 3 AndAlso cols(0) = name Then
                     Return New Double()() {Numbers(cols(1)), Numbers(cols(2))}
