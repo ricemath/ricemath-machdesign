@@ -68,7 +68,7 @@ fun findMethod(name: String, count: Int): Method? =
         m.name == camel(name) && m.parameterCount == count && m.parameterTypes.all { it == Double::class.javaPrimitiveType }
     }
 
-/** The reference rows of tests/data/*.tsv, the same data and the same tolerance as the Java replay. */
+/** The reference rows of the tsv files of tests/data, the same data and the same tolerance as the Java replay. */
 fun replay() {
     var rows = 0
     val skipped = sortedSetOf<String>()
@@ -114,7 +114,9 @@ fun compare(row: String, m: Method, inputs: String, expected: String) {
 /** A bad argument throws a MachdesignException with the kind and the argument. */
 fun errors() {
     val e = runCatching { Machdesign.boltTorque(0.2, 0.01, -1.0) }.exceptionOrNull()
-    check(e is MachdesignException) { "no MachdesignException: $e" }
+    if (e !is MachdesignException) {
+        throw IllegalStateException("no MachdesignException: $e")
+    }
     check(e.kind() == "OutOfRange" && e.argument() == "force") { "wrong error: ${e.kind()} ${e.argument()}" }
     val n = runCatching { Machdesign.boltTorque(Double.NaN, 0.01, 1.0) }.exceptionOrNull()
     check(n is MachdesignException && n.kind() == "NotFinite") { "NaN gives: $n" }
