@@ -319,12 +319,12 @@ def render(fn: Fn, plan: Plan) -> str:
     lines += [f"     * @param {d}" for d in plan.docs]
     refuse = "     * @throws MachdesignException when the library refuses an argument"
     lines += [f"     * @return {plan.ret}", refuse, "     */"]
-    lines.append(f"    public static function {name}({', '.join(plan.sig)}): {plan.ret}\n    {{")
-    lines.append("        $detail = Native::detail();")
+    head = f"    public static function {name}({', '.join(plan.sig)}): {plan.ret}\n    {{"
+    lines.extend((head, "        $detail = Native::detail();"))
     lines += [f"        {p}" for p in plan.pre]
     call = ", ".join([*plan.call, "FFI::addr($detail)"])
-    lines.append(f"        $status = Native::ffi()->rm_machdesign_{fn.short}({call});")
-    lines.append("        Native::check($status, $detail);")
+    status = f"        $status = Native::ffi()->rm_machdesign_{fn.short}({call});"
+    lines.extend((status, "        Native::check($status, $detail);"))
     lines += [f"        {x}" for x in finish(plan)]
     lines.append("    }\n")
     return "\n".join(lines)
