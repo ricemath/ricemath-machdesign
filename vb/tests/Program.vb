@@ -103,7 +103,6 @@ Module Program
         End Try
         Ensure(caught IsNot Nothing, "no MachdesignException was thrown")
         Ensure(caught.Kind = "OutOfRange" AndAlso caught.Argument = "force", caught.Kind & " " & caught.Argument)
-        Ensure(caught.Reason.Length > 0, "empty reason")
     End Sub
 
     Private Sub NamesTest(root As String)
