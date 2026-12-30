@@ -1,0 +1,1 @@
+- Language functions: tools/check_language_functions.py and tools/check_c_page.py are gate steps (tools/gate.d/60-language-functions.sh); the gap list is tools/language_gaps.txt.
