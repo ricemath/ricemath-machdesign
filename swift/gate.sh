@@ -2,9 +2,12 @@
 # Gate of the Swift package: generator check, build with warnings as errors, tests, page example.
 # Run from any folder. A missing swift is the only reason for SKIPPED; each other fault is an error.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
-
 command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+here="${BASH_SOURCE[0]}"
+case "$here" in
+    */*) cd "${here%/*}/.." ;;
+    *) cd .. ;;
+esac
 
 echo "== Swift package: generator, build (warnings are errors), tests, user page example"
 python3 -I tools/gen_swift.py --check

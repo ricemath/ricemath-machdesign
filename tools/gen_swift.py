@@ -116,7 +116,7 @@ def build_calls() -> list[Call]:
     rows = []
     for name, ins, outs, flags in js.build():
         rows.append(Call(name, ins, outs, flags, fns[name]))
-    for name, params in fns.items():
+    for name in fns:
         if name.startswith("settings_") or name.endswith(("_u", "_propagate")):
             continue
         if name in js.OPEN and name not in OPEN_REASON:
@@ -229,10 +229,10 @@ def struct_lines(call: Call) -> list[str]:
     name = result_name(call)
     out = [f"/// The result of ``Machdesign/{call.swift}``."]
     out.append(f"public struct {name}: Sendable, Equatable {{")
-    for field, typ, kind in out_fields(call):
+    for field, typ, _ in out_fields(call):
         cname = next(n for k, n in call.outs if js.camel(js.strip(n)) == field.strip("`"))
         out.append(f"    /// {cname.replace('_', ' ')} ({unit(cname)})")
-        out.append(f"    public let {field}: {typ}" if kind != "U" else f"    public let {field}: {typ}")
+        out.append(f"    public let {field}: {typ}")
     out.append("}")
     return out
 
@@ -352,7 +352,7 @@ def uncertain_functions(call: Call) -> list[str]:
     sig = ", ".join(f"{n}: Measured" for n in names)
     raw = ", ".join(f"rm_machdesign_measured(value: {n}.value, std_dev: {n}.stdDev)"
                     for n in names)
-    o = [f"    /// The ``{call.swift}`` call with uncertain arguments (a value and a standard deviation).",
+    o = [f"    /// The ``{call.swift}`` call with uncertain arguments (value and standard deviation).",
          f"    public static func {call.swift}U({sig}) throws -> Uncertain {{",
          "        var detail = rm_machdesign_detail()",
          "        var out = rm_machdesign_uncertain()",
@@ -370,9 +370,10 @@ def uncertain_functions(call: Call) -> list[str]:
          "        var detail = rm_machdesign_detail()",
          "        var out = rm_machdesign_uncertain()",
          f"        var gradient = [Double](repeating: 0, count: {count})",
-         f"        let status: Int32 = withOptionalArray(flat) {{ matrix in",
+         "        let status: Int32 = withOptionalArray(flat) { matrix in",
          f"            rm_machdesign_{call.name}_propagate(",
-         "                list.map(\\.value), list.map(\\.stdDev), matrix, &out, &gradient, &detail)",
+         "                list.map(\\.value), list.map(\\.stdDev), matrix,",
+         "                &out, &gradient, &detail)",
          "        }",
          "        try check(status, detail)",
          "        let result = makeUncertain(out)",
@@ -380,7 +381,7 @@ def uncertain_functions(call: Call) -> list[str]:
          "            value: result.value, stdDev: result.stdDev, warning: result.warning,",
          "            gradient: gradient)",
          "    }"]
-    return o
+    return o  # noqa: RET504
 
 
 def build_wrapper(calls: list[Call]) -> str:
@@ -447,7 +448,7 @@ def build_replay(calls: list[Call]) -> str:
         flt = replay_entry(call, floats=True) if single else None
         o.append(f'    table["{call.name}"] = ReplayEntry(')
         o.append(f"        count: {len(call.ins)}, double: {replay_entry(call, floats=False)},")
-        o.append(f"        float: {flt if flt else 'nil'})")
+        o.append(f"        float: {flt or 'nil'})")
     o += ["    return table", "}()"]
     return "\n".join(o) + "\n"
 
