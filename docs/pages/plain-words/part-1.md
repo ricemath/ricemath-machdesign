@@ -49,7 +49,7 @@ The website shows each text on the page of its function. The formulas, units and
 
 ### fingerprint
 
-**In plain words:** Gives one short number that stands for a whole set of settings. Equal settings give equal numbers. Use it to stamp a report, so you can see later whether two runs used the same settings. It is not for security.
+**In plain words:** Gives one short number that stands for a whole set of settings. Equal settings give equal numbers, so you can see later whether two runs used the same settings. Do not use it for security.
 
 ### hertz_sphere_contact
 
