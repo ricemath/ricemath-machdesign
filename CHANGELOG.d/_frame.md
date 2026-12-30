@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- `drive::bearing_l10_hours_with_u`: form with standard deviations of `bearing_l10_hours_with` (exponent from the settings). `endurance_limit_estimate_with` and `clamped_member_stiffness_with` already have `_u` forms; `fillet_weld_group_stress` has a reason in `docs/number-forms-reasons.tsv`. No result changes.
+<!-- parts -->
 - Kotlin package `com.ricemath.machdesign.kotlin`: a thin layer over the Java package with named and default arguments, a generator (`tools/gen_kotlin.py`), tests (coverage, replay, errors, page) and a user page with the function table. `kotlin/gate.sh` runs in `tools/gate.sh`.
 - PHP package `ricemath/machdesign` (`php/`, namespace `RiceMath\Machdesign`, PHP 8.2 or later with `ext-ffi`) over the C library: wrappers and the function table of `php/README.md` come from `tools/gen_php.py`; `php/gate.sh` runs the coverage, replay, error, loader and user page tests. The page no longer says that the package is in preparation. No result changes.
 - Swift package over the C library for Swift 6 on Linux (`swift/`): wrapper written by `tools/gen_swift.py`, XCTest tests (coverage, replay of `tests/data`, errors, four threads), the example of the page, and `swift/gate.sh` (run by `tools/gen_swift.py --check` and `tools/gate.sh`). The page `swift/README.md` is complete.

@@ -1,0 +1,1 @@
+- `drive::bearing_l10_hours_with_u`: form with standard deviations of `bearing_l10_hours_with` (exponent from the settings). `endurance_limit_estimate_with` and `clamped_member_stiffness_with` already have `_u` forms; `fillet_weld_group_stress` has a reason in `docs/number-forms-reasons.tsv`. No result changes.
