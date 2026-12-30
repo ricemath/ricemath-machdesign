@@ -881,7 +881,7 @@ pub fn elliptic(sa: f64, sm: f64, se: f64, sy: f64) -> Result<SafetyFactor, Erro
 /// assert!((n - 1.8).abs() < 1e-12);
 /// ```
 pub fn langer_first_cycle(sa: f64, sm: f64, sy: f64) -> Result<SafetyFactor, Error> {
-    into_factor(langer_eval(&[sa, sm, sy])?.scalar())
+    Ok(into_factor(langer_eval(&[sa, sm, sy])?.scalar()?))
 }
 
 macro_rules! safety_forms {

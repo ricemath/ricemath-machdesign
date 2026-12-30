@@ -855,7 +855,7 @@ fn von_mises_sf_eval(v: &[f64; 7]) -> Result<Eval<7>, Error> {
 pub fn von_mises_safety_factor(tensor: &StressTensor3D, sy: f64) -> Result<SafetyFactor, Error> {
     let a = tensor.to_array();
     let v = [a[0], a[1], a[2], a[3], a[4], a[5], sy];
-    into_factor(von_mises_sf_eval(&v)?.scalar())
+    Ok(into_factor(von_mises_sf_eval(&v)?.scalar()?))
 }
 forms!(
     von_mises_sf_eval,
@@ -906,7 +906,7 @@ fn tresca_sf_eval(v: &[f64; 4]) -> Result<Eval<4>, Error> {
 /// assert_eq!(tresca_safety_factor(100.0, 0.0, -100.0, 400.0).unwrap(), SafetyFactor::Finite(2.0));
 /// ```
 pub fn tresca_safety_factor(s1: f64, s2: f64, s3: f64, sy: f64) -> Result<SafetyFactor, Error> {
-    into_factor(tresca_sf_eval(&[s1, s2, s3, sy])?.scalar())
+    Ok(into_factor(tresca_sf_eval(&[s1, s2, s3, sy])?.scalar()?))
 }
 forms!(
     tresca_sf_eval,
@@ -971,7 +971,7 @@ pub fn max_normal_stress_safety_factor(
     sut: f64,
     suc: f64,
 ) -> Result<SafetyFactor, Error> {
-    into_factor(max_normal_eval(&[s1, s3, sut, suc])?.scalar())
+    Ok(into_factor(max_normal_eval(&[s1, s3, sut, suc])?.scalar()?))
 }
 forms!(
     max_normal_eval,
