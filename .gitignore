@@ -32,3 +32,9 @@ python/NOTICE
 
 # Ada test program and its run output (built by ada/gate.sh; never tracked)
 /ada/tests/bin/
+
+# Build output of the language packages in preparation
+swift/.build/
+kotlin/build/
+vb/**/bin/
+vb/**/obj/
