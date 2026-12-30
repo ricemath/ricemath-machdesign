@@ -256,7 +256,10 @@ fn whole_numbers_and_lists() {
         let r = catch_unwind(|| {
             paris_cycles_with_geometry(0.0013, 0.0113, 1.5e8, 3.1e-11, 3.3, None, n, |_| 1.12)
         });
-        assert!(r.is_ok(), "panic in paris_cycles_with_geometry intervals={n}");
+        assert!(
+            r.is_ok(),
+            "panic in paris_cycles_with_geometry intervals={n}"
+        );
     }
     assert_eq!(palmgren_miner_damage(&[], &[]), Ok(0.0));
     assert!(palmgren_miner_damage(&[1.0], &[]).is_err());
@@ -264,7 +267,12 @@ fn whole_numbers_and_lists() {
     assert!(palmgren_miner_damage(&[], &[1.0]).is_err());
     assert!(clamped_member_stiffness(0.012, 0.018, &[]).is_err());
     assert!(fillet_weld_group_stress(&[], [1.0, 1.0, 1.0], [1.0, 1.0], 0.0).is_err());
-    for end in [EndType::Plain, EndType::PlainGround, EndType::Squared, EndType::SquaredGround] {
+    for end in [
+        EndType::Plain,
+        EndType::PlainGround,
+        EndType::Squared,
+        EndType::SquaredGround,
+    ] {
         let r = catch_unwind(|| helical_spring_active_coils(end, 0.0));
         assert!(r.is_ok(), "panic in helical_spring_active_coils");
     }

@@ -1019,7 +1019,9 @@ pub fn coulomb_mohr_safety_factor(
     sut: f64,
     suc: f64,
 ) -> Result<SafetyFactor, Error> {
-    Ok(into_factor(coulomb_mohr_eval(&[s1, s3, sut, suc])?.scalar()?))
+    Ok(into_factor(
+        coulomb_mohr_eval(&[s1, s3, sut, suc])?.scalar()?,
+    ))
 }
 forms!(
     coulomb_mohr_eval,
@@ -1076,7 +1078,9 @@ pub fn modified_mohr_safety_factor(
     sut: f64,
     suc: f64,
 ) -> Result<SafetyFactor, Error> {
-    Ok(into_factor(modified_mohr_eval(&[s1, s3, sut, suc])?.scalar()?))
+    Ok(into_factor(
+        modified_mohr_eval(&[s1, s3, sut, suc])?.scalar()?,
+    ))
 }
 forms!(
     modified_mohr_eval,
