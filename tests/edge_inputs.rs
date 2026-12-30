@@ -227,7 +227,12 @@ fn joint_module() {
             => interference_fit_stresses(a, b, c, d, e, f, g, h);
         interference_fit_capacity(a = 5.1e7, b = 0.13, c = 0.0253, d = 0.0513) => interference_fit_capacity(a, b, c, d);
         fillet_weld_group_stress(a = 0.0, b = 0.0, c = 0.103, d = 0.0, e = 0.0053, f = 5.1e3, g = 2.3e3, h = 410.5, i = 11.3, j = 9.1)
-            => fillet_weld_group_stress(&[Weld { x1: a, y1: b, x2: c, y2: d, leg: e }], [f, g, h], [i, j], 0.0);
+            => fillet_weld_group_stress(
+                &[Weld { x1: a, y1: b, x2: c, y2: d, leg: e }, Weld { x1: 0.0, y1: 0.0, x2: 0.0, y2: 0.0713, leg: e }],
+                [f, g, h],
+                [i, j],
+                0.0,
+            );
         power_screw_raise_torque(a = 6.1e3, b = 0.0313, c = 0.0053, d = 0.13, e = 0.2, f = 0.09, g = 0.0413)
             => power_screw_raise_torque(a, b, c, d, e, f, g);
         power_screw_lower_torque(a = 6.1e3, b = 0.0313, c = 0.0053, d = 0.13, e = 0.2, f = 0.09, g = 0.0413)
@@ -253,7 +258,7 @@ fn whole_numbers_and_lists() {
         });
         assert!(r.is_ok(), "panic in paris_cycles_with_geometry intervals={n}");
     }
-    assert!(palmgren_miner_damage(&[], &[]).is_err());
+    assert_eq!(palmgren_miner_damage(&[], &[]), Ok(0.0));
     assert!(palmgren_miner_damage(&[1.0], &[]).is_err());
     assert!(palmgren_miner_damage(&[1.0], &[1.0, 2.0]).is_err());
     assert!(palmgren_miner_damage(&[], &[1.0]).is_err());

@@ -740,9 +740,10 @@ pub fn fillet_weld_group_stress(
             }
         }
     }
-    if !best.0.is_finite() {
+    if !best.0.is_finite() || best.0 < 0.0 {
         return Err(Error::NotFinite { argument: "result" });
     }
+    not_nan(&[cx, cy, a, ixx, iyy, ixy])?;
     Ok(WeldGroupStress {
         centroid: (cx, cy),
         area: a,
