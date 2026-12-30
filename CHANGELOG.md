@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Kotlin package `com.ricemath.machdesign.kotlin`: a thin layer over the Java package with named and default arguments, a generator (`tools/gen_kotlin.py`), tests (coverage, replay, errors, page) and a user page with the function table. `kotlin/gate.sh` runs in `tools/gate.sh`.
+
 - Pages for Kotlin, PHP, Swift and Visual Basic (each says that the package is in preparation), the Languages line links them, `tools/check_pages.py` has a `--self-test`, and the gate has a step for each language.
 
 - The wheels workflow publishes pyrmathmachdesign to PyPI from a `py-v` tag only (job `publish`, trusted publishing with environment `pypi`).
