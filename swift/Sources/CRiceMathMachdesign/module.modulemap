@@ -1,0 +1,5 @@
+module CRiceMathMachdesign [system] {
+    header "../../../capi/include/ricemath_machdesign.h"
+    link "ricemath_machdesign_capi"
+    export *
+}
