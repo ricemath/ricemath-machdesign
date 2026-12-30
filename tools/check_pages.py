@@ -22,8 +22,14 @@ FOLDERS = {
     "matlab": ("matlab/README.md", "docs/matlab.md"),
     "excel": ("excel/README.md", "docs/excel.md"),
     "excel-xll": ("excel-xll/README.md", "docs/excel-xll.md"),
+    "kotlin": ("kotlin/README.md",),
+    "php": ("php/README.md",),
+    "swift": ("swift/README.md",),
+    "vb": ("vb/README.md",),
 }
 PARTS = ("**Languages:**", "justanyone.com", "LICENSE-MIT", "LICENSE-APACHE")
+NEW_PAGES = ("kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md")
+PREP = "<!-- package: in preparation -->"
 BANNED = re.compile(r"factory-progress|\bdev-0\d\d\b|PLAN\.md|/home/")
 
 
@@ -33,11 +39,30 @@ def faults(label: str, text: str) -> list[str]:
     out += [f"{label}: not for a user page: {m}" for m in sorted(set(BANNED.findall(text)))]
     if not label.startswith("docs/pages/") and "\n## Release notes" not in text:
         out.append(f"{label}: missing: ## Release notes")
+    if label in NEW_PAGES and PREP not in text:
+        if "\n## Functions" not in text:
+            out.append(f"{label}: missing: ## Functions")
+        if "```" not in text:
+            out.append(f"{label}: missing: an example")
     return out
+
+
+def self_test() -> None:
+    """Check the rule for a page in preparation and for a finished page."""
+    page = "\n".join([MARK, *PARTS, "## Release notes", ""])
+    name = NEW_PAGES[0]
+    assert not faults(name, page + PREP),"a page in preparation has no fault"
+    done = faults(name, page)
+    assert any("## Functions" in f for f in done), done
+    assert any("an example" in f for f in done), done
+    print("check_pages self-test: ok")
 
 
 def main() -> None:
     """Check the needed pages and the page of each language folder."""
+    if "--self-test" in sys.argv[1:]:
+        self_test()
+        return
     pages = list(NEEDED)
     out = []
     for folder, names in FOLDERS.items():

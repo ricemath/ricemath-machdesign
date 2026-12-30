@@ -125,3 +125,7 @@ function list of `perl/README.md` (the page has the mark `<!-- user-page -->`) f
 they differ. The settings parser is the one of the C library. The gate runs perlcritic and perltidy with `perl/.perlcriticrc` and
 `perl/.perltidyrc`, then `prove perl/t` (reference data, `spec/config_cases.tsv`, one invalid input for each function, a coverage test of
 the header, and the example of the page). A missing tool or Perl module (`FFI::Platypus`, `FFI::CheckLib`) is an error.
+
+## Kotlin, PHP, Swift and Visual Basic packages (kotlin/, php/, swift/, vb/)
+
+Each folder has its package, its tests, its page (`README.md`) and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`. `tools/gate.sh` runs the `gate.sh` of a folder when it exists.
