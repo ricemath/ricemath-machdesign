@@ -1,0 +1,1 @@
+- A review of one language runs only the gate steps of the languages that changed (tools/gate_scope.py); the merge gate runs every step.
