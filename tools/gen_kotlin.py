@@ -5,6 +5,7 @@ and default arguments) and the C header (for the list of calls that the Java pac
 Use ``--check`` to fail when a written file differs.
 """
 
+import itertools
 import pathlib
 import re
 import sys
@@ -120,11 +121,10 @@ def wrapper(match: re.Match[str]) -> str:
     for arg, _ in pairs:
         out.append(f"     * @param {arg} {params.get(arg, arg)}")
     out += ["     * @return the result", "     */"]
-    signature = ", ".join(parameter(arg, java) for arg, java in pairs)
+    signature = ", ".join(itertools.starmap(parameter, pairs))
     call = ", ".join(f"`{a}`" if a in KEYWORDS else a for a, _ in pairs)
     ret = kotlin_type(match.group("ret"))
-    out.append(f"    fun {name}({signature}): {ret} =")
-    out.append(f"        J.{name}({call})")
+    out.extend((f"    fun {name}({signature}): {ret} =", f"        J.{name}({call})"))
     return "\n".join(out)
 
 
@@ -152,8 +152,9 @@ def build_aliases() -> str:
 
 def header_names() -> list[str]:
     """Return the names of the C calls without the prefix."""
-    pattern = re.compile(r"^int32_t rm_machdesign_(\w+)\(", re.MULTILINE)
-    return pattern.findall(HEADER.read_text(encoding="utf-8"))
+    return re.compile(r"^int32_t rm_machdesign_(\w+)\(", re.MULTILINE).findall(
+        HEADER.read_text(encoding="utf-8")
+    )
 
 
 def open_reasons(text: str) -> dict[str, str]:
