@@ -110,3 +110,44 @@ fn copies_match_the_pinned_sources() {
         );
     }
 }
+
+#[test]
+fn wheels_publish_job_runs_only_for_a_py_v_tag() {
+    // Given wheels.yml, when it is read, then only the publish job has id-token: write, starts
+    // only for a py-v tag, needs the job wheels and uses the pypi environment.
+    let wh = read(".github/workflows/wheels.yml");
+    assert!(wh.contains("    tags: ['py-v*']\n"), "push tag must be py-v*");
+    assert!(!wh.contains("'v*'"), "old v* tag still present");
+    let (head, publish) = wh
+        .split_once("\n  publish:\n")
+        .expect("publish job missing");
+    assert!(publish.contains("    needs: wheels\n"));
+    assert!(publish.contains("    if: startsWith(github.ref, 'refs/tags/py-v')\n"));
+    assert!(publish.contains("    environment: pypi\n"));
+    assert!(publish.contains("      id-token: write\n"));
+    assert!(!head.contains("id-token"), "id-token outside publish");
+    assert_eq!(wh.matches("id-token: write").count(), 1);
+    assert!(head.contains("  wheels:\n"));
+    // Given a manual run, then the condition of the job publish is false (it needs a py-v ref).
+    assert!(!publish.contains("workflow_dispatch"));
+    // Given a wheel in dist with another version than the tag, then the version step ends with an error.
+    assert!(publish.contains("pyrmathmachdesign-\"${GITHUB_REF_NAME#py-v}\"-*"));
+    assert!(publish.contains("exit 1"));
+    // Every action of the publish job is pinned by a full commit id.
+    for line in publish.lines().filter(|l| l.trim_start().starts_with("- uses:") || l.trim_start().starts_with("uses:")) {
+        let spec = line.split("uses:").nth(1).unwrap().trim().split_whitespace().next().unwrap();
+        let id = spec.split('@').nth(1).unwrap_or("");
+        assert!(id.len() == 40 && id.bytes().all(|b| b.is_ascii_hexdigit()), "{line}");
+    }
+}
+
+#[test]
+fn pyproject_names_the_repository_and_keeps_the_version() {
+    // Given python/pyproject.toml, then it names the repository address under github.com/ricemath
+    // and the version is still 0.1.0.
+    let py = read("python/pyproject.toml");
+    assert!(py.contains("[project.urls]\n"));
+    assert!(py.contains("Homepage = \"https://ricemath.com\"\n"));
+    assert!(py.contains("Repository = \"https://github.com/ricemath/ricemath-machdesign\"\n"));
+    assert!(py.contains("version = \"0.1.0\"\n"));
+}

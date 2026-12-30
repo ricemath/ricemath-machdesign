@@ -13,6 +13,10 @@ license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
 authors = [{ name = "Kevin J. Rice" }]
 dependencies = []
 
+[project.urls]
+Homepage = "https://ricemath.com"
+Repository = "https://github.com/ricemath/ricemath-machdesign"
+
 [tool.setuptools]
 packages = ["pyrmathmachdesign"]
 
