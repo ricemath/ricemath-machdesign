@@ -9,6 +9,7 @@ rust-version = "1.85"
 description = "Formulas for machine design: failure criteria, fatigue, contact, bolts, springs, shafts and joints with uncertainty."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
+repository = "https://github.com/ricemath/ricemath-machdesign"
 keywords = ["mechanical", "fatigue", "bolt", "spring", "stress"]
 categories = ["science", "mathematics", "no-std"]
 include = [
