@@ -1,0 +1,13 @@
+{
+    "name": "ricemath/machdesign",
+    "description": "Formulas for machine design: stress, springs, bolts, gears, bearings, fatigue and more. A PHP package over the C library with FFI.",
+    "type": "library",
+    "license": "MIT OR Apache-2.0",
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "files": ["src/autoload.php"]
+    }
+}
