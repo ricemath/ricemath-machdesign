@@ -349,7 +349,7 @@ extension Machdesign {
         return Float(try octahedralShearStress(s1: Double(s1), s2: Double(s2), s3: Double(s3)))
     }
 
-    /// The ``octahedralShearStress`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``octahedralShearStress`` call with uncertain arguments.
     public static func octahedralShearStressU(s1: Measured, s2: Measured, s3: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -370,7 +370,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 3)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_octahedral_shear_stress_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -399,7 +400,7 @@ extension Machdesign {
         return Float(try vonMisesStress(sigmaXx: Double(sigmaXx), sigmaYy: Double(sigmaYy), sigmaZz: Double(sigmaZz), sigmaXy: Double(sigmaXy), sigmaYz: Double(sigmaYz), sigmaZx: Double(sigmaZx)))
     }
 
-    /// The ``vonMisesStress`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``vonMisesStress`` call with uncertain arguments.
     public static func vonMisesStressU(sigmaXx: Measured, sigmaYy: Measured, sigmaZz: Measured, sigmaXy: Measured, sigmaYz: Measured, sigmaZx: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -420,7 +421,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 6)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_von_mises_stress_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -446,7 +448,7 @@ extension Machdesign {
         return Float(try trescaStress(s1: Double(s1), s2: Double(s2), s3: Double(s3)))
     }
 
-    /// The ``trescaStress`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``trescaStress`` call with uncertain arguments.
     public static func trescaStressU(s1: Measured, s2: Measured, s3: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -467,7 +469,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 3)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_tresca_stress_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -498,7 +501,7 @@ extension Machdesign {
         return try vonMisesSafetyFactor(sigmaXx: Double(sigmaXx), sigmaYy: Double(sigmaYy), sigmaZz: Double(sigmaZz), sigmaXy: Double(sigmaXy), sigmaYz: Double(sigmaYz), sigmaZx: Double(sigmaZx), sy: Double(sy))
     }
 
-    /// The ``vonMisesSafetyFactor`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``vonMisesSafetyFactor`` call with uncertain arguments.
     public static func vonMisesSafetyFactorU(sigmaXx: Measured, sigmaYy: Measured, sigmaZz: Measured, sigmaXy: Measured, sigmaYz: Measured, sigmaZx: Measured, sy: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -519,7 +522,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 7)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_von_mises_safety_factor_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -547,7 +551,7 @@ extension Machdesign {
         return try trescaSafetyFactor(s1: Double(s1), s2: Double(s2), s3: Double(s3), sy: Double(sy))
     }
 
-    /// The ``trescaSafetyFactor`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``trescaSafetyFactor`` call with uncertain arguments.
     public static func trescaSafetyFactorU(s1: Measured, s2: Measured, s3: Measured, sy: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -568,7 +572,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 4)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_tresca_safety_factor_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -596,7 +601,7 @@ extension Machdesign {
         return try maxNormalStressSafetyFactor(s1: Double(s1), s3: Double(s3), sut: Double(sut), suc: Double(suc))
     }
 
-    /// The ``maxNormalStressSafetyFactor`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``maxNormalStressSafetyFactor`` call with uncertain arguments.
     public static func maxNormalStressSafetyFactorU(s1: Measured, s3: Measured, sut: Measured, suc: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -617,7 +622,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 4)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_max_normal_stress_safety_factor_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -645,7 +651,7 @@ extension Machdesign {
         return try coulombMohrSafetyFactor(s1: Double(s1), s3: Double(s3), sut: Double(sut), suc: Double(suc))
     }
 
-    /// The ``coulombMohrSafetyFactor`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``coulombMohrSafetyFactor`` call with uncertain arguments.
     public static func coulombMohrSafetyFactorU(s1: Measured, s3: Measured, sut: Measured, suc: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -666,7 +672,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 4)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_coulomb_mohr_safety_factor_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -694,7 +701,7 @@ extension Machdesign {
         return try modifiedMohrSafetyFactor(s1: Double(s1), s3: Double(s3), sut: Double(sut), suc: Double(suc))
     }
 
-    /// The ``modifiedMohrSafetyFactor`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``modifiedMohrSafetyFactor`` call with uncertain arguments.
     public static func modifiedMohrSafetyFactorU(s1: Measured, s3: Measured, sut: Measured, suc: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -715,7 +722,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 4)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_modified_mohr_safety_factor_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -787,7 +795,7 @@ extension Machdesign {
         return Float(try surfaceFactor(sut: Double(sut), a: Double(a), b: Double(b)))
     }
 
-    /// The ``surfaceFactor`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``surfaceFactor`` call with uncertain arguments.
     public static func surfaceFactorU(sut: Measured, a: Measured, b: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -808,7 +816,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 3)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_surface_factor_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -864,7 +873,7 @@ extension Machdesign {
         return Float(try basquinStrength(cycles: Double(cycles), sut: Double(sut), se: Double(se), f: Double(f)))
     }
 
-    /// The ``basquinStrength`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``basquinStrength`` call with uncertain arguments.
     public static func basquinStrengthU(cycles: Measured, sut: Measured, se: Measured, f: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -885,7 +894,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 4)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_basquin_strength_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -913,7 +923,7 @@ extension Machdesign {
         return try basquinCycles(saReversed: Double(saReversed), sut: Double(sut), se: Double(se), f: Double(f))
     }
 
-    /// The ``basquinCycles`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``basquinCycles`` call with uncertain arguments.
     public static func basquinCyclesU(saReversed: Measured, sut: Measured, se: Measured, f: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -934,7 +944,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 4)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_basquin_cycles_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -962,7 +973,7 @@ extension Machdesign {
         return try modifiedGoodman(sa: Double(sa), sm: Double(sm), se: Double(se), sut: Double(sut))
     }
 
-    /// The ``modifiedGoodman`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``modifiedGoodman`` call with uncertain arguments.
     public static func modifiedGoodmanU(sa: Measured, sm: Measured, se: Measured, sut: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -983,7 +994,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 4)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_modified_goodman_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -1011,7 +1023,7 @@ extension Machdesign {
         return try soderberg(sa: Double(sa), sm: Double(sm), se: Double(se), sy: Double(sy))
     }
 
-    /// The ``soderberg`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``soderberg`` call with uncertain arguments.
     public static func soderbergU(sa: Measured, sm: Measured, se: Measured, sy: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -1032,7 +1044,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 4)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_soderberg_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -1060,7 +1073,7 @@ extension Machdesign {
         return try gerber(sa: Double(sa), sm: Double(sm), se: Double(se), sut: Double(sut))
     }
 
-    /// The ``gerber`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``gerber`` call with uncertain arguments.
     public static func gerberU(sa: Measured, sm: Measured, se: Measured, sut: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -1081,7 +1094,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 4)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_gerber_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -1109,7 +1123,7 @@ extension Machdesign {
         return try elliptic(sa: Double(sa), sm: Double(sm), se: Double(se), sy: Double(sy))
     }
 
-    /// The ``elliptic`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``elliptic`` call with uncertain arguments.
     public static func ellipticU(sa: Measured, sm: Measured, se: Measured, sy: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -1130,7 +1144,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 4)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_elliptic_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -1157,7 +1172,7 @@ extension Machdesign {
         return try langerFirstCycle(sa: Double(sa), sm: Double(sm), sy: Double(sy))
     }
 
-    /// The ``langerFirstCycle`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``langerFirstCycle`` call with uncertain arguments.
     public static func langerFirstCycleU(sa: Measured, sm: Measured, sy: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -1178,7 +1193,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 3)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_langer_first_cycle_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -1265,7 +1281,7 @@ extension Machdesign {
         return Float(try boltStiffness(ad: Double(ad), at: Double(at), e: Double(e), lT: Double(lT), lD: Double(lD)))
     }
 
-    /// The ``boltStiffness`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``boltStiffness`` call with uncertain arguments.
     public static func boltStiffnessU(ad: Measured, at: Measured, e: Measured, lT: Measured, lD: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -1286,7 +1302,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 5)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_bolt_stiffness_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -1368,7 +1385,7 @@ extension Machdesign {
         return Float(try boltTorque(k: Double(k), d: Double(d), force: Double(force)))
     }
 
-    /// The ``boltTorque`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``boltTorque`` call with uncertain arguments.
     public static func boltTorqueU(k: Measured, d: Measured, force: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -1389,7 +1406,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 3)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_bolt_torque_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -1413,7 +1431,7 @@ extension Machdesign {
         return Float(try helicalSpringDirectShearFactor(c: Double(c)))
     }
 
-    /// The ``helicalSpringDirectShearFactor`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``helicalSpringDirectShearFactor`` call with uncertain arguments.
     public static func helicalSpringDirectShearFactorU(c: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -1434,7 +1452,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 1)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_helical_spring_direct_shear_factor_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -1460,7 +1479,7 @@ extension Machdesign {
         return Float(try helicalSpringStress(force: Double(force), dMean: Double(dMean), d: Double(d)))
     }
 
-    /// The ``helicalSpringStress`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``helicalSpringStress`` call with uncertain arguments.
     public static func helicalSpringStressU(force: Measured, dMean: Measured, d: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -1481,7 +1500,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 3)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_helical_spring_stress_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -1508,7 +1528,7 @@ extension Machdesign {
         return Float(try helicalSpringStressK(force: Double(force), dMean: Double(dMean), d: Double(d), k: Double(k)))
     }
 
-    /// The ``helicalSpringStressK`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``helicalSpringStressK`` call with uncertain arguments.
     public static func helicalSpringStressKU(force: Measured, dMean: Measured, d: Measured, k: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -1529,7 +1549,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 4)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_helical_spring_stress_k_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -1556,7 +1577,7 @@ extension Machdesign {
         return Float(try helicalSpringRate(g: Double(g), d: Double(d), dMean: Double(dMean), na: Double(na)))
     }
 
-    /// The ``helicalSpringRate`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``helicalSpringRate`` call with uncertain arguments.
     public static func helicalSpringRateU(g: Measured, d: Measured, dMean: Measured, na: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -1577,7 +1598,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 4)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_helical_spring_rate_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -1662,7 +1684,7 @@ extension Machdesign {
         return Float(try shaftDiameterDeGoodman(ma: Double(ma), mm: Double(mm), ta: Double(ta), tm: Double(tm), se: Double(se), sut: Double(sut), kf: Double(kf), kfs: Double(kfs), n: Double(n)))
     }
 
-    /// The ``shaftDiameterDeGoodman`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``shaftDiameterDeGoodman`` call with uncertain arguments.
     public static func shaftDiameterDeGoodmanU(ma: Measured, mm: Measured, ta: Measured, tm: Measured, se: Measured, sut: Measured, kf: Measured, kfs: Measured, n: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -1683,7 +1705,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 9)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_shaft_diameter_de_goodman_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -1715,7 +1738,7 @@ extension Machdesign {
         return Float(try shaftDiameterDeElliptic(ma: Double(ma), mm: Double(mm), ta: Double(ta), tm: Double(tm), se: Double(se), sy: Double(sy), kf: Double(kf), kfs: Double(kfs), n: Double(n)))
     }
 
-    /// The ``shaftDiameterDeElliptic`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``shaftDiameterDeElliptic`` call with uncertain arguments.
     public static func shaftDiameterDeEllipticU(ma: Measured, mm: Measured, ta: Measured, tm: Measured, se: Measured, sy: Measured, kf: Measured, kfs: Measured, n: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -1736,7 +1759,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 9)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_shaft_diameter_de_elliptic_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -1768,7 +1792,7 @@ extension Machdesign {
         return Float(try shaftSafetyFactorDeGoodman(d: Double(d), ma: Double(ma), mm: Double(mm), ta: Double(ta), tm: Double(tm), se: Double(se), sut: Double(sut), kf: Double(kf), kfs: Double(kfs)))
     }
 
-    /// The ``shaftSafetyFactorDeGoodman`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``shaftSafetyFactorDeGoodman`` call with uncertain arguments.
     public static func shaftSafetyFactorDeGoodmanU(d: Measured, ma: Measured, mm: Measured, ta: Measured, tm: Measured, se: Measured, sut: Measured, kf: Measured, kfs: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -1789,7 +1813,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 9)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_shaft_safety_factor_de_goodman_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -1821,7 +1846,7 @@ extension Machdesign {
         return Float(try shaftSafetyFactorDeElliptic(d: Double(d), ma: Double(ma), mm: Double(mm), ta: Double(ta), tm: Double(tm), se: Double(se), sy: Double(sy), kf: Double(kf), kfs: Double(kfs)))
     }
 
-    /// The ``shaftSafetyFactorDeElliptic`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``shaftSafetyFactorDeElliptic`` call with uncertain arguments.
     public static func shaftSafetyFactorDeEllipticU(d: Measured, ma: Measured, mm: Measured, ta: Measured, tm: Measured, se: Measured, sy: Measured, kf: Measured, kfs: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -1842,7 +1867,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 9)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_shaft_safety_factor_de_elliptic_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -1870,7 +1896,7 @@ extension Machdesign {
         return Float(try gearToothBendingStress(wt: Double(wt), b: Double(b), m: Double(m), y: Double(y), k: Double(k)))
     }
 
-    /// The ``gearToothBendingStress`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``gearToothBendingStress`` call with uncertain arguments.
     public static func gearToothBendingStressU(wt: Measured, b: Measured, m: Measured, y: Measured, k: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -1891,7 +1917,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 5)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_gear_tooth_bending_stress_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -1921,7 +1948,7 @@ extension Machdesign {
         return Float(try gearToothContactStress(wt: Double(wt), b: Double(b), d1: Double(d1), d2: Double(d2), pressureAngle: Double(pressureAngle), ze: Double(ze), k: Double(k)))
     }
 
-    /// The ``gearToothContactStress`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``gearToothContactStress`` call with uncertain arguments.
     public static func gearToothContactStressU(wt: Measured, b: Measured, d1: Measured, d2: Measured, pressureAngle: Measured, ze: Measured, k: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -1942,7 +1969,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 7)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_gear_tooth_contact_stress_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -1969,7 +1997,7 @@ extension Machdesign {
         return Float(try elasticCoefficient(e1: Double(e1), nu1: Double(nu1), e2: Double(e2), nu2: Double(nu2)))
     }
 
-    /// The ``elasticCoefficient`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``elasticCoefficient`` call with uncertain arguments.
     public static func elasticCoefficientU(e1: Measured, nu1: Measured, e2: Measured, nu2: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -1990,7 +2018,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 4)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_elastic_coefficient_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -2019,7 +2048,7 @@ extension Machdesign {
         return try bearingEquivalentRadialLoad(fr: Double(fr), fa: Double(fa), x: Double(x), y: Double(y), v: Double(v))
     }
 
-    /// The ``bearingEquivalentRadialLoad`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``bearingEquivalentRadialLoad`` call with uncertain arguments.
     public static func bearingEquivalentRadialLoadU(fr: Measured, fa: Measured, x: Measured, y: Measured, v: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -2040,7 +2069,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 5)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_bearing_equivalent_radial_load_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -2066,7 +2096,7 @@ extension Machdesign {
         return Float(try bearingL10Life(c10: Double(c10), p: Double(p), exponent: Double(exponent)))
     }
 
-    /// The ``bearingL10Life`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``bearingL10Life`` call with uncertain arguments.
     public static func bearingL10LifeU(c10: Measured, p: Measured, exponent: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -2087,7 +2117,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 3)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_bearing_l10_life_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -2134,7 +2165,7 @@ extension Machdesign {
         return Float(try bearingL10Hours(c10: Double(c10), p: Double(p), exponent: Double(exponent), speedRevPerS: Double(speedRevPerS)))
     }
 
-    /// The ``bearingL10Hours`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``bearingL10Hours`` call with uncertain arguments.
     public static func bearingL10HoursU(c10: Measured, p: Measured, exponent: Measured, speedRevPerS: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -2155,7 +2186,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 4)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_bearing_l10_hours_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -2201,7 +2233,7 @@ extension Machdesign {
         return Float(try fatigueNotchFactor(kt: Double(kt), q: Double(q)))
     }
 
-    /// The ``fatigueNotchFactor`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``fatigueNotchFactor`` call with uncertain arguments.
     public static func fatigueNotchFactorU(kt: Measured, q: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -2222,7 +2254,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 2)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_fatigue_notch_factor_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -2247,7 +2280,7 @@ extension Machdesign {
         return Float(try notchSensitivityPeterson(r: Double(r), a: Double(a)))
     }
 
-    /// The ``notchSensitivityPeterson`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``notchSensitivityPeterson`` call with uncertain arguments.
     public static func notchSensitivityPetersonU(r: Measured, a: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -2268,7 +2301,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 2)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_notch_sensitivity_peterson_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -2293,7 +2327,7 @@ extension Machdesign {
         return Float(try notchSensitivityNeuber(r: Double(r), rho: Double(rho)))
     }
 
-    /// The ``notchSensitivityNeuber`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``notchSensitivityNeuber`` call with uncertain arguments.
     public static func notchSensitivityNeuberU(r: Measured, rho: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -2314,7 +2348,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 2)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_notch_sensitivity_neuber_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -2340,7 +2375,7 @@ extension Machdesign {
         return Float(try modeIStressIntensity(sigma: Double(sigma), a: Double(a), y: Double(y)))
     }
 
-    /// The ``modeIStressIntensity`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``modeIStressIntensity`` call with uncertain arguments.
     public static func modeIStressIntensityU(sigma: Measured, a: Measured, y: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -2361,7 +2396,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 3)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_mode_i_stress_intensity_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -2387,7 +2423,7 @@ extension Machdesign {
         return Float(try criticalCrackLength(kicPaSqrt: Double(kicPaSqrt), sigma: Double(sigma), y: Double(y)))
     }
 
-    /// The ``criticalCrackLength`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``criticalCrackLength`` call with uncertain arguments.
     public static func criticalCrackLengthU(kicPaSqrt: Measured, sigma: Measured, y: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -2408,7 +2444,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 3)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_critical_crack_length_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -2433,7 +2470,7 @@ extension Machdesign {
         return Float(try parisCToSi(c: Double(c), m: Double(m)))
     }
 
-    /// The ``parisCToSi`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``parisCToSi`` call with uncertain arguments.
     public static func parisCToSiU(c: Measured, m: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -2454,7 +2491,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 2)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_paris_c_to_si_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -2483,7 +2521,7 @@ extension Machdesign {
         return Float(try parisCycles(a0: Double(a0), af: Double(af), deltaSigma: Double(deltaSigma), y: Double(y), c: Double(c), m: Double(m)))
     }
 
-    /// The ``parisCycles`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``parisCycles`` call with uncertain arguments.
     public static func parisCyclesU(a0: Measured, af: Measured, deltaSigma: Measured, y: Measured, c: Measured, m: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -2504,7 +2542,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 6)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_paris_cycles_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -2531,7 +2570,7 @@ extension Machdesign {
         return Float(try sinesCriterion(tauOctA: Double(tauOctA), sigmaHMean: Double(sigmaHMean), alpha: Double(alpha), beta: Double(beta)))
     }
 
-    /// The ``sinesCriterion`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``sinesCriterion`` call with uncertain arguments.
     public static func sinesCriterionU(tauOctA: Measured, sigmaHMean: Measured, alpha: Measured, beta: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -2552,7 +2591,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 4)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_sines_criterion_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -2579,7 +2619,7 @@ extension Machdesign {
         return Float(try crosslandCriterion(sqrtJ2A: Double(sqrtJ2A), sigmaHMax: Double(sigmaHMax), alpha: Double(alpha), beta: Double(beta)))
     }
 
-    /// The ``crosslandCriterion`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``crosslandCriterion`` call with uncertain arguments.
     public static func crosslandCriterionU(sqrtJ2A: Measured, sigmaHMax: Measured, alpha: Measured, beta: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -2600,7 +2640,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 4)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_crossland_criterion_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -2624,7 +2665,7 @@ extension Machdesign {
         return Float(try sinesBeta(f: Double(f)))
     }
 
-    /// The ``sinesBeta`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``sinesBeta`` call with uncertain arguments.
     public static func sinesBetaU(f: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -2645,7 +2686,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 1)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_sines_beta_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -2670,7 +2712,7 @@ extension Machdesign {
         return Float(try crosslandAlpha(t: Double(t), f: Double(f)))
     }
 
-    /// The ``crosslandAlpha`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``crosslandAlpha`` call with uncertain arguments.
     public static func crosslandAlphaU(t: Measured, f: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -2691,7 +2733,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 2)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_crossland_alpha_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -2738,7 +2781,7 @@ extension Machdesign {
         return Float(try neutralRadiusRectangle(rI: Double(rI), h: Double(h)))
     }
 
-    /// The ``neutralRadiusRectangle`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``neutralRadiusRectangle`` call with uncertain arguments.
     public static func neutralRadiusRectangleU(rI: Measured, h: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -2759,7 +2802,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 2)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_neutral_radius_rectangle_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -2784,7 +2828,7 @@ extension Machdesign {
         return Float(try neutralRadiusCircle(rC: Double(rC), radius: Double(radius)))
     }
 
-    /// The ``neutralRadiusCircle`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``neutralRadiusCircle`` call with uncertain arguments.
     public static func neutralRadiusCircleU(rC: Measured, radius: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -2805,7 +2849,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 2)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_neutral_radius_circle_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -2832,7 +2877,7 @@ extension Machdesign {
         return Float(try neutralRadiusTrapezoid(rI: Double(rI), h: Double(h), bI: Double(bI), bO: Double(bO)))
     }
 
-    /// The ``neutralRadiusTrapezoid`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``neutralRadiusTrapezoid`` call with uncertain arguments.
     public static func neutralRadiusTrapezoidU(rI: Measured, h: Measured, bI: Measured, bO: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -2853,7 +2898,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 4)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_neutral_radius_trapezoid_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -2881,7 +2927,7 @@ extension Machdesign {
         return Float(try neutralRadiusTSection(rI: Double(rI), flangeWidth: Double(flangeWidth), flangeThickness: Double(flangeThickness), webThickness: Double(webThickness), webHeight: Double(webHeight)))
     }
 
-    /// The ``neutralRadiusTSection`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``neutralRadiusTSection`` call with uncertain arguments.
     public static func neutralRadiusTSectionU(rI: Measured, flangeWidth: Measured, flangeThickness: Measured, webThickness: Measured, webHeight: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -2902,7 +2948,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 5)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_neutral_radius_t_section_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -2927,7 +2974,7 @@ extension Machdesign {
         return Float(try curvedBeamEccentricityRectangle(rI: Double(rI), h: Double(h)))
     }
 
-    /// The ``curvedBeamEccentricityRectangle`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``curvedBeamEccentricityRectangle`` call with uncertain arguments.
     public static func curvedBeamEccentricityRectangleU(rI: Measured, h: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -2948,7 +2995,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 2)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_curved_beam_eccentricity_rectangle_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -2973,7 +3021,7 @@ extension Machdesign {
         return Float(try curvedBeamEccentricityCircle(rC: Double(rC), radius: Double(radius)))
     }
 
-    /// The ``curvedBeamEccentricityCircle`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``curvedBeamEccentricityCircle`` call with uncertain arguments.
     public static func curvedBeamEccentricityCircleU(rC: Measured, radius: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -2994,7 +3042,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 2)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_curved_beam_eccentricity_circle_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -3025,7 +3074,7 @@ extension Machdesign {
         return Float(try interferenceFitPressure(delta: Double(delta), r: Double(r), rI: Double(rI), rO: Double(rO), eI: Double(eI), nuI: Double(nuI), eO: Double(eO), nuO: Double(nuO)))
     }
 
-    /// The ``interferenceFitPressure`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``interferenceFitPressure`` call with uncertain arguments.
     public static func interferenceFitPressureU(delta: Measured, r: Measured, rI: Measured, rO: Measured, eI: Measured, nuI: Measured, eO: Measured, nuO: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -3046,7 +3095,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 8)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_interference_fit_pressure_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -3148,7 +3198,7 @@ extension Machdesign {
         return Float(try powerScrewRaiseTorque(force: Double(force), d: Double(d), lead: Double(lead), mu: Double(mu), alpha: Double(alpha), collarMu: Double(collarMu), collarD: Double(collarD)))
     }
 
-    /// The ``powerScrewRaiseTorque`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``powerScrewRaiseTorque`` call with uncertain arguments.
     public static func powerScrewRaiseTorqueU(force: Measured, d: Measured, lead: Measured, mu: Measured, alpha: Measured, collarMu: Measured, collarD: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -3169,7 +3219,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 7)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_power_screw_raise_torque_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -3199,7 +3250,7 @@ extension Machdesign {
         return Float(try powerScrewLowerTorque(force: Double(force), d: Double(d), lead: Double(lead), mu: Double(mu), alpha: Double(alpha), collarMu: Double(collarMu), collarD: Double(collarD)))
     }
 
-    /// The ``powerScrewLowerTorque`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``powerScrewLowerTorque`` call with uncertain arguments.
     public static func powerScrewLowerTorqueU(force: Measured, d: Measured, lead: Measured, mu: Measured, alpha: Measured, collarMu: Measured, collarD: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -3220,7 +3271,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 7)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_power_screw_lower_torque_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -3246,7 +3298,7 @@ extension Machdesign {
         return Float(try powerScrewEfficiency(force: Double(force), lead: Double(lead), torque: Double(torque)))
     }
 
-    /// The ``powerScrewEfficiency`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``powerScrewEfficiency`` call with uncertain arguments.
     public static func powerScrewEfficiencyU(force: Measured, lead: Measured, torque: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -3267,7 +3319,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 3)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_power_screw_efficiency_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -3313,7 +3366,7 @@ extension Machdesign {
         return Float(try clutchTorqueUniformWear(faces: Double(faces), mu: Double(mu), force: Double(force), rI: Double(rI), rO: Double(rO)))
     }
 
-    /// The ``clutchTorqueUniformWear`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``clutchTorqueUniformWear`` call with uncertain arguments.
     public static func clutchTorqueUniformWearU(faces: Measured, mu: Measured, force: Measured, rI: Measured, rO: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -3334,7 +3387,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 5)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_clutch_torque_uniform_wear_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)
@@ -3362,7 +3416,7 @@ extension Machdesign {
         return Float(try clutchTorqueUniformPressure(faces: Double(faces), mu: Double(mu), force: Double(force), rI: Double(rI), rO: Double(rO)))
     }
 
-    /// The ``clutchTorqueUniformPressure`` call with uncertain arguments (a value and a standard deviation).
+    /// The ``clutchTorqueUniformPressure`` call with uncertain arguments.
     public static func clutchTorqueUniformPressureU(faces: Measured, mu: Measured, force: Measured, rI: Measured, rO: Measured) throws -> Uncertain {
         var detail = rm_machdesign_detail()
         var out = rm_machdesign_uncertain()
@@ -3383,7 +3437,8 @@ extension Machdesign {
         var gradient = [Double](repeating: 0, count: 5)
         let status: Int32 = withOptionalArray(flat) { matrix in
             rm_machdesign_clutch_torque_uniform_pressure_propagate(
-                list.map(\.value), list.map(\.stdDev), matrix, &out, &gradient, &detail)
+                list.map(\.value), list.map(\.stdDev), matrix,
+                &out, &gradient, &detail)
         }
         try check(status, detail)
         let result = makeUncertain(out)

@@ -352,7 +352,7 @@ def uncertain_functions(call: Call) -> list[str]:
     sig = ", ".join(f"{n}: Measured" for n in names)
     raw = ", ".join(f"rm_machdesign_measured(value: {n}.value, std_dev: {n}.stdDev)"
                     for n in names)
-    o = [f"    /// The ``{call.swift}`` call with uncertain arguments (value and standard deviation).",
+    o = [f"    /// The ``{call.swift}`` call with uncertain arguments.",
          f"    public static func {call.swift}U({sig}) throws -> Uncertain {{",
          "        var detail = rm_machdesign_detail()",
          "        var out = rm_machdesign_uncertain()",
