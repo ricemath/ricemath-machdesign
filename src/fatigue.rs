@@ -448,7 +448,7 @@ fn marin_values(se_prime: f64, factors: &MarinFactors) -> ([f64; 7], [bool; 6]) 
 pub fn marin_endurance_limit(se_prime: f64, factors: &MarinFactors) -> Result<Marin, Error> {
     let (v, used) = marin_values(se_prime, factors);
     Ok(Marin {
-        value: marin_eval(&v, &used)?.value,
+        value: marin_eval(&v, &used)?.scalar()?,
         used,
     })
 }
@@ -663,7 +663,7 @@ fn cycles_eval(v: &[f64; 4]) -> Result<Option<Eval<4>>, Error> {
 /// ```
 pub fn basquin_cycles(sa_reversed: f64, sut: f64, se: f64, f: f64) -> Result<Life, Error> {
     Ok(match cycles_eval(&[sa_reversed, sut, se, f])? {
-        Some(ev) => Life::Cycles(ev.value),
+        Some(ev) => Life::Cycles(ev.scalar()?),
         None => Life::NoFailureExpected,
     })
 }

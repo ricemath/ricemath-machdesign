@@ -17,7 +17,7 @@
 use crate::dual::{Dual, all_positive, forms1};
 use crate::error::Error;
 use crate::settings::Settings;
-use crate::stress::{Eval, check_finite, finish};
+use crate::stress::{Eval, check_finite, finish, not_nan};
 use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 use core::f64::consts::PI;
 
@@ -301,6 +301,7 @@ pub fn bolted_joint(
     n_bolts: u32,
 ) -> Result<BoltedJoint, Error> {
     let r = joint_eval(n_bolts, &[kb, km, fi, p, at, sp])?;
+    not_nan(&[r[0].value, r[1].value, r[2].value, r[3].value, r[4].value])?;
     Ok(BoltedJoint {
         c: r[0].value,
         separation_factor: r[1].value,

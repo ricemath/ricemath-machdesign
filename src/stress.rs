@@ -134,6 +134,14 @@ impl<const N: usize> Eval<N> {
     }
 }
 
+/// A NaN in a result of a plain call (for example from an overflow) is an error.
+pub(crate) fn not_nan(values: &[f64]) -> Result<(), Error> {
+    if values.iter().any(|v| v.is_nan()) {
+        return Err(Error::NotFinite { argument: "result" });
+    }
+    Ok(())
+}
+
 pub(crate) fn no_seam<const N: usize>() -> [(f64, [f64; N], &'static str); 2] {
     [(f64::INFINITY, [0.0; N], ""); 2]
 }
@@ -310,6 +318,7 @@ pub fn stress_transform_2d(
     theta: f64,
 ) -> Result<Transform2D, Error> {
     let p = transform_parts(sigma_x, sigma_y, tau_xy, theta)?;
+    not_nan(&[p[0].0, p[1].0, p[2].0])?;
     Ok(Transform2D {
         sigma_x: p[0].0,
         sigma_y: p[1].0,
@@ -377,6 +386,7 @@ pub fn mohr_circle_2d(sigma_x: f64, sigma_y: f64, tau_xy: f64) -> Result<MohrCir
     } else {
         libm::atan2(2.0 * tau_xy, sigma_x - sigma_y) / 2.0
     };
+    not_nan(&[centre, radius, theta_p])?;
     Ok(MohrCircle2D {
         centre,
         radius,
@@ -483,6 +493,7 @@ pub fn stress_invariants_3d(tensor: &StressTensor3D) -> Result<Invariants, Error
     let a = tensor.to_array();
     check_finite(&a, &TENSOR_NAMES)?;
     let p = invariants_parts(&a);
+    not_nan(&[p[0].0, p[1].0, p[2].0])?;
     Ok(Invariants {
         i1: p[0].0,
         i2: p[1].0,
@@ -580,7 +591,9 @@ fn jacobi3(t: &[f64; 6]) -> ([f64; 3], [[f64; 3]; 3]) {
 pub fn principal_stresses_3d(tensor: &StressTensor3D) -> Result<[f64; 3], Error> {
     let a = tensor.to_array();
     check_finite(&a, &TENSOR_NAMES)?;
-    Ok(jacobi3(&a).0)
+    let s = jacobi3(&a).0;
+    not_nan(&s)?;
+    Ok(s)
 }
 
 /// The form of `principal_stresses_3d` with standard deviations (components independent).

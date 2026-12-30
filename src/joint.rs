@@ -11,7 +11,7 @@
 
 use crate::dual::{Dual, forms1};
 use crate::error::Error;
-use crate::stress::{Eval, finish};
+use crate::stress::{Eval, finish, not_nan};
 use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 use core::f64::consts::PI;
 
@@ -116,6 +116,7 @@ pub fn curved_beam_stress(
     r_o: f64,
 ) -> Result<CurvedBeamStress, Error> {
     let [i, o] = curved_eval(&[moment, force, area, r_c, e, r_i, r_o])?;
+    not_nan(&[i.value, o.value])?;
     Ok(CurvedBeamStress {
         inner: i.value,
         outer: o.value,
@@ -285,7 +286,7 @@ pub fn neutral_radius_t_section(
         web_thickness,
         web_height,
     ])?
-    .value)
+    .scalar()?)
 }
 forms1!(
     t_rn,
@@ -534,6 +535,13 @@ pub fn interference_fit_stresses(
         shaft_contact_hoop,
         shaft_bore_hoop,
     ] = stresses_eval(&[delta, r, r_i, r_o, e_i, nu_i, e_o, nu_o])?;
+    not_nan(&[
+        pressure.value,
+        hub_contact_hoop.value,
+        hub_outer_hoop.value,
+        shaft_contact_hoop.value,
+        shaft_bore_hoop.value,
+    ])?;
     Ok(FitStresses {
         pressure: pressure.value,
         hub_contact_hoop: hub_contact_hoop.value,
@@ -586,6 +594,7 @@ pub fn interference_fit_capacity(
     length: f64,
 ) -> Result<FitCapacity, Error> {
     let [f, t] = capacity_eval(&[pressure, mu, r, length])?;
+    not_nan(&[f.value, t.value])?;
     Ok(FitCapacity {
         axial_force: f.value,
         torque: t.value,

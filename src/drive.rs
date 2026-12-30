@@ -24,7 +24,7 @@ use crate::dual::{Dual, all_positive, forms1};
 use crate::error::Error;
 use crate::exact::ratio;
 use crate::settings::Settings;
-use crate::stress::{Eval, check_finite, finish, no_seam};
+use crate::stress::{Eval, check_finite, finish, no_seam, not_nan};
 use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 use core::f64::consts::{FRAC_PI_2, PI};
 
@@ -450,6 +450,7 @@ pub fn bearing_equivalent_radial_load(
     v: f64,
 ) -> Result<EquivalentLoad, Error> {
     let (ev, floored) = load_eval(&[fr, fa, x, y, v])?;
+    not_nan(&[ev.value])?;
     Ok(EquivalentLoad {
         load: ev.value,
         floored,

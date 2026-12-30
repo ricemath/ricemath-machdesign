@@ -20,7 +20,7 @@
 use crate::dual::{Dual, all_positive};
 use crate::error::Error;
 use crate::exact::ratio;
-use crate::stress::{Eval, check_finite, finish};
+use crate::stress::{Eval, check_finite, finish, not_nan};
 use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 use core::f64::consts::PI;
 
@@ -142,6 +142,7 @@ pub fn hertz_sphere_contact(
     d2: Option<f64>,
 ) -> Result<HertzSphere, Error> {
     let r = sphere_eval(&[force, e1, nu1, flat(d1), e2, nu2, flat(d2)])?;
+    not_nan(&[r[0].value, r[1].value, r[2].value])?;
     Ok(HertzSphere {
         a: r[0].value,
         p_max: r[1].value,
@@ -236,6 +237,7 @@ pub fn hertz_cylinder_contact(
     length: f64,
 ) -> Result<HertzCylinder, Error> {
     let r = cylinder_eval(&[force, e1, nu1, flat(d1), e2, nu2, flat(d2), length])?;
+    not_nan(&[r[0].value, r[1].value])?;
     Ok(HertzCylinder {
         b: r[0].value,
         p_max: r[1].value,

@@ -184,7 +184,6 @@ fn drive_module() {
         elastic_coefficient(a = 2.07e11, b = 0.292, c = 1.93e11, d = 0.283) => elastic_coefficient(a, b, c, d);
         bearing_equivalent_radial_load(a = 3.1e3, b = 1.3e3, c = 0.56, d = 1.63, e = 1.0) => bearing_equivalent_radial_load(a, b, c, d, e);
         bearing_l10_life(a = 2.91e4, b = 4.13e3, c = 3.0) => bearing_l10_life(a, b, c);
-        bearing_exponent(a = 0.0) => bearing_exponent(&settings, BearingKind::Ball).map(|v| v.value());
         bearing_l10_life_with(a = 2.91e4, b = 4.13e3) => bearing_l10_life_with(&settings, BearingKind::Roller, a, b);
         bearing_l10_hours(a = 2.91e4, b = 4.13e3, c = 3.0, d = 1730.5) => bearing_l10_hours(a, b, c, d);
         bearing_l10_hours_with(a = 2.91e4, b = 4.13e3, c = 1730.5) => bearing_l10_hours_with(&settings, BearingKind::Ball, a, b, c);
@@ -243,6 +242,7 @@ fn joint_module() {
 /// Whole numbers (0, -1 as the largest value, and the extremes), and empty lists or lists of a wrong length.
 #[test]
 fn whole_numbers_and_lists() {
+    assert!(bearing_exponent(&Settings::default(), BearingKind::Ball).is_ok());
     for n in [0_u32, 1, u32::MAX] {
         let r = catch_unwind(|| bolted_joint(8.1e8, 2.4e9, 2.5e4, 1.1e4, 8.4e-5, 5.5e8, n));
         assert!(r.is_ok(), "panic in bolted_joint n_bolts={n}");
