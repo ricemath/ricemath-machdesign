@@ -151,7 +151,7 @@ fn rect_rn(v: &[f64; 2]) -> Result<Eval<2>, Error> {
 /// assert!((rn - 0.0594402682398).abs() < 1e-12);
 /// ```
 pub fn neutral_radius_rectangle(r_i: f64, h: f64) -> Result<f64, Error> {
-    Ok(rect_rn(&[r_i, h])?.value)
+    Ok(rect_rn(&[r_i, h])?.scalar()?)
 }
 forms1!(
     rect_rn,
@@ -187,7 +187,7 @@ fn circle_rn(v: &[f64; 2]) -> Result<Eval<2>, Error> {
 /// assert!((rn - 0.0479128784748).abs() < 1e-12);
 /// ```
 pub fn neutral_radius_circle(r_c: f64, radius: f64) -> Result<f64, Error> {
-    Ok(circle_rn(&[r_c, radius])?.value)
+    Ok(circle_rn(&[r_c, radius])?.scalar()?)
 }
 forms1!(
     circle_rn,
@@ -226,7 +226,7 @@ fn trap_rn(v: &[f64; 4]) -> Result<Eval<4>, Error> {
 /// assert!((a - neutral_radius_rectangle(0.05, 0.02).unwrap()).abs() < 1e-12);
 /// ```
 pub fn neutral_radius_trapezoid(r_i: f64, h: f64, b_i: f64, b_o: f64) -> Result<f64, Error> {
-    Ok(trap_rn(&[r_i, h, b_i, b_o])?.value)
+    Ok(trap_rn(&[r_i, h, b_i, b_o])?.scalar()?)
 }
 forms1!(
     trap_rn,
@@ -341,7 +341,7 @@ fn rect_e(v: &[f64; 2]) -> Result<Eval<2>, Error> {
 /// assert!((e / 3.33300008e-7 - 1.0).abs() < 1e-3);
 /// ```
 pub fn curved_beam_eccentricity_rectangle(r_i: f64, h: f64) -> Result<f64, Error> {
-    Ok(rect_e(&[r_i, h])?.value)
+    Ok(rect_e(&[r_i, h])?.scalar()?)
 }
 forms1!(
     rect_e,
@@ -377,7 +377,7 @@ fn circle_e(v: &[f64; 2]) -> Result<Eval<2>, Error> {
 /// assert!((e / 2.5e-8 - 1.0).abs() < 1e-6);
 /// ```
 pub fn curved_beam_eccentricity_circle(r_c: f64, radius: f64) -> Result<f64, Error> {
-    Ok(circle_e(&[r_c, radius])?.value)
+    Ok(circle_e(&[r_c, radius])?.scalar()?)
 }
 forms1!(
     circle_e,
@@ -470,7 +470,7 @@ pub fn interference_fit_pressure(
     e_o: f64,
     nu_o: f64,
 ) -> Result<f64, Error> {
-    Ok(pressure_eval(&[delta, r, r_i, r_o, e_i, nu_i, e_o, nu_o])?.value)
+    Ok(pressure_eval(&[delta, r, r_i, r_o, e_i, nu_i, e_o, nu_o])?.scalar()?)
 }
 forms1!(
     pressure_eval,
@@ -808,7 +808,7 @@ pub fn power_screw_raise_torque(
     collar_mu: f64,
     collar_d: f64,
 ) -> Result<f64, Error> {
-    Ok(raise_eval(&[force, d, lead, mu, alpha, collar_mu, collar_d])?.value)
+    Ok(raise_eval(&[force, d, lead, mu, alpha, collar_mu, collar_d])?.scalar()?)
 }
 forms1!(
     raise_eval,
@@ -841,7 +841,7 @@ pub fn power_screw_lower_torque(
     collar_mu: f64,
     collar_d: f64,
 ) -> Result<f64, Error> {
-    Ok(lower_eval(&[force, d, lead, mu, alpha, collar_mu, collar_d])?.value)
+    Ok(lower_eval(&[force, d, lead, mu, alpha, collar_mu, collar_d])?.scalar()?)
 }
 forms1!(
     lower_eval,
@@ -871,7 +871,7 @@ fn efficiency_eval(v: &[f64; 3]) -> Result<Eval<3>, Error> {
 /// assert!(e > 0.0 && e < 1.0);
 /// ```
 pub fn power_screw_efficiency(force: f64, lead: f64, torque: f64) -> Result<f64, Error> {
-    Ok(efficiency_eval(&[force, lead, torque])?.value)
+    Ok(efficiency_eval(&[force, lead, torque])?.scalar()?)
 }
 forms1!(
     efficiency_eval,
@@ -946,7 +946,7 @@ pub fn clutch_torque_uniform_wear(
     r_i: f64,
     r_o: f64,
 ) -> Result<f64, Error> {
-    Ok(wear_eval(&[faces, mu, force, r_i, r_o])?.value)
+    Ok(wear_eval(&[faces, mu, force, r_i, r_o])?.scalar()?)
 }
 forms1!(
     wear_eval,
@@ -977,7 +977,7 @@ pub fn clutch_torque_uniform_pressure(
     r_i: f64,
     r_o: f64,
 ) -> Result<f64, Error> {
-    Ok(pressure_clutch_eval(&[faces, mu, force, r_i, r_o])?.value)
+    Ok(pressure_clutch_eval(&[faces, mu, force, r_i, r_o])?.scalar()?)
 }
 forms1!(
     pressure_clutch_eval,

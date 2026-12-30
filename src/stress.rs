@@ -124,6 +124,16 @@ pub(crate) struct Eval<const N: usize> {
     pub(crate) seams: [(f64, [f64; N], &'static str); 2],
 }
 
+impl<const N: usize> Eval<N> {
+    /// The value of a plain call: a NaN result (for example from an overflow) is an error.
+    pub(crate) fn scalar(&self) -> Result<f64, Error> {
+        if self.value.is_nan() {
+            return Err(Error::NotFinite { argument: "result" });
+        }
+        Ok(self.value)
+    }
+}
+
 pub(crate) fn no_seam<const N: usize>() -> [(f64, [f64; N], &'static str); 2] {
     [(f64::INFINITY, [0.0; N], ""); 2]
 }
@@ -651,7 +661,7 @@ fn octahedral_eval(v: &[f64; 3]) -> Result<Eval<3>, Error> {
 /// assert!((t - 2.0_f64.sqrt()).abs() < 1e-9);
 /// ```
 pub fn octahedral_shear_stress(s1: f64, s2: f64, s3: f64) -> Result<f64, Error> {
-    Ok(octahedral_eval(&[s1, s2, s3])?.value)
+    Ok(octahedral_eval(&[s1, s2, s3])?.scalar()?)
 }
 forms!(
     octahedral_eval,
@@ -696,7 +706,7 @@ fn von_mises_eval(v: &[f64; 6]) -> Result<Eval<6>, Error> {
 /// assert!((von_mises_stress(&t).unwrap() - 100e6).abs() < 1e-6);
 /// ```
 pub fn von_mises_stress(tensor: &StressTensor3D) -> Result<f64, Error> {
-    Ok(von_mises_eval(&tensor.to_array())?.value)
+    Ok(von_mises_eval(&tensor.to_array())?.scalar()?)
 }
 forms!(
     von_mises_eval,
@@ -752,7 +762,7 @@ fn tresca_eval(v: &[f64; 3]) -> Result<Eval<3>, Error> {
 /// assert_eq!(tresca_stress(-10.0, 30.0, 5.0).unwrap(), 40.0);
 /// ```
 pub fn tresca_stress(s1: f64, s2: f64, s3: f64) -> Result<f64, Error> {
-    Ok(tresca_eval(&[s1, s2, s3])?.value)
+    Ok(tresca_eval(&[s1, s2, s3])?.scalar()?)
 }
 forms!(
     tresca_eval,
@@ -832,7 +842,7 @@ fn von_mises_sf_eval(v: &[f64; 7]) -> Result<Eval<7>, Error> {
 pub fn von_mises_safety_factor(tensor: &StressTensor3D, sy: f64) -> Result<SafetyFactor, Error> {
     let a = tensor.to_array();
     let v = [a[0], a[1], a[2], a[3], a[4], a[5], sy];
-    Ok(into_factor(von_mises_sf_eval(&v)?.value))
+    Ok(into_factor(von_mises_sf_eval(&v)?.scalar()?))
 }
 forms!(
     von_mises_sf_eval,
@@ -883,7 +893,7 @@ fn tresca_sf_eval(v: &[f64; 4]) -> Result<Eval<4>, Error> {
 /// assert_eq!(tresca_safety_factor(100.0, 0.0, -100.0, 400.0).unwrap(), SafetyFactor::Finite(2.0));
 /// ```
 pub fn tresca_safety_factor(s1: f64, s2: f64, s3: f64, sy: f64) -> Result<SafetyFactor, Error> {
-    Ok(into_factor(tresca_sf_eval(&[s1, s2, s3, sy])?.value))
+    Ok(into_factor(tresca_sf_eval(&[s1, s2, s3, sy])?.scalar()?))
 }
 forms!(
     tresca_sf_eval,
@@ -948,7 +958,7 @@ pub fn max_normal_stress_safety_factor(
     sut: f64,
     suc: f64,
 ) -> Result<SafetyFactor, Error> {
-    Ok(into_factor(max_normal_eval(&[s1, s3, sut, suc])?.value))
+    Ok(into_factor(max_normal_eval(&[s1, s3, sut, suc])?.scalar()?))
 }
 forms!(
     max_normal_eval,
@@ -996,7 +1006,7 @@ pub fn coulomb_mohr_safety_factor(
     sut: f64,
     suc: f64,
 ) -> Result<SafetyFactor, Error> {
-    Ok(into_factor(coulomb_mohr_eval(&[s1, s3, sut, suc])?.value))
+    Ok(into_factor(coulomb_mohr_eval(&[s1, s3, sut, suc])?.scalar()?))
 }
 forms!(
     coulomb_mohr_eval,
@@ -1053,7 +1063,7 @@ pub fn modified_mohr_safety_factor(
     sut: f64,
     suc: f64,
 ) -> Result<SafetyFactor, Error> {
-    Ok(into_factor(modified_mohr_eval(&[s1, s3, sut, suc])?.value))
+    Ok(into_factor(modified_mohr_eval(&[s1, s3, sut, suc])?.scalar()?))
 }
 forms!(
     modified_mohr_eval,
