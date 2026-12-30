@@ -5,7 +5,7 @@ declare(strict_types=1);
 
 namespace RiceMath\Machdesign;
 
-/** A number with its standard deviation (an input of the `U` and `Propagate` forms). */
+/** A number with its standard deviation (an input of `U` and `Propagate`). */
 final readonly class Measured
 {
     public function __construct(public float $value, public float $stdDev = 0.0)
@@ -53,8 +53,11 @@ final readonly class BatchResult
      * @param int|null $firstBadIndex the index of the first refused element, or null
      * @param ErrorKind|null $firstBadKind the kind of its error, or null
      */
-    public function __construct(public array $values, public ?int $firstBadIndex, public ?ErrorKind $firstBadKind)
-    {
+    public function __construct(
+        public array $values,
+        public ?int $firstBadIndex,
+        public ?ErrorKind $firstBadKind,
+    ) {
     }
 }
 

@@ -127,10 +127,14 @@ def error_kind(items: list[tuple[str, int]]) -> str:
             continue
         label = "Unknown" if name == "UNKNOWN_ERROR" else camel(name.lower(), upper=True)
         cases.append(f"    case {label} = {code};")
-    return (header_php() + "/** The kind of an error: the status code of the C library. */\nenum ErrorKind: int\n{\n"
-            + "\n".join(cases) + "\n\n    /** Return the kind of a status code. */\n"
-            "    public static function fromStatus(int $status): self\n    {\n"
-            "        return self::tryFrom($status) ?? self::Unknown;\n    }\n}\n")
+    intro = "/** The kind of an error: the status code of the C library. */\n"
+    intro += "enum ErrorKind: int\n{\n"
+    method_text = (
+        "\n\n    /** Return the kind of a status code. */\n"
+        "    public static function fromStatus(int $status): self\n    {\n"
+        "        return self::tryFrom($status) ?? self::Unknown;\n    }\n}\n"
+    )
+    return header_php() + intro + "\n".join(cases) + method_text
 
 
 def add_array(plan: Plan, kind: str, raw: str, count: str) -> None:
@@ -269,10 +273,10 @@ def plan_propagate(plain: Fn) -> Plan:
     plan.docs = ["list<Measured> $inputs the arguments in the order of the plain call",
                  "list<list<float>>|null $correlation a square matrix, or null for no correlation"]
     plan.pre = [f"$n = {count};",
-                "$values = Native::doubles(array_map(static fn (Measured $m): float => "
-                "$m->value, $inputs));",
-                "$sds = Native::doubles(array_map(static fn (Measured $m): float => "
-                "$m->stdDev, $inputs));",
+                ("$values = Native::doubles(array_map("
+                 "static fn (Measured $m): float => $m->value, $inputs));"),
+                ("$sds = Native::doubles(array_map("
+                 "static fn (Measured $m): float => $m->stdDev, $inputs));"),
                 "$corr = Native::correlation($correlation, $n);",
                 "$result = Native::ffi()->new('rm_machdesign_uncertain');",
                 "$gradient = Native::ffi()->new('double[' . $n . ']');"]
@@ -347,7 +351,7 @@ def result_class(fn: Fn, plan: Plan) -> str:
             f"    public function __construct(\n{props},\n    ) {{\n    }}\n}}\n")
 
 
-STATIC_RESULTS = """/** A number with its standard deviation (an input of the `U` and `Propagate` calls). */
+STATIC_RESULTS = """/** A number with its standard deviation (an input of `U` and `Propagate`). */
 final readonly class Measured
 {
     public function __construct(public float $value, public float $stdDev = 0.0)

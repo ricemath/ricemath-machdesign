@@ -7,7 +7,7 @@ namespace RiceMath\Machdesign;
 
 use FFI;
 
-/** The functions of machine design: one static method for each function of the C library. */
+/** The functions of machine design: one static method for each C function. */
 final class Machdesign
 {
     public const END_PLAIN = 0;
