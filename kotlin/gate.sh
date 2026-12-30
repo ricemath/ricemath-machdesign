@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Gate of the Kotlin package: generator check, build, tests and the example of the page.
 set -euo pipefail
-cd "$(dirname "$(readlink -f "$0")")/.."
+cd "${BASH_SOURCE[0]%/*}/.."
 command -v kotlinc >/dev/null 2>&1 || { echo "SKIPPED: Kotlin: kotlinc is not installed, nothing was tested"; exit 0; }
 for tool in javac java python3 cargo; do
     command -v "$tool" >/dev/null 2>&1 || { echo "gate: missing tool: $tool" >&2; exit 1; }
