@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The wheels workflow publishes pyrmathmachdesign to PyPI from a `py-v` tag only (job `publish`, trusted publishing with environment `pypi`).
+
 - The GitHub check runs in the shared tool image.
 
 - Go library: seven batch calls write scalar-identical results into caller-provided slices, reject mismatched lengths without writing, and report the first invalid element while filling invalid results with NaN. The Go coverage test has no open module; the user page lists the batch calls.
