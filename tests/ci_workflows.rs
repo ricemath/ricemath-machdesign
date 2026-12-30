@@ -116,7 +116,10 @@ fn wheels_publish_job_runs_only_for_a_py_v_tag() {
     // Given wheels.yml, when it is read, then only the publish job has id-token: write, starts
     // only for a py-v tag, needs the job wheels and uses the pypi environment.
     let wh = read(".github/workflows/wheels.yml");
-    assert!(wh.contains("    tags: ['py-v*']\n"), "push tag must be py-v*");
+    assert!(
+        wh.contains("    tags: ['py-v*']\n"),
+        "push tag must be py-v*"
+    );
     assert!(!wh.contains("'v*'"), "old v* tag still present");
     let (head, publish) = wh
         .split_once("\n  publish:\n")
@@ -134,10 +137,23 @@ fn wheels_publish_job_runs_only_for_a_py_v_tag() {
     assert!(publish.contains("pyrmathmachdesign-\"${GITHUB_REF_NAME#py-v}\"-*"));
     assert!(publish.contains("exit 1"));
     // Every action of the publish job is pinned by a full commit id.
-    for line in publish.lines().filter(|l| l.trim_start().starts_with("- uses:") || l.trim_start().starts_with("uses:")) {
-        let spec = line.split("uses:").nth(1).unwrap().trim().split_whitespace().next().unwrap();
+    for line in publish
+        .lines()
+        .filter(|l| l.trim_start().starts_with("- uses:") || l.trim_start().starts_with("uses:"))
+    {
+        let spec = line
+            .split("uses:")
+            .nth(1)
+            .unwrap()
+            .trim()
+            .split_whitespace()
+            .next()
+            .unwrap();
         let id = spec.split('@').nth(1).unwrap_or("");
-        assert!(id.len() == 40 && id.bytes().all(|b| b.is_ascii_hexdigit()), "{line}");
+        assert!(
+            id.len() == 40 && id.bytes().all(|b| b.is_ascii_hexdigit()),
+            "{line}"
+        );
     }
 }
 

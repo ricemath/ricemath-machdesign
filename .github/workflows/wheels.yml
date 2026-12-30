@@ -22,7 +22,7 @@ jobs:
       replay-results-variable: RM_MACHDESIGN_FIXTURE_RESULTS
       test-command: python -m unittest discover -s python/tests -v
 
-  # Publishes the wheels to PyPI from a py-v tag only. This is the only job with id-token: write.
+  # Publishes the wheels to PyPI from a py-v tag only. The only job with the OIDC permission.
   publish:
     name: publish
     needs: wheels
