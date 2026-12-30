@@ -113,9 +113,7 @@ def descriptions() -> dict[str, str]:
 def build_calls() -> list[Call]:
     """Read the header and return all calls that the package wraps."""
     fns = js.parse()
-    rows = []
-    for name, ins, outs, flags in js.build():
-        rows.append(Call(name, ins, outs, flags, fns[name]))
+    rows = [Call(name, ins, outs, flags, fns[name]) for name, ins, outs, flags in js.build()]
     for name in fns:
         if name.startswith("settings_") or name.endswith(("_u", "_propagate")):
             continue
@@ -206,8 +204,6 @@ def _inner(param: str) -> str:
 
 def out_fields(call: Call) -> list[tuple[str, str, str]]:
     """Return (field, Swift type, kind) for each output."""
-    optional = [js.key(k, n) for k, n in call.ins if k == "o"]
-    del optional
     out = []
     for kind, cname in call.outs:
         typ = {"D": "Double", "F": "Bool", "I": "Int32", "U": "[String]"}[kind]
@@ -227,12 +223,12 @@ def result_name(call: Call) -> str:
 def struct_lines(call: Call) -> list[str]:
     """Return the lines of the result type of a call."""
     name = result_name(call)
-    out = [f"/// The result of ``Machdesign/{call.swift}``."]
-    out.append(f"public struct {name}: Sendable, Equatable {{")
+    out = [f"/// The result of ``Machdesign/{call.swift}``.",
+           f"public struct {name}: Sendable, Equatable {{"]
     for field, typ, _ in out_fields(call):
         cname = next(n for k, n in call.outs if js.camel(js.strip(n)) == field.strip("`"))
-        out.append(f"    /// {cname.replace('_', ' ')} ({unit(cname)})")
-        out.append(f"    public let {field}: {typ}")
+        out.extend((f"    /// {cname.replace('_', ' ')} ({unit(cname)})",
+                    f"    public let {field}: {typ}"))
     out.append("}")
     return out
 
@@ -272,7 +268,7 @@ def return_lines(call: Call) -> list[str]:
                 "return try batchResult(status, detail, Array(values.prefix(len)), bad)"]
     if result_name(call) == "Double":
         return [f"return out_{call.outs[0][1]}"]
-    optional = [js.key(k, n) for k, n in call.ins if k == "o"]
+    optional = [js.key(*kn) for kn in call.ins if kn[0] == "o"]
     items = []
     for field, _, kind in out_fields(call):
         cname = next(n for k, n in call.outs if ident(js.camel(js.strip(n))) == field)
@@ -335,12 +331,11 @@ def float_function(call: Call) -> list[str]:
     single = result_name(call) == "Double"
     call_text = f"try {call.swift}({', '.join(args)})"
     ret = "Float" if single else result_name(call)
-    o = [f"    /// The `Float` form of ``{call.swift}``: the arguments are `Float` numbers."]
-    o.append(f"    public static func {call.swift}({params_text(call, floats=True)}) "
-             f"throws -> {ret} {{")
-    o.append(f"        {'return Float(' + call_text + ')' if single else 'return ' + call_text}")
-    o.append("    }")
-    return o
+    return [f"    /// The `Float` form of ``{call.swift}``: the arguments are `Float` numbers.",
+            (f"    public static func {call.swift}({params_text(call, floats=True)}) "
+             f"throws -> {ret} {{"),
+            f"        {'return Float(' + call_text + ')' if single else 'return ' + call_text}",
+            "    }"]
 
 
 def uncertain_functions(call: Call) -> list[str]:
@@ -352,7 +347,7 @@ def uncertain_functions(call: Call) -> list[str]:
     sig = ", ".join(f"{n}: Measured" for n in names)
     raw = ", ".join(f"rm_machdesign_measured(value: {n}.value, std_dev: {n}.stdDev)"
                     for n in names)
-    o = [f"    /// The ``{call.swift}`` call with uncertain arguments.",
+    return [f"    /// The ``{call.swift}`` call with uncertain arguments.",
          f"    public static func {call.swift}U({sig}) throws -> Uncertain {{",
          "        var detail = rm_machdesign_detail()",
          "        var out = rm_machdesign_uncertain()",
@@ -381,7 +376,6 @@ def uncertain_functions(call: Call) -> list[str]:
          "            value: result.value, stdDev: result.stdDev, warning: result.warning,",
          "            gradient: gradient)",
          "    }"]
-    return o  # noqa: RET504
 
 
 def build_wrapper(calls: list[Call]) -> str:
@@ -419,10 +413,9 @@ def replay_entry(call: Call, *, floats: bool) -> str:
     text = f"try Machdesign.{call.swift}({args})"
     if result_name(call) == "Double":
         return f"{{ a in [Double({text})] }}" if floats else f"{{ a in [{text}] }}"
-    items = []
-    for field, _, kind in out_fields(call):
-        items.append({"D": f"r.{field}", "F": f"(r.{field} ? 1 : 0)",
-                      "I": f"Double(r.{field})"}.get(kind, "Double.nan"))
+    items = [{"D": f"r.{field}", "F": f"(r.{field} ? 1 : 0)",
+              "I": f"Double(r.{field})"}.get(kind, "Double.nan")
+             for field, _, kind in out_fields(call)]
     return f"{{ a in let r = {text}; return [{', '.join(items)}] }}"
 
 
@@ -446,9 +439,9 @@ def build_replay(calls: list[Call]) -> str:
             continue
         single = result_name(call) == "Double"
         flt = replay_entry(call, floats=True) if single else None
-        o.append(f'    table["{call.name}"] = ReplayEntry(')
-        o.append(f"        count: {len(call.ins)}, double: {replay_entry(call, floats=False)},")
-        o.append(f"        float: {flt or 'nil'})")
+        o.extend((f'    table["{call.name}"] = ReplayEntry(',
+                  f"        count: {len(call.ins)}, double: {replay_entry(call, floats=False)},",
+                  f"        float: {flt or 'nil'})"))
     o += ["    return table", "}()"]
     return "\n".join(o) + "\n"
 
