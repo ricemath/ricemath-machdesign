@@ -1,0 +1,96 @@
+# function	reason (a fact about where the function is compared with reference values)
+basquin_cycles	reference rows from tools/oracle in tests/data/fatigue.tsv, compared in tests/fatigue.rs
+basquin_strength	reference rows from tools/oracle in tests/data/fatigue.tsv, compared in tests/fatigue.rs
+bearing_equivalent_radial_load	called with checked values in tests/mach_drive.rs; the bits are pinned in tests/plain_api.rs
+bearing_l10_hours	called with checked values in tests/mach_drive.rs; the bits are pinned in tests/plain_api.rs
+bearing_l10_hours_with	called with checked values in tests/mach_drive.rs; the bits are pinned in tests/plain_api.rs
+bearing_l10_life	called with checked values in tests/mach_drive.rs; the bits are pinned in tests/plain_api.rs
+bearing_l10_life_with	called with checked values in tests/mach_drive.rs; the bits are pinned in tests/plain_api.rs
+bolt_stiffness	reference rows from tools/oracle in tests/data/mach_cbs.tsv, compared in tests/mach_cbs.rs
+bolt_torque	reference rows from tools/oracle in tests/data/mach_cbs.tsv, compared in tests/batch.rs
+bolted_joint	called with checked values in tests/mach_cbs.rs; the bits are pinned in tests/plain_api.rs
+clamped_member_stiffness	called with checked values in tests/mach_cbs.rs; the bits are pinned in tests/plain_api.rs
+clamped_member_stiffness_with	called with checked values in tests/mach_cbs.rs; the bits are pinned in tests/plain_api.rs
+clutch_torque_uniform_pressure	called with checked values in tests/mach_joint.rs; the bits are pinned in tests/plain_api.rs
+clutch_torque_uniform_wear	called with checked values in tests/mach_joint.rs; the bits are pinned in tests/plain_api.rs
+coulomb_mohr_safety_factor	reference rows from tools/oracle in tests/data/stress.tsv, compared in tests/stress.rs
+critical_crack_length	called with checked values in tests/mach_fracture.rs; the bits are pinned in tests/plain_api.rs
+crossland_alpha	reference rows from tools/oracle in tests/data/mach_fracture.tsv, compared in tests/mach_fracture.rs
+crossland_criterion	called with checked values in tests/mach_fracture.rs; the bits are pinned in tests/plain_api.rs
+curved_beam_eccentricity_circle	called with checked values in tests/mach_joint.rs; the bits are pinned in tests/plain_api.rs
+curved_beam_eccentricity_rectangle	called with checked values in tests/mach_joint.rs; the bits are pinned in tests/plain_api.rs
+curved_beam_stress	called with checked values in tests/mach_joint.rs; the bits are pinned in tests/plain_api.rs
+elastic_coefficient	called with checked values in tests/mach_drive.rs; the bits are pinned in tests/plain_api.rs
+elliptic	reference rows from tools/oracle in tests/data/fatigue.tsv, compared in tests/fatigue.rs
+endurance_limit_estimate	reference rows from tools/oracle in tests/data/fatigue.tsv, compared in tests/batch.rs
+endurance_limit_estimate_with	called with checked values in tests/batch.rs; the bits are pinned in tests/plain_api.rs
+fatigue_notch_factor	called with checked values in tests/mach_fracture.rs; the bits are pinned in tests/plain_api.rs
+fillet_weld_group_stress	called with checked values in tests/mach_joint.rs; the bits are pinned in tests/plain_api.rs
+gear_tooth_bending_stress	called with checked values in tests/batch.rs; the bits are pinned in tests/plain_api.rs
+gear_tooth_contact_stress	called with checked values in tests/mach_drive.rs; the bits are pinned in tests/plain_api.rs
+gerber	reference rows from tools/oracle in tests/data/fatigue.tsv, compared in tests/fatigue.rs
+helical_spring_active_coils	called with checked values in tests/mach_cbs.rs; the bits are pinned in tests/plain_api.rs
+helical_spring_direct_shear_factor	called with checked values in tests/mach_cbs.rs; the bits are pinned in tests/plain_api.rs
+helical_spring_rate	called with checked values in tests/batch.rs; the bits are pinned in tests/plain_api.rs
+helical_spring_solid_length	called with checked values in tests/mach_cbs.rs; the bits are pinned in tests/plain_api.rs
+helical_spring_stress	called with checked values in tests/batch.rs; the bits are pinned in tests/plain_api.rs
+helical_spring_stress_k	called with checked values in tests/mach_cbs.rs; the bits are pinned in tests/plain_api.rs
+helical_spring_surge_frequency	called with checked values in tests/mach_cbs.rs; the bits are pinned in tests/plain_api.rs
+hertz_cylinder_contact	called with checked values in tests/mach_cbs.rs; the bits are pinned in tests/plain_api.rs
+hertz_sphere_contact	called with checked values in tests/mach_cbs.rs; the bits are pinned in tests/plain_api.rs
+interference_fit_capacity	called with checked values in tests/mach_joint.rs; the bits are pinned in tests/plain_api.rs
+interference_fit_pressure	called with checked values in tests/mach_joint.rs; the bits are pinned in tests/plain_api.rs
+interference_fit_stresses	called with checked values in tests/mach_joint.rs; the bits are pinned in tests/plain_api.rs
+langer_first_cycle	reference rows from tools/oracle in tests/data/fatigue.tsv, compared in tests/fatigue.rs
+marin_endurance_limit	reference rows from tools/oracle in tests/data/fatigue.tsv, compared in tests/fatigue.rs
+max_normal_stress_safety_factor	reference rows from tools/oracle in tests/data/stress.tsv, compared in tests/stress.rs
+mode_i_stress_intensity	called with checked values in tests/mach_fracture.rs; the bits are pinned in tests/plain_api.rs
+modified_goodman	reference rows from tools/oracle in tests/data/fatigue.tsv, compared in tests/fatigue.rs
+modified_mohr_safety_factor	reference rows from tools/oracle in tests/data/stress.tsv, compared in tests/stress.rs
+mohr_circle_2d	reference rows from tools/oracle in tests/data/stress.tsv, compared in tests/stress.rs
+neutral_radius_circle	called with checked values in tests/mach_joint.rs; the bits are pinned in tests/plain_api.rs
+neutral_radius_rectangle	called with checked values in tests/mach_joint.rs; the bits are pinned in tests/plain_api.rs
+neutral_radius_t_section	called with checked values in tests/mach_joint.rs; the bits are pinned in tests/plain_api.rs
+neutral_radius_trapezoid	called with checked values in tests/mach_joint.rs; the bits are pinned in tests/plain_api.rs
+notch_sensitivity_neuber	called with checked values in tests/mach_fracture.rs; the bits are pinned in tests/plain_api.rs
+notch_sensitivity_peterson	called with checked values in tests/mach_fracture.rs; the bits are pinned in tests/plain_api.rs
+octahedral_shear_stress	reference rows from tools/oracle in tests/data/stress.tsv, compared in tests/batch.rs
+palmgren_miner_damage	called with checked values in tests/fatigue.rs; the bits are pinned in tests/plain_api.rs
+paris_c_to_si	called with checked values in tests/mach_fracture.rs; the bits are pinned in tests/plain_api.rs
+paris_cycles	called with checked values in tests/mach_fracture.rs; the bits are pinned in tests/plain_api.rs
+paris_cycles_with_geometry	called with checked values in tests/mach_fracture.rs; the bits are pinned in tests/plain_api.rs
+power_screw_efficiency	called with checked values in tests/mach_joint.rs; the bits are pinned in tests/plain_api.rs
+power_screw_lower_torque	called with checked values in tests/mach_joint.rs; the bits are pinned in tests/plain_api.rs
+power_screw_raise_torque	called with checked values in tests/mach_joint.rs; the bits are pinned in tests/plain_api.rs
+power_screw_self_locking	called with checked values in tests/mach_joint.rs; the bits are pinned in tests/plain_api.rs
+principal_stresses_3d	reference rows from tools/oracle in tests/data/stress.tsv, compared in tests/stress.rs
+settings_align	settings call: checked in tests/settings_api.rs and tests/settings_data.rs
+settings_apply_env_text	settings call: checked in tests/settings_api.rs and tests/settings_data.rs
+settings_apply_env_var	settings call: checked in tests/settings_api.rs and tests/settings_data.rs
+settings_apply_yaml	settings call: checked in tests/settings_api.rs and tests/settings_data.rs
+settings_default	settings call: checked in tests/settings_api.rs and tests/settings_data.rs
+settings_fingerprint	settings call: checked in tests/settings_api.rs and tests/settings_data.rs
+settings_get	settings call: checked in tests/settings_api.rs and tests/settings_data.rs
+settings_info	settings call: checked in tests/settings_api.rs and tests/settings_data.rs
+settings_info_count	settings call: checked in tests/settings_api.rs and tests/settings_data.rs
+settings_set	settings call: checked in tests/settings_api.rs and tests/settings_data.rs
+settings_set_fraction	settings call: checked in tests/settings_api.rs and tests/settings_data.rs
+settings_set_named	settings call: checked in tests/settings_api.rs and tests/settings_data.rs
+settings_size	settings call: checked in tests/settings_api.rs and tests/settings_data.rs
+settings_validate	settings call: checked in tests/settings_api.rs and tests/settings_data.rs
+settings_yaml	settings call: checked in tests/settings_api.rs and tests/settings_data.rs
+shaft_diameter_de_elliptic	called with checked values in tests/mach_drive.rs; the bits are pinned in tests/plain_api.rs
+shaft_diameter_de_goodman	called with checked values in tests/mach_drive.rs; the bits are pinned in tests/plain_api.rs
+shaft_safety_factor_de_elliptic	called with checked values in tests/mach_drive.rs; the bits are pinned in tests/plain_api.rs
+shaft_safety_factor_de_goodman	called with checked values in tests/mach_drive.rs; the bits are pinned in tests/plain_api.rs
+sines_beta	reference rows from tools/oracle in tests/data/mach_fracture.tsv, compared in tests/mach_fracture.rs
+sines_criterion	called with checked values in tests/mach_fracture.rs; the bits are pinned in tests/plain_api.rs
+size_factor	reference rows from tools/oracle in tests/data/fatigue.tsv, compared in tests/settings_data.rs
+soderberg	reference rows from tools/oracle in tests/data/fatigue.tsv, compared in tests/fatigue.rs
+stress_invariants_3d	reference rows from tools/oracle in tests/data/stress.tsv, compared in tests/stress.rs
+stress_transform_2d	reference rows from tools/oracle in tests/data/stress.tsv, compared in tests/stress.rs
+surface_factor	reference rows from tools/oracle in tests/data/fatigue.tsv, compared in tests/fatigue.rs
+tresca_safety_factor	reference rows from tools/oracle in tests/data/stress.tsv, compared in tests/stress.rs
+tresca_stress	reference rows from tools/oracle in tests/data/stress.tsv, compared in tests/batch.rs
+von_mises_safety_factor	reference rows from tools/oracle in tests/data/stress.tsv, compared in tests/stress.rs
+von_mises_stress	reference rows from tools/oracle in tests/data/stress.tsv, compared in tests/stress.rs

@@ -131,7 +131,9 @@ pub fn endurance_limit_estimate_with(settings: &Settings, sut: f64) -> Result<f6
     settings.validate().map_err(|_| Error::BadSetting {
         key: "endurance_limit",
     })?;
-    Ok(endurance_eval(&settings.endurance_limit, &[sut])?.0.value)
+    endurance_eval(&settings.endurance_limit, &[sut])?
+        .0
+        .scalar()
 }
 
 /// The low-level form of `endurance_limit_estimate`: correlated inputs and the gradient.
@@ -217,7 +219,7 @@ fn size_eval(set: &SizeFactor, v: &[f64; 1]) -> Result<(Eval<1>, [(f64, f64); 4]
 /// assert!((kb - 1.0).abs() < 1e-12);
 /// ```
 pub fn size_factor(set: &SizeFactor, diameter: f64) -> Result<f64, Error> {
-    Ok(size_eval(set, &[diameter])?.0.value)
+    size_eval(set, &[diameter])?.0.scalar()
 }
 
 /// The low-level form of `size_factor`: correlated inputs and the gradient (the coefficients of the set are the
@@ -287,7 +289,7 @@ fn surface_eval(v: &[f64; 3]) -> Result<Eval<3>, Error> {
 /// assert!(ka > 0.0 && ka <= 1.0);
 /// ```
 pub fn surface_factor(sut: f64, a: f64, b: f64) -> Result<f64, Error> {
-    Ok(surface_eval(&[sut, a, b])?.value)
+    surface_eval(&[sut, a, b])?.scalar()
 }
 
 /// The low-level form of `surface_factor`: correlated inputs and the gradient.
@@ -448,7 +450,7 @@ fn marin_values(se_prime: f64, factors: &MarinFactors) -> ([f64; 7], [bool; 6]) 
 pub fn marin_endurance_limit(se_prime: f64, factors: &MarinFactors) -> Result<Marin, Error> {
     let (v, used) = marin_values(se_prime, factors);
     Ok(Marin {
-        value: marin_eval(&v, &used)?.value,
+        value: marin_eval(&v, &used)?.scalar()?,
         used,
     })
 }
@@ -581,7 +583,7 @@ fn strength_eval(v: &[f64; 4]) -> Result<Eval<4>, Error> {
 /// assert!((s - 540e6).abs() < 1.0);
 /// ```
 pub fn basquin_strength(cycles: f64, sut: f64, se: f64, f: f64) -> Result<f64, Error> {
-    Ok(strength_eval(&[cycles, sut, se, f])?.value)
+    strength_eval(&[cycles, sut, se, f])?.scalar()
 }
 
 /// The low-level form of `basquin_strength`: correlated inputs and the gradient.
@@ -663,7 +665,7 @@ fn cycles_eval(v: &[f64; 4]) -> Result<Option<Eval<4>>, Error> {
 /// ```
 pub fn basquin_cycles(sa_reversed: f64, sut: f64, se: f64, f: f64) -> Result<Life, Error> {
     Ok(match cycles_eval(&[sa_reversed, sut, se, f])? {
-        Some(ev) => Life::Cycles(ev.value),
+        Some(ev) => Life::Cycles(ev.scalar()?),
         None => Life::NoFailureExpected,
     })
 }
@@ -805,7 +807,7 @@ fn langer_eval(v: &[f64; 3]) -> Result<Eval<3>, Error> {
 /// ```
 pub fn modified_goodman(sa: f64, sm: f64, se: f64, sut: f64) -> Result<SafetyFactor, Error> {
     Ok(into_factor(
-        line_eval(Line::Goodman, &[sa, sm, se, sut])?.value,
+        line_eval(Line::Goodman, &[sa, sm, se, sut])?.scalar()?,
     ))
 }
 
@@ -824,7 +826,7 @@ pub fn modified_goodman(sa: f64, sm: f64, se: f64, sut: f64) -> Result<SafetyFac
 /// ```
 pub fn soderberg(sa: f64, sm: f64, se: f64, sy: f64) -> Result<SafetyFactor, Error> {
     Ok(into_factor(
-        line_eval(Line::Soderberg, &[sa, sm, se, sy])?.value,
+        line_eval(Line::Soderberg, &[sa, sm, se, sy])?.scalar()?,
     ))
 }
 
@@ -844,7 +846,7 @@ pub fn soderberg(sa: f64, sm: f64, se: f64, sy: f64) -> Result<SafetyFactor, Err
 /// ```
 pub fn gerber(sa: f64, sm: f64, se: f64, sut: f64) -> Result<SafetyFactor, Error> {
     Ok(into_factor(
-        line_eval(Line::Gerber, &[sa, sm, se, sut])?.value,
+        line_eval(Line::Gerber, &[sa, sm, se, sut])?.scalar()?,
     ))
 }
 
@@ -863,7 +865,7 @@ pub fn gerber(sa: f64, sm: f64, se: f64, sut: f64) -> Result<SafetyFactor, Error
 /// ```
 pub fn elliptic(sa: f64, sm: f64, se: f64, sy: f64) -> Result<SafetyFactor, Error> {
     Ok(into_factor(
-        line_eval(Line::Elliptic, &[sa, sm, se, sy])?.value,
+        line_eval(Line::Elliptic, &[sa, sm, se, sy])?.scalar()?,
     ))
 }
 
@@ -879,7 +881,7 @@ pub fn elliptic(sa: f64, sm: f64, se: f64, sy: f64) -> Result<SafetyFactor, Erro
 /// assert!((n - 1.8).abs() < 1e-12);
 /// ```
 pub fn langer_first_cycle(sa: f64, sm: f64, sy: f64) -> Result<SafetyFactor, Error> {
-    Ok(into_factor(langer_eval(&[sa, sm, sy])?.value))
+    Ok(into_factor(langer_eval(&[sa, sm, sy])?.scalar()?))
 }
 
 macro_rules! safety_forms {

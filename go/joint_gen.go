@@ -5,7 +5,7 @@ package machdesign
 // NeutralRadiusRectangle gives the neutral radius r_n of a curved rectangular beam in m (r_i, h in m, above 0).
 func NeutralRadiusRectangle(rI, h float64) (float64, error) {
 	res, err := rectRn([]float64{rI, h})
-	return res.value, err
+	return nanFree(res.value, err)
 }
 
 // NeutralRadiusRectanglePropagate is the form with correlated inputs (r_i, h). A nil correlation means independent inputs.
@@ -22,7 +22,7 @@ func NeutralRadiusRectangleU(rI, h Measured) (Uncertain, error) {
 // NeutralRadiusCircle gives the neutral radius r_n of a curved round beam in m (r_c, radius in m; radius below r_c).
 func NeutralRadiusCircle(rC, radius float64) (float64, error) {
 	res, err := circleRn([]float64{rC, radius})
-	return res.value, err
+	return nanFree(res.value, err)
 }
 
 // NeutralRadiusCirclePropagate is the form with correlated inputs (r_c, radius). A nil correlation means independent inputs.
@@ -39,7 +39,7 @@ func NeutralRadiusCircleU(rC, radius Measured) (Uncertain, error) {
 // NeutralRadiusTrapezoid gives the neutral radius r_n of a curved trapezoid beam in m (b_i the width at the inner fibre, b_o at the outer fibre, both 0 or more and not both 0).
 func NeutralRadiusTrapezoid(rI, h, bI, bO float64) (float64, error) {
 	res, err := trapRn([]float64{rI, h, bI, bO})
-	return res.value, err
+	return nanFree(res.value, err)
 }
 
 // NeutralRadiusTrapezoidPropagate is the form with correlated inputs (r_i, h, b_i, b_o). A nil correlation means independent inputs.
@@ -56,7 +56,7 @@ func NeutralRadiusTrapezoidU(rI, h, bI, bO Measured) (Uncertain, error) {
 // NeutralRadiusTSection gives the neutral radius r_n of a curved T beam in m (the flange is at the inner fibre; lengths in m, above 0).
 func NeutralRadiusTSection(rI, flangeWidth, flangeThickness, webThickness, webHeight float64) (float64, error) {
 	res, err := tRn([]float64{rI, flangeWidth, flangeThickness, webThickness, webHeight})
-	return res.value, err
+	return nanFree(res.value, err)
 }
 
 // NeutralRadiusTSectionPropagate is the form with correlated inputs (r_i, flange_width, flange_thickness, web_thickness, web_height). A nil correlation means independent inputs.
@@ -73,7 +73,7 @@ func NeutralRadiusTSectionU(rI, flangeWidth, flangeThickness, webThickness, webH
 // CurvedBeamEccentricityRectangle gives the eccentricity e = r_c - r_n of a curved rectangular beam in m (r_i, h in m, above 0).
 func CurvedBeamEccentricityRectangle(rI, h float64) (float64, error) {
 	res, err := rectE([]float64{rI, h})
-	return res.value, err
+	return nanFree(res.value, err)
 }
 
 // CurvedBeamEccentricityRectanglePropagate is the form with correlated inputs (r_i, h). A nil correlation means independent inputs.
@@ -90,7 +90,7 @@ func CurvedBeamEccentricityRectangleU(rI, h Measured) (Uncertain, error) {
 // CurvedBeamEccentricityCircle gives the eccentricity e = r_c - r_n of a curved round beam in m (radius below r_c).
 func CurvedBeamEccentricityCircle(rC, radius float64) (float64, error) {
 	res, err := circleE([]float64{rC, radius})
-	return res.value, err
+	return nanFree(res.value, err)
 }
 
 // CurvedBeamEccentricityCirclePropagate is the form with correlated inputs (r_c, radius). A nil correlation means independent inputs.
@@ -107,7 +107,7 @@ func CurvedBeamEccentricityCircleU(rC, radius Measured) (Uncertain, error) {
 // InterferenceFitPressure gives the contact pressure of a press fit in Pa (delta the radial interference in m, r the contact radius, r_i the bore of the shaft, r_o the outer radius of the hub, e_i and e_o in Pa, nu_i and nu_o in (-1, 0.5]).
 func InterferenceFitPressure(delta, r, rI, rO, eI, nuI, eO, nuO float64) (float64, error) {
 	res, err := pressureEval([]float64{delta, r, rI, rO, eI, nuI, eO, nuO})
-	return res.value, err
+	return nanFree(res.value, err)
 }
 
 // InterferenceFitPressurePropagate is the form with correlated inputs (delta, r, r_i, r_o, e_i, nu_i, e_o, nu_o). A nil correlation means independent inputs.
@@ -124,7 +124,7 @@ func InterferenceFitPressureU(delta, r, rI, rO, eI, nuI, eO, nuO Measured) (Unce
 // PowerScrewRaiseTorque gives the torque in N m to raise the load (force in N, d and lead in m, mu the thread friction, alpha the thread half angle in rad below pi/2, collar_mu and collar_d the collar friction and mean diameter, 0 or more).
 func PowerScrewRaiseTorque(force, d, lead, mu, alpha, collarMu, collarD float64) (float64, error) {
 	res, err := raiseEval([]float64{force, d, lead, mu, alpha, collarMu, collarD})
-	return res.value, err
+	return nanFree(res.value, err)
 }
 
 // PowerScrewRaiseTorquePropagate is the form with correlated inputs (force, d, lead, mu, alpha, collar_mu, collar_d). A nil correlation means independent inputs.
@@ -141,7 +141,7 @@ func PowerScrewRaiseTorqueU(force, d, lead, mu, alpha, collarMu, collarD Measure
 // PowerScrewLowerTorque gives the torque in N m to lower the load; a negative value means that the screw overhauls (inputs as for PowerScrewRaiseTorque).
 func PowerScrewLowerTorque(force, d, lead, mu, alpha, collarMu, collarD float64) (float64, error) {
 	res, err := lowerEval([]float64{force, d, lead, mu, alpha, collarMu, collarD})
-	return res.value, err
+	return nanFree(res.value, err)
 }
 
 // PowerScrewLowerTorquePropagate is the form with correlated inputs (force, d, lead, mu, alpha, collar_mu, collar_d). A nil correlation means independent inputs.
@@ -158,7 +158,7 @@ func PowerScrewLowerTorqueU(force, d, lead, mu, alpha, collarMu, collarD Measure
 // PowerScrewEfficiency gives the efficiency F lead / (2 pi T) (force in N, lead in m, torque in N m, all above 0).
 func PowerScrewEfficiency(force, lead, torque float64) (float64, error) {
 	res, err := efficiencyEval([]float64{force, lead, torque})
-	return res.value, err
+	return nanFree(res.value, err)
 }
 
 // PowerScrewEfficiencyPropagate is the form with correlated inputs (force, lead, torque). A nil correlation means independent inputs.
@@ -175,7 +175,7 @@ func PowerScrewEfficiencyU(force, lead, torque Measured) (Uncertain, error) {
 // ClutchTorqueUniformWear gives the torque in N m of a disc clutch with uniform wear (faces above 0, mu 0 or more, force in N, r_i 0 or more and not above r_o, r_o in m).
 func ClutchTorqueUniformWear(faces, mu, force, rI, rO float64) (float64, error) {
 	res, err := wearEval([]float64{faces, mu, force, rI, rO})
-	return res.value, err
+	return nanFree(res.value, err)
 }
 
 // ClutchTorqueUniformWearPropagate is the form with correlated inputs (faces, mu, force, r_i, r_o). A nil correlation means independent inputs.
@@ -192,7 +192,7 @@ func ClutchTorqueUniformWearU(faces, mu, force, rI, rO Measured) (Uncertain, err
 // ClutchTorqueUniformPressure gives the torque in N m of a disc clutch with uniform pressure (inputs as for ClutchTorqueUniformWear).
 func ClutchTorqueUniformPressure(faces, mu, force, rI, rO float64) (float64, error) {
 	res, err := pressureClutchEval([]float64{faces, mu, force, rI, rO})
-	return res.value, err
+	return nanFree(res.value, err)
 }
 
 // ClutchTorqueUniformPressurePropagate is the form with correlated inputs (faces, mu, force, r_i, r_o). A nil correlation means independent inputs.

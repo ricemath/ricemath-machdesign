@@ -117,7 +117,15 @@ func plain(e eval, err error) (float64, error) {
 	if err != nil {
 		return 0, err
 	}
-	return e.value, nil
+	return nanFree(e.value, nil)
+}
+
+// nanFree turns a NaN result (for example from an overflow) into the error NotFinite.
+func nanFree(v float64, err error) (float64, error) {
+	if err == nil && math.IsNaN(v) {
+		return 0, notFinite("result")
+	}
+	return v, err
 }
 
 // ShaftDiameterDeGoodman gives the diameter d (m) of a solid round shaft

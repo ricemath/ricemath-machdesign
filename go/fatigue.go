@@ -148,7 +148,7 @@ func EnduranceLimitEstimateWith(settings Settings, sut float64) (float64, error)
 		return 0, err
 	}
 	ev, _, err := enduranceEval(set, []float64{sut})
-	return ev.value, err
+	return nanFree(ev.value, err)
 }
 
 // EnduranceLimitEstimatePropagate is the form with correlated inputs (sut) and the gradient.
@@ -210,7 +210,7 @@ func sizeEval(set SizeFactorSet, v []float64) (eval, [][2]float64, error) {
 // the set (SizeFactorNASARP1123 is the default). diameter in m, above 0 and at most 0.25. The result is a number.
 func SizeFactor(set SizeFactorSet, diameter float64) (float64, error) {
 	ev, _, err := sizeEval(set, []float64{diameter})
-	return ev.value, err
+	return nanFree(ev.value, err)
 }
 
 // SizeFactorPropagate is the form with correlated inputs (diameter) and the gradient.
@@ -256,7 +256,7 @@ func surfaceEval(v []float64) (eval, error) {
 // textbooks give different numbers. sut in Pa and above 0; a above 0; b is dimensionless.
 func SurfaceFactor(sut, a, b float64) (float64, error) {
 	ev, err := surfaceEval([]float64{sut, a, b})
-	return ev.value, err
+	return nanFree(ev.value, err)
 }
 
 // SurfaceFactorPropagate is the form with correlated inputs (sut, a, b) and the gradient.
@@ -442,7 +442,7 @@ func strengthEval(v []float64) (eval, error) {
 // f sut at 1e3 cycles and se at 1e6 cycles. sut and se in Pa; f from 0.5 to 1.
 func BasquinStrength(cycles, sut, se, f float64) (float64, error) {
 	ev, err := strengthEval([]float64{cycles, sut, se, f})
-	return ev.value, err
+	return nanFree(ev.value, err)
 }
 
 // BasquinStrengthPropagate is the form with correlated inputs (cycles, sut, se, f) and the gradient.

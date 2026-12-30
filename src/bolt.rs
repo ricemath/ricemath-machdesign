@@ -17,7 +17,7 @@
 use crate::dual::{Dual, all_positive, forms1};
 use crate::error::Error;
 use crate::settings::Settings;
-use crate::stress::{Eval, check_finite, finish};
+use crate::stress::{Eval, check_finite, finish, not_nan};
 use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 use core::f64::consts::PI;
 
@@ -69,7 +69,7 @@ fn bolt_eval(v: &[f64; 5]) -> Result<Eval<5>, Error> {
 /// assert!((k - 1.0e9).abs() < 1.0);
 /// ```
 pub fn bolt_stiffness(ad: f64, at: f64, e: f64, l_t: f64, l_d: f64) -> Result<f64, Error> {
-    Ok(bolt_eval(&[ad, at, e, l_t, l_d])?.value)
+    bolt_eval(&[ad, at, e, l_t, l_d])?.scalar()
 }
 forms1!(
     bolt_eval,
@@ -173,7 +173,7 @@ pub fn clamped_member_stiffness_with(
     let (n, mut v) = pack(layers)?;
     v[0] = d;
     v[1] = d_w;
-    Ok(clamped_eval(settings, n, &v)?.value)
+    clamped_eval(settings, n, &v)?.scalar()
 }
 
 /// `clamped_member_stiffness_with` with the default settings (cone half angle of 30 degrees).
@@ -301,6 +301,7 @@ pub fn bolted_joint(
     n_bolts: u32,
 ) -> Result<BoltedJoint, Error> {
     let r = joint_eval(n_bolts, &[kb, km, fi, p, at, sp])?;
+    not_nan(&[r[0].value, r[1].value, r[2].value, r[3].value, r[4].value])?;
     Ok(BoltedJoint {
         c: r[0].value,
         separation_factor: r[1].value,
@@ -394,7 +395,7 @@ fn torque_eval(v: &[f64; 3]) -> Result<Eval<3>, Error> {
 /// assert!((bolt_torque(0.2, 0.01, 10e3).unwrap() - 20.0).abs() < 1e-12);
 /// ```
 pub fn bolt_torque(k: f64, d: f64, force: f64) -> Result<f64, Error> {
-    Ok(torque_eval(&[k, d, force])?.value)
+    torque_eval(&[k, d, force])?.scalar()
 }
 forms1!(
     torque_eval,

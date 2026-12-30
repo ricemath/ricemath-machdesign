@@ -124,6 +124,24 @@ pub(crate) struct Eval<const N: usize> {
     pub(crate) seams: [(f64, [f64; N], &'static str); 2],
 }
 
+impl<const N: usize> Eval<N> {
+    /// The value of a plain call: a NaN result (for example from an overflow) is an error.
+    pub(crate) fn scalar(&self) -> Result<f64, Error> {
+        if self.value.is_nan() {
+            return Err(Error::NotFinite { argument: "result" });
+        }
+        Ok(self.value)
+    }
+}
+
+/// A NaN in a result of a plain call (for example from an overflow) is an error.
+pub(crate) fn not_nan(values: &[f64]) -> Result<(), Error> {
+    if values.iter().any(|v| v.is_nan()) {
+        return Err(Error::NotFinite { argument: "result" });
+    }
+    Ok(())
+}
+
 pub(crate) fn no_seam<const N: usize>() -> [(f64, [f64; N], &'static str); 2] {
     [(f64::INFINITY, [0.0; N], ""); 2]
 }
@@ -300,6 +318,7 @@ pub fn stress_transform_2d(
     theta: f64,
 ) -> Result<Transform2D, Error> {
     let p = transform_parts(sigma_x, sigma_y, tau_xy, theta)?;
+    not_nan(&[p[0].0, p[1].0, p[2].0])?;
     Ok(Transform2D {
         sigma_x: p[0].0,
         sigma_y: p[1].0,
@@ -367,6 +386,7 @@ pub fn mohr_circle_2d(sigma_x: f64, sigma_y: f64, tau_xy: f64) -> Result<MohrCir
     } else {
         libm::atan2(2.0 * tau_xy, sigma_x - sigma_y) / 2.0
     };
+    not_nan(&[centre, radius, theta_p])?;
     Ok(MohrCircle2D {
         centre,
         radius,
@@ -473,6 +493,7 @@ pub fn stress_invariants_3d(tensor: &StressTensor3D) -> Result<Invariants, Error
     let a = tensor.to_array();
     check_finite(&a, &TENSOR_NAMES)?;
     let p = invariants_parts(&a);
+    not_nan(&[p[0].0, p[1].0, p[2].0])?;
     Ok(Invariants {
         i1: p[0].0,
         i2: p[1].0,
@@ -570,7 +591,9 @@ fn jacobi3(t: &[f64; 6]) -> ([f64; 3], [[f64; 3]; 3]) {
 pub fn principal_stresses_3d(tensor: &StressTensor3D) -> Result<[f64; 3], Error> {
     let a = tensor.to_array();
     check_finite(&a, &TENSOR_NAMES)?;
-    Ok(jacobi3(&a).0)
+    let s = jacobi3(&a).0;
+    not_nan(&s)?;
+    Ok(s)
 }
 
 /// The form of `principal_stresses_3d` with standard deviations (components independent).
@@ -651,7 +674,7 @@ fn octahedral_eval(v: &[f64; 3]) -> Result<Eval<3>, Error> {
 /// assert!((t - 2.0_f64.sqrt()).abs() < 1e-9);
 /// ```
 pub fn octahedral_shear_stress(s1: f64, s2: f64, s3: f64) -> Result<f64, Error> {
-    Ok(octahedral_eval(&[s1, s2, s3])?.value)
+    octahedral_eval(&[s1, s2, s3])?.scalar()
 }
 forms!(
     octahedral_eval,
@@ -696,7 +719,7 @@ fn von_mises_eval(v: &[f64; 6]) -> Result<Eval<6>, Error> {
 /// assert!((von_mises_stress(&t).unwrap() - 100e6).abs() < 1e-6);
 /// ```
 pub fn von_mises_stress(tensor: &StressTensor3D) -> Result<f64, Error> {
-    Ok(von_mises_eval(&tensor.to_array())?.value)
+    von_mises_eval(&tensor.to_array())?.scalar()
 }
 forms!(
     von_mises_eval,
@@ -752,7 +775,7 @@ fn tresca_eval(v: &[f64; 3]) -> Result<Eval<3>, Error> {
 /// assert_eq!(tresca_stress(-10.0, 30.0, 5.0).unwrap(), 40.0);
 /// ```
 pub fn tresca_stress(s1: f64, s2: f64, s3: f64) -> Result<f64, Error> {
-    Ok(tresca_eval(&[s1, s2, s3])?.value)
+    tresca_eval(&[s1, s2, s3])?.scalar()
 }
 forms!(
     tresca_eval,
@@ -832,7 +855,7 @@ fn von_mises_sf_eval(v: &[f64; 7]) -> Result<Eval<7>, Error> {
 pub fn von_mises_safety_factor(tensor: &StressTensor3D, sy: f64) -> Result<SafetyFactor, Error> {
     let a = tensor.to_array();
     let v = [a[0], a[1], a[2], a[3], a[4], a[5], sy];
-    Ok(into_factor(von_mises_sf_eval(&v)?.value))
+    Ok(into_factor(von_mises_sf_eval(&v)?.scalar()?))
 }
 forms!(
     von_mises_sf_eval,
@@ -883,7 +906,7 @@ fn tresca_sf_eval(v: &[f64; 4]) -> Result<Eval<4>, Error> {
 /// assert_eq!(tresca_safety_factor(100.0, 0.0, -100.0, 400.0).unwrap(), SafetyFactor::Finite(2.0));
 /// ```
 pub fn tresca_safety_factor(s1: f64, s2: f64, s3: f64, sy: f64) -> Result<SafetyFactor, Error> {
-    Ok(into_factor(tresca_sf_eval(&[s1, s2, s3, sy])?.value))
+    Ok(into_factor(tresca_sf_eval(&[s1, s2, s3, sy])?.scalar()?))
 }
 forms!(
     tresca_sf_eval,
@@ -948,7 +971,7 @@ pub fn max_normal_stress_safety_factor(
     sut: f64,
     suc: f64,
 ) -> Result<SafetyFactor, Error> {
-    Ok(into_factor(max_normal_eval(&[s1, s3, sut, suc])?.value))
+    Ok(into_factor(max_normal_eval(&[s1, s3, sut, suc])?.scalar()?))
 }
 forms!(
     max_normal_eval,
@@ -996,7 +1019,9 @@ pub fn coulomb_mohr_safety_factor(
     sut: f64,
     suc: f64,
 ) -> Result<SafetyFactor, Error> {
-    Ok(into_factor(coulomb_mohr_eval(&[s1, s3, sut, suc])?.value))
+    Ok(into_factor(
+        coulomb_mohr_eval(&[s1, s3, sut, suc])?.scalar()?,
+    ))
 }
 forms!(
     coulomb_mohr_eval,
@@ -1053,7 +1078,9 @@ pub fn modified_mohr_safety_factor(
     sut: f64,
     suc: f64,
 ) -> Result<SafetyFactor, Error> {
-    Ok(into_factor(modified_mohr_eval(&[s1, s3, sut, suc])?.value))
+    Ok(into_factor(
+        modified_mohr_eval(&[s1, s3, sut, suc])?.scalar()?,
+    ))
 }
 forms!(
     modified_mohr_eval,

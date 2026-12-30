@@ -24,7 +24,7 @@ use crate::dual::{Dual, all_positive, forms1};
 use crate::error::Error;
 use crate::exact::ratio;
 use crate::settings::Settings;
-use crate::stress::{Eval, check_finite, finish, no_seam};
+use crate::stress::{Eval, check_finite, finish, no_seam, not_nan};
 use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 use core::f64::consts::{FRAC_PI_2, PI};
 
@@ -151,7 +151,7 @@ pub fn shaft_diameter_de_goodman(
     kfs: f64,
     n: f64,
 ) -> Result<f64, Error> {
-    Ok(goodman_eval(&[ma, mm, ta, tm, se, sut, kf, kfs, n])?.value)
+    goodman_eval(&[ma, mm, ta, tm, se, sut, kf, kfs, n])?.scalar()
 }
 forms1!(
     goodman_eval,
@@ -186,7 +186,7 @@ pub fn shaft_diameter_de_elliptic(
     kfs: f64,
     n: f64,
 ) -> Result<f64, Error> {
-    Ok(elliptic_eval(&[ma, mm, ta, tm, se, sy, kf, kfs, n])?.value)
+    elliptic_eval(&[ma, mm, ta, tm, se, sy, kf, kfs, n])?.scalar()
 }
 forms1!(
     elliptic_eval,
@@ -220,7 +220,7 @@ pub fn shaft_safety_factor_de_goodman(
     kf: f64,
     kfs: f64,
 ) -> Result<f64, Error> {
-    Ok(safety_goodman_eval(&[d, ma, mm, ta, tm, se, sut, kf, kfs])?.value)
+    safety_goodman_eval(&[d, ma, mm, ta, tm, se, sut, kf, kfs])?.scalar()
 }
 forms1!(
     safety_goodman_eval,
@@ -254,7 +254,7 @@ pub fn shaft_safety_factor_de_elliptic(
     kf: f64,
     kfs: f64,
 ) -> Result<f64, Error> {
-    Ok(safety_elliptic_eval(&[d, ma, mm, ta, tm, se, sy, kf, kfs])?.value)
+    safety_elliptic_eval(&[d, ma, mm, ta, tm, se, sy, kf, kfs])?.scalar()
 }
 forms1!(
     safety_elliptic_eval,
@@ -287,7 +287,7 @@ fn bending_eval(v: &[f64; 5]) -> Result<Eval<5>, Error> {
 /// assert!((s - 1000.0 / (0.02 * 0.004 * 0.3)).abs() < 1e-3);
 /// ```
 pub fn gear_tooth_bending_stress(wt: f64, b: f64, m: f64, y: f64, k: f64) -> Result<f64, Error> {
-    Ok(bending_eval(&[wt, b, m, y, k])?.value)
+    bending_eval(&[wt, b, m, y, k])?.scalar()
 }
 forms1!(
     bending_eval,
@@ -340,7 +340,7 @@ pub fn gear_tooth_contact_stress(
     ze: f64,
     k: f64,
 ) -> Result<f64, Error> {
-    Ok(contact_eval(&[wt, b, d1, d2, pressure_angle, ze, k])?.value)
+    contact_eval(&[wt, b, d1, d2, pressure_angle, ze, k])?.scalar()
 }
 forms1!(
     contact_eval,
@@ -378,7 +378,7 @@ fn elastic_eval(v: &[f64; 4]) -> Result<Eval<4>, Error> {
 /// assert!((ze - 187027.025779).abs() < 1e-5);
 /// ```
 pub fn elastic_coefficient(e1: f64, nu1: f64, e2: f64, nu2: f64) -> Result<f64, Error> {
-    Ok(elastic_eval(&[e1, nu1, e2, nu2])?.value)
+    elastic_eval(&[e1, nu1, e2, nu2])?.scalar()
 }
 forms1!(
     elastic_eval,
@@ -450,6 +450,7 @@ pub fn bearing_equivalent_radial_load(
     v: f64,
 ) -> Result<EquivalentLoad, Error> {
     let (ev, floored) = load_eval(&[fr, fa, x, y, v])?;
+    not_nan(&[ev.value])?;
     Ok(EquivalentLoad {
         load: ev.value,
         floored,
@@ -515,7 +516,7 @@ fn life_eval(v: &[f64; 3]) -> Result<Eval<3>, Error> {
 /// assert!((bearing_l10_life(5000.0, 1000.0, 3.0).unwrap() - 125.0).abs() < 1e-9);
 /// ```
 pub fn bearing_l10_life(c10: f64, p: f64, exponent: f64) -> Result<f64, Error> {
-    Ok(life_eval(&[c10, p, exponent])?.value)
+    life_eval(&[c10, p, exponent])?.scalar()
 }
 forms1!(
     life_eval,
@@ -594,7 +595,7 @@ fn hours_eval(v: &[f64; 4]) -> Result<Eval<4>, Error> {
 /// assert!((h - 125.0e6 / 3600.0 / 25.0).abs() < 1e-6);
 /// ```
 pub fn bearing_l10_hours(c10: f64, p: f64, exponent: f64, speed: f64) -> Result<f64, Error> {
-    Ok(hours_eval(&[c10, p, exponent, speed])?.value)
+    hours_eval(&[c10, p, exponent, speed])?.scalar()
 }
 forms1!(
     hours_eval,

@@ -58,7 +58,7 @@ fn factor_eval(v: &[f64; 1]) -> Result<Eval<1>, Error> {
 /// assert_eq!(helical_spring_direct_shear_factor(8.0).unwrap(), 1.0625);
 /// ```
 pub fn helical_spring_direct_shear_factor(c: f64) -> Result<f64, Error> {
-    Ok(factor_eval(&[c])?.value)
+    factor_eval(&[c])?.scalar()
 }
 forms1!(
     factor_eval,
@@ -90,7 +90,7 @@ fn stress_eval(v: &[f64; 3]) -> Result<Eval<3>, Error> {
 /// assert!((tau - 1.0625 * 8.0 * 100.0 * 0.016 / (std::f64::consts::PI * 8e-9)).abs() < 1.0);
 /// ```
 pub fn helical_spring_stress(force: f64, d_mean: f64, d: f64) -> Result<f64, Error> {
-    Ok(stress_eval(&[force, d_mean, d])?.value)
+    stress_eval(&[force, d_mean, d])?.scalar()
 }
 forms1!(
     stress_eval,
@@ -120,7 +120,7 @@ fn stress_k_eval(v: &[f64; 4]) -> Result<Eval<4>, Error> {
 /// assert!((tau - 8.0 * 100.0 * 0.016 / (std::f64::consts::PI * 8e-9)).abs() < 1.0);
 /// ```
 pub fn helical_spring_stress_k(force: f64, d_mean: f64, d: f64, k: f64) -> Result<f64, Error> {
-    Ok(stress_k_eval(&[force, d_mean, d, k])?.value)
+    stress_k_eval(&[force, d_mean, d, k])?.scalar()
 }
 forms1!(
     stress_k_eval,
@@ -153,7 +153,7 @@ fn rate_eval(v: &[f64; 4]) -> Result<Eval<4>, Error> {
 /// assert!((helical_spring_rate(80e9, 0.002, 0.016, 10.0).unwrap() - 3906.25).abs() < 1e-9);
 /// ```
 pub fn helical_spring_rate(g: f64, d: f64, d_mean: f64, na: f64) -> Result<f64, Error> {
-    Ok(rate_eval(&[g, d, d_mean, na])?.value)
+    rate_eval(&[g, d, d_mean, na])?.scalar()
 }
 forms1!(
     rate_eval,
@@ -188,7 +188,7 @@ fn active_eval(end: EndType, v: &[f64; 1]) -> Result<Eval<1>, Error> {
 /// assert_eq!(helical_spring_active_coils(EndType::SquaredGround, 12.0).unwrap(), 10.0);
 /// ```
 pub fn helical_spring_active_coils(end: EndType, nt: f64) -> Result<f64, Error> {
-    Ok(active_eval(end, &[nt])?.value)
+    active_eval(end, &[nt])?.scalar()
 }
 
 /// The low-level form of `helical_spring_active_coils`.
@@ -241,7 +241,7 @@ fn solid_eval(end: EndType, v: &[f64; 2]) -> Result<Eval<2>, Error> {
 /// assert!((helical_spring_solid_length(EndType::Squared, 0.002, 10.0).unwrap() - 0.022).abs() < 1e-15);
 /// ```
 pub fn helical_spring_solid_length(end: EndType, d: f64, nt: f64) -> Result<f64, Error> {
-    Ok(solid_eval(end, &[d, nt])?.value)
+    solid_eval(end, &[d, nt])?.scalar()
 }
 
 /// The low-level form of `helical_spring_solid_length`.
@@ -308,7 +308,7 @@ pub fn helical_spring_surge_frequency(
     na: f64,
     rho: f64,
 ) -> Result<f64, Error> {
-    Ok(surge_eval(hold, &[g, d, d_mean, na, rho])?.value)
+    surge_eval(hold, &[g, d, d_mean, na, rho])?.scalar()
 }
 
 /// The low-level form of `helical_spring_surge_frequency`. Inputs in the order `g, d, d_mean, na, rho`.

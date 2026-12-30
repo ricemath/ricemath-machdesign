@@ -44,7 +44,7 @@ func boltEval(v []float64) (eval, error) {
 // (shank length of the grip) are not negative and not both 0.
 func BoltStiffness(ad, at, e, lT, lD float64) (float64, error) {
 	ev, err := boltEval([]float64{ad, at, e, lT, lD})
-	return ev.value, err
+	return nanFree(ev.value, err)
 }
 
 // BoltStiffnessPropagate is the form with correlated inputs (ad, at, e, l_t, l_d).
@@ -145,7 +145,7 @@ func ClampedMemberStiffnessWith(s Settings, d, dW float64, layers []Layer) (floa
 	}
 	v[0], v[1] = d, dW
 	ev, err := clampedEval(s, n, v)
-	return ev.value, err
+	return nanFree(ev.value, err)
 }
 
 // ClampedMemberStiffness is ClampedMemberStiffnessWith with the default settings.
@@ -318,7 +318,7 @@ func torqueEval(v []float64) (eval, error) {
 // and force (preload, N) are above 0.
 func BoltTorque(k, d, force float64) (float64, error) {
 	ev, err := torqueEval([]float64{k, d, force})
-	return ev.value, err
+	return nanFree(ev.value, err)
 }
 
 // BoltTorquePropagate is the form with correlated inputs (k, d, force).
