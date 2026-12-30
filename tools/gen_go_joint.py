@@ -49,7 +49,7 @@ def single(rust, ev, args, doc):
     return f"""// {go} gives {doc}.
 func {go}({pa} float64) (float64, error) {{
 	res, err := {ev}([]float64{{{pa}}})
-	return res.value, err
+	return nanFree(res.value, err)
 }}
 
 // {go}Propagate is the form with correlated inputs ({", ".join(args)}). A nil correlation means independent inputs.
