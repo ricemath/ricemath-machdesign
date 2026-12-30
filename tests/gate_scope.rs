@@ -17,5 +17,9 @@ fn gate_scope_self_test() {
         eprintln!("skipped: python3 is not here");
         return;
     };
-    assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stdout));
+    assert!(
+        run.status.success(),
+        "{}",
+        String::from_utf8_lossy(&run.stdout)
+    );
 }
