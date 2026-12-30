@@ -213,6 +213,11 @@ func withOptional<R>(_ value: Double?, _ body: (UnsafePointer<Double>?) -> R) ->
     return withUnsafePointer(to: &value) { body($0) }
 }
 
+func withOptionalArray<R>(_ values: [Double]?, _ body: (UnsafePointer<Double>?) -> R) -> R {
+    guard let values else { return body(nil) }
+    return values.withUnsafeBufferPointer { body($0.baseAddress) }
+}
+
 func withSettings<R>(_ settings: Settings, _ body: (UnsafePointer<UInt8>) -> R) -> R {
     settings.storage.withUnsafeBytes { body($0.baseAddress!.assumingMemoryBound(to: UInt8.self)) }
 }

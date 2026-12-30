@@ -18,3 +18,96 @@ No release yet.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-machdesign/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-machdesign/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+<!-- functions:begin -->
+
+| Function | Inputs | Result | Forms | What it does |
+| --- | --- | --- | --- | --- |
+| `stressTransform2d` | `sigmaX` (Pa), `sigmaY` (Pa), `tauXy` (Pa), `theta` (rad) | `sigmaX` (Pa), `sigmaY` (Pa), `tau` (Pa) | Double, Float | plane stress. Result types `Transform2D` and `MohrCircle2D`. |
+| `mohrCircle2d` | `sigmaX` (Pa), `sigmaY` (Pa), `tauXy` (Pa) | `centre` (Pa), `radius` (Pa), `sigma1` (Pa), `sigma2` (Pa), `tauMax` (Pa), `thetaP` (rad) | Double, Float | plane stress. Result types `Transform2D` and `MohrCircle2D`. |
+| `stressInvariants3d` | `sigmaXx` (Pa), `sigmaYy` (Pa), `sigmaZz` (Pa), `sigmaXy` (Pa), `sigmaYz` (Pa), `sigmaZx` (Pa) | `i1` (Pa), `i2` (Pa2), `i3` (Pa3) | Double, Float | from a `StressTensor3D` (xx, yy, zz, xy, yz, zx). Principal stresses are sorted from large to small. |
+| `principalStresses3d` | `sigmaXx` (Pa), `sigmaYy` (Pa), `sigmaZz` (Pa), `sigmaXy` (Pa), `sigmaYz` (Pa), `sigmaZx` (Pa) | `sigma1` (Pa), `sigma2` (Pa), `sigma3` (Pa) | Double, Float | from a `StressTensor3D` (xx, yy, zz, xy, yz, zx). Principal stresses are sorted from large to small. |
+| `octahedralShearStress` | `s1` (Pa), `s2` (Pa), `s3` (Pa) | `tau` (Pa) | Double, Float, U, Propagate |  |
+| `vonMisesStress` | `sigmaXx` (Pa), `sigmaYy` (Pa), `sigmaZz` (Pa), `sigmaXy` (Pa), `sigmaYz` (Pa), `sigmaZx` (Pa) | `sigma` (Pa) | Double, Float, U, Propagate |  |
+| `trescaStress` | `s1` (Pa), `s2` (Pa), `s3` (Pa) | `sigma` (Pa) | Double, Float, U, Propagate |  |
+| `vonMisesSafetyFactor` | `sigmaXx` (Pa), `sigmaYy` (Pa), `sigmaZz` (Pa), `sigmaXy` (Pa), `sigmaYz` (Pa), `sigmaZx` (Pa), `sy` (Pa) | `safetyFactor` (no unit), `noLoad` (no unit) | Double, Float, U, Propagate |  |
+| `trescaSafetyFactor` | `s1` (Pa), `s2` (Pa), `s3` (Pa), `sy` (Pa) | `safetyFactor` (no unit), `noLoad` (no unit) | Double, Float, U, Propagate |  |
+| `maxNormalStressSafetyFactor` | `s1` (Pa), `s3` (Pa), `sut` (Pa), `suc` (Pa) | `safetyFactor` (no unit), `noLoad` (no unit) | Double, Float, U, Propagate |  |
+| `coulombMohrSafetyFactor` | `s1` (Pa), `s3` (Pa), `sut` (Pa), `suc` (Pa) | `safetyFactor` (no unit), `noLoad` (no unit) | Double, Float, U, Propagate |  |
+| `modifiedMohrSafetyFactor` | `s1` (Pa), `s3` (Pa), `sut` (Pa), `suc` (Pa) | `safetyFactor` (no unit), `noLoad` (no unit) | Double, Float, U, Propagate |  |
+| `enduranceLimitEstimate` | `sut` (Pa) | `sePrime` (Pa) | Double, Float |  |
+| `enduranceLimitEstimate` | `settings`, `settings` (no unit), `sut` (Pa) | `sePrime` (Pa) | Double, Float |  |
+| `sizeFactor` | `setKey` (no unit), `diameter` (m) | `kb` (no unit) | Double |  |
+| `surfaceFactor` | `sut` (Pa), `a` (no unit), `b` (no unit) | `ka` (no unit) | Double, Float, U, Propagate |  |
+| `marinEnduranceLimit` | `sePrime` (Pa), `surface` (nil for none, no unit), `size` (nil for none, no unit), `load` (nil for none, no unit), `temperature` (nil for none, no unit), `reliability` (nil for none, no unit), `miscellaneous` (nil for none, no unit) | `se` (Pa), `used` (no unit) | Double |  |
+| `basquinStrength` | `cycles` (no unit), `sut` (Pa), `se` (Pa), `f` (no unit) | `strength` (Pa) | Double, Float, U, Propagate |  |
+| `basquinCycles` | `saReversed` (Pa), `sut` (Pa), `se` (Pa), `f` (no unit) | `cycles` (no unit), `noFailure` (no unit) | Double, Float, U, Propagate |  |
+| `modifiedGoodman` | `sa` (Pa), `sm` (Pa), `se` (Pa), `sut` (Pa) | `safetyFactor` (no unit), `noLoad` (no unit) | Double, Float, U, Propagate |  |
+| `soderberg` | `sa` (Pa), `sm` (Pa), `se` (Pa), `sy` (Pa) | `safetyFactor` (no unit), `noLoad` (no unit) | Double, Float, U, Propagate |  |
+| `gerber` | `sa` (Pa), `sm` (Pa), `se` (Pa), `sut` (Pa) | `safetyFactor` (no unit), `noLoad` (no unit) | Double, Float, U, Propagate |  |
+| `elliptic` | `sa` (Pa), `sm` (Pa), `se` (Pa), `sy` (Pa) | `safetyFactor` (no unit), `noLoad` (no unit) | Double, Float, U, Propagate |  |
+| `langerFirstCycle` | `sa` (Pa), `sm` (Pa), `sy` (Pa) | `safetyFactor` (no unit), `noLoad` (no unit) | Double, Float, U, Propagate |  |
+| `palmgrenMinerDamage` | `applied` (no unit), `toFailure` (no unit) | `damage` (no unit) | Double |  |
+| `hertzSphereContact` | `force` (N), `e1` (Pa), `nu1` (no unit), `d1` (nil for none, m), `e2` (Pa), `nu2` (no unit), `d2` (nil for none, m) | `a` (m), `pMax` (Pa), `approach` (m) | Double |  |
+| `hertzCylinderContact` | `force` (N), `e1` (Pa), `nu1` (no unit), `d1` (nil for none, m), `e2` (Pa), `nu2` (no unit), `d2` (nil for none, m), `length` (m) | `b` (m), `pMax` (Pa) | Double |  |
+| `boltStiffness` | `ad` (m2), `at` (m2), `e` (Pa), `lT` (m), `lD` (m) | `kb` (N/m) | Double, Float, U, Propagate |  |
+| `clampedMemberStiffness` | `d` (m), `dW` (m), `layers` (no unit) | `km` (N/m) | Double |  |
+| `clampedMemberStiffness` | `settings`, `settings` (no unit), `d` (m), `dW` (m), `layers` (no unit) | `km` (N/m) | Double |  |
+| `boltedJoint` | `kb` (N/m), `km` (N/m), `fi` (N), `p` (N), `at` (m2), `sp` (Pa), `nBolts` (no unit) | `c` (no unit), `separationFactor` (no unit), `boltStress` (Pa), `proofFactor` (no unit), `loadFactor` (no unit) | Double, Float |  |
+| `boltTorque` | `k` (no unit), `d` (m), `force` (N) | `torque` (N m) | Double, Float, U, Propagate |  |
+| `helicalSpringDirectShearFactor` | `c` (no unit) | `ks` (no unit) | Double, Float, U, Propagate |  |
+| `helicalSpringStress` | `force` (N), `dMean` (m), `d` (m) | `tau` (Pa) | Double, Float, U, Propagate |  |
+| `helicalSpringStressK` | `force` (N), `dMean` (m), `d` (m), `k` (no unit) | `tau` (Pa) | Double, Float, U, Propagate |  |
+| `helicalSpringRate` | `g` (Pa), `d` (m), `dMean` (m), `na` (no unit) | `rate` (N/m) | Double, Float, U, Propagate |  |
+| `helicalSpringActiveCoils` | `endType` (no unit), `nt` (no unit) | `na` (no unit) | Double, Float |  |
+| `helicalSpringSolidLength` | `endType` (no unit), `d` (m), `nt` (no unit) | `length` (m) | Double, Float |  |
+| `helicalSpringSurgeFrequency` | `hold` (no unit), `g` (Pa), `d` (m), `dMean` (m), `na` (no unit), `rho` (kg/m3) | `frequency` (Hz) | Double, Float |  |
+| `shaftDiameterDeGoodman` | `ma` (N m), `mm` (N m), `ta` (N m), `tm` (N m), `se` (Pa), `sut` (Pa), `kf` (no unit), `kfs` (no unit), `n` (no unit) | `diameter` (m) | Double, Float, U, Propagate |  |
+| `shaftDiameterDeElliptic` | `ma` (N m), `mm` (N m), `ta` (N m), `tm` (N m), `se` (Pa), `sy` (Pa), `kf` (no unit), `kfs` (no unit), `n` (no unit) | `diameter` (m) | Double, Float, U, Propagate |  |
+| `shaftSafetyFactorDeGoodman` | `d` (m), `ma` (N m), `mm` (N m), `ta` (N m), `tm` (N m), `se` (Pa), `sut` (Pa), `kf` (no unit), `kfs` (no unit) | `safetyFactor` (no unit) | Double, Float, U, Propagate |  |
+| `shaftSafetyFactorDeElliptic` | `d` (m), `ma` (N m), `mm` (N m), `ta` (N m), `tm` (N m), `se` (Pa), `sy` (Pa), `kf` (no unit), `kfs` (no unit) | `safetyFactor` (no unit) | Double, Float, U, Propagate |  |
+| `gearToothBendingStress` | `wt` (N), `b` (m), `m` (m), `y` (no unit), `k` (no unit) | `sigma` (Pa) | Double, Float, U, Propagate |  |
+| `gearToothContactStress` | `wt` (N), `b` (m), `d1` (m), `d2` (m), `pressureAngle` (rad), `ze` (Pa sqrt(m)), `k` (no unit) | `sigma` (Pa) | Double, Float, U, Propagate |  |
+| `elasticCoefficient` | `e1` (Pa), `nu1` (no unit), `e2` (Pa), `nu2` (no unit) | `ze` (Pa sqrt(m)) | Double, Float, U, Propagate |  |
+| `bearingEquivalentRadialLoad` | `fr` (N), `fa` (N), `x` (no unit), `y` (no unit), `v` (no unit) | `load` (N), `isFloored` (no unit) | Double, Float, U, Propagate |  |
+| `bearingL10Life` | `c10` (N), `p` (N), `exponent` (no unit) | `life` (million revolutions) | Double, Float, U, Propagate |  |
+| `bearingL10Life` | `settings`, `settings` (no unit), `kind` (no unit), `c10` (N), `p` (N) | `life` (million revolutions) | Double, Float |  |
+| `bearingL10Hours` | `c10` (N), `p` (N), `exponent` (no unit), `speedRevPerS` (no unit) | `hours` (no unit) | Double, Float, U, Propagate |  |
+| `bearingL10Hours` | `settings`, `settings` (no unit), `kind` (no unit), `c10` (N), `p` (N), `speedRevPerS` (no unit) | `hours` (no unit) | Double, Float |  |
+| `fatigueNotchFactor` | `kt` (no unit), `q` (no unit) | `kf` (no unit) | Double, Float, U, Propagate |  |
+| `notchSensitivityPeterson` | `r` (m), `a` (m) | `q` (no unit) | Double, Float, U, Propagate |  |
+| `notchSensitivityNeuber` | `r` (m), `rho` (m) | `q` (no unit) | Double, Float, U, Propagate |  |
+| `modeIStressIntensity` | `sigma` (Pa), `a` (m), `y` (no unit) | `kPaSqrt` (m) | Double, Float, U, Propagate |  |
+| `criticalCrackLength` | `kicPaSqrt` (m), `sigma` (Pa), `y` (no unit) | `a` (m) | Double, Float, U, Propagate |  |
+| `parisCToSi` | `c` (no unit), `m` (no unit) | `cSi` (no unit) | Double, Float, U, Propagate |  |
+| `parisCycles` | `a0` (m), `af` (m), `deltaSigma` (Pa), `y` (no unit), `c` (no unit), `m` (no unit) | `cycles` (no unit) | Double, Float, U, Propagate |  |
+| `sinesCriterion` | `tauOctA` (Pa), `sigmaHMean` (Pa), `alpha` (no unit), `beta` (Pa) | `n` (no unit) | Double, Float, U, Propagate |  |
+| `crosslandCriterion` | `sqrtJ2A` (Pa), `sigmaHMax` (Pa), `alpha` (no unit), `beta` (Pa) | `n` (no unit) | Double, Float, U, Propagate |  |
+| `sinesBeta` | `f` (Pa) | `beta` (Pa) | Double, Float, U, Propagate |  |
+| `crosslandAlpha` | `t` (Pa), `f` (Pa) | `alpha` (no unit) | Double, Float, U, Propagate |  |
+| `curvedBeamStress` | `moment` (N m), `force` (N), `area` (m2), `rC` (m), `e` (m), `rI` (m), `rO` (m) | `inner` (Pa), `outer` (Pa) | Double, Float |  |
+| `neutralRadiusRectangle` | `rI` (m), `h` (m) | `r` (N m) | Double, Float, U, Propagate |  |
+| `neutralRadiusCircle` | `rC` (m), `radius` (m) | `r` (N m) | Double, Float, U, Propagate |  |
+| `neutralRadiusTrapezoid` | `rI` (m), `h` (m), `bI` (m), `bO` (m) | `r` (N m) | Double, Float, U, Propagate |  |
+| `neutralRadiusTSection` | `rI` (m), `flangeWidth` (m), `flangeThickness` (m), `webThickness` (m), `webHeight` (m) | `r` (N m) | Double, Float, U, Propagate |  |
+| `curvedBeamEccentricityRectangle` | `rI` (m), `h` (m) | `e` (m) | Double, Float, U, Propagate |  |
+| `curvedBeamEccentricityCircle` | `rC` (m), `radius` (m) | `e` (m) | Double, Float, U, Propagate |  |
+| `interferenceFitPressure` | `delta` (m), `r` (m), `rI` (m), `rO` (m), `eI` (Pa), `nuI` (no unit), `eO` (Pa), `nuO` (no unit) | `pressure` (Pa) | Double, Float, U, Propagate |  |
+| `interferenceFitStresses` | `delta` (m), `r` (m), `rI` (m), `rO` (m), `eI` (Pa), `nuI` (no unit), `eO` (Pa), `nuO` (no unit) | `pressure` (Pa), `hubContactHoop` (Pa), `hubOuterHoop` (Pa), `shaftContactHoop` (Pa), `shaftBoreHoop` (Pa) | Double, Float |  |
+| `interferenceFitCapacity` | `pressure` (Pa), `mu` (no unit), `r` (m), `length` (m) | `axialForce` (N), `torque` (N m) | Double, Float |  |
+| `filletWeldGroupStress` | `welds` (no unit), `fx` (N), `fy` (N), `fz` (N), `mx` (N m), `my` (N m), `torsion` (N m) | `centroidX` (m), `centroidY` (m), `area` (m2), `iXx` (m4), `iYy` (m4), `iXy` (m4), `maxStress` (Pa), `pointX` (m), `pointY` (m), `weld` (no unit) | Double |  |
+| `powerScrewRaiseTorque` | `force` (N), `d` (m), `lead` (m), `mu` (no unit), `alpha` (rad), `collarMu` (no unit), `collarD` (m) | `torque` (N m) | Double, Float, U, Propagate |  |
+| `powerScrewLowerTorque` | `force` (N), `d` (m), `lead` (m), `mu` (no unit), `alpha` (rad), `collarMu` (no unit), `collarD` (m) | `torque` (N m) | Double, Float, U, Propagate |  |
+| `powerScrewEfficiency` | `force` (N), `lead` (m), `torque` (N m) | `efficiency` (no unit) | Double, Float, U, Propagate |  |
+| `powerScrewSelfLocking` | `d` (m), `lead` (m), `mu` (no unit), `alpha` (rad) | `isSelfLocking` (no unit) | Double, Float |  |
+| `clutchTorqueUniformWear` | `faces` (no unit), `mu` (no unit), `force` (N), `rI` (m), `rO` (m) | `torque` (N m) | Double, Float, U, Propagate |  |
+| `clutchTorqueUniformPressure` | `faces` (no unit), `mu` (no unit), `force` (N), `rI` (m), `rO` (m) | `torque` (N m) | Double, Float, U, Propagate |  |
+| `octahedralShearStressBatch` | `s1` (Pa), `s2` (Pa), `s3` (Pa) | a `BatchResult` with a list of values | Double |  |
+| `trescaStressBatch` | `s1` (Pa), `s2` (Pa), `s3` (Pa) | a `BatchResult` with a list of values | Double |  |
+| `helicalSpringStressBatch` | `force` (N), `dMean` (m), `d` (m) | a `BatchResult` with a list of values | Double |  |
+| `helicalSpringRateBatch` | `g` (Pa), `d` (m), `dMean` (m), `na` (no unit) | a `BatchResult` with a list of values | Double |  |
+| `boltTorqueBatch` | `k` (no unit), `d` (m), `force` (N) | a `BatchResult` with a list of values | Double |  |
+| `gearToothBendingStressBatch` | `wt` (N), `b` (m), `m` (m), `y` (no unit), `k` (no unit) | a `BatchResult` with a list of values | Double |  |
+| `enduranceLimitEstimateBatch` | `settings` (no unit), `sut` (Pa) | a `BatchResult` with a list of values | Double |  |
+
+<!-- functions:end -->

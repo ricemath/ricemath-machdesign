@@ -255,7 +255,7 @@ def out_decls(call: Call) -> list[str]:
     optional = sum(1 for k, _ in call.ins if k == "o")
     out = []
     for kind, cname in call.outs:
-        var = f"out_{cname[4:]}"
+        var = f"out_{cname}"
         if kind == "D":
             out.append(f"var {var}: Double = 0")
         elif kind == "U":
@@ -271,7 +271,7 @@ def return_lines(call: Call) -> list[str]:
         return ["let bad = (badIndex, badStatus)",
                 "return try batchResult(status, detail, Array(values.prefix(len)), bad)"]
     if result_name(call) == "Double":
-        return [f"return out_{call.outs[0][1][4:]}"] if False else [f"return out_{call.outs[0][1]}"]
+        return [f"return out_{call.outs[0][1]}"]
     optional = [js.key(k, n) for k, n in call.ins if k == "o"]
     items = []
     for field, _, kind in out_fields(call):
@@ -292,8 +292,6 @@ def call_function(call: Call, text: str) -> list[str]:
     sig = params_text(call)
     result = result_name(call)
     o = doc_lines(call, text)
-    if call.name.endswith("_with"):
-        o.append("    /// - Parameter settings: the settings that give the constants")
     o.append(f"    public static func {call.swift}({sig}) throws -> {result} {{")
     body = ["var detail = rm_machdesign_detail()"]
     if call.batch:
