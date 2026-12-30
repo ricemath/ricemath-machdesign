@@ -252,7 +252,7 @@ final class Native
     /** Read the result of a batch call. */
     public static function batch(CData $out, int $length, int $badIndex, int $badStatus): BatchResult
     {
-        $bad = $badIndex < $length;
+        $bad = $badStatus !== 0 && $badIndex >= 0 && $badIndex < $length;
         return new BatchResult(self::list($out, $length), $bad ? $badIndex : null, $bad ? ErrorKind::fromStatus($badStatus) : null);
     }
 }
