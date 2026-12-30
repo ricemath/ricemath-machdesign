@@ -145,7 +145,6 @@ fn wheels_publish_job_runs_only_for_a_py_v_tag() {
             .split("uses:")
             .nth(1)
             .unwrap()
-            .trim()
             .split_whitespace()
             .next()
             .unwrap();
