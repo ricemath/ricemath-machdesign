@@ -18,7 +18,9 @@ PAGE = ROOT / "php" / "README.md"
 BEGIN = "<!-- functions:begin -->"
 END = "<!-- functions:end -->"
 NOTICE = "DO NOT EDIT: written by tools/gen_php.py from capi/include/ricemath_machdesign.h."
-UNIT_RE = re.compile(r"_(n_per_m|kg_per_m3|n_m|pa_sqrt_m|sqrt_pa|pa2|pa3|mrev|m2|m3|m4|pa|rad|hz|m|n)$")
+UNIT_RE = re.compile(
+    r"_(n_per_m|kg_per_m3|n_m|pa_sqrt_m|sqrt_pa|pa2|pa3|mrev|m2|m3|m4|pa|rad|hz|m|n)$",
+)
 UNIT_TEXT = {
     "n_per_m": "N/m", "kg_per_m3": "kg/m3", "n_m": "N m", "pa_sqrt_m": "Pa sqrt(m)",
     "sqrt_pa": "Pa sqrt(m)", "pa2": "Pa2", "pa3": "Pa3", "mrev": "million revolutions",
@@ -27,7 +29,9 @@ UNIT_TEXT = {
 NOT_KINDS = ("OK", "WARNING_", "END_", "HOLD_", "BEARING_")
 OPTIONAL = {"kic_pa_sqrt_m"}
 PROTO = re.compile(r"^(int32_t|size_t) (rm_machdesign_(\w+))\((.*)\);$")
-SCALARS = {"double": "float", "int32_t": "int", "uint32_t": "int", "int64_t": "int", "size_t": "int"}
+SCALARS = {
+    "double": "float", "int32_t": "int", "uint32_t": "int", "int64_t": "int", "size_t": "int",
+}
 
 
 @dataclass
@@ -95,8 +99,11 @@ def read_header() -> tuple[str, list[Fn]]:
 def declarations(text: str) -> str:
     """Return the C declarations for FFI::cdef: types and prototypes, no preprocessor lines."""
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
-    keep = [ln.rstrip() for ln in text.splitlines() if ln.strip() and not ln.startswith(("#", "extern", "}"))
-            or ln.startswith("}") and ln.rstrip().endswith(";")]
+    keep = []
+    for line in text.splitlines():
+        closes = line.startswith("}") and line.rstrip().endswith(";")
+        if line.strip() and (closes or not line.startswith(("#", "extern", "}"))):
+            keep.append(line.rstrip())
     return f"/* {NOTICE} */\n" + "\n".join(keep) + "\n"
 
 
@@ -108,7 +115,8 @@ def defines(text: str) -> list[tuple[str, int]]:
 
 def header_php(extra: str = "") -> str:
     """Return the first lines of a generated PHP file."""
-    return f"<?php\n// {NOTICE}\n\ndeclare(strict_types=1);\n\nnamespace RiceMath\\Machdesign;\n{extra}\n"
+    top = f"<?php\n// {NOTICE}\n\ndeclare(strict_types=1);\n\n"
+    return f"{top}namespace RiceMath\\Machdesign;\n{extra}\n"
 
 
 def error_kind(items: list[tuple[str, int]]) -> str:
@@ -187,7 +195,8 @@ def add_out(plan: Plan, kind: str, raw: str) -> None:
 
 def array_ahead(params: list[tuple[str, str]], index: int) -> bool:
     """Tell whether the pointers from `index` are followed by a size_t count."""
-    while index < len(params) and params[index][0] in ("const double*", "const rm_machdesign_weld*"):
+    pointers = ("const double*", "const rm_machdesign_weld*")
+    while index < len(params) and params[index][0] in pointers:
         index += 1
     return index < len(params) and params[index][0] == "size_t" and index > 0
 
@@ -260,8 +269,10 @@ def plan_propagate(plain: Fn) -> Plan:
     plan.docs = ["list<Measured> $inputs the arguments in the order of the plain call",
                  "list<list<float>>|null $correlation a square matrix, or null for no correlation"]
     plan.pre = [f"$n = {count};",
-                "$values = Native::doubles(array_map(static fn (Measured $m): float => $m->value, $inputs));",
-                "$sds = Native::doubles(array_map(static fn (Measured $m): float => $m->stdDev, $inputs));",
+                "$values = Native::doubles(array_map(static fn (Measured $m): float => "
+                "$m->value, $inputs));",
+                "$sds = Native::doubles(array_map(static fn (Measured $m): float => "
+                "$m->stdDev, $inputs));",
                 "$corr = Native::correlation($correlation, $n);",
                 "$result = Native::ffi()->new('rm_machdesign_uncertain');",
                 "$gradient = Native::ffi()->new('double[' . $n . ']');"]
@@ -302,7 +313,8 @@ def render(fn: Fn, plan: Plan) -> str:
     doc = fn.doc.replace("*/", "* /")
     lines = [f"    /**\n     * {doc}", "     *"]
     lines += [f"     * @param {d}" for d in plan.docs]
-    lines += [f"     * @return {plan.ret}", "     * @throws MachdesignException when the library refuses an argument", "     */"]
+    refuse = "     * @throws MachdesignException when the library refuses an argument"
+    lines += [f"     * @return {plan.ret}", refuse, "     */"]
     lines.append(f"    public static function {name}({', '.join(plan.sig)}): {plan.ret}\n    {{")
     lines.append("        $detail = Native::detail();")
     lines += [f"        {p}" for p in plan.pre]
@@ -335,7 +347,7 @@ def result_class(fn: Fn, plan: Plan) -> str:
             f"    public function __construct(\n{props},\n    ) {{\n    }}\n}}\n")
 
 
-STATIC_RESULTS = """/** A number with its standard deviation (an input of the `U` and `Propagate` forms). */
+STATIC_RESULTS = """/** A number with its standard deviation (an input of the `U` and `Propagate` calls). */
 final readonly class Measured
 {
     public function __construct(public float $value, public float $stdDev = 0.0)
@@ -383,8 +395,11 @@ final readonly class BatchResult
      * @param int|null $firstBadIndex the index of the first refused element, or null
      * @param ErrorKind|null $firstBadKind the kind of its error, or null
      */
-    public function __construct(public array $values, public ?int $firstBadIndex, public ?ErrorKind $firstBadKind)
-    {
+    public function __construct(
+        public array $values,
+        public ?int $firstBadIndex,
+        public ?ErrorKind $firstBadKind,
+    ) {
     }
 }
 
@@ -428,11 +443,15 @@ def build() -> dict[Path, str]:
             classes.append(result_class(fn, plan))
         if fn.short.endswith(("_u", "_propagate")) and fn.short.rsplit("_", 1)[0] in plain:
             continue
-        extra = [camel(f.short) for f in funcs if f.short in (fn.short + "_u", fn.short + "_propagate")]
+        forms = (fn.short + "_u", fn.short + "_propagate")
+        extra = [camel(f.short) for f in funcs if f.short in forms]
         rows.append(table_row(fn, plan, extra))
-    consts = "\n".join(f"    public const {n} = {v};" for n, v in defines(text) if n.startswith(NOT_KINDS[2:]))
-    machdesign = (header_php("\nuse FFI;\n") + "/** The functions of machine design: one static method for each function of the C library. */\n"
-                  "final class Machdesign\n{\n" + consts + "\n\n" + "\n".join(methods).rstrip() + "\n}\n")
+    consts = "\n".join(
+        f"    public const {n} = {v};" for n, v in defines(text) if n.startswith(NOT_KINDS[2:])
+    )
+    intro = "/** The functions of machine design: one static method for each C function. */\n"
+    machdesign = (header_php("\nuse FFI;\n") + intro + "final class Machdesign\n{\n" + consts
+                  + "\n\n" + "\n".join(methods).rstrip() + "\n}\n")
     results = header_php() + STATIC_RESULTS + "\n" + "\n".join(classes)
     return {
         SRC / "declarations.h": declarations(text),
@@ -455,7 +474,10 @@ def main() -> None:
     """Write the files, or check them."""
     files = build()
     if "--check" in sys.argv[1:]:
-        bad = [str(p.relative_to(ROOT)) for p, t in files.items() if not p.is_file() or p.read_text(encoding="utf-8") != t]
+        bad = [
+            str(p.relative_to(ROOT)) for p, t in files.items()
+            if not p.is_file() or p.read_text(encoding="utf-8") != t
+        ]
         if bad:
             message = "gen_php: differs from the generator: " + ", ".join(bad)
             sys.exit(message)
