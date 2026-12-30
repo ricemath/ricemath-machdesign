@@ -15,7 +15,7 @@ final class BehaviourTests: XCTestCase {
             let failure = error as? MachdesignError
             XCTAssertEqual(failure?.kind, .outOfRange)
             XCTAssertEqual(failure?.argument, "force")
-            XCTAssertNotNil(failure?.reason)
+            XCTAssertTrue(failure?.description.contains("force") ?? false)
         }
     }
 

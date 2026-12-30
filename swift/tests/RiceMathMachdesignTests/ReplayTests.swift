@@ -4,10 +4,12 @@ import XCTest
 /// Replay of the reference data of tests/data/*.tsv (the files that the Java tests read). Each row
 /// whose name is a function with only number arguments is called and compared with the reference
 /// at the tolerance of the Java test: 1e-9 of the value (or 1e-9 times 1e-12 for a value near 0).
-/// The `Float` forms use 1e-4 of the value, because a `Float` number has about 7 digits.
+/// A `Float` form has about 7 digits, and a function with a difference of two close numbers
+/// magnifies the rounding of the inputs. So the `Float` form is compared with the `Double` form
+/// for the inputs after they are rounded to `Float`, at 1e-6 of the value.
 final class ReplayTests: XCTestCase {
     static let doubleTolerance = 1e-9
-    static let floatTolerance = 1e-4
+    static let floatTolerance = 1e-6
 
     func close(_ got: Double, _ want: Double, tolerance: Double) -> Bool {
         abs(got - want) <= tolerance * max(abs(want), 1e-12)
@@ -42,7 +44,8 @@ final class ReplayTests: XCTestCase {
                 withData.insert(name)
                 if let float = entry.float {
                     let single = try float(inputs)
-                    for (index, expected) in want.enumerated() where index < single.count {
+                    let rounded = try entry.double(inputs.map { Double(Float($0)) })
+                    for (index, expected) in rounded.enumerated() where index < single.count {
                         XCTAssertTrue(
                             close(single[index], expected, tolerance: Self.floatTolerance),
                             "\(fields[0]) as Float [\(index)]: \(single[index]) vs \(expected)")
