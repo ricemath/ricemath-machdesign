@@ -1,0 +1,3 @@
+function	reason
+fillet_weld_group_stress	uncertain: list input, use Monte Carlo of the caller
+fracture::paris_cycles_with_geometry	uncertain: the input is a function

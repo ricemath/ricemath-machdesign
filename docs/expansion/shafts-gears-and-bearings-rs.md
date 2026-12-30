@@ -9,7 +9,7 @@ Each function has `name`, `name_u` and `name_propagate`. Functions that use a se
 - `shaft_safety_factor_de_goodman(d, ma, mm, ta, tm, se, sut, kf, kfs)`, `shaft_safety_factor_de_elliptic(d, ma, mm, ta, tm, se, sy, kf, kfs)`.
 - `gear_tooth_bending_stress(wt, b, m, y, k)`, `gear_tooth_contact_stress(wt, b, d1, d2, pressure_angle, ze, k)`, `elastic_coefficient(e1, nu1, e2, nu2)`.
 - `bearing_equivalent_radial_load(fr, fa, x, y, v) -> Result<EquivalentLoad, Error>` (`load`, `floored`). The `_propagate` and `_u` forms return the load; the lower bound is a seam, so the result has the warning `near_limit` near it.
-- `bearing_l10_life(c10, p, exponent)`, `bearing_l10_hours(c10, p, exponent, speed)`; `bearing_l10_life_with`, `bearing_l10_life_with_u` and `bearing_l10_hours_with(&Settings, BearingKind, ...)`; `bearing_exponent(&Settings, BearingKind)`.
+- `bearing_l10_life(c10, p, exponent)`, `bearing_l10_hours(c10, p, exponent, speed)`; `bearing_l10_life_with`, `bearing_l10_life_with_u`, `bearing_l10_hours_with_u` and `bearing_l10_hours_with(&Settings, BearingKind, ...)`; `bearing_exponent(&Settings, BearingKind)`.
 - Settings: `bearing_exponent_ball` (3) and `bearing_exponent_roller` (10/3), each one field of `Settings`, one line of `spec/settings.tsv`.
 
 ## Derivations

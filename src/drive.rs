@@ -618,3 +618,31 @@ pub fn bearing_l10_hours_with(
 ) -> Result<f64, Error> {
     bearing_l10_hours(c10, p, bearing_exponent(settings, kind)?.value(), speed)
 }
+
+/// The form of `bearing_l10_hours_with` with standard deviations; the standard deviation of the exponent of the
+/// settings is added. The value is the plain result, bit for bit.
+///
+/// # Errors
+/// As the `_propagate` form and `BadSetting`.
+///
+/// ```
+/// use ricemath_machdesign::{Measured, Settings, drive::{bearing_l10_hours_with_u, BearingKind}};
+/// let u = bearing_l10_hours_with_u(
+///     &Settings::DEFAULT,
+///     BearingKind::Ball,
+///     Measured::new(5000.0, 50.0).unwrap(),
+///     Measured::new(1000.0, 10.0).unwrap(),
+///     Measured::exact(25.0),
+/// )
+/// .unwrap();
+/// assert!(u.std_dev > 0.0);
+/// ```
+pub fn bearing_l10_hours_with_u(
+    settings: &Settings,
+    kind: BearingKind,
+    c10: Measured<f64>,
+    p: Measured<f64>,
+    speed: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    bearing_l10_hours_u(c10, p, bearing_exponent(settings, kind)?, speed)
+}
