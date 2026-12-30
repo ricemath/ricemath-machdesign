@@ -51,7 +51,7 @@ def self_test() -> None:
     """Check the rule for a page in preparation and for a finished page."""
     page = "\n".join([MARK, *PARTS, "## Release notes", ""])
     name = NEW_PAGES[0]
-    assert faults(name, page + PREP) == [], "a page in preparation has no fault"
+    assert not faults(name, page + PREP),"a page in preparation has no fault"
     done = faults(name, page)
     assert any("## Functions" in f for f in done), done
     assert any("an example" in f for f in done), done
