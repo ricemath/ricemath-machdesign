@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Swift package over the C library for Swift 6 on Linux (`swift/`): wrapper written by `tools/gen_swift.py`, XCTest tests (coverage, replay of `tests/data`, errors, four threads), the example of the page, and `swift/gate.sh` (run by `tools/gen_swift.py --check` and `tools/gate.sh`). The page `swift/README.md` is complete.
+
 - Pages for Kotlin, PHP, Swift and Visual Basic (each says that the package is in preparation), the Languages line links them, `tools/check_pages.py` has a `--self-test`, and the gate has a step for each language.
 
 - The wheels workflow publishes pyrmathmachdesign to PyPI from a `py-v` tag only (job `publish`, trusted publishing with environment `pypi`).

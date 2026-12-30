@@ -1,0 +1,7 @@
+MACH-SWIFT-1-PACKAGE-TESTS-AND-PAGE: Swift package, generator, tests, gate and page
+
+Add swift/ (Package.swift, wrapper written by tools/gen_swift.py, XCTest tests,
+example, swift/gate.sh, not-in-this-package.tsv), the full swift/README.md and a
+changelog line.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
