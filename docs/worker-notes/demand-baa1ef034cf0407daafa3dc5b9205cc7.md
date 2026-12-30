@@ -1,2 +1,0 @@
-Plan: create 4 pages, update check_pages.py + self_test, Languages lines, gate.sh, gitignore, AGENTS, CHANGELOG.
-done; checks pass
