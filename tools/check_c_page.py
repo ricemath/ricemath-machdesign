@@ -38,11 +38,11 @@ def run(library: str) -> list[str]:
             source.write_text(code, encoding="utf-8")
             build = ["cc", *FLAGS, f"-I{ROOT / 'capi' / 'include'}", str(source), library]
             build += ["-lpthread", "-ldl", "-lm", "-o", str(binary)]
-            made = subprocess.run(build, capture_output=True, text=True, check=False)  # noqa: S603
+            made = subprocess.run(build, capture_output=True, text=True, check=False)
             if made.returncode:
                 errors.append(f"program {number} does not compile:\n{made.stderr}")
                 continue
-            done = subprocess.run([str(binary)], capture_output=True, text=True, check=False)  # noqa: S603
+            done = subprocess.run([str(binary)], capture_output=True, text=True, check=False)
             if done.stdout != want:
                 errors.append(f"program {number}: the output differs from the page:\n{done.stdout}")
     return errors
