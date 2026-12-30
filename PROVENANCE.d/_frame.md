@@ -12,6 +12,7 @@ The planner of the ricemath libraries read these documents on 2026-12-24. The fi
 | Source | Address | What is used |
 |---|---|---|
 | CODATA 2022 adjustment (Mohr, Newell, Taylor, Tiesinga 2024) | https://arxiv.org/abs/2409.03787 | G, c, h, k, e, Stefan-Boltzmann constant (Table XXXII) |
+<!-- parts -->
 
 ### Fetched documents
 
