@@ -3,6 +3,7 @@
 Usage: gil_probe.py. The output is one line: two words, `True` or `False`.
 """
 
+import importlib
 import sys
 from pathlib import Path
 
@@ -19,7 +20,7 @@ def compare(pair: tuple[bool, bool], *, free_threaded: bool) -> bool:
     """Return True when the import left the lock as it was; a free-threaded build has none."""
     before, after = pair
     if free_threaded:
-        return before is False and after is False
+        return not before and not after
     return before == after
 
 
@@ -27,7 +28,7 @@ def main() -> None:
     """Read the state, import the package, read the state again."""
     sys.path.insert(0, str(PYDIR))
     before = gil_enabled()
-    import pyrmathmachdesign  # noqa: F401, PLC0415
+    importlib.import_module("pyrmathmachdesign")
 
     print(before, gil_enabled())
 

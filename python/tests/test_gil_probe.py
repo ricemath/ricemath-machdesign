@@ -17,7 +17,7 @@ FREE_THREADED = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
 
 class GilProbeTest(unittest.TestCase):
     def test_import_keeps_the_gil_state(self):
-        env = dict(os.environ)
+        env = os.environ.copy()
         done = subprocess.run(
             [sys.executable, "-I", str(HERE / "gil_probe.py")],
             capture_output=True, text=True, env=env, check=False,
