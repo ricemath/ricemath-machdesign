@@ -92,7 +92,7 @@ these results as the only basis for the safety of people.
 
 No version is published yet. The first release will have the stress, fatigue, contact, bolt, spring, shaft, gear,
 bearing, fracture, drive and joint functions, with settings and uncertain numbers, and packages for other languages.
-The full list of changes is in [CHANGELOG.md](CHANGELOG.md).
+The full list of changes is in [CHANGELOG.d](CHANGELOG.d/).
 
 ## Licence
 

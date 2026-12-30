@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Machine design formulas with settings and uncertain numbers, for JavaScript and TypeScript (WebAssembly).",
   "license": "MIT OR Apache-2.0",
+  "repository": "https://github.com/ricemath/ricemath-machdesign",
   "type": "module",
   "main": "index.js",
   "module": "index.js",

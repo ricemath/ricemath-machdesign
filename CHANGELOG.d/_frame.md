@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (unreleased)
 
 <!-- parts -->
 - Kotlin package `com.ricemath.machdesign.kotlin`: a thin layer over the Java package with named and default arguments, a generator (`tools/gen_kotlin.py`), tests (coverage, replay, errors, page) and a user page with the function table. `kotlin/gate.sh` runs in `tools/gate.sh`.

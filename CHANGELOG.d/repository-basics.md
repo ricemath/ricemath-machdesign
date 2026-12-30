@@ -1,0 +1,2 @@
+
+- `tools/check_basics.py` checks files, one version, workflow pins, links, words and the crate package; `.gitattributes` sets `eol=lf`; `Cargo.toml` and the npm package name the repository. Releases make a parts list (`tools/make_sbom.py`) and a build proof for the crate file and the C archives; the C archives get a pkg-config file (`tools/c_pkg_config.py`). A Python test checks that the import keeps the GIL state.
