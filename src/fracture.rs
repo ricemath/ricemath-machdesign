@@ -66,7 +66,7 @@ fn notch_factor_eval(v: &[f64; 2]) -> Result<Eval<2>, Error> {
 /// assert!((fatigue_notch_factor(2.5, 0.8).unwrap() - 2.2).abs() < 1e-12);
 /// ```
 pub fn fatigue_notch_factor(kt: f64, q: f64) -> Result<f64, Error> {
-    Ok(notch_factor_eval(&[kt, q])?.scalar()?)
+    notch_factor_eval(&[kt, q])?.scalar()
 }
 forms1!(
     notch_factor_eval,
@@ -98,7 +98,7 @@ fn peterson_eval(v: &[f64; 2]) -> Result<Eval<2>, Error> {
 /// assert!((notch_sensitivity_peterson(0.002, 0.0005).unwrap() - 0.8).abs() < 1e-12);
 /// ```
 pub fn notch_sensitivity_peterson(r: f64, a: f64) -> Result<f64, Error> {
-    Ok(peterson_eval(&[r, a])?.scalar()?)
+    peterson_eval(&[r, a])?.scalar()
 }
 forms1!(
     peterson_eval,
@@ -137,7 +137,7 @@ fn neuber_eval(v: &[f64; 2]) -> Result<Eval<2>, Error> {
 /// assert!((notch_sensitivity_neuber(0.004, 0.001).unwrap() - 2.0 / 3.0).abs() < 1e-12);
 /// ```
 pub fn notch_sensitivity_neuber(r: f64, rho: f64) -> Result<f64, Error> {
-    Ok(neuber_eval(&[r, rho])?.scalar()?)
+    neuber_eval(&[r, rho])?.scalar()
 }
 forms1!(
     neuber_eval,
@@ -171,7 +171,7 @@ fn k1_eval(v: &[f64; 3]) -> Result<Eval<3>, Error> {
 /// assert!((k - 6277590.16237).abs() < 1e-3);
 /// ```
 pub fn mode_i_stress_intensity(sigma: f64, a: f64, y: f64) -> Result<f64, Error> {
-    Ok(k1_eval(&[sigma, a, y])?.scalar()?)
+    k1_eval(&[sigma, a, y])?.scalar()
 }
 forms1!(
     k1_eval,
@@ -205,7 +205,7 @@ fn critical_eval(v: &[f64; 3]) -> Result<Eval<3>, Error> {
 /// assert!((a - 0.0634386731074).abs() < 1e-12);
 /// ```
 pub fn critical_crack_length(kic: f64, sigma: f64, y: f64) -> Result<f64, Error> {
-    Ok(critical_eval(&[kic, sigma, y])?.scalar()?)
+    critical_eval(&[kic, sigma, y])?.scalar()
 }
 forms1!(
     critical_eval,
@@ -243,7 +243,7 @@ fn c_si_eval(v: &[f64; 2]) -> Result<Eval<2>, Error> {
 /// assert!((c / 1e-29 - 1.0).abs() < 1e-12);
 /// ```
 pub fn paris_c_to_si(c: f64, m: f64) -> Result<f64, Error> {
-    Ok(c_si_eval(&[c, m])?.scalar()?)
+    c_si_eval(&[c, m])?.scalar()
 }
 forms1!(
     c_si_eval,
@@ -301,7 +301,7 @@ pub fn paris_cycles(
     c: f64,
     m: f64,
 ) -> Result<f64, Error> {
-    Ok(paris_eval(&[a0, af, delta_sigma, y, c, m])?.scalar()?)
+    paris_eval(&[a0, af, delta_sigma, y, c, m])?.scalar()
 }
 forms1!(
     paris_eval,
@@ -467,7 +467,7 @@ pub fn sines_criterion(
     alpha: f64,
     beta: f64,
 ) -> Result<f64, Error> {
-    Ok(sines_eval(&[tau_oct_a, sigma_h_mean, alpha, beta])?.scalar()?)
+    sines_eval(&[tau_oct_a, sigma_h_mean, alpha, beta])?.scalar()
 }
 forms1!(
     sines_eval,
@@ -502,7 +502,7 @@ pub fn crossland_criterion(
     alpha: f64,
     beta: f64,
 ) -> Result<f64, Error> {
-    Ok(crossland_eval(&[sqrt_j2_a, sigma_h_max, alpha, beta])?.scalar()?)
+    crossland_eval(&[sqrt_j2_a, sigma_h_max, alpha, beta])?.scalar()
 }
 forms1!(
     crossland_eval,
@@ -531,7 +531,7 @@ fn sines_beta_eval(v: &[f64; 1]) -> Result<Eval<1>, Error> {
 /// assert!((sines_beta(3.0).unwrap() - 2.0_f64.sqrt()).abs() < 1e-15);
 /// ```
 pub fn sines_beta(f: f64) -> Result<f64, Error> {
-    Ok(sines_beta_eval(&[f])?.scalar()?)
+    sines_beta_eval(&[f])?.scalar()
 }
 forms1!(
     sines_beta_eval,
@@ -564,7 +564,7 @@ fn crossland_alpha_eval(v: &[f64; 2]) -> Result<Eval<2>, Error> {
 /// assert!((a - (200e6 - 300e6 / 3.0_f64.sqrt()) / 100e6).abs() < 1e-12);
 /// ```
 pub fn crossland_alpha(t: f64, f: f64) -> Result<f64, Error> {
-    Ok(crossland_alpha_eval(&[t, f])?.scalar()?)
+    crossland_alpha_eval(&[t, f])?.scalar()
 }
 forms1!(
     crossland_alpha_eval,
