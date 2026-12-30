@@ -3,6 +3,89 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-machdesign/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-machdesign/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-machdesign/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-machdesign/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-machdesign/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-machdesign/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-machdesign/blob/main/perl/README.md) | [Java](https://github.com/ricemath/ricemath-machdesign/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-machdesign/blob/main/ada/README.md) | [Kotlin](https://github.com/ricemath/ricemath-machdesign/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-machdesign/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-machdesign/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-machdesign/blob/main/matlab/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-machdesign/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-machdesign/blob/main/excel/README.md) | [PHP](https://github.com/ricemath/ricemath-machdesign/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-machdesign/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-machdesign/blob/main/vb/README.md)
 
+Formulas for machine design: stress, springs, bolts, gears, bearings, fatigue and more. Each number that a paper
+measured or a designer chose is a setting with a citation, and each function can give the standard deviation of its
+result. The package `com.ricemath.machdesign.kotlin` is a thin layer over the Java package of this library. It gives
+named and default arguments and results with field names. It makes no calculation itself. It runs on the desktop and
+server JVM with Java 22 or later. It does not run on Android. All units are SI (m, kg, s, N, Pa, rad, K); an argument
+in another unit has the unit in its name.
+
+## Install
+
+Build from the source folder with `javac` and `kotlinc`. Build the C library, compile the Java package, then the
+Kotlin package:
+
+```
+cargo build --release -p ricemath-machdesign-capi
+javac --release 22 -d out/java $(find java/src java/generated -name '*.java')
+kotlinc -jvm-target 22 -cp out/java -d out/kotlin $(find kotlin/src/main -name '*.kt') program.kt
+```
+
+Run a program with the class folders, `kotlin-stdlib.jar` and the library file:
+
+```
+java --enable-native-access=ALL-UNNAMED -Dricemath.machdesign.library=target/release/libricemath_machdesign_capi.so -cp out/kotlin:out/java:kotlin-stdlib.jar ProgramKt
+```
+
+## A first call
+
+The torque of a bolt for a nut factor of 0.2, a diameter of 0.01 m and a force of 10000 N.
+
+```kotlin
+// example
+import com.ricemath.machdesign.kotlin.Machdesign
+import com.ricemath.machdesign.kotlin.MachdesignException
+import com.ricemath.machdesign.kotlin.Measured
+import com.ricemath.machdesign.kotlin.Settings
+
+fun main() {
+    println(Machdesign.boltTorque(k = 0.2, d = 0.01, force = 10000.0))
+    val u = Machdesign.boltTorqueU(Measured(0.2, 0.02), Measured(0.01, 0.0), Measured(10000.0, 100.0))
+    println("${u.value()} ${u.stdDev() > 0}")
+    try {
+        Machdesign.boltTorque(k = 0.2, d = 0.01, force = -1.0)
+    } catch (e: MachdesignException) {
+        println("${e.kind()} ${e.argument()}")
+    }
+    println(Settings().get("constants.speed_of_light").value())
+}
+```
+
+```text
+20.0
+20.0 true
+OutOfRange force
+2.99792458E8
+```
+
+## How to read an error
+
+A bad argument throws `MachdesignException`. `kind()` is the name of the kind, for example `OutOfRange` or `NotFinite`.
+`argument()` is the name of the argument, and `reason()` tells why. A config text error has kind `Config...` and gives
+`line()`, `start()` and `end()` of the fault. The settings stay as they were after an error.
+
+## How to read a result with a standard deviation
+
+Use the function with the suffix `U` and give each argument as `Measured(value, stdDev)`. An exact number has a
+standard deviation of 0. The result has `value()`, `stdDev()` and `warning()` (null when there is none). The note is
+`warning().kind()`: `NearLimit` or `OutsideCalibration`. `warning().input()` is the input that caused it. With the
+suffix `Propagate`, give the arguments as an array and a correlation matrix (or null for no correlation); the result
+also has the `gradient()`, the derivative for each argument.
+
+## Settings
+
+A function with the name suffix `With` takes a `Settings` first. `Settings()` has the defaults. Use `get(key)`,
+`set(key, value, stdDev)` and `yaml()` to read and change a setting. The other methods are the same as in the Java
+package.
+
+## Functions
+
+Each function is a function of the object `Machdesign`. A function with the forms for uncertain numbers also has
+`...U(Measured, ...)` and `...Propagate(Array<Measured>, Array<DoubleArray>?)`. An argument with a `?` can be null and
+has a default. A `...Batch` function takes a list of values for each input and gives `values`, `firstBadIndex` and
+`firstBadKind`. Units are SI; the unit of an input and of a result is in the table. A call that this package does
+not have is in the file `kotlin/not-in-this-package.tsv` with its reason.
+
 <!-- functions: start -->
 
 | Function | Inputs | Result | Forms |
