@@ -8,6 +8,7 @@ use RiceMath\Machdesign\ErrorKind;
 use RiceMath\Machdesign\MachdesignException;
 use RiceMath\Machdesign\Native;
 
+$original = getenv('RICEMATH_MACHDESIGN_LIB');
 putenv('RICEMATH_MACHDESIGN_LIB=/no/such/dir/libx.so');
 $list = Native::candidates();
 check($list[0] === '/no/such/dir/libx.so', 'the variable comes first');
@@ -22,6 +23,7 @@ try {
 }
 putenv('RICEMATH_MACHDESIGN_LIB');
 check(Native::candidates()[0] !== '/no/such/dir/libx.so', 'without the variable the first file changes');
+putenv('RICEMATH_MACHDESIGN_LIB=' . $original);
 // The library of the gate loads.
 check(Native::ffi()->rm_machdesign_settings_size() > 0, 'the library loads');
 finish('loader');

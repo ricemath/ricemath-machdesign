@@ -17,6 +17,9 @@ final class Settings
     {
         $ffi = Native::ffi();
         $this->block = $ffi->new('uint8_t[' . max($ffi->rm_machdesign_settings_size(), 1) . ']');
+        if ($ffi->rm_machdesign_settings_align() > 16) {
+            throw new MachdesignException(ErrorKind::Library, null, 'the settings block needs a larger alignment');
+        }
         $detail = Native::detail();
         Native::check($ffi->rm_machdesign_settings_default($this->block, FFI::addr($detail)), $detail);
     }
@@ -60,13 +63,23 @@ final class Settings
     /** Apply a YAML text; return the number of lines applied. */
     public function applyYaml(string $text): int
     {
-        return $this->apply('rm_machdesign_settings_apply_yaml', $text);
+        $detail = Native::detail();
+        $applied = Native::ffi()->new('size_t[1]');
+        $bytes = Native::bytes($text);
+        $status = Native::ffi()->rm_machdesign_settings_apply_yaml($this->block, $bytes, strlen($text), $applied, FFI::addr($detail));
+        Native::check($status, $detail);
+        return (int) $applied[0];
     }
 
     /** Apply the text of a `.env` file; return the number of lines applied. */
     public function applyEnvText(string $text): int
     {
-        return $this->apply('rm_machdesign_settings_apply_env_text', $text);
+        $detail = Native::detail();
+        $applied = Native::ffi()->new('size_t[1]');
+        $bytes = Native::bytes($text);
+        $status = Native::ffi()->rm_machdesign_settings_apply_env_text($this->block, $bytes, strlen($text), $applied, FFI::addr($detail));
+        Native::check($status, $detail);
+        return (int) $applied[0];
     }
 
     /** Apply one variable; return true when its name is for this library. */
@@ -182,15 +195,5 @@ final class Settings
             );
         }
         return $list;
-    }
-
-    private function apply(string $call, string $text): int
-    {
-        $detail = Native::detail();
-        $applied = Native::ffi()->new('size_t[1]');
-        $bytes = Native::bytes($text);
-        $status = Native::ffi()->$call($this->block, $bytes, strlen($text), $applied, FFI::addr($detail));
-        Native::check($status, $detail);
-        return (int) $applied[0];
     }
 }

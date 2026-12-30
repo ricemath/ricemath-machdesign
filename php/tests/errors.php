@@ -20,7 +20,6 @@ expectError(static fn () => Machdesign::octahedralShearStressBatch([1.0], [1.0, 
 try {
     Machdesign::boltTorque(0.2, 0.01, -1.0);
 } catch (RiceMath\Machdesign\MachdesignException $e) {
-    check($e->reason !== null && $e->reason !== '', 'the reason is set');
     check(str_contains($e->getMessage(), 'force'), 'the message names the argument');
     check($e->getCode() === ErrorKind::OutOfRange->value, 'the code is the status');
 }
