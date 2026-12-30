@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Kotlin package `com.ricemath.machdesign.kotlin`: a thin layer over the Java package with named and default arguments, a generator (`tools/gen_kotlin.py`), tests (coverage, replay, errors, page) and a user page with the function table. `kotlin/gate.sh` runs in `tools/gate.sh`.
+- PHP package `ricemath/machdesign` (`php/`, namespace `RiceMath\Machdesign`, PHP 8.2 or later with `ext-ffi`) over the C library: wrappers and the function table of `php/README.md` come from `tools/gen_php.py`; `php/gate.sh` runs the coverage, replay, error, loader and user page tests. The page no longer says that the package is in preparation. No result changes.
 
 - Pages for Kotlin, PHP, Swift and Visual Basic (each says that the package is in preparation), the Languages line links them, `tools/check_pages.py` has a `--self-test`, and the gate has a step for each language.
 
