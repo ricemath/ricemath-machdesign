@@ -379,3 +379,44 @@ fn monte_carlo_drive() {
     });
     assert!((u.std_dev - sd).abs() < 0.03 * sd, "{} vs {sd}", u.std_dev);
 }
+
+#[test]
+fn bearing_hours_with_settings_has_a_form_with_std_dev() {
+    let mut s = Settings::DEFAULT;
+    s.set("bearing_exponent_roller", Measured::new(4.0, 0.1).unwrap())
+        .unwrap();
+    let u = bearing_l10_hours_with_u(
+        &s,
+        BearingKind::Roller,
+        Measured::exact(2.0),
+        Measured::exact(1.0),
+        Measured::exact(1.0),
+    )
+    .unwrap();
+    let plain = bearing_l10_hours_with(&s, BearingKind::Roller, 2.0, 1.0, 1.0).unwrap();
+    assert_eq!(u.value.to_bits(), plain.to_bits());
+    // dL/da = L ln 2, analytic
+    close(u.std_dev, plain * 2f64.ln() * 0.1, 1e-9);
+    // all inputs: relative variance from the log derivative
+    let u = bearing_l10_hours_with_u(
+        &s,
+        BearingKind::Roller,
+        Measured::new(2.0, 0.02).unwrap(),
+        Measured::new(1.0, 0.01).unwrap(),
+        Measured::new(1.0, 0.05).unwrap(),
+    )
+    .unwrap();
+    let (a, c, p, n) = (4.0_f64, 0.01_f64, 0.01_f64, 0.05_f64);
+    let rel = ((a * c).powi(2) + (a * p).powi(2) + n.powi(2) + (2f64.ln() * 0.1).powi(2)).sqrt();
+    close(u.std_dev, plain * rel, 1e-9);
+    assert!(
+        bearing_l10_hours_with_u(
+            &s,
+            BearingKind::Roller,
+            Measured::exact(0.0),
+            Measured::exact(1.0),
+            Measured::exact(1.0)
+        )
+        .is_err()
+    );
+}

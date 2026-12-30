@@ -650,7 +650,7 @@ pub struct WeldGroupStress {
 /// centroid. At an end point with offsets `(dx, dy)` from the centroid the shear components are
 /// `fx/A - T dy/J`, `fy/A + T dx/J` and the perpendicular component is `fz/A + sigma_bending`; the stress is the length
 /// of this vector. It is largest at an end point, because the vector is a linear function of the position.
-/// Lengths in m, forces in N, moments in N m. There is no `_u` form: the length of the slice is not known at compile time.
+/// Lengths in m, forces in N, moments in N m. There is no `_u` form: a list of any length goes in (reason in `docs/number-forms-reasons.tsv`).
 ///
 /// # Errors
 /// `NotFinite`, `OutOfRange` for a weld of length 0 or a leg that is not above 0, an empty list, or a moment with welds
