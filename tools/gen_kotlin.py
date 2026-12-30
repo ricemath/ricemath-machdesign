@@ -19,10 +19,11 @@ TSV = ROOT / "kotlin/not-in-this-package.tsv"
 START = "<!-- functions: start -->"
 END = "<!-- functions: end -->"
 NOTICE = "// DO NOT EDIT. Written by tools/gen_kotlin.py from the Java sources of the package."
-KEYWORDS = frozenset(
-    "as break class continue do else false for fun if in interface is null object package "
-    "return super this throw true try typealias typeof val var when while".split(),
-)
+KEYWORDS = frozenset((
+     "as", "break", "class", "continue", "do", "else", "false", "for", "fun", "if", "in",
+     "interface", "is", "null", "object", "package", "return", "super", "this", "throw", "true",
+     "try", "typealias", "typeof", "val", "var", "when", "while",
+))
 SCALARS = {"double": "Double", "Double": "Double?", "int": "Int", "String": "String"}
 ALIASES = {
     "MachdesignException": "com.ricemath.machdesign.MachdesignException",
@@ -129,11 +130,9 @@ def wrapper(match: re.Match[str]) -> str:
 
 def build_object(text: str) -> str:
     """Return the text of Machdesign.kt."""
+    doc = "/** The functions of machine design, one for each call of the Java package. SI units. */"
     out = [NOTICE, "package com.ricemath.machdesign.kotlin", "",
-           "import com.ricemath.machdesign.Machdesign as J", "",
-           "/** The functions of machine design: one function for each call of the Java package. "
-           "Units are SI. */",
-           "object Machdesign {"]
+           "import com.ricemath.machdesign.Machdesign as J", "", doc, "object Machdesign {"]
     for const in CONSTANT.finditer(text):
         out += [f"    /** Value {const.group('value')} of an enumerated argument. */",
                 f"    const val {const.group('name')}: Int = {const.group('value')}", ""]
@@ -146,7 +145,8 @@ def build_aliases() -> str:
     """Return the text of Types.kt."""
     out = [NOTICE, "package com.ricemath.machdesign.kotlin", ""]
     for name, target in ALIASES.items():
-        out += [f"/** The Java type `{name}` of the package. */", f"typealias {name} = {target}", ""]
+        out += [f"/** The Java type `{name}` of the package. */"]
+        out += [f"typealias {name} = {target}", ""]
     return "\n".join(out)
 
 
@@ -223,7 +223,8 @@ def main() -> None:
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content, encoding="utf-8")
-    print(f"gen_kotlin: {len(files)} files {'are current' if '--check' in sys.argv[1:] else 'written'}")
+    state = "are current" if "--check" in sys.argv[1:] else "written"
+    print(f"gen_kotlin: {len(files)} files {state}")
 
 
 if __name__ == "__main__":

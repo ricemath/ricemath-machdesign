@@ -1,0 +1,13 @@
+settings_default	the class Settings has it as a method
+settings_get	the class Settings has it as a method
+settings_set	the class Settings has it as a method
+settings_set_fraction	the class Settings has it as a method
+settings_set_named	the class Settings has it as a method
+settings_apply_yaml	the class Settings has it as a method
+settings_apply_env_text	the class Settings has it as a method
+settings_apply_env_var	the class Settings has it as a method
+settings_yaml	the class Settings has it as a method
+settings_fingerprint	the class Settings has it as a method
+settings_validate	the class Settings has it as a method
+settings_info	the class Settings has it as a method
+paris_cycles_with_geometry	needs a function pointer; a JavaScript function is not a table entry
