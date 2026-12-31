@@ -184,6 +184,8 @@ package body Coverage_Tests is
                      for I in 1 .. N_Ada loop
                         if Has_Word (To_String (Ada_Src (I).Text),
                                      "function " & Name)
+                          or else Has_Word (To_String (Ada_Src (I).Text),
+                                            "procedure " & Name)
                           or else
                             (Starts_With (Name, "settings_")
                              and then

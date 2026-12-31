@@ -5,6 +5,11 @@ with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Machdesign; use Ricemath_Machdesign;
 with Ricemath_Machdesign.Batch; use Ricemath_Machdesign.Batch;
 with Ricemath_Machdesign.Settings;
+with Ricemath_Machdesign.Bolt;
+with Ricemath_Machdesign.Drive;
+with Ricemath_Machdesign.Fatigue;
+with Ricemath_Machdesign.Spring;
+with Ricemath_Machdesign.Stress;
 
 package body Batch_Tests is
 
@@ -56,6 +61,28 @@ package body Batch_Tests is
          when Torque => "bolt_torque",
          when Gear => "gear_bending",
          when Endurance => "endurance_limit_estimate");
+
+   function Scalar
+     (Op : Operation; A : Values; S : Settings.Settings_Record) return Result
+   is
+   begin
+      case Op is
+         when Octahedral =>
+            return Stress.Octahedral_Shear_Stress (A (1), A (2), A (3));
+         when Tresca =>
+            return Stress.Tresca_Stress (A (1), A (2), A (3));
+         when Spring_Stress =>
+            return Spring.Helical_Spring_Stress (A (1), A (2), A (3));
+         when Spring_Rate =>
+            return Spring.Helical_Spring_Rate (A (1), A (2), A (3), A (4));
+         when Torque =>
+            return Bolt.Bolt_Torque (A (1), A (2), A (3));
+         when Gear =>
+            return Drive.Gear_Tooth_Bending_Stress (A (1), A (2), A (3), A (4), A (5));
+         when Endurance =>
+            return Fatigue.Endurance_Limit_Estimate_With (S, A (1));
+      end case;
+   end Scalar;
 
    procedure Check_Row (Op : Operation; Text : String; Want : Long_Float) is
       Args : Values (1 .. 5) := [others => 0.0];
@@ -114,6 +141,49 @@ package body Batch_Tests is
       Assert (Output (8) = Status and then Output (10) = Status
                 and then Output (9) = Good,
               Key (Op) & " continue after error");
+      --  Distinct middle-lane inputs must produce the scalar result exactly.
+      declare
+         Half : Values := Args;
+         S : Settings.Settings_Record := Settings.Default;
+         Config : Settings.Config_Result;
+         procedure Mixed is
+         begin
+            Call (Op, [Args (1), Half (1), Args (1)],
+                  [Args (2), Half (2), Args (2)], [Args (3), Half (3), Args (3)],
+                  [Args (4), Half (4), Args (4)], [Args (5), Half (5), Args (5)],
+                  Output, Status, First_Bad, S);
+            Assert (Output (8) = Scalar (Op, Args, S)
+                      and then Output (9) = Scalar (Op, Half, S)
+                      and then Output (10) = Output (8), Key (Op) & " scalar equality");
+         end Mixed;
+      begin
+         for V of Half loop
+            V := V / 2.0;
+         end loop;
+         Mixed;
+         --  Exercise the non-finite check for every input, in the middle.
+         for Bad in 1 .. Arity (Op) loop
+            declare
+               Saved : constant Long_Float := Half (Bad);
+            begin
+               Half (Bad) := Nan;
+               Mixed;
+               Assert (Status.Status = Not_Finite and then First_Bad = 9,
+                       Key (Op) & " invalid middle lane");
+               Half (Bad) := Saved;
+            end;
+         end loop;
+         if Op = Endurance then
+            Settings.Set (S, "endurance_limit.cap", Want / 2.0, Result => Config);
+            Assert (Settings.Succeeded (Config), "custom cap");
+            Mixed;
+            Assert (Output (8).Value = Want / 2.0, "batch uses custom settings");
+            S.Values (S.Values'First) := Nan;
+            Mixed;
+            Assert (Status.Status = Bad_Setting and then First_Bad = 8,
+                    "invalid settings reach every element");
+         end if;
+      end;
    end Check_Row;
 
    procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
