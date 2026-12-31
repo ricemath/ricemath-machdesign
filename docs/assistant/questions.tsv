@@ -1,0 +1,39 @@
+how many cycles will my part last at this alternating stress	basquin_cycles
+what stress can a part take for one hundred thousand cycles	basquin_strength
+how do I combine radial and axial load on a ball bearing into one load	bearing_equivalent_radial_load
+how many hours will my bearing last at this speed	bearing_l10_hours
+how many million revolutions does a roller bearing reach	bearing_l10_life
+what is the spring stiffness of a bolt with a threaded and a plain part	bolt_stiffness
+what wrench torque gives the bolt preload with a nut factor	bolt_torque
+how much torque can a friction disc clutch carry when the wear is even	clutch_torque_uniform_wear
+how much torque can a friction disc clutch carry with uniform pressure	clutch_torque_uniform_pressure
+safety factor of cast iron with different tensile and compressive strength	coulomb_mohr_safety_factor
+how long a crack can the part take before it breaks	critical_crack_length
+fatigue safety under combined bending and torsion with hydrostatic stress peak	crossland_criterion
+how far is the neutral axis from the centroid of a hook with a round section	curved_beam_eccentricity_circle
+stress at the inner edge of a crane hook under a bending moment	curved_beam_stress
+material constant of two gears in contact from Poisson ratio	elastic_coefficient
+fatigue factor of safety with an ellipse as the failure line	elliptic
+what endurance limit can I assume from the tensile strength	endurance_limit_estimate
+how much does a notch cut the fatigue strength given the stress concentration	fatigue_notch_factor
+bending stress at the root of a gear tooth	gear_tooth_bending_stress
+surface pressure between two gear teeth	gear_tooth_contact_stress
+fatigue safety factor with a parabola through the tensile strength	gerber
+how many coils move in a coil spring with squared ends	helical_spring_active_coils
+force per length of deflection of a coil spring	helical_spring_rate
+length of a coil spring when all the coils touch	helical_spring_solid_length
+shear stress in the wire of a spring under load	helical_spring_stress
+at what frequency does a valve spring start to resonate	helical_spring_surge_frequency
+how much torque will a shrink fit hold by friction	interference_fit_capacity
+contact pressure of a hub pressed on a shaft from the interference	interference_fit_pressure
+does the material yield in the first load cycle	langer_first_cycle
+stress at the tip of a crack that opens under tension	mode_i_stress_intensity
+principal stresses and largest shear in a flat stress state	mohr_circle_2d
+how does a notch radius change the notch sensitivity in the rule of Peterson	notch_sensitivity_peterson
+how many cycles for a crack to grow from one size to another	paris_cycles
+will the lead screw hold the load and not run back	power_screw_self_locking
+torque to lift a load with a screw jack	power_screw_raise_torque
+what size must a shaft have under bending and torque with a Goodman line	shaft_diameter_de_goodman
+how much does a larger diameter lower the fatigue strength	size_factor
+safety factor against yielding for a ductile part with a full stress tensor	von_mises_safety_factor
+rotate a plane stress state by an angle	stress_transform_2d
