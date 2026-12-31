@@ -82,7 +82,8 @@ def _plain(spec: tuple, lead: Sequence[Any], values: Sequence[float], settings: 
     fn.argtypes = argtypes
     status = fn(*args, *[ctypes.byref(b) for b in boxes], *[ctypes.byref(b) for b in flag_boxes], ctypes.byref(detail))
     _n.check(status, detail)
-    result = [b.value for b in boxes]
+    # A function whose only output is a flag (`out_is_self_locking`) gives that flag as 1.0 or 0.0.
+    result = [b.value for b in boxes] or [float(b.value) for b in flag_boxes]
     return cls(*result) if cls is not None else result[0]
 
 

@@ -121,7 +121,7 @@
      "se_pa": 200000000.0,
      "f": 0.9
     },
-    "result": 0
+    "result": 59612.91992035319
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -180,7 +180,7 @@
      "se_pa": 200000000.0,
      "f": 0.9
     },
-    "result": 0
+    "result": 278495330.01676667
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -245,7 +245,7 @@
      "y": 1.6,
      "v": 1.0
     },
-    "result": 0
+    "result": 6000.0
    },
    "source": "nasa-tp-2013-215305",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -304,7 +304,7 @@
      "exponent": 3.0,
      "speed_rev_per_s": 25.0
     },
-    "result": 0
+    "result": 2400.0
    },
    "source": "nasa-tp-2013-215305",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -363,7 +363,7 @@
      "p_n": 5000,
      "speed_rev_per_s": 25.0
     },
-    "result": 0
+    "result": 2400.0
    },
    "source": "nasa-tp-2013-215305",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -416,7 +416,7 @@
      "p_n": 5000,
      "exponent": 3.0
     },
-    "result": 0
+    "result": 216.0
    },
    "source": "nasa-tp-2013-215305",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -469,7 +469,7 @@
      "c10_n": 30000,
      "p_n": 5000
     },
-    "result": 0
+    "result": 216.0
    },
    "source": "nasa-tp-2013-215305",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -534,7 +534,7 @@
      "l_t_m": 0.02,
      "l_d_m": 0.015
     },
-    "result": 0
+    "result": 650717821.7821782
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -589,7 +589,7 @@
      "d_m": 0.012,
      "force_n": 30000
     },
-    "result": 0
+    "result": 72.0
    },
    "source": "nasa-rp-1228",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -617,7 +617,7 @@
    "forms": [],
    "example": {
     "arguments": {},
-    "result": 0
+    "result": "{'nasa_rp1123': 'NASA RP-1123 (1984)', 'nasa_rp1123_endurance': 'NASA RP-1123 (1984)'}"
    },
    "source": "definition",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -682,7 +682,7 @@
      "r_i_m": 0.05,
      "r_o_m": 0.1
     },
-    "result": 0
+    "result": 233.3333333333333
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -747,7 +747,7 @@
      "r_i_m": 0.05,
      "r_o_m": 0.1
     },
-    "result": 0
+    "result": 225.00000000000003
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -806,7 +806,7 @@
      "sut_pa": 300000000.0,
      "suc_pa": 600000000.0
     },
-    "result": 0
+    "result": 1.2000000000000002
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -859,7 +859,7 @@
      "sigma_pa": 300000000.0,
      "y": 1.12
     },
-    "result": 0
+    "result": 0.00704874145638
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -905,7 +905,7 @@
      "t_pa": 200000000.0,
      "f_pa": 300000000.0
     },
-    "result": 0
+    "result": 0.26794919243112264
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -964,7 +964,7 @@
      "alpha": 0.27,
      "beta_pa": 200000000.0
     },
-    "result": 0
+    "result": 1.7621145374449338
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -1011,7 +1011,7 @@
      "r_c_m": 0.1,
      "radius_m": 0.02
     },
-    "result": 0
+    "result": 0.001010205144336438
    },
    "source": "definition",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -1058,7 +1058,7 @@
      "r_i_m": 0.05,
      "h_m": 0.03
     },
-    "result": 0
+    "result": 0.001170705642966699
    },
    "source": "definition",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -1135,7 +1135,10 @@
      "r_i_m": 0.05,
      "r_o_m": 0.08
     },
-    "result": 0
+    "result": {
+     "inner_pa": 234999999.99999997,
+     "outer_pa": -165000000.0
+    }
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -1194,7 +1197,7 @@
      "e2_pa": 207000000000.0,
      "nu2": 0.3
     },
-    "result": 0
+    "result": 190271.8506896375
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -1253,7 +1256,7 @@
      "se_pa": 200000000.0,
      "sy_pa": 400000000.0
     },
-    "result": 0
+    "result": 1.6
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -1296,7 +1299,7 @@
     "arguments": {
      "sut_pa": 600000000.0
     },
-    "result": 0
+    "result": 300000000.0
    },
    "source": "nasa-rp-1123",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -1343,7 +1346,7 @@
      "kt": 2.5,
      "q": 0.8
     },
-    "result": 0
+    "result": 2.2
    },
    "source": "nasa-rp-1123",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -1410,7 +1413,7 @@
      "y": 0.32,
      "k": 1.5
     },
-    "result": 0
+    "result": 117187499.99999999
    },
    "source": "nasa-rp-1152",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -1487,7 +1490,7 @@
      "ze_sqrt_pa": 190000.0,
      "k": 1.5
     },
-    "result": 0
+    "result": 794870014.0171882
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -1546,7 +1549,7 @@
      "se_pa": 200000000.0,
      "sut_pa": 600000000.0
     },
-    "result": 0
+    "result": 1.9473319220205518
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -1588,7 +1591,7 @@
      "end_type": 2,
      "nt": 10.0
     },
-    "result": 0
+    "result": 8.0
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -1629,7 +1632,7 @@
     "arguments": {
      "c": 8.0
     },
-    "result": 0
+    "result": 1.0625
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -1690,7 +1693,7 @@
      "d_mean_m": 0.024,
      "na": 8.0
     },
-    "result": 0
+    "result": 7260.1318359375
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -1738,7 +1741,7 @@
      "d_m": 0.003,
      "nt": 10.0
     },
-    "result": 0
+    "result": 0.033
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -1793,7 +1796,7 @@
      "d_mean_m": 0.024,
      "d_m": 0.003
     },
-    "result": 0
+    "result": 240500802.89441967
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -1852,7 +1855,7 @@
      "d_m": 0.003,
      "k": 1.1
     },
-    "result": 0
+    "result": 248989066.52598745
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -1918,7 +1921,7 @@
      "na": 8.0,
      "rho_kg_per_m3": 7850.0
     },
-    "result": 0
+    "result": 232.87114759676854
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -1977,7 +1980,10 @@
      "r_m": 0.025,
      "length_m": 0.04
     },
-    "result": 0
+    "result": {
+     "axial_force_n": 37699.111843077524,
+     "torque_n_m": 942.4777960769381
+    }
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -2060,7 +2066,7 @@
      "e_o_pa": 207000000000.0,
      "nu_o": 0.3
     },
-    "result": 0
+    "result": 77624999.99999999
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -2158,7 +2164,13 @@
      "e_o_pa": 207000000000.0,
      "nu_o": 0.3
     },
-    "result": 0
+    "result": {
+     "pressure_pa": 77624999.99999999,
+     "hub_contact_hoop_pa": 129374999.99999997,
+     "hub_outer_hoop_pa": 51749999.99999999,
+     "shaft_contact_hoop_pa": -77624999.99999999,
+     "shaft_bore_hoop_pa": -77624999.99999999
+    }
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -2211,7 +2223,7 @@
      "sm_pa": 50000000.0,
      "sy_pa": 400000000.0
     },
-    "result": 0
+    "result": 2.6666666666666665
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -2252,7 +2264,7 @@
     "arguments": {
      "path": "/dev/null"
     },
-    "result": 0
+    "result": "Settings(fingerprint=0x5fb19adb333ef182)"
    },
    "source": "definition",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -2311,7 +2323,7 @@
      "sut_pa": 300000000.0,
      "suc_pa": 600000000.0
     },
-    "result": 0
+    "result": 1.5
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -2364,7 +2376,7 @@
      "a_m": 0.005,
      "y": 1.12
     },
-    "result": 0
+    "result": 28074236.675867207
    },
    "source": "definition",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -2423,7 +2435,7 @@
      "se_pa": 200000000.0,
      "sut_pa": 600000000.0
     },
-    "result": 0
+    "result": 1.7142857142857142
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -2482,7 +2494,7 @@
      "sut_pa": 300000000.0,
      "suc_pa": 600000000.0
     },
-    "result": 0
+    "result": 1.5
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -2555,7 +2567,14 @@
      "sigma_y_pa": -20000000.0,
      "tau_xy_pa": 40000000.0
     },
-    "result": 0
+    "result": {
+     "centre_pa": 40000000.0,
+     "radius_pa": 72111025.50927979,
+     "sigma_1_pa": 112111025.50927979,
+     "sigma_2_pa": -32111025.509279788,
+     "tau_max_pa": 72111025.50927979,
+     "theta_p_rad": 0.29400130177378375
+    }
    },
    "source": "definition",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -2602,7 +2621,7 @@
      "r_c_m": 0.1,
      "radius_m": 0.02
     },
-    "result": 0
+    "result": 0.09898979485566357
    },
    "source": "definition",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -2649,7 +2668,7 @@
      "r_i_m": 0.05,
      "h_m": 0.03
     },
-    "result": 0
+    "result": 0.06382929435703331
    },
    "source": "definition",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -2714,7 +2733,7 @@
      "web_thickness_m": 0.01,
      "web_height_m": 0.03
     },
-    "result": 0
+    "result": 0.06168752379787402
    },
    "source": "definition",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -2773,7 +2792,7 @@
      "b_i_m": 0.04,
      "b_o_m": 0.02
     },
-    "result": 0
+    "result": 0.06221083706794175
    },
    "source": "definition",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -2820,7 +2839,7 @@
      "r_m": 0.005,
      "rho_m": 0.0005
     },
-    "result": 0
+    "result": 0.7597469266479578
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -2867,7 +2886,7 @@
      "r_m": 0.005,
      "a_m": 0.0005
     },
-    "result": 0
+    "result": 0.9090909090909091
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -2922,7 +2941,7 @@
      "s2_pa": 100000000.0,
      "s3_pa": -50000000.0
     },
-    "result": 0
+    "result": 143372087.7840438
    },
    "source": "definition",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -2969,7 +2988,7 @@
      "c": 1e-08,
      "m": 3.0
     },
-    "result": 0
+    "result": 1e-29
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -3040,7 +3059,7 @@
      "c": 1e-30,
      "m": 3.0
     },
-    "result": 0
+    "result": 5527930.573313053
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -3093,7 +3112,7 @@
      "lead_m": 0.005,
      "torque_n_m": 8.0
     },
-    "result": 0
+    "result": 0.4973591971621729
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -3170,7 +3189,7 @@
      "collar_mu": 0.12,
      "collar_d_m": 0.04
     },
-    "result": 0
+    "result": 17.648916795020696
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -3247,7 +3266,7 @@
      "collar_mu": 0.12,
      "collar_d_m": 0.04
     },
-    "result": 0
+    "result": 25.798484185780666
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -3301,7 +3320,7 @@
      "mu": 0.15,
      "alpha_rad": 0.2531
     },
-    "result": 0
+    "result": 1.0
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -3377,7 +3396,11 @@
      "sigma_yz_pa": 10000000.0,
      "sigma_zx_pa": 5000000.0
     },
-    "result": 0
+    "result": {
+     "sigma_1_pa": 114625100.89147776,
+     "sigma_2_pa": 36781198.748202674,
+     "sigma_3_pa": -21406299.63968032
+    }
    },
    "source": "definition",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -3466,7 +3489,7 @@
      "kfs": 1.5,
      "n": 2.0
     },
-    "result": 0
+    "result": 0.029927019399619892
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -3555,7 +3578,7 @@
      "kfs": 1.5,
      "n": 2.0
     },
-    "result": 0
+    "result": 0.03120458439784403
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -3644,7 +3667,7 @@
      "kf": 1.7,
      "kfs": 1.5
     },
-    "result": 0
+    "result": 2.014667424635107
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -3733,7 +3756,7 @@
      "kf": 1.7,
      "kfs": 1.5
     },
-    "result": 0
+    "result": 1.7772091951099993
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -3773,7 +3796,7 @@
     "arguments": {
      "f_pa": 300000000.0
     },
-    "result": 0
+    "result": 141421356.23730952
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -3832,7 +3855,7 @@
      "alpha": 0.3,
      "beta_pa": 150000000.0
     },
-    "result": 0
+    "result": 1.4018691588785046
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -3874,7 +3897,7 @@
      "set_key": "nasa_rp1123",
      "diameter_m": 0.03
     },
-    "result": 0
+    "result": 0.9108588429100526
    },
    "source": "nasa-rp-1123",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -3933,7 +3956,7 @@
      "se_pa": 200000000.0,
      "sy_pa": 400000000.0
     },
-    "result": 0
+    "result": 1.6
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -4009,7 +4032,11 @@
      "sigma_yz_pa": 10000000.0,
      "sigma_zx_pa": 5000000.0
     },
-    "result": 0
+    "result": {
+     "i1_pa": 130000000.0,
+     "i2_pa2": 975000000000000.0,
+     "i3_pa3": -9.024999999999998e+22
+    }
    },
    "source": "definition",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -4073,7 +4100,11 @@
      "tau_xy_pa": 40000000.0,
      "theta_rad": 0.5236
     },
-    "result": 0
+    "result": {
+     "sigma_x_pa": 104640937.88369447,
+     "sigma_y_pa": -24640937.88369447,
+     "tau_pa": -31961682.520110764
+    }
    },
    "source": "definition",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -4126,7 +4157,7 @@
      "a": 4.51,
      "b": -0.265
     },
-    "result": 0
+    "result": 0.8278782262842558
    },
    "source": "derivation",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -4185,7 +4216,7 @@
      "s3_pa": -50000000.0,
      "sy_pa": 400000000.0
     },
-    "result": 0
+    "result": 1.1428571428571428
    },
    "source": "definition",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -4240,7 +4271,7 @@
      "s2_pa": 100000000.0,
      "s3_pa": -50000000.0
     },
-    "result": 0
+    "result": 350000000.0
    },
    "source": "definition",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -4317,7 +4348,7 @@
      "sigma_zx_pa": 5000000.0,
      "sy_pa": 400000000.0
     },
-    "result": 0
+    "result": 3.3836394755025085
    },
    "source": "definition",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
@@ -4388,7 +4419,7 @@
      "sigma_yz_pa": 10000000.0,
      "sigma_zx_pa": 5000000.0
     },
-    "result": 0
+    "result": 118215904.17536889
    },
    "source": "definition",
    "notice": "These are calculation aids. They do not replace the governing standard, tests or the review of a licensed engineer."
