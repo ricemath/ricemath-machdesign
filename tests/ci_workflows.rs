@@ -4,8 +4,9 @@
 
 use std::fs;
 
-const FILES: [&str; 7] = [
+const FILES: [&str; 8] = [
     "ci.yml",
+    "npm.yml",
     "release.yml",
     "platform-tests.yml",
     "platform-wheels.yml",
