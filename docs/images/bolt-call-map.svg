@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" role="img" aria-labelledby="title desc">
+  <title id="title">Stiffness and preload in a bolted-joint check</title>
+  <desc id="desc">Bolt stiffness and clamped-member stiffness feed the bolted-joint calculation. A chosen preload feeds both the joint check and the tightening-torque calculation. External load feeds the joint check. The torque factor is supplied by the caller.</desc>
+  <rect width="880" height="340" rx="12" fill="#fff"/>
+  <g fill="#eef4fa" stroke="#23445e" stroke-width="2">
+    <rect x="20" y="25" width="310" height="62" rx="8"/>
+    <rect x="20" y="108" width="310" height="62" rx="8"/>
+    <rect x="20" y="215" width="310" height="62" rx="8"/>
+    <rect x="445" y="52" width="410" height="105" rx="8"/>
+    <rect x="445" y="215" width="410" height="62" rx="8"/>
+  </g>
+  <g fill="none" stroke="#23445e" stroke-width="2">
+    <path d="M330 56 H385 V80 H440 m-8 -5 8 5 -8 5"/>
+    <path d="M330 139 H385 V128 H440 m-8 -5 8 5 -8 5"/>
+    <path d="M330 246 H440 m-8 -5 8 5 -8 5"/>
+    <path d="M360 246 V185 H470 V162 m-5 8 5 -8 5 8"/>
+    <path d="M775 25 V47 m-5 -8 5 8 5 -8"/>
+  </g>
+  <g fill="#162c3d" font-family="sans-serif" font-size="16" text-anchor="middle">
+    <text x="175" y="51">bolt_stiffness</text>
+    <text x="175" y="74">Bolt geometry and material</text>
+    <text x="175" y="134">clamped_member_stiffness</text>
+    <text x="175" y="157">Clamped layers and geometry</text>
+    <text x="175" y="241">Chosen preload</text>
+    <text x="175" y="264">Initial bolt tension</text>
+    <text x="650" y="82">bolted_joint</text>
+    <text x="650" y="110">Load sharing, separation and bolt checks</text>
+    <text x="650" y="138">Also needs strength, area and bolt count</text>
+    <text x="650" y="241">bolt_torque</text>
+    <text x="650" y="264">Also needs diameter and a supplied torque factor</text>
+    <text x="775" y="19">External load</text>
+    <text x="440" y="316">Selected inputs only; illustration, not to scale.</text>
+  </g>
+</svg>
