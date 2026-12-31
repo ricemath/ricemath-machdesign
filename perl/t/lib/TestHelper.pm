@@ -18,6 +18,13 @@ sub path {
     return File::Spec->catfile( root(), @part );
 }
 
+# Only repository data tests skip; a missing file within a present folder remains a failure.
+sub needs_folder {
+    my ($folder) = @_;
+    plan skip_all => "repository folder $folder/ is not in the CPAN archive" if !-d path($folder);
+    return;
+}
+
 sub lines {
     my ( $file, $mode ) = @_;
     open my $handle, "<$mode", $file or BAIL_OUT("cannot read $file: $!");
