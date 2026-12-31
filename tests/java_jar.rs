@@ -78,10 +78,15 @@ fn workflow_builds_five_platforms_and_publishes_only_for_a_tag() {
         "macos-aarch64",
         "windows-x86_64",
     ] {
-        assert!(text.contains(&format!("platform: {platform}\n")), "{platform}");
+        assert!(
+            text.contains(&format!("platform: {platform}\n")),
+            "{platform}"
+        );
     }
     assert!(text.contains("-p ricemath-machdesign-capi"));
-    assert!(text.contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"));
+    assert!(
+        text.contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')")
+    );
     assert!(text.contains("needs: [assemble, replay]"));
     assert!(text.contains("-u RICEMATH_MACHDESIGN_LIB"));
 }
