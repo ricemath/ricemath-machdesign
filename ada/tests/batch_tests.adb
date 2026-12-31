@@ -62,7 +62,7 @@ package body Batch_Tests is
       N : Natural := 0;
       Start : Positive := Text'First;
       Output : Result_Array (8 .. 10);
-      Status : Result;
+      Status, Good : Result;
       First_Bad : Natural;
    begin
       for I in Text'First .. Text'Last + 1 loop
@@ -84,6 +84,7 @@ package body Batch_Tests is
                    abs (R.Value - Want) <= 128.0 * Long_Float'Model_Epsilon
                      * Long_Float'Max (1.0, abs Want), Key (Op) & " oracle");
       end loop;
+      Good := Output (9);
       declare
          Before : constant Result_Array := Output;
          Empty : constant Values (1 .. 0) := [others => 0.0];
@@ -111,6 +112,57 @@ package body Batch_Tests is
       Assert (Status.Status = Not_Finite and then First_Bad = 8,
               Key (Op) & " first invalid element");
       Assert (Output (8) = Status and then Output (10) = Status
-                and then Output (9) = Before_Element (Op, Args),
+                and then Output (9) = Good,
               Key (Op) & " continue after error");
    end Check_Row;
+
+   procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Seen : Counts := [others => 0];
+   begin
+      for Op in Operation loop
+         declare
+            Path : constant String := "../tests/data/" &
+              (case Op is
+                  when Octahedral | Tresca => "stress.tsv",
+                  when Spring_Stress | Spring_Rate | Torque => "mach_cbs.tsv",
+                  when Gear => "mach_drive.tsv",
+                  when Endurance => "fatigue.tsv");
+         begin
+            Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+            while not Ada.Text_IO.End_Of_File (File) loop
+               declare
+                  Line : constant String := Ada.Text_IO.Get_Line (File);
+                  T1 : constant Natural := Ada.Strings.Fixed.Index (Line, "" & ASCII.HT);
+                  T2 : constant Natural := Ada.Strings.Fixed.Index
+                    (Line, "" & ASCII.HT, T1 + 1);
+                  T3 : constant Natural := Ada.Strings.Fixed.Index
+                    (Line, "" & ASCII.HT, T2 + 1);
+               begin
+                  if T1 > 1 and then Line (Line'First .. T1 - 2) = Key (Op) then
+                     Check_Row (Op, Line (T1 + 1 .. T2 - 1),
+                                Long_Float'Value (Line (T2 + 1 .. T3 - 1)));
+                     Seen (Op) := Seen (Op) + 1;
+                  end if;
+               end;
+            end loop;
+            Ada.Text_IO.Close (File);
+         end;
+         Assert (Seen (Op) > 0, Key (Op) & " has no replay rows");
+      end loop;
+   end Replay;
+
+   overriding procedure Register_Tests (T : in out Test_Case) is
+   begin
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Replay'Access, "batch: oracle replay, bounds, empty, lengths and errors");
+   end Register_Tests;
+
+   overriding function Name (T : Test_Case) return AUnit.Message_String is
+      pragma Unreferenced (T);
+   begin
+      return AUnit.Format ("Batch");
+   end Name;
+
+end Batch_Tests;

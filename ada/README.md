@@ -116,6 +116,34 @@ positive semidefinite gives `Bad_Correlation`, and a result with no finite deriv
 functions (`Von_Mises_Stress_U`, `Von_Mises_Safety_Factor_U`) the tensor is a `Measured_Tensor`. The fatigue functions use the default sets `nasa_rp1123` (size factor) and
 `nasa_rp1123_endurance`. The array calls are in `Ricemath_Machdesign.Batch`; see below.
 
+## Batch calls
+
+`Ricemath_Machdesign.Batch` provides these procedures:
+
+| Procedure | Input arrays, in order |
+| --- | --- |
+| `Octahedral_Shear_Stress_Batch` | `S1, S2, S3` in Pa |
+| `Tresca_Stress_Batch` | `S1, S2, S3` in Pa |
+| `Helical_Spring_Stress_Batch` | `Force, D_Mean, D` in N, m, m |
+| `Helical_Spring_Rate_Batch` | `G, D, D_Mean, Na` in Pa, m, m, coils |
+| `Bolt_Torque_Batch` | `K, D, Force` in 1, m, N |
+| `Gear_Tooth_Bending_Stress_Batch` | `Wt, B, M, Y, K` in N, m, m, 1, 1 |
+| `Endurance_Limit_Estimate_Batch` | `S : Settings_Record`, then `Sut` in Pa |
+
+Each call ends with `Output : in out Result_Array`, `Status : out Result` and
+`First_Bad : out Natural`. Inputs have type `Batch.Values`. All arrays must have
+the same length; their lower bounds may differ. Empty arrays are accepted.
+On a length mismatch, `Output` stays unchanged, `Status` is `Out_Of_Range` with
+the input name, and `First_Bad` is 0.
+
+Otherwise each output element is the corresponding scalar `Result`, with the
+same value and error fields. An invalid element has its scalar error and value
+0.0; subsequent elements are still evaluated. `Status` holds the first element
+error and `First_Bad` its index in `Output`. With no error, `Status` is `Ok` and
+`First_Bad` is 0. These Ada result records carry the element errors that the C
+batch interface reports through NaN values and a separate first-error status.
+The caller supplies all array storage.
+
 ## Functions
 
 | Function | Inputs | Result |

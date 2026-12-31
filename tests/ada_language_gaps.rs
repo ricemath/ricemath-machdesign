@@ -10,11 +10,24 @@ fn ada_task_operations_have_no_gap() {
     }
     let gaps = fs::read_to_string(root.join("tools/language_gaps/ada.txt")).unwrap_or_default();
     for name in [
-        "bolt_torque_batch", "endurance_limit_estimate_batch", "gear_tooth_bending_stress_batch",
-        "helical_spring_rate_batch", "helical_spring_stress_batch", "octahedral_shear_stress_batch",
-        "settings_apply_yaml", "settings_default", "settings_fingerprint", "settings_get",
-        "settings_info", "settings_info_count", "settings_set", "settings_set_fraction",
-        "settings_set_named", "settings_validate", "settings_yaml", "tresca_stress_batch",
+        "bolt_torque_batch",
+        "endurance_limit_estimate_batch",
+        "gear_tooth_bending_stress_batch",
+        "helical_spring_rate_batch",
+        "helical_spring_stress_batch",
+        "octahedral_shear_stress_batch",
+        "settings_apply_yaml",
+        "settings_default",
+        "settings_fingerprint",
+        "settings_get",
+        "settings_info",
+        "settings_info_count",
+        "settings_set",
+        "settings_set_fraction",
+        "settings_set_named",
+        "settings_validate",
+        "settings_yaml",
+        "tresca_stress_batch",
     ] {
         assert!(!gaps.lines().any(|line| line == name), "Ada gap: {name}");
     }
@@ -23,5 +36,9 @@ fn ada_task_operations_have_no_gap() {
         .current_dir(root)
         .output()
         .expect("repository coverage checker must run");
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
