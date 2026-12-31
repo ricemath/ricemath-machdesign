@@ -1,0 +1,1 @@
+- Added plain-language navigation, a linked glossary, function call guidance and accessible SVG call maps to the machine-design function page.

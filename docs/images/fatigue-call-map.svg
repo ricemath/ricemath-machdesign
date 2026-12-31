@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 410" role="img" aria-labelledby="title desc">
+  <title id="title">From fatigue inputs to life and shaft checks</title>
+  <desc id="desc">The endurance-limit estimate and size and surface factors feed the corrected endurance limit. That limit feeds life, fatigue safety and shaft sizing. Notch factors also feed shaft sizing. A chosen diameter feeds the shaft safety check.</desc>
+  <rect width="880" height="410" rx="12" fill="#fff"/>
+  <g fill="#eef4fa" stroke="#23445e" stroke-width="2">
+    <rect x="20" y="30" width="290" height="68" rx="8"/>
+    <rect x="20" y="125" width="290" height="68" rx="8"/>
+    <rect x="355" y="65" width="235" height="95" rx="8"/>
+    <rect x="645" y="30" width="215" height="68" rx="8"/>
+    <rect x="645" y="125" width="215" height="68" rx="8"/>
+    <rect x="355" y="240" width="235" height="68" rx="8"/>
+    <rect x="20" y="240" width="290" height="68" rx="8"/>
+    <rect x="645" y="240" width="215" height="68" rx="8"/>
+  </g>
+  <g fill="none" stroke="#23445e" stroke-width="2">
+    <path d="M310 64 H330 V90 H350 m-8 -5 8 5 -8 5"/>
+    <path d="M310 159 H330 V135 H350 m-8 -5 8 5 -8 5"/>
+    <path d="M590 90 H615 V64 H640 m-8 -5 8 5 -8 5"/>
+    <path d="M590 135 H615 V159 H640 m-8 -5 8 5 -8 5"/>
+    <path d="M472 160 V235 m-5 -8 5 8 5 -8"/>
+    <path d="M310 274 H350 m-8 -5 8 5 -8 5"/>
+    <path d="M590 274 H640 m-8 -5 8 5 -8 5"/>
+  </g>
+  <g fill="#162c3d" font-family="sans-serif" font-size="16" text-anchor="middle">
+    <text x="165" y="59">endurance_limit_estimate</text>
+    <text x="165" y="82">Test-bar endurance limit</text>
+    <text x="165" y="154">size_factor + surface_factor</text>
+    <text x="165" y="177">Part corrections</text>
+    <text x="472" y="100">marin_endurance_limit</text>
+    <text x="472" y="126">Corrected limit</text>
+    <text x="752" y="59">basquin_cycles</text>
+    <text x="752" y="82">Life at reversed stress</text>
+    <text x="752" y="154">Fatigue safety factor</text>
+    <text x="752" y="177">Chosen mean-stress rule</text>
+    <text x="165" y="269">fatigue_notch_factor</text>
+    <text x="165" y="292">Local shape correction</text>
+    <text x="472" y="269">Shaft diameter call</text>
+    <text x="472" y="292">Select a practical size</text>
+    <text x="752" y="269">Shaft safety factor</text>
+    <text x="752" y="292">Check the chosen size</text>
+    <text x="440" y="354">Arrows show selected inputs, not complete argument lists.</text>
+    <text x="440" y="382">Illustration, not to scale.</text>
+  </g>
+</svg>

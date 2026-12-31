@@ -121,7 +121,11 @@ fn function_page() -> String {
 fn function_groups_explain_their_place_in_a_call_sequence() {
     // Given the function page, when read by group, then every group explains its links.
     let text = function_page();
-    for heading in ["In plain words", "Words to know", "How the parts fit together"] {
+    for heading in [
+        "In plain words",
+        "Words to know",
+        "How the parts fit together",
+    ] {
         assert!(text.contains(&format!("\n## {heading}\n")), "{heading}");
     }
     for label in ["What you can do with it", "Who uses it", "Main topics"] {
@@ -143,7 +147,10 @@ fn function_groups_explain_their_place_in_a_call_sequence() {
         let section = section.split("\n## ").next().expect("the section exists");
         let fits = section.split_once("**How it fits:**").expect(heading).1;
         assert!(fits.contains("](#"), "{heading}: function links");
-        assert!(fits.contains("https://en.wikipedia.org/wiki/"), "{heading}: reading aid");
+        assert!(
+            fits.contains("https://en.wikipedia.org/wiki/"),
+            "{heading}: reading aid"
+        );
     }
 }
 
@@ -153,11 +160,15 @@ fn function_page_displays_accessible_local_drawings() {
     let text = function_page();
     let mut count = 0;
     for part in text.split("![").skip(1) {
-        let (alt, target) = part.split_once("](").expect("an image has alternative text");
+        let (alt, target) = part
+            .split_once("](")
+            .expect("an image has alternative text");
         assert!(!alt.trim().is_empty());
         let target = target.split(')').next().expect("an image has a target");
         assert!(target.starts_with("../images/") && target.ends_with(".svg"));
-        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages").join(target);
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("docs/pages")
+            .join(target);
         let svg = std::fs::read_to_string(path).expect("the drawing is readable");
         assert!(svg.len() <= 40 * 1024);
         assert!(svg.contains("<title") && svg.contains("<desc"));

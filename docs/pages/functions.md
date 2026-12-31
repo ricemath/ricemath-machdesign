@@ -183,9 +183,25 @@ assert!((value - 100.0).abs() < 1e-9 && lower < value && value < upper);
 
 The units are SI. The C library and the packages for Python, JavaScript, Java and Perl have these functions with the same names (in `camelCase` for Java and JavaScript; see `java/README.md`). The Excel add-in (`excel-xll/`) gives these functions as `MACHDESIGN_<NAME>` and `MACHDESIGN_<NAME>_U`; see `excel-xll/README.md`. A function has the forms `name`, `name_with`, `name_u`, `name_propagate` and, for a calibrated estimate, `name_budget`.
 
+**How it fits:** Use the plain forms first, then add measured inputs as described in [uncertainty propagation](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). The [batch forms](#module-batch) repeat supported plain calls across arrays.
+
+### `linear_from_log10`
+
+**How it fits:** Use this to convert a logarithmic result and its spread back to linear units; use [`log10_from_linear`](#log10_from_linear) for the reverse direction.
+
+### `log10_from_linear`
+
+**How it fits:** Use this before a calculation that needs logarithmic inputs; use [`linear_from_log10`](#linear_from_log10) to return to linear units.
+
 ## Module `exact`
 
 - `exact::fraction(num, den) -> Option<f64>`: the `f64` nearest to `num/den`; `None` when `den` is below 1 or a part is above 2^53 in size.
+
+**How it fits:** Use [fractions](https://en.wikipedia.org/wiki/Fraction) when an input is exact. Pass the resulting value to a [plain call](#module-stress) or wrap it as an [exact measured input](#types).
+
+### `exact::fraction`
+
+**How it fits:** Check that the conversion succeeded before passing the value to a [plain call](#module-stress); an exact [measured input](#types) has no input standard deviation.
 
 ## Module `stress`
 
@@ -221,6 +237,56 @@ println!("n = {n}");
 The safety factor is about 3.44 with a standard deviation of about 0.03.
 
 When not to use this: a part with a notch or crack, a material that creeps, or a load that changes with time (see the modules fatigue and fracture).
+
+**How it fits:** Start with [`principal_stresses_3d`](#principal_stresses_3d) when you need principal stresses. Choose a [failure criterion](https://en.wikipedia.org/wiki/Failure_theory_(material_science)) for the material, or move to [fatigue](#module-fatigue) when loads repeat.
+
+### `stress_transform_2d`
+
+**How it fits:** Use this to express a plane stress state along rotated axes; [`mohr_circle_2d`](#mohr_circle_2d) describes the same plane stress transformation geometrically.
+
+### `mohr_circle_2d`
+
+**How it fits:** Use this for a [Mohr circle](https://en.wikipedia.org/wiki/Mohr%27s_circle); use [`stress_transform_2d`](#stress_transform_2d) when you need stresses at a chosen angle.
+
+### `stress_invariants_3d`
+
+**How it fits:** Use this to describe a tensor without choosing axes; [`principal_stresses_3d`](#principal_stresses_3d) gives its principal values for the failure checks.
+
+### `principal_stresses_3d`
+
+**How it fits:** Pass its principal values to [`von_mises_stress`](#von_mises_stress), [`tresca_stress`](#tresca_stress) or [`octahedral_shear_stress`](#octahedral_shear_stress).
+
+### `octahedral_shear_stress`
+
+**How it fits:** Use principal stresses from [`principal_stresses_3d`](#principal_stresses_3d); the alternating form of this quantity is an input to [`sines_criterion`](#sines_criterion).
+
+### `von_mises_stress`
+
+**How it fits:** Use principal stresses from [`principal_stresses_3d`](#principal_stresses_3d) for the [distortion-energy criterion](https://en.wikipedia.org/wiki/Von_Mises_yield_criterion); use [`von_mises_safety_factor`](#von_mises_safety_factor) for a direct strength comparison.
+
+### `tresca_stress`
+
+**How it fits:** Use principal stresses from [`principal_stresses_3d`](#principal_stresses_3d) for a maximum-shear check; use [`tresca_safety_factor`](#tresca_safety_factor) for its strength margin.
+
+### `von_mises_safety_factor`
+
+**How it fits:** Use this for a [distortion-energy yield check](https://en.wikipedia.org/wiki/Von_Mises_yield_criterion) directly from the tensor; [`tresca_safety_factor`](#tresca_safety_factor) supplies an alternative yield criterion.
+
+### `tresca_safety_factor`
+
+**How it fits:** Use this for the maximum-shear yield check; compare with [`von_mises_safety_factor`](#von_mises_safety_factor) when assessing the effect of the chosen criterion.
+
+### `max_normal_stress_safety_factor`
+
+**How it fits:** Use this for a maximum-normal-stress criterion; [`coulomb_mohr_safety_factor`](#coulomb_mohr_safety_factor) and [`modified_mohr_safety_factor`](#modified_mohr_safety_factor) provide other brittle-material checks.
+
+### `coulomb_mohr_safety_factor`
+
+**How it fits:** Use this when the selected failure model distinguishes tensile and compressive strengths; [`modified_mohr_safety_factor`](#modified_mohr_safety_factor) uses another failure boundary.
+
+### `modified_mohr_safety_factor`
+
+**How it fits:** Use this as an alternative to [`coulomb_mohr_safety_factor`](#coulomb_mohr_safety_factor) when its strength ordering and failure model fit the supplied data.
 
 ## Module `fatigue`
 
@@ -260,6 +326,56 @@ The Gerber safety factor is about 2.06 and its standard deviation is about 0.017
 
 When not to use this: aluminium and other metals with no endurance limit, corrosion, or a part whose failure can hurt a person and that has no tests.
 
+**How it fits:** Build the corrected endurance limit before a [fatigue](https://en.wikipedia.org/wiki/Fatigue_(material)) life or safety-factor call. The result also feeds the [shaft calculations](#shafts-gears-and-bearings).
+
+### `endurance_limit_estimate`
+
+**How it fits:** Pass this test-bar estimate to [`marin_endurance_limit`](#marin_endurance_limit) with the corrections appropriate to the part.
+
+### `size_factor`
+
+**How it fits:** Put this correction in the factors passed to [`marin_endurance_limit`](#marin_endurance_limit), alongside [`surface_factor`](#surface_factor) when applicable.
+
+### `surface_factor`
+
+**How it fits:** Put this correction in the factors passed to [`marin_endurance_limit`](#marin_endurance_limit); [`size_factor`](#size_factor) accounts for a different part condition.
+
+### `marin_endurance_limit`
+
+**How it fits:** Use the estimate from [`endurance_limit_estimate`](#endurance_limit_estimate) and the chosen factors; pass the corrected limit to [`basquin_cycles`](#basquin_cycles) or [`modified_goodman`](#modified_goodman).
+
+### `basquin_strength`
+
+**How it fits:** Use the corrected limit from [`marin_endurance_limit`](#marin_endurance_limit) to find strength at a chosen life; [`basquin_cycles`](#basquin_cycles) solves the same relation for life.
+
+### `basquin_cycles`
+
+**How it fits:** Use this when fully reversed stress is known; [`basquin_strength`](#basquin_strength) solves the same relation for stress at a chosen life.
+
+### `modified_goodman`
+
+**How it fits:** Use the corrected limit from [`marin_endurance_limit`](#marin_endurance_limit) for the straight-line mean-stress check; [`gerber`](#gerber), [`soderberg`](#soderberg) and [`elliptic`](#elliptic) are alternative boundaries.
+
+### `soderberg`
+
+**How it fits:** Use this for a straight-line fatigue boundary based on yield strength; [`modified_goodman`](#modified_goodman) uses tensile strength at its mean-stress intercept.
+
+### `gerber`
+
+**How it fits:** Use this for a curved mean-stress boundary based on tensile strength; [`modified_goodman`](#modified_goodman) supplies a straight-line alternative.
+
+### `elliptic`
+
+**How it fits:** Use this for an elliptic fatigue boundary based on yield strength; [`soderberg`](#soderberg) supplies a straight-line alternative with that strength.
+
+### `langer_first_cycle`
+
+**How it fits:** Use this alongside [`modified_goodman`](#modified_goodman) or another fatigue check to examine yielding during the first load cycle.
+
+### `palmgren_miner_damage`
+
+**How it fits:** Use lives from [`basquin_cycles`](#basquin_cycles), where applicable, for each load block before summing damage; the [fatigue damage rule](https://en.wikipedia.org/wiki/Fatigue_(material)) leaves the allowable total to the caller.
+
 ## Contact, bolts and springs
 
 These modules compute the contact pressure of two curved bodies (Hertz), the stiffness and the loads of a bolted joint, and the
@@ -294,6 +410,60 @@ let h = hertz_sphere_contact_u(m(1000.0), e, nu, Some(m(0.02)), e, nu, Some(m(0.
 
 When not to use this: a joint with a soft gasket or a joint that slips, plastic contact, and springs that buckle or work hot.
 
+**How it fits:** Choose the geometry before a [Hertz contact](https://en.wikipedia.org/wiki/Contact_mechanics) call. For bolts, compute the two stiffnesses before the joint check; for springs, compute active coils before rate or surge frequency.
+
+### `hertz_sphere_contact`
+
+**How it fits:** Use this for the sphere-contact geometry; [`hertz_cylinder_contact`](#hertz_cylinder_contact) is the alternative for the cylinder-contact geometry in [contact mechanics](https://en.wikipedia.org/wiki/Contact_mechanics).
+
+### `hertz_cylinder_contact`
+
+**How it fits:** Use this for cylinder contact with a supplied contact length; [`hertz_sphere_contact`](#hertz_sphere_contact) models a different contact geometry.
+
+### `bolt_stiffness`
+
+**How it fits:** Pass this stiffness and [`clamped_member_stiffness`](#clamped_member_stiffness) to [`bolted_joint`](#bolted_joint).
+
+### `clamped_member_stiffness`
+
+**How it fits:** Pass this stiffness and [`bolt_stiffness`](#bolt_stiffness) to [`bolted_joint`](#bolted_joint); both describe load sharing in the [bolted-joint model](https://en.wikipedia.org/wiki/Bolted_joint).
+
+### `bolted_joint`
+
+**How it fits:** Call [`bolt_stiffness`](#bolt_stiffness) and [`clamped_member_stiffness`](#clamped_member_stiffness) first; use [`bolt_torque`](#bolt_torque) to relate the chosen preload to tightening torque.
+
+### `bolt_torque`
+
+**How it fits:** Use the chosen bolt preload from the [`bolted_joint`](#bolted_joint) assessment as the force argument; the torque factor remains a caller input.
+
+### `helical_spring_direct_shear_factor`
+
+**How it fits:** Use this to inspect the direct-shear correction used by [`helical_spring_stress`](#helical_spring_stress); [`helical_spring_stress_k`](#helical_spring_stress_k) accepts a caller-supplied factor instead.
+
+### `helical_spring_stress`
+
+**How it fits:** Use this for the built-in direct-shear treatment; use [`helical_spring_stress_k`](#helical_spring_stress_k) when a supplied stress factor is required.
+
+### `helical_spring_stress_k`
+
+**How it fits:** Use this in place of [`helical_spring_stress`](#helical_spring_stress) when the correction factor comes from the caller.
+
+### `helical_spring_rate`
+
+**How it fits:** Use active turns from [`helical_spring_active_coils`](#helical_spring_active_coils); check stress with [`helical_spring_stress`](#helical_spring_stress) separately.
+
+### `helical_spring_active_coils`
+
+**How it fits:** Pass the active turn count to [`helical_spring_rate`](#helical_spring_rate) and [`helical_spring_surge_frequency`](#helical_spring_surge_frequency); [`helical_spring_solid_length`](#helical_spring_solid_length) uses total turns instead.
+
+### `helical_spring_solid_length`
+
+**How it fits:** Use this to check the compressed space requirement alongside [`helical_spring_rate`](#helical_spring_rate) and [`helical_spring_stress`](#helical_spring_stress).
+
+### `helical_spring_surge_frequency`
+
+**How it fits:** Use active turns from [`helical_spring_active_coils`](#helical_spring_active_coils) for the vibration check; [`helical_spring_rate`](#helical_spring_rate) gives the static force-to-movement relation.
+
 ## Shafts, gears and bearings
 
 The module `drive` computes the diameter of a solid round shaft under bending and torsion, the stresses of a spur gear tooth and the
@@ -322,6 +492,48 @@ let d = shaft_diameter_de_goodman_u(m(100.0), z, z, m(150.0), m(200e6), m(600e6)
 
 When not to use this: a gear or bearing choice for a product: use the full standard and the data of the maker; critical speeds are in ricemath-dynamics.
 
+**How it fits:** Use the [fatigue limit](#marin_endurance_limit) and [notch factors](#fatigue_notch_factor) before sizing a [shaft](https://en.wikipedia.org/wiki/Shaft_(mechanical_component)). For gears and bearings, compute the material coefficient or equivalent load before the stress or life call.
+
+### `shaft_diameter_de_goodman`
+
+**How it fits:** Use the limit from [`marin_endurance_limit`](#marin_endurance_limit) and factors from [`fatigue_notch_factor`](#fatigue_notch_factor); check a selected diameter with [`shaft_safety_factor_de_goodman`](#shaft_safety_factor_de_goodman).
+
+### `shaft_diameter_de_elliptic`
+
+**How it fits:** Use this in place of [`shaft_diameter_de_goodman`](#shaft_diameter_de_goodman) for the elliptic boundary; check a selected diameter with [`shaft_safety_factor_de_elliptic`](#shaft_safety_factor_de_elliptic).
+
+### `shaft_safety_factor_de_goodman`
+
+**How it fits:** Call this after [`shaft_diameter_de_goodman`](#shaft_diameter_de_goodman) when a practical diameter has been chosen; [`shaft_safety_factor_de_elliptic`](#shaft_safety_factor_de_elliptic) uses another fatigue boundary.
+
+### `shaft_safety_factor_de_elliptic`
+
+**How it fits:** Call this after [`shaft_diameter_de_elliptic`](#shaft_diameter_de_elliptic) when a practical diameter has been chosen; [`shaft_safety_factor_de_goodman`](#shaft_safety_factor_de_goodman) is the alternative boundary.
+
+### `gear_tooth_bending_stress`
+
+**How it fits:** Use this alongside [`gear_tooth_contact_stress`](#gear_tooth_contact_stress) to check bending and surface contact separately; neither result is an input to the other.
+
+### `elastic_coefficient`
+
+**How it fits:** Pass this material coefficient to [`gear_tooth_contact_stress`](#gear_tooth_contact_stress).
+
+### `gear_tooth_contact_stress`
+
+**How it fits:** Call [`elastic_coefficient`](#elastic_coefficient) first; check tooth bending separately with [`gear_tooth_bending_stress`](#gear_tooth_bending_stress).
+
+### `bearing_equivalent_radial_load`
+
+**How it fits:** Pass this equivalent load to [`bearing_l10_life`](#bearing_l10_life) or [`bearing_l10_hours`](#bearing_l10_hours).
+
+### `bearing_l10_life`
+
+**How it fits:** Use the load from [`bearing_equivalent_radial_load`](#bearing_equivalent_radial_load); [`bearing_l10_hours`](#bearing_l10_hours) gives life in hours when speed is supplied.
+
+### `bearing_l10_hours`
+
+**How it fits:** Use this in place of [`bearing_l10_life`](#bearing_l10_life) when operating speed is known and life in hours is needed.
+
 ## Module `fracture`
 
 The module `fracture` computes notch factors, the growth of a crack under cyclic load, and safety factors of two multiaxial
@@ -349,6 +561,48 @@ let n = paris_cycles_u(m(1e-3), m(1e-2), m(100e6), m(1.12), m(c), m(3.0)).unwrap
 
 When not to use this: short cracks, cracks with load history effects (overloads, closure), and any part where a crack can hurt people: use a fracture control plan with inspection.
 
+**How it fits:** Check the limiting crack size before integrating growth in [fracture mechanics](https://en.wikipedia.org/wiki/Fracture_mechanics). The notch calls instead feed [fatigue and shaft checks](#shafts-gears-and-bearings), while the multiaxial criteria use stress quantities.
+
+### `notch_sensitivity_peterson`
+
+**How it fits:** Pass this sensitivity to [`fatigue_notch_factor`](#fatigue_notch_factor); [`notch_sensitivity_neuber`](#notch_sensitivity_neuber) is an alternative when the supplied material length follows that model.
+
+### `notch_sensitivity_neuber`
+
+**How it fits:** Pass this sensitivity to [`fatigue_notch_factor`](#fatigue_notch_factor); use [`notch_sensitivity_peterson`](#notch_sensitivity_peterson) when the material data follows the other model.
+
+### `fatigue_notch_factor`
+
+**How it fits:** Supply a sensitivity from [`notch_sensitivity_peterson`](#notch_sensitivity_peterson) or [`notch_sensitivity_neuber`](#notch_sensitivity_neuber); pass the resulting fatigue factors to the [shaft checks](#shafts-gears-and-bearings) when applicable.
+
+### `mode_i_stress_intensity`
+
+**How it fits:** Use this to assess the opening-mode crack field; [`critical_crack_length`](#critical_crack_length) solves the corresponding toughness condition for crack size.
+
+### `critical_crack_length`
+
+**How it fits:** Use this to check the final crack size before [`paris_cycles`](#paris_cycles) for a constant geometry factor; [`paris_cycles_with_geometry`](#paris_cycles_with_geometry) can check toughness with its supplied geometry function.
+
+### `paris_c_to_si`
+
+**How it fits:** Call this before [`paris_cycles`](#paris_cycles) or [`paris_cycles_with_geometry`](#paris_cycles_with_geometry) when the growth coefficient uses the documented non-SI units.
+
+### `paris_cycles`
+
+**How it fits:** Use this for [Paris-law growth](https://en.wikipedia.org/wiki/Paris%27_law) with a constant geometry factor; use [`paris_cycles_with_geometry`](#paris_cycles_with_geometry) when the geometry factor changes with crack size.
+
+### `paris_cycles_with_geometry`
+
+**How it fits:** Use this in place of [`paris_cycles`](#paris_cycles) when the crack geometry factor must be supplied as a function of size.
+
+### `sines_criterion`
+
+**How it fits:** Use the alternating octahedral shear quantity described by [`octahedral_shear_stress`](#octahedral_shear_stress) and the supplied mean hydrostatic stress; [`crossland_criterion`](#crossland_criterion) uses a different multiaxial boundary.
+
+### `crossland_criterion`
+
+**How it fits:** Use this as an alternative to [`sines_criterion`](#sines_criterion) when the supplied coefficients and stress quantities follow its multiaxial fatigue model.
+
 ## Module `joint`
 
 This module computes the stress in a curved beam, the pressure and stresses of a press fit, the stress in a group of fillet welds, the torque of a power screw and the torque of a friction clutch. A designer of hooks, shaft hubs, welded brackets, jacks and clutches needs these numbers. All units are SI and angles are in radians. No function uses a setting, so there is no `_with` form.
@@ -374,6 +628,68 @@ let p = interference_fit_pressure_u(m(20e-6), m(0.025), x(0.0), m(0.05), m(200e9
 
 When not to use this: a weld with fatigue load or poor access, a fit that heats up or runs near yield, a thick curved beam with a large shear load, and a clutch with a thermal load: use the applicable code.
 
+**How it fits:** Choose the geometry or contact assumption for each [machine element](https://en.wikipedia.org/wiki/Machine_element). Compute fit pressure before fit stresses or capacity, and screw torque before efficiency.
+
+### `neutral_radius_rectangle`
+
+**How it fits:** Use this for a rectangular curved-beam section before [`curved_beam_stress`](#curved_beam_stress); [`neutral_radius_circle`](#neutral_radius_circle) handles a different section.
+
+### `neutral_radius_circle`
+
+**How it fits:** Use this for a circular curved-beam section before [`curved_beam_stress`](#curved_beam_stress); [`neutral_radius_rectangle`](#neutral_radius_rectangle) handles a rectangular section.
+
+### `neutral_radius_trapezoid`
+
+**How it fits:** Use this for a trapezoidal curved-beam section before [`curved_beam_stress`](#curved_beam_stress); [`neutral_radius_t_section`](#neutral_radius_t_section) handles a T section.
+
+### `neutral_radius_t_section`
+
+**How it fits:** Use this for a T-shaped curved-beam section before [`curved_beam_stress`](#curved_beam_stress); [`neutral_radius_trapezoid`](#neutral_radius_trapezoid) handles a trapezoidal section.
+
+### `curved_beam_stress`
+
+**How it fits:** Find the [neutral radius](#neutral_radius_rectangle) for the section first, then determine its offset from the centroid radius before this stress call.
+
+### `interference_fit_pressure`
+
+**How it fits:** Pass the resulting pressure to [`interference_fit_stresses`](#interference_fit_stresses) and [`interference_fit_capacity`](#interference_fit_capacity).
+
+### `interference_fit_stresses`
+
+**How it fits:** Use the pressure from [`interference_fit_pressure`](#interference_fit_pressure); [`interference_fit_capacity`](#interference_fit_capacity) uses it for a separate friction-capacity check.
+
+### `interference_fit_capacity`
+
+**How it fits:** Use pressure from [`interference_fit_pressure`](#interference_fit_pressure) for the friction-capacity check; check the material stresses separately with [`interference_fit_stresses`](#interference_fit_stresses).
+
+### `fillet_weld_group_stress`
+
+**How it fits:** Use this for the weld group under the supplied forces and moments; the [static failure checks](#module-stress) describe separate material criteria rather than a weld fatigue assessment.
+
+### `power_screw_raise_torque`
+
+**How it fits:** Pass its torque to [`power_screw_efficiency`](#power_screw_efficiency); [`power_screw_lower_torque`](#power_screw_lower_torque) checks motion in the other direction.
+
+### `power_screw_lower_torque`
+
+**How it fits:** Use this alongside [`power_screw_raise_torque`](#power_screw_raise_torque); [`power_screw_self_locking`](#power_screw_self_locking) checks the thread self-locking condition.
+
+### `power_screw_efficiency`
+
+**How it fits:** Use the raising torque from [`power_screw_raise_torque`](#power_screw_raise_torque) to compare useful lifting work with input work.
+
+### `power_screw_self_locking`
+
+**How it fits:** Use this with [`power_screw_lower_torque`](#power_screw_lower_torque) when checking whether the axial load can drive the thread backwards.
+
+### `clutch_torque_uniform_wear`
+
+**How it fits:** Use this when the wear assumption matches the contact model; [`clutch_torque_uniform_pressure`](#clutch_torque_uniform_pressure) supplies the alternative pressure assumption.
+
+### `clutch_torque_uniform_pressure`
+
+**How it fits:** Use this when pressure is treated as uniform over the face; [`clutch_torque_uniform_wear`](#clutch_torque_uniform_wear) uses the wear assumption instead.
+
 ## Module `batch`
 
 A batch call takes one slice for each input and writes the results into a slice of the caller. Each element has the same bits as the plain function. The call does not allocate memory. Slices of different lengths give `BatchError::LengthMismatch` and nothing is written. An invalid element gets NaN, and the call returns `Ok(Some((index, error)))` for the first one; otherwise `Ok(None)`. `batch_kernel()` returns `"scalar"`.
@@ -387,6 +703,36 @@ assert_eq!(out, [40.0, 4.0]);
 ```
 
 Functions: `octahedral_shear_stress_batch`, `tresca_stress_batch`, `helical_spring_stress_batch`, `helical_spring_rate_batch`, `bolt_torque_batch`, `gear_tooth_bending_stress_batch`, `endurance_limit_estimate_batch` (takes `&Settings`).
+
+**How it fits:** Use [batch processing](https://en.wikipedia.org/wiki/Batch_processing) in place of repeated supported plain calls when the inputs are arrays. Use the [individual uncertainty forms](#types) when standard deviations or correlations are needed.
+
+### `octahedral_shear_stress_batch`
+
+**How it fits:** Use this to repeat [`octahedral_shear_stress`](#octahedral_shear_stress) over arrays of principal stresses.
+
+### `tresca_stress_batch`
+
+**How it fits:** Use this to repeat [`tresca_stress`](#tresca_stress) over arrays of principal stresses.
+
+### `helical_spring_stress_batch`
+
+**How it fits:** Use this in place of repeated plain [`helical_spring_stress`](#helical_spring_stress) calls.
+
+### `helical_spring_rate_batch`
+
+**How it fits:** Use this in place of repeated plain [`helical_spring_rate`](#helical_spring_rate) calls.
+
+### `bolt_torque_batch`
+
+**How it fits:** Use this in place of repeated plain [`bolt_torque`](#bolt_torque) calls.
+
+### `gear_tooth_bending_stress_batch`
+
+**How it fits:** Use this in place of repeated plain [`gear_tooth_bending_stress`](#gear_tooth_bending_stress) calls.
+
+### `endurance_limit_estimate_batch`
+
+**How it fits:** Use this in place of repeated plain [`endurance_limit_estimate`](#endurance_limit_estimate) calls with the same settings.
 
 ## Perl
 
