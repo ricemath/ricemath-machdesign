@@ -2,11 +2,27 @@
   <PropertyGroup>
     <AssemblyName>Ricemath.Machdesign</AssemblyName>
     <RootNamespace>Ricemath.Machdesign</RootNamespace>
-    <Description>Machine design formulas over the ricemath-machdesign C library.</Description>
+    <PackageId>RiceMath.Machdesign</PackageId>
+    <Version>0.1.0</Version>
+    <Description>Machine design formulas over the ricemath-machdesign C library: failure criteria, fatigue, contact, bolts, springs, shafts, gears, bearings, fracture and joints. The package holds the native library for each platform.</Description>
+    <Authors>Kevin J. Rice</Authors>
+    <Copyright>Copyright (c) 2026 Kevin J. Rice</Copyright>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
-    <IsPackable>false</IsPackable>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-machdesign</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>machine-design;fatigue;mechanical-engineering;stress;gears;bearings;fracture;uncertainty</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsPackable>true</IsPackable>
+    <IncludeBuildOutput>true</IncludeBuildOutput>
+    <NativeDir Condition="'$(NativeDir)' != '' and !HasTrailingSlash('$(NativeDir)')">$(NativeDir)/</NativeDir>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../generated/*.cs" />
+    <None Include="../README.md" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(NativeDir)' != ''">
+    <None Include="$(NativeDir)**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
   </ItemGroup>
 </Project>
