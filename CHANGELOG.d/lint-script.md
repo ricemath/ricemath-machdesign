@@ -1,0 +1,1 @@
+- tools/lint.sh lints the languages other than Rust and Python before the end of a task (it takes only the languages that the branch changed); the gate runs it with `--all`. The Ada rules are in ada/gnatcheck.rules.
