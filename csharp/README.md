@@ -28,7 +28,7 @@ dotnet build -c Release csharp/Ricemath.Machdesign
 
 Add a project reference to `csharp/Ricemath.Machdesign/Ricemath.Machdesign.csproj`. The assembly finds the C library
 (`libricemath_machdesign_capi.so`, `.dylib` or `ricemath_machdesign_capi.dll`) in this order: the file that the variable
-`RICEMATH_MACHDESIGN_LIB` names, the folder of the assembly, then the folders `release` and `debug` of `target/`
+`RICEMATH_MACHDESIGN_LIB` names, the folder of the assembly, the folder `runtimes/<rid>/native` of the assembly (the package puts the file there), then the folders `release` and `debug` of `target/`
 (or of `CARGO_TARGET_DIR`), the newest first. It reads no other file and installs nothing.
 
 ## Example
