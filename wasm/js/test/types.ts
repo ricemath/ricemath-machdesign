@@ -27,3 +27,7 @@ vonMisesStress({ sigmaXx: 1, wrong: 2 });
 // @ts-expect-error only some calls accept an uncertain number
 helicalSpringSolidLength({ value: 1, stdDev: 0 }, 1, 1);
 void [plain, named, safety, u, p, used, hertz, solid, first, km, fp, kind, line, init];
+
+// Default package initialization accepts no source.
+import { load } from "../index.js";
+void load();
