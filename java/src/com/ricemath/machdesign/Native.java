@@ -31,6 +31,8 @@ import java.util.concurrent.ConcurrentHashMap;
 @SuppressWarnings("restricted")
 final class Native {
     private static final String LIBRARY_PROPERTY = "ricemath.machdesign.library";
+    private static final String LIBRARY_VARIABLE = "RICEMATH_MACHDESIGN_LIB";
+    private static final String LIBRARY_STEM = "ricemath_machdesign_capi";
     private static final Linker LINKER = Linker.nativeLinker();
     private static final ValueLayout.OfDouble D = ValueLayout.JAVA_DOUBLE;
     private static final ValueLayout.OfInt I = ValueLayout.JAVA_INT;
@@ -60,12 +62,16 @@ final class Native {
         return new MachdesignException(4, "BadArgument", argument, reason, 0, 0, 0);
     }
 
-    // Find the library: the property `ricemath.machdesign.library` (a file), else the name in java.library.path.
+    // Find the library: the property `ricemath.machdesign.library` (a file), else the variable
+    // RICEMATH_MACHDESIGN_LIB, else the name in java.library.path, else the copy inside the jar.
     private static synchronized SymbolLookup library() {
         if (lookup == null) {
             String file = System.getProperty(LIBRARY_PROPERTY);
             if (file == null) {
-                String name = System.mapLibraryName("ricemath_machdesign_capi");
+                file = System.getenv(LIBRARY_VARIABLE);
+            }
+            if (file == null || file.isEmpty()) {
+                String name = System.mapLibraryName(LIBRARY_STEM);
                 for (String dir : System.getProperty("java.library.path", "").split(java.io.File.pathSeparator)) {
                     if (!dir.isEmpty() && Files.isRegularFile(Path.of(dir, name))) {
                         file = Path.of(dir, name).toString();
@@ -73,12 +79,56 @@ final class Native {
                     }
                 }
             }
-            if (file == null) {
-                throw new IllegalStateException("machdesign: set -D" + LIBRARY_PROPERTY + "=<library file>");
+            if (file == null || file.isEmpty()) {
+                file = extractFromJar().toString();
             }
             lookup = SymbolLookup.libraryLookup(Path.of(file), Arena.global());
         }
         return lookup;
+    }
+
+    /** The platform name of the jar folder: operating system and architecture, for example linux-x86_64. */
+    static String platform(String osName, String archName) {
+        String os = osName.toLowerCase(java.util.Locale.ROOT);
+        String arch = archName.toLowerCase(java.util.Locale.ROOT);
+        String o = os.contains("linux") ? "linux" : os.contains("mac") || os.contains("darwin") ? "macos"
+            : os.contains("windows") ? "windows" : os.trim();
+        String a = arch.equals("amd64") || arch.equals("x86_64") ? "x86_64"
+            : arch.equals("aarch64") || arch.equals("arm64") ? "aarch64" : arch.trim();
+        return o + "-" + a;
+    }
+
+    /** The error for a platform that the jar does not hold. It names the platform and the property. */
+    static IllegalStateException missingPlatform(String platform) {
+        return new IllegalStateException("machdesign: the jar has no native library for the platform " + platform
+            + "; set -D" + LIBRARY_PROPERTY + "=<library file>");
+    }
+
+    // Copy native/<os>-<arch>/<file> from the jar to a private temporary folder; remove it when the program ends.
+    private static Path extractFromJar() {
+        String platform = platform(System.getProperty("os.name", ""), System.getProperty("os.arch", ""));
+        String name = System.mapLibraryName(LIBRARY_STEM);
+        String resource = "/native/" + platform + "/" + name;
+        try (java.io.InputStream in = Native.class.getResourceAsStream(resource)) {
+            if (in == null) {
+                throw missingPlatform(platform);
+            }
+            Path dir = Files.createTempDirectory("ricemath-machdesign");
+            Path target = dir.resolve(name);
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                try {
+                    Files.deleteIfExists(target);
+                    Files.deleteIfExists(dir);
+                } catch (java.io.IOException e) {
+                    target.toFile().deleteOnExit();
+                    dir.toFile().deleteOnExit();
+                }
+            }));
+            Files.copy(in, target);
+            return target;
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("machdesign: cannot write the native library of " + platform, e);
+        }
     }
 
     private static MethodHandle handle(String cName, FunctionDescriptor shape) {
