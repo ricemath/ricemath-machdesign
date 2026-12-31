@@ -6,3 +6,4 @@ Four guide drafts and the index are written. Their examples are generated from e
 Python guide outputs match. The Rust runner needed dependency search paths for per-target build folders; I fixed that without changing library code.
 Both language examples now pass, including the wrong-number regression. I am checking packaging behavior and final documentation links.
 Focused Rust tests, page checks, formatting and clippy pass. Live mutations of every Python guide output are rejected; the full gate remains for review.
+Finished: four guides, index, README link, generated examples and gate checks are complete. Focused tests and lints pass; package skip/failure behavior is verified. Full gate is intentionally left to review.
