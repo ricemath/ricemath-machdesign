@@ -95,10 +95,16 @@ fn faults(page: &str) -> Vec<String> {
     }
     for ex in &examples {
         if ex.rust.is_empty() || ex.python.is_empty() || ex.text.is_empty() {
-            out.push(format!("{}: a Rust, Python or text block is missing", ex.title));
+            out.push(format!(
+                "{}: a Rust, Python or text block is missing",
+                ex.title
+            ));
         }
         if !(1..=3).contains(&sentences(&ex.prose)) {
-            out.push(format!("{}: the situation must be 1 to 3 sentences", ex.title));
+            out.push(format!(
+                "{}: the situation must be 1 to 3 sentences",
+                ex.title
+            ));
         }
         if sentences(&ex.meaning) != 1 {
             out.push(format!("{}: the meaning must be one sentence", ex.title));
@@ -133,13 +139,21 @@ fn rust_outputs(examples: &[Example]) -> Vec<String> {
         .current_dir(&dir)
         .output()
         .expect("cargo runs");
-    assert!(build.status.success(), "{}", String::from_utf8_lossy(&build.stderr));
+    assert!(
+        build.status.success(),
+        "{}",
+        String::from_utf8_lossy(&build.stderr)
+    );
     let outputs = (0..examples.len())
         .map(|i| {
             let run = Command::new(dir.join(format!("target/debug/ex{i}")))
                 .output()
                 .expect("the example runs");
-            assert!(run.status.success(), "example {i}: {}", String::from_utf8_lossy(&run.stderr));
+            assert!(
+                run.status.success(),
+                "example {i}: {}",
+                String::from_utf8_lossy(&run.stderr)
+            );
             String::from_utf8_lossy(&run.stdout).into_owned()
         })
         .collect();
@@ -151,12 +165,26 @@ fn rust_outputs(examples: &[Example]) -> Vec<String> {
 fn c_library() -> PathBuf {
     let dir = scratch("capi");
     let build = Command::new("cargo")
-        .args(["build", "--offline", "--locked", "--quiet", "-j", "2", "-p", "ricemath-machdesign-capi", "--target-dir"])
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "--quiet",
+            "-j",
+            "2",
+            "-p",
+            "ricemath-machdesign-capi",
+            "--target-dir",
+        ])
         .arg(&dir)
         .current_dir(root())
         .output()
         .expect("cargo runs");
-    assert!(build.status.success(), "{}", String::from_utf8_lossy(&build.stderr));
+    assert!(
+        build.status.success(),
+        "{}",
+        String::from_utf8_lossy(&build.stderr)
+    );
     dir.join("debug/libricemath_machdesign_capi.so")
 }
 
@@ -167,13 +195,21 @@ fn python_outputs(examples: &[Example]) -> Vec<String> {
         .iter()
         .map(|ex| {
             let run = Command::new("python3")
-                .args(["-I", "-c", "import sys; sys.path.insert(0, sys.argv[1]); exec(sys.argv[2])"])
+                .args([
+                    "-I",
+                    "-c",
+                    "import sys; sys.path.insert(0, sys.argv[1]); exec(sys.argv[2])",
+                ])
                 .arg(root().join("python"))
                 .arg(&ex.python)
                 .env("PYRMATHMACHDESIGN_LIB", &lib)
                 .output()
                 .expect("python3 runs");
-            assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
+            assert!(
+                run.status.success(),
+                "{}",
+                String::from_utf8_lossy(&run.stderr)
+            );
             String::from_utf8_lossy(&run.stdout).into_owned()
         })
         .collect()
@@ -202,8 +238,18 @@ fn each_rust_and_python_block_prints_the_result_of_the_page() {
     let rust = rust_outputs(&examples);
     let python = python_outputs(&examples);
     for (i, ex) in examples.iter().enumerate() {
-        assert_eq!(rust[i].trim_end(), ex.text.trim_end(), "Rust output of `{}`", ex.title);
-        assert_eq!(python[i].trim_end(), ex.text.trim_end(), "Python output of `{}`", ex.title);
+        assert_eq!(
+            rust[i].trim_end(),
+            ex.text.trim_end(),
+            "Rust output of `{}`",
+            ex.title
+        );
+        assert_eq!(
+            python[i].trim_end(),
+            ex.text.trim_end(),
+            "Python output of `{}`",
+            ex.title
+        );
     }
 }
 
