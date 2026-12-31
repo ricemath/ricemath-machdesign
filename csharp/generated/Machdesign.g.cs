@@ -8,23 +8,31 @@ namespace Ricemath.Machdesign;
 /// <summary>End type of a helical spring.</summary>
 public enum SpringEnd
 {
+    /// <summary>The value 0: plain.</summary>
     Plain = 0,
+    /// <summary>The value 1: plain ground.</summary>
     PlainGround = 1,
+    /// <summary>The value 2: squared.</summary>
     Squared = 2,
+    /// <summary>The value 3: squared ground.</summary>
     SquaredGround = 3,
 }
 
 /// <summary>How the ends of a spring are held.</summary>
 public enum SpringHold
 {
+    /// <summary>The value 0: both held.</summary>
     BothHeld = 0,
+    /// <summary>The value 1: one free.</summary>
     OneFree = 1,
 }
 
 /// <summary>Kind of rolling bearing.</summary>
 public enum BearingKind
 {
+    /// <summary>The value 0: ball.</summary>
     Ball = 0,
+    /// <summary>The value 1: roller.</summary>
     Roller = 1,
 }
 
@@ -254,7 +262,7 @@ public static partial class Machdesign
         => Uncertainty.Run("curved_beam_eccentricity_rectangle", new Measured[] { rIM, hM }, correlation,
             Native.rm_machdesign_curved_beam_eccentricity_rectangle_u, Native.rm_machdesign_curved_beam_eccentricity_rectangle_propagate);
 
-    /// <summary>Results of <see cref="CurvedBeamStress()" />.</summary>
+    /// <summary>Results of <c>CurvedBeamStress</c>.</summary>
     public readonly record struct CurvedBeamStressResult(double InnerPa, double OuterPa);
 
     /// <summary>Stresses at the inner and outer fibre of a curved beam in Pa (plain call). Arguments (units): momentNM: N m; forceN: N; areaM2: m^2; rCM: m; eM: m; rIM: m; rOM: m.</summary>
@@ -429,7 +437,7 @@ public static partial class Machdesign
         return r0;
     }
 
-    /// <summary>Results of <see cref="InterferenceFitCapacity()" />.</summary>
+    /// <summary>Results of <c>InterferenceFitCapacity</c>.</summary>
     public readonly record struct InterferenceFitCapacityResult(double AxialForceN, double TorqueNM);
 
     /// <summary>Axial force in N and torque in N m that a press fit holds (plain call). Arguments (units): pressurePa: Pa; mu: 1; rM: m; lengthM: m.</summary>
@@ -453,7 +461,7 @@ public static partial class Machdesign
         => Uncertainty.Run("interference_fit_pressure", new Measured[] { deltaM, rM, rIM, rOM, eIPa, nuI, eOPa, nuO }, correlation,
             Native.rm_machdesign_interference_fit_pressure_u, Native.rm_machdesign_interference_fit_pressure_propagate);
 
-    /// <summary>Results of <see cref="InterferenceFitStresses()" />.</summary>
+    /// <summary>Results of <c>InterferenceFitStresses</c>.</summary>
     public readonly record struct InterferenceFitStressesResult(double PressurePa, double HubContactHoopPa, double HubOuterHoopPa, double ShaftContactHoopPa, double ShaftBoreHoopPa);
 
     /// <summary>Pressure and hoop stresses of a press fit in Pa (plain call). Arguments (units): deltaM: m; rM: m; rIM: m; rOM: m; eIPa: Pa; nuI: 1; eOPa: Pa; nuO: 1.</summary>
@@ -529,7 +537,7 @@ public static partial class Machdesign
         => Uncertainty.Run("modified_mohr_safety_factor", new Measured[] { s1Pa, s3Pa, sutPa, sucPa }, correlation,
             Native.rm_machdesign_modified_mohr_safety_factor_u, Native.rm_machdesign_modified_mohr_safety_factor_propagate);
 
-    /// <summary>Results of <see cref="MohrCircle2d()" />.</summary>
+    /// <summary>Results of <c>MohrCircle2d</c>.</summary>
     public readonly record struct MohrCircle2dResult(double CentrePa, double RadiusPa, double Sigma1Pa, double Sigma2Pa, double TauMaxPa, double ThetaPRad);
 
     /// <summary>Mohr circle of a plane stress state (plain call). Arguments (units): sigmaXPa: Pa; sigmaYPa: Pa; tauXyPa: Pa.</summary>
@@ -704,7 +712,7 @@ public static partial class Machdesign
         return r0 != 0;
     }
 
-    /// <summary>Results of <see cref="PrincipalStresses3d()" />.</summary>
+    /// <summary>Results of <c>PrincipalStresses3d</c>.</summary>
     public readonly record struct PrincipalStresses3dResult(double Sigma1Pa, double Sigma2Pa, double Sigma3Pa);
 
     /// <summary>Principal stresses, largest first (plain call). Arguments (units): sigmaXxPa: Pa; sigmaYyPa: Pa; sigmaZzPa: Pa; sigmaXyPa: Pa; sigmaYzPa: Pa; sigmaZxPa: Pa.</summary>
@@ -815,7 +823,7 @@ public static partial class Machdesign
         => Uncertainty.Run("soderberg", new Measured[] { saPa, smPa, sePa, syPa }, correlation,
             Native.rm_machdesign_soderberg_u, Native.rm_machdesign_soderberg_propagate);
 
-    /// <summary>Results of <see cref="StressInvariants3d()" />.</summary>
+    /// <summary>Results of <c>StressInvariants3d</c>.</summary>
     public readonly record struct StressInvariants3dResult(double I1Pa, double I2Pa2, double I3Pa3);
 
     /// <summary>The three invariants of a stress tensor (plain call). Arguments (units): sigmaXxPa: Pa; sigmaYyPa: Pa; sigmaZzPa: Pa; sigmaXyPa: Pa; sigmaYzPa: Pa; sigmaZxPa: Pa.</summary>
@@ -826,7 +834,7 @@ public static partial class Machdesign
         return new StressInvariants3dResult(r0, r1, r2);
     }
 
-    /// <summary>Results of <see cref="StressTransform2d()" />.</summary>
+    /// <summary>Results of <c>StressTransform2d</c>.</summary>
     public readonly record struct StressTransform2dResult(double SigmaXPa, double SigmaYPa, double TauPa);
 
     /// <summary>Stresses on axes turned by `theta_rad` (plain call). Arguments (units): sigmaXPa: Pa; sigmaYPa: Pa; tauXyPa: Pa; thetaRad: rad.</summary>
