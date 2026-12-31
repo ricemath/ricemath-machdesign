@@ -14,7 +14,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the C library
-        run: nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-machdesign-capi
+        run: |
+          cargo fetch --locked
+          nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-machdesign-capi
       - name: Install cpanm
         # Make local::lib modules available to later steps.
         run: |

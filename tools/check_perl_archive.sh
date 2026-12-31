@@ -26,6 +26,7 @@ set -- Math-RiceMath-Machdesign-*.tar.gz
 [ "$#" -eq 1 ] && [ -f "$1" ]
 tar -xzf "$1" -C "$archive_tmp/unpacked"
 cd "$archive_tmp/unpacked"/Math-RiceMath-Machdesign-*
+perl -MCPAN::Meta -e 'CPAN::Meta->load_file("META.json")->validate or die "invalid CPAN metadata\n"'
 perl Makefile.PL
 make test
 printf '%s\n' 'CPAN ARCHIVE GREEN'

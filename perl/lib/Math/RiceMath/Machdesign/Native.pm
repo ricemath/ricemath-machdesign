@@ -2,7 +2,7 @@ package Math::RiceMath::Machdesign::Native;
 use strict;
 use warnings;
 use Config;
-use Encode        ();
+use Encode         ();
 use File::Basename ();
 use File::Spec;
 use FFI::CheckLib ();

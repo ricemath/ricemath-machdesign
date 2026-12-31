@@ -20,35 +20,35 @@ sub unescape {
 
 # The config cases of spec/config_cases.tsv, the same file as the other languages.
 subtest config_cases => sub {
-TestHelper::needs_folder('spec');
-my $cases = 0;
-for my $line ( TestHelper::lines( TestHelper::path(qw(spec config_cases.tsv)), ':encoding(UTF-8)' ) ) {
-    next if $line eq q{} || $line =~ /\A#/ || $line =~ /\Aid\t/;
-    my @field   = split /\t/, $line, -1;
-    my @expect  = split / /,  $field[3];
-    my $s       = $class->new;
-    my $method  = $field[1] eq 'yaml' ? 'apply_yaml' : 'apply_env_text';
-    my $applied = eval { $s->$method( unescape( $field[2] ) ) };
-    if ( $expect[0] eq 'ok' ) {
-        is( $applied, $expect[1], "$field[0]: applied" );
+    TestHelper::needs_folder('spec');
+    my $cases = 0;
+    for my $line ( TestHelper::lines( TestHelper::path(qw(spec config_cases.tsv)), ':encoding(UTF-8)' ) ) {
+        next if $line eq q{} || $line =~ /\A#/ || $line =~ /\Aid\t/;
+        my @field   = split /\t/, $line, -1;
+        my @expect  = split / /,  $field[3];
+        my $s       = $class->new;
+        my $method  = $field[1] eq 'yaml' ? 'apply_yaml' : 'apply_env_text';
+        my $applied = eval { $s->$method( unescape( $field[2] ) ) };
+        if ( $expect[0] eq 'ok' ) {
+            is( $applied, $expect[1], "$field[0]: applied" );
+        }
+        else {
+            my $e = $@;
+            ok(
+                ref $e && $e->kind eq "Config$expect[1]" && $e->line == $expect[2] && $e->start < $e->end,
+                "$field[0]: error $expect[1]"
+            ) or diag("got: $e");
+        }
+        for my $check ( grep { length } split /;/, $field[4] // q{} ) {
+            my ( $key, $want ) = split /=/, $check, 2;
+            my ( $value, $std_dev ) = split / /, $want;
+            my $m = $s->get($key);
+            ok( $m->{value} == $value && $m->{std_dev} == $std_dev, "$field[0]: $check" ) or diag("got $m->{value} $m->{std_dev}");
+        }
+        $cases++;
     }
-    else {
-        my $e = $@;
-        ok(
-            ref $e && $e->kind eq "Config$expect[1]" && $e->line == $expect[2] && $e->start < $e->end,
-            "$field[0]: error $expect[1]"
-        ) or diag("got: $e");
-    }
-    for my $check ( grep { length } split /;/, $field[4] // q{} ) {
-        my ( $key, $want ) = split /=/, $check, 2;
-        my ( $value, $std_dev ) = split / /, $want;
-        my $m = $s->get($key);
-        ok( $m->{value} == $value && $m->{std_dev} == $std_dev, "$field[0]: $check" ) or diag("got $m->{value} $m->{std_dev}");
-    }
-    $cases++;
-}
-cmp_ok( $cases, '>', 0, 'a config case was replayed' );
-done_testing;
+    cmp_ok( $cases, '>', 0, 'a config case was replayed' );
+    done_testing;
 };
 
 my $s      = $class->new;

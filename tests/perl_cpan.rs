@@ -15,9 +15,18 @@ fn loading_without_a_library_names_packages_and_variable() {
         .env("PLRMATHMACHDESIGN_LIB", root.join("perl/t/no-such-library"))
         .output()
         .expect("Perl runs");
-    assert!(!output.status.success(), "loading must fail without the library");
+    assert!(
+        !output.status.success(),
+        "loading must fail without the library"
+    );
     let error = String::from_utf8_lossy(&output.stderr);
-    for name in ["PLRMATHMACHDESIGN_LIB", "ricemath-machdesign-capi", "Alien::RiceMath", "FFI::Platypus", "FFI::CheckLib"] {
+    for name in [
+        "PLRMATHMACHDESIGN_LIB",
+        "ricemath-machdesign-capi",
+        "Alien::RiceMath",
+        "FFI::Platypus",
+        "FFI::CheckLib",
+    ] {
         assert!(error.contains(name), "missing {name}: {error}");
     }
     assert_eq!(error.matches("machdesign: install").count(), 1);
@@ -31,16 +40,32 @@ fn cpan_archive_has_metadata_licenses_and_external_replay() {
         eprintln!("skip CPAN inputs: perl/ is absent from the crate archive");
         return;
     }
-    for file in ["Changes", "LICENSE", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "MANIFEST"] {
-        assert!(root.join("perl").join(file).is_file(), "missing perl/{file}");
+    for file in [
+        "Changes",
+        "LICENSE",
+        "LICENSE-MIT",
+        "LICENSE-APACHE",
+        "NOTICE",
+        "MANIFEST",
+    ] {
+        assert!(
+            root.join("perl").join(file).is_file(),
+            "missing perl/{file}"
+        );
     }
     for file in ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"] {
-        assert_eq!(fs::read(root.join(file)).unwrap(), fs::read(root.join("perl").join(file)).unwrap());
+        assert_eq!(
+            fs::read(root.join(file)).unwrap(),
+            fs::read(root.join("perl").join(file)).unwrap()
+        );
     }
     let makefile = fs::read_to_string(root.join("perl/Makefile.PL")).unwrap();
     assert!(makefile.contains("Kevin J. Rice <info@ricemath.com>"));
     assert!(makefile.contains("apache_2_0"));
-    assert!(!makefile.contains("'Alien::RiceMath' =>"), "Alien must be optional");
+    assert!(
+        !makefile.contains("'Alien::RiceMath' =>"),
+        "Alien must be optional"
+    );
     let step = fs::read_to_string(root.join("tools/gate.d/65-perl-cpan.sh")).unwrap();
     assert!(step.contains("tools/check_perl_archive.sh"));
     let workflow = fs::read_to_string(root.join(".github/workflows/cpan.yml")).unwrap();
