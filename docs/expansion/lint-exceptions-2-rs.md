@@ -14,6 +14,16 @@ C parameter and type names. The remaining files below are outside this fixed cle
 No new mathematical signatures or accuracy claims are introduced. Existing fixture
 tolerances are unchanged. The full gate is reserved for merge checks by the work packet.
 
+Validation: 135 tests pass across the six C integration suites and six Rust reference
+suites. All five edited examples run successfully. Formatting and workspace Clippy
+with warnings denied pass for default and SIMD features. Both C generators and
+the dependent JavaScript, Python, C#, Java, Excel, MATLAB, XLL and R generators
+report current files. The C header is unchanged from the base.
+
+The retained naming exceptions in edited generated files have explicit ABI
+compatibility reasons. Reasons in the 53 exceptions outside this cleanup batch
+were not revised; this batch does not claim to justify those existing suppressions.
+
 Remaining baseline entries:
 
 - `capi/src/batch.rs`: 3
