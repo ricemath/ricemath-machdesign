@@ -43,7 +43,7 @@ fn setup(tag: &str) -> Option<(PathBuf, String)> {
     write(&bin.join("gfortran"), "#!/bin/sh\n[ ! -e fortran/FAIL ]\n");
     for name in ["gofmt", "go", "golangci-lint", "gfortran"] {
         let made = Command::new("chmod").arg("+x").arg(bin.join(name)).status();
-        if !made.map(|s| s.success()).unwrap_or(false) {
+        if !made.is_ok_and(|s| s.success()) {
             eprintln!("skipped: chmod is not here");
             return None;
         }
