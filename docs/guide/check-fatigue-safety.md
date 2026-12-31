@@ -10,6 +10,32 @@ All four stresses below are in Pa.
 The safety factor has no unit.
 
 <!-- examples -->
+```rust
+use ricemath_machdesign::fatigue::modified_goodman;
+use ricemath_machdesign::stress::SafetyFactor;
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let result = modified_goodman(100000000.0, 150000000.0, 200000000.0, 600000000.0)?;
+    let SafetyFactor::Finite(result) = result else { return Err("no finite load".into()); };
+    println!("{result:.6}");
+    Ok(())
+}
+```
+
+```text
+1.333333
+```
+
+```python
+from pyrmathmachdesign import modified_goodman
+
+result = modified_goodman(100000000.0, 150000000.0, 200000000.0, 600000000.0)
+print(f"{result:.6f}")
+```
+
+```text
+1.333333
+```
 <!-- /examples -->
 
 ## Inputs

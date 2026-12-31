@@ -10,6 +10,30 @@ Both diameters are in m.
 The printed rate is in N/m.
 
 <!-- examples -->
+```rust
+use ricemath_machdesign::spring::helical_spring_rate;
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let result = helical_spring_rate(80000000000.0, 0.002, 0.016, 10.0)?;
+    println!("{result:.6} N/m");
+    Ok(())
+}
+```
+
+```text
+3906.250000 N/m
+```
+
+```python
+from pyrmathmachdesign import helical_spring_rate
+
+result = helical_spring_rate(80000000000.0, 0.002, 0.016, 10.0)
+print(f"{result:.6f} N/m")
+```
+
+```text
+3906.250000 N/m
+```
 <!-- /examples -->
 
 ## Inputs

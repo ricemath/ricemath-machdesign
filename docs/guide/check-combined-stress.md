@@ -10,6 +10,31 @@ All tensor components below are in Pa.
 The printed result is in Pa.
 
 <!-- examples -->
+```rust
+use ricemath_machdesign::stress::{von_mises_stress, StressTensor3D};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let stress = StressTensor3D { xx: 80000000.0, yy: -20000000.0, zz: 30000000.0, xy: 25000000.0, yz: -10000000.0, zx: 15000000.0 }; // Pa
+    let result = von_mises_stress(&stress)?;
+    println!("{result:.6} Pa");
+    Ok(())
+}
+```
+
+```text
+101734949.746879 Pa
+```
+
+```python
+from pyrmathmachdesign import von_mises_stress
+
+result = von_mises_stress(80000000.0, -20000000.0, 30000000.0, 25000000.0, -10000000.0, 15000000.0)
+print(f"{result:.6f} Pa")
+```
+
+```text
+101734949.746879 Pa
+```
 <!-- /examples -->
 
 ## Inputs

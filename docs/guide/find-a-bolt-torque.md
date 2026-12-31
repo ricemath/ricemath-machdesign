@@ -11,6 +11,30 @@ The coefficient has no unit.
 The printed torque is in N m.
 
 <!-- examples -->
+```rust
+use ricemath_machdesign::bolt::bolt_torque;
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let result = bolt_torque(0.2, 0.01, 20000.0)?;
+    println!("{result:.6} N m");
+    Ok(())
+}
+```
+
+```text
+40.000000 N m
+```
+
+```python
+from pyrmathmachdesign import bolt_torque
+
+result = bolt_torque(0.2, 0.01, 20000.0)
+print(f"{result:.6f} N m")
+```
+
+```text
+40.000000 N m
+```
 <!-- /examples -->
 
 ## Inputs
