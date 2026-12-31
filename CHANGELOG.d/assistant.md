@@ -1,0 +1,1 @@
+- docs/assistant/functions.json describes each Python function for assistants (summary, other names, units, true example); questions.tsv tests the word search; tools/check_assistant.py checks both in the gate, and the wheel holds assistant.json. The power screw self-locking call now gives its flag as 1.0 or 0.0.

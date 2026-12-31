@@ -21,4 +21,4 @@ Repository = "https://github.com/ricemath/ricemath-machdesign"
 packages = ["pyrmathmachdesign"]
 
 [tool.setuptools.package-data]
-pyrmathmachdesign = ["py.typed", "_lib/*"]
+pyrmathmachdesign = ["py.typed", "_lib/*", "assistant.json"]
