@@ -111,3 +111,60 @@ fn c_api_page_keeps_build_checks_in_technical_notes() {
         .expect("the licence footer is preserved");
     assert_eq!(after_copyright.trim(), "<!-- user-page -->");
 }
+
+fn function_page() -> String {
+    std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages/functions.md"))
+        .expect("the function page is readable")
+}
+
+#[test]
+fn function_groups_explain_their_place_in_a_call_sequence() {
+    // Given the function page, when read by group, then every group explains its links.
+    let text = function_page();
+    for heading in ["In plain words", "Words to know", "How the parts fit together"] {
+        assert!(text.contains(&format!("\n## {heading}\n")), "{heading}");
+    }
+    for label in ["What you can do with it", "Who uses it", "Main topics"] {
+        assert!(text.contains(&format!("**{label}:**")), "{label}");
+    }
+    for heading in [
+        "Types",
+        "Module `exact`",
+        "Module `stress`",
+        "Module `fatigue`",
+        "Contact, bolts and springs",
+        "Shafts, gears and bearings",
+        "Module `fracture`",
+        "Module `joint`",
+        "Module `batch`",
+    ] {
+        let marker = format!("\n## {heading}\n");
+        let section = text.split_once(&marker).expect("the group exists").1;
+        let section = section.split("\n## ").next().expect("the section exists");
+        let fits = section.split_once("**How it fits:**").expect(heading).1;
+        assert!(fits.contains("](#"), "{heading}: function links");
+        assert!(fits.contains("https://en.wikipedia.org/wiki/"), "{heading}: reading aid");
+    }
+}
+
+#[test]
+fn function_page_displays_accessible_local_drawings() {
+    // Given a local drawing, when linked from the page, then it has alternative text and a description.
+    let text = function_page();
+    let mut count = 0;
+    for part in text.split("![").skip(1) {
+        let (alt, target) = part.split_once("](").expect("an image has alternative text");
+        assert!(!alt.trim().is_empty());
+        let target = target.split(')').next().expect("an image has a target");
+        assert!(target.starts_with("../images/") && target.ends_with(".svg"));
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages").join(target);
+        let svg = std::fs::read_to_string(path).expect("the drawing is readable");
+        assert!(svg.len() <= 40 * 1024);
+        assert!(svg.contains("<title") && svg.contains("<desc"));
+        for forbidden in ["<script", "href=", "url(", "@font-face", "<foreignObject"] {
+            assert!(!svg.contains(forbidden), "{forbidden}");
+        }
+        count += 1;
+    }
+    assert!((1..=4).contains(&count), "one to four local drawings");
+}
