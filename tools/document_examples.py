@@ -36,7 +36,10 @@ def main() -> None:
         # This changes a generated result, rather than introducing another fixture number.
         page = (ROOT / "docs/guide/find-a-bolt-torque.md").read_text()
         output = next(body for kind, body in BLOCK.findall(page) if kind == "text")
-        changed = page.replace(output, "-" + output)
+        sample = f"```python\nprint({output!r}, end='')\n```\n\n```text\n{output}```\n"
+        if check(sample, "original guide"):
+            sys.exit("unchanged result was rejected")
+        changed = sample.replace("```text\n" + output, "```text\n-" + output)
         errors = check(changed, "changed guide")
         if errors != ["changed guide: example output differs"]:
             sys.exit("wrong displayed number was not rejected")

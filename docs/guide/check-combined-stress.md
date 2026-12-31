@@ -13,9 +13,9 @@ The printed result is in Pa.
 ```rust
 use ricemath_machdesign::stress::{von_mises_stress, StressTensor3D};
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), String> {
     let stress = StressTensor3D { xx: 80000000.0, yy: -20000000.0, zz: 30000000.0, xy: 25000000.0, yz: -10000000.0, zx: 15000000.0 }; // Pa
-    let result = von_mises_stress(&stress)?;
+    let result = von_mises_stress(&stress).map_err(|e| e.to_string())?;
     println!("{result:.6} Pa");
     Ok(())
 }

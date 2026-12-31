@@ -14,8 +14,8 @@ The printed torque is in N m.
 ```rust
 use ricemath_machdesign::bolt::bolt_torque;
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let result = bolt_torque(0.2, 0.01, 20000.0)?;
+fn main() -> Result<(), String> {
+    let result = bolt_torque(0.2, 0.01, 20000.0).map_err(|e| e.to_string())?;
     println!("{result:.6} N m");
     Ok(())
 }

@@ -13,8 +13,8 @@ The printed rate is in N/m.
 ```rust
 use ricemath_machdesign::spring::helical_spring_rate;
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let result = helical_spring_rate(80000000000.0, 0.002, 0.016, 10.0)?;
+fn main() -> Result<(), String> {
+    let result = helical_spring_rate(80000000000.0, 0.002, 0.016, 10.0).map_err(|e| e.to_string())?;
     println!("{result:.6} N/m");
     Ok(())
 }

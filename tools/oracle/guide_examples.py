@@ -20,14 +20,17 @@ def example(table: str, row: str, module: str, function: str, unit: str) -> str:
         )
         setup = f"    let stress = StressTensor3D {{ {components} }}; // Pa\n"
         rust_args = "&stress"
-    call = f"    let result = {function}({rust_args})?;\n"
+    call = f"    let result = {function}({rust_args}).map_err(|e| e.to_string())?;\n"
     if function == "modified_goodman":
         imports += "\nuse ricemath_machdesign::stress::SafetyFactor;"
-        call += '    let SafetyFactor::Finite(result) = result else { return Err("no finite load".into()); };\n'
+        call += (
+            "    let SafetyFactor::Finite(result) = result else {\n"
+            '        return Err("no finite load".into());\n    };\n'
+        )
     output = f"{float(fields[2]):.6f} {unit}".rstrip() + "\n"
     suffix = f" {unit}" if unit else ""
     rust = (
-        f"{imports}\n\nfn main() -> Result<(), Box<dyn std::error::Error>> {{\n"
+        f"{imports}\n\nfn main() -> Result<(), String> {{\n"
         f"{setup}{call}" + '    println!("{result:.6}' + suffix + '");\n    Ok(())\n}\n'
     )
     python = (
@@ -35,7 +38,10 @@ def example(table: str, row: str, module: str, function: str, unit: str) -> str:
         f"result = {function}({', '.join(args)})\n"
         'print(f"{result:.6f}' + suffix + '")\n'
     )
-    return f"```rust\n{rust}```\n\n```text\n{output}```\n\n```python\n{python}```\n\n```text\n{output}```\n"
+    return (
+        f"```rust\n{rust}```\n\n```text\n{output}```\n\n"
+        f"```python\n{python}```\n\n```text\n{output}```\n"
+    )
 
 
 def main() -> None:
