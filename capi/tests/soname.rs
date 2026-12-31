@@ -36,7 +36,9 @@ fn run(program: &str, args: &[&str]) -> String {
 fn target_dir() -> PathBuf {
     match env::var("CARGO_TARGET_DIR") {
         Ok(dir) if !dir.is_empty() => PathBuf::from(dir),
-        _ => Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("target"),
+        _ => Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("target"),
     }
 }
 
