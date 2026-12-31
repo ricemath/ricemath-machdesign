@@ -53,7 +53,7 @@ export async function init(source) {
   let s = await source;
   if (s === undefined) {
     const url = new URL("./machdesign.wasm", import.meta.url);
-    if (url.protocol === "file:") {
+    if (typeof process !== "undefined" && process.versions?.node) {
       const { readFile } = await import("node:fs/promises");
       s = await readFile(url);
     } else {

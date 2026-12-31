@@ -55,7 +55,7 @@ test("Given an npm archive, when installed offline outside the repository, then 
       };
       await load(); check();
       await init(); check();
-      const bytes = await readFile(import.meta.resolve("@ricemath/machdesign/machdesign.wasm").replace("file://", ""));
+      const bytes = await readFile(new URL(import.meta.resolve("@ricemath/machdesign/machdesign.wasm")));
       await load(bytes); check();
       await init(Promise.resolve(bytes)); check();
       const module = await WebAssembly.compile(bytes);
@@ -64,9 +64,36 @@ test("Given an npm archive, when installed offline outside the repository, then 
       await load(new Response(bytes, { headers: { "Content-Type": "application/wasm" } })); check();
       await assert.rejects(load(new Uint8Array()), WebAssembly.CompileError);
       await load(); check();
-      console.log("installed archive: default load, bytes, module, response and recovery passed");
+      // A browser context has no Node process and uses the adjacent URL with fetch.
+      const { SourceTextModule, createContext } = await import("node:vm");
+      let fetches = 0;
+      let status = 200;
+      const context = createContext({ WebAssembly, TextEncoder, TextDecoder, Response,
+        URL, fetch: async (url) => {
+          assert.equal(url.href, "https://example.test/package/machdesign.wasm");
+          fetches++;
+          return new Response(status === 200 ? bytes : null, { status });
+        } });
+      const runtimeUrl = new URL("./runtime.js", import.meta.resolve("@ricemath/machdesign"));
+      const callsUrl = new URL("./calls.js", runtimeUrl);
+      const calls = new SourceTextModule(await readFile(callsUrl, "utf8"), { context });
+      const browser = new SourceTextModule(await readFile(runtimeUrl, "utf8"), {
+        context, initializeImportMeta(meta) { meta.url = "https://example.test/package/runtime.js"; },
+      });
+      await browser.link((specifier) => { assert.equal(specifier, "./calls.js"); return calls; });
+      await browser.evaluate();
+      await browser.namespace.load();
+      assert.equal(fetches, 1);
+      await browser.namespace.load(bytes);
+      assert.equal(fetches, 1);
+      status = 404;
+      await assert.rejects(browser.namespace.load(), /wasm fetch failed: 404/);
+      status = 200;
+      await browser.namespace.load();
+      assert.equal(fetches, 3);
+      console.log("installed archive: default load, bytes, module, response, browser fetch and recovery passed");
     `;
-    const output = run(process.execPath, ["--input-type=module", "-e", script, JSON.stringify({ inputs: fields[1].split(",").map(Number), expected })]);
+    const output = run(process.execPath, ["--experimental-vm-modules", "--input-type=module", "-e", script, JSON.stringify({ inputs: fields[1].split(",").map(Number), expected })]);
     assert.match(output, /installed archive:/);
     console.log(output.trim());
   } finally {
