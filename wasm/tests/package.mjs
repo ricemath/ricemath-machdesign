@@ -46,7 +46,7 @@ test("Given an npm archive, when installed offline outside the repository, then 
     const script = `
       import assert from "node:assert/strict";
       import { readFile } from "node:fs/promises";
-      import { load, init, initSync, vonMisesStress } from "@ricemath/machdesign";
+      import { load, init, initSync, vonMisesStress, Settings } from "@ricemath/machdesign";
       const args = JSON.parse(process.argv[1]);
       const check = () => {
         const value = vonMisesStress(...args.inputs);
@@ -84,6 +84,7 @@ test("Given an npm archive, when installed offline outside the repository, then 
       await browser.evaluate();
       await browser.namespace.load();
       assert.equal(fetches, 1);
+      assert.equal(new browser.namespace.Settings().fingerprint(), new Settings().fingerprint());
       await browser.namespace.load(bytes);
       assert.equal(fetches, 1);
       status = 404;

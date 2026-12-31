@@ -42,6 +42,6 @@ fn npm_archive_test_is_in_the_gate() {
         return;
     };
     let text = fs::read_to_string(folder.join("gate.d/80-npm-package.sh")).expect("npm gate step");
-    assert!(text.contains("wasm/build-npm.sh"));
+    assert!(text.contains("wasm/build.sh"));
     assert!(text.contains("node --test wasm/tests/package.mjs"));
 }
