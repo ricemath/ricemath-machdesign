@@ -16,6 +16,8 @@ package body Ricemath_Machdesign.Contact is
      (if D.Flat then 0.0 else 1.0 / D.Value);
 
    --  Checks of the shared inputs, in the order of the Rust code.
+   pragma Annotate (gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity",
+                    "one flat list of input checks; each branch is a single test");
    function Make_Pair
      (Force, E1, Nu1 : Long_Float; D1 : Diameter;
       E2, Nu2        : Long_Float; D2 : Diameter) return Pair
@@ -65,6 +67,7 @@ package body Ricemath_Machdesign.Contact is
       end if;
       return Q;
    end Make_Pair;
+   pragma Annotate (gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");
 
    function Hertz_Sphere_Contact
      (Force, E1, Nu1 : Long_Float; D1 : Diameter;

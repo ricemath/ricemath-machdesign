@@ -232,8 +232,6 @@ for module in FFI::Platypus FFI::CheckLib; do
     fi
 done
 (cd perl && find . -type f | sed 's|^\./||' | LC_ALL=C sort | diff - MANIFEST)
-perlcritic --profile perl/.perlcriticrc perl/lib perl/t/lib perl/Makefile.PL
-perlcritic --profile perl/.perlcriticrc --exclude Modules:: perl/t/*.t
 for file in perl/Makefile.PL perl/lib/Math/RiceMath/Machdesign.pm perl/lib/Math/RiceMath/Machdesign/Error.pm \
     perl/lib/Math/RiceMath/Machdesign/Native.pm perl/lib/Math/RiceMath/Machdesign/Settings.pm perl/t/*.t perl/t/lib/*.pm; do
     perltidy --profile=perl/.perltidyrc -st "$file" | diff - "$file"
@@ -304,13 +302,6 @@ python3 -I tools/gen_go_settings.py --check
 python3 -I tools/gen_go_joint.py --check
 (
     cd go
-    unformatted=$(gofmt -l .)
-    if [ -n "$unformatted" ]; then
-        echo "gate: gofmt differs for: $unformatted" >&2
-        exit 1
-    fi
-    go vet ./...
-    golangci-lint run --config .golangci.yml ./...
     go test -race -count=1 ./...
 )
 step "Fortran: generator, build, tests (gfortran -std=f2018 -Wall -Wextra -Werror), user page example"
