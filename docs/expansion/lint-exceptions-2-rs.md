@@ -48,3 +48,9 @@ Remaining baseline entries:
 - `wasm/examples/rust_bits.rs`: 4
 - `wasm/src/lib.rs`: 3
 - `wasm/tests/memory.rs`: 1
+
+Follow-up lint validation: corrected Python string delimiters in the two clamped-member
+call expressions without changing their values; the C call generator and header checks
+pass. Ruff over tools and tests, formatting, workspace Clippy with warnings denied,
+and all 135 selected Rust/C integration tests pass. The test wrapper failed before
+execution because it passed `--collect-only` to Cargo; focused Cargo commands passed.
