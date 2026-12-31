@@ -1,0 +1,4 @@
+# Functions of the C header that this language does not have yet. Write them; add no line.
+settings_get
+settings_set_fraction
+settings_set_named

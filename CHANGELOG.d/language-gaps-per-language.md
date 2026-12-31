@@ -1,0 +1,1 @@
+- Language gaps: one file for each language, tools/language_gaps/LANGUAGE.txt, replaces tools/language_gaps.txt, so two languages merge without a conflict.
