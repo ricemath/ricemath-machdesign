@@ -2,6 +2,162 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-machdesign/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-machdesign/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-machdesign/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-machdesign/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-machdesign/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-machdesign/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-machdesign/blob/main/perl/README.md) | [Java](https://github.com/ricemath/ricemath-machdesign/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-machdesign/blob/main/ada/README.md) | [Kotlin](https://github.com/ricemath/ricemath-machdesign/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-machdesign/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-machdesign/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-machdesign/blob/main/matlab/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-machdesign/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-machdesign/blob/main/excel/README.md) | [PHP](https://github.com/ricemath/ricemath-machdesign/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-machdesign/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-machdesign/blob/main/vb/README.md)
 
+## In plain words
+
+This library helps you check how machine parts carry loads and how long they may last under [repeated loads (fatigue)](https://en.wikipedia.org/wiki/Fatigue_(material)). It calculates [force per area (stress)](https://en.wikipedia.org/wiki/Stress_(mechanics)), sizes and [uncertainty](https://en.wikipedia.org/wiki/Measurement_uncertainty) for parts and joints.
+
+**What you can do with it:**
+
+- Check a steady load with [`von_mises_safety_factor`](#von_mises_safety_factor).
+- Estimate life under repeated loads with [`basquin_cycles`](#basquin_cycles).
+- Find pressure where curved parts touch with [`hertz_sphere_contact`](#hertz_sphere_contact).
+- Check how a bolt shares a load with [`bolted_joint`](#bolted_joint).
+- Size a shaft with [`shaft_diameter_de_goodman`](#shaft_diameter_de_goodman).
+- Estimate how long a crack grows with [`paris_cycles`](#paris_cycles).
+- Check a tight shaft and hub with [`interference_fit_pressure`](#interference_fit_pressure).
+- Check a coiled spring with [`helical_spring_stress`](#helical_spring_stress).
+
+**Who uses it:**
+
+- Mechanical engineers check whether a shaft can carry bending and twisting loads.
+- Maintenance engineers estimate growth of an observed crack between inspections.
+- Product designers check bolt loads and spring sizes in an assembly.
+- Engineering teachers compare failure checks for the same part and load.
+
+**Main topics:**
+
+- [Stress](https://en.wikipedia.org/wiki/Stress_(mechanics)): describe internal loads before a failure check.
+- [Fatigue](https://en.wikipedia.org/wiki/Fatigue_(material)): check parts that carry repeated loads.
+- [Contact mechanics](https://en.wikipedia.org/wiki/Contact_mechanics): find pressure where curved surfaces touch.
+- [Bolted joint](https://en.wikipedia.org/wiki/Bolted_joint): find how fasteners and clamped parts share an applied load.
+- [Spring](https://en.wikipedia.org/wiki/Spring_(device)): check the load, movement and vibration of a coiled spring.
+- [Shaft](https://en.wikipedia.org/wiki/Shaft_(mechanical_component)), [gear](https://en.wikipedia.org/wiki/Gear) and [bearing](https://en.wikipedia.org/wiki/Bearing_(mechanical)): check parts that transmit or support rotation.
+- [Fracture mechanics](https://en.wikipedia.org/wiki/Fracture_mechanics): check a known crack and its growth.
+- [Machine element](https://en.wikipedia.org/wiki/Machine_element): check curved beams, tight fits, welds, screws and clutches.
+- [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): carry input uncertainty into a calculated result.
+
+## Words to know
+
+These links explain words; they are reading aids rather than formula sources.
+
+- [Stress](https://en.wikipedia.org/wiki/Stress_(mechanics)) is internal force divided by area.
+- [Normal stress](https://en.wikipedia.org/wiki/Stress_(mechanics)) acts across a surface at a right angle.
+- [Tension](https://en.wikipedia.org/wiki/Tension_(physics)) pulls a part apart.
+- [Compression](https://en.wikipedia.org/wiki/Compression_(physics)) pushes a part together.
+- [Shear stress](https://en.wikipedia.org/wiki/Shear_stress) acts along a surface.
+- [Plane stress](https://en.wikipedia.org/wiki/Plane_stress) describes a state with no stress components out of one plane.
+- [Stress transformation](https://en.wikipedia.org/wiki/Stress_(mechanics)) expresses the same stress state along different axes.
+- [Stress tensor](https://en.wikipedia.org/wiki/Cauchy_stress_tensor) collects the normal and shear stresses along the coordinate axes.
+- [Principal stresses](https://en.wikipedia.org/wiki/Cauchy_stress_tensor) are the normal stresses along directions with no shear stress.
+- [Stress invariants](https://en.wikipedia.org/wiki/Cauchy_stress_tensor) are combinations that stay unchanged when the axes turn.
+- [Mohr circle](https://en.wikipedia.org/wiki/Mohr%27s_circle) draws the normal and shear stresses on differently oriented planes.
+- [Octahedral shear stress](https://en.wikipedia.org/wiki/Cauchy_stress_tensor) is shear stress on a plane equally inclined to the principal directions.
+- [Hydrostatic stress](https://en.wikipedia.org/wiki/Cauchy_stress_tensor) is the mean of the principal stresses.
+- [Equivalent stress](https://en.wikipedia.org/wiki/Von_Mises_yield_criterion) combines a stress state into one value for a failure check.
+- [Static failure criterion](https://en.wikipedia.org/wiki/Failure_theory_(material_science)) is a rule for comparing a steady stress state with material strength.
+- [Safety factor](https://en.wikipedia.org/wiki/Factor_of_safety) measures the margin to the failure boundary of the chosen rule.
+- [Yield strength](https://en.wikipedia.org/wiki/Yield_(engineering)) marks the stress at which permanent deformation begins.
+- [Tensile strength](https://en.wikipedia.org/wiki/Ultimate_tensile_strength) is the largest tensile stress a material carries in a tensile test.
+- [Ductility](https://en.wikipedia.org/wiki/Ductility) is a material's ability to deform permanently before breaking.
+- [Creep](https://en.wikipedia.org/wiki/Creep_(deformation)) is slow permanent deformation under a sustained load.
+- [Fatigue](https://en.wikipedia.org/wiki/Fatigue_(material)) is damage caused by repeated loads.
+- [Load cycle](https://en.wikipedia.org/wiki/Fatigue_(material)) is one repetition of a changing load.
+- [Alternating stress](https://en.wikipedia.org/wiki/Fatigue_(material)) is half the difference between the highest and lowest stress in a cycle.
+- [Mean stress](https://en.wikipedia.org/wiki/Fatigue_(material)) is the average of the highest and lowest stress in a cycle.
+- [Fully reversed stress](https://en.wikipedia.org/wiki/Fatigue_(material)) alternates between equal tension and compression.
+- [Endurance limit](https://en.wikipedia.org/wiki/Fatigue_limit) is a stress threshold used to describe long fatigue life for materials that have such a threshold.
+- [Basquin line](https://en.wikipedia.org/wiki/Fatigue_(material)) relates stress amplitude to life by a power law.
+- [Marin factors](https://en.wikipedia.org/wiki/Fatigue_limit) adjust a test specimen's endurance limit for the part and its conditions.
+- [Size factor](https://en.wikipedia.org/wiki/Fatigue_limit) adjusts fatigue strength for part size.
+- [Surface factor](https://en.wikipedia.org/wiki/Fatigue_limit) adjusts fatigue strength for surface finish.
+- [Cumulative damage](https://en.wikipedia.org/wiki/Fatigue_(material)) adds the damage contributions of different load blocks.
+- [Contact pressure](https://en.wikipedia.org/wiki/Contact_mechanics) is force per area where surfaces touch.
+- [Hertz contact](https://en.wikipedia.org/wiki/Contact_mechanics) models the elastic contact of curved surfaces.
+- [Elastic modulus](https://en.wikipedia.org/wiki/Young%27s_modulus) measures resistance to stretching within the elastic range.
+- [Shear modulus](https://en.wikipedia.org/wiki/Shear_modulus) measures resistance to elastic shear deformation.
+- [Poisson ratio](https://en.wikipedia.org/wiki/Poisson%27s_ratio) relates sideways strain to strain along an applied load.
+- [Stiffness](https://en.wikipedia.org/wiki/Stiffness) is force per unit movement.
+- [Preload](https://en.wikipedia.org/wiki/Bolted_joint) is the initial bolt tension created when a joint is tightened.
+- [Joint constant](https://en.wikipedia.org/wiki/Bolted_joint) is the fraction of an external separating load added to bolt tension in the stiffness model.
+- [Proof strength](https://en.wikipedia.org/wiki/Bolted_joint) is the specified stress a bolt must withstand without unacceptable permanent extension.
+- [Separation](https://en.wikipedia.org/wiki/Bolted_joint) occurs when the clamped faces lose their compressive contact load.
+- [Torque](https://en.wikipedia.org/wiki/Torque) is the turning effect of a force.
+- [Helical spring](https://en.wikipedia.org/wiki/Coil_spring) is a spring made from wire wound into a coil.
+- [Spring rate](https://en.wikipedia.org/wiki/Hooke%27s_law) is the change in force per unit spring movement.
+- [Active coils](https://en.wikipedia.org/wiki/Coil_spring) are the turns that contribute to spring movement.
+- [Solid length](https://en.wikipedia.org/wiki/Coil_spring) is the spring length when its turns touch.
+- [Surge frequency](https://en.wikipedia.org/wiki/Coil_spring) describes vibration along a spring.
+- [Natural frequency](https://en.wikipedia.org/wiki/Natural_frequency) is a frequency at which a system vibrates freely.
+- [Bending moment](https://en.wikipedia.org/wiki/Bending_moment) is the turning load that bends a part.
+- [Torsion](https://en.wikipedia.org/wiki/Torsion_(mechanics)) twists a part about its length.
+- [Distortion energy](https://en.wikipedia.org/wiki/Von_Mises_yield_criterion) is elastic energy associated with a change of shape.
+- [Spur gear](https://en.wikipedia.org/wiki/Gear) has straight teeth parallel to its axis.
+- [Gear module](https://en.wikipedia.org/wiki/Gear) is pitch diameter divided by tooth count.
+- [Pressure angle](https://en.wikipedia.org/wiki/Pressure_angle) describes the direction of force transmitted between gear teeth.
+- [Rolling bearing](https://en.wikipedia.org/wiki/Rolling-element_bearing) supports motion with balls or rollers between surfaces.
+- [Radial load](https://en.wikipedia.org/wiki/Bearing_(mechanical)) acts across the bearing axis.
+- [Axial load](https://en.wikipedia.org/wiki/Bearing_(mechanical)) acts along the bearing axis.
+- [Equivalent bearing load](https://en.wikipedia.org/wiki/Rolling-element_bearing) replaces combined loads with one load for a life calculation.
+- [Rating life](https://en.wikipedia.org/wiki/Rolling-element_bearing) expresses bearing life at a stated survival fraction.
+- [Notch](https://en.wikipedia.org/wiki/Stress_concentration) is a local shape change that can raise stress.
+- [Stress concentration factor](https://en.wikipedia.org/wiki/Stress_concentration) compares a local stress peak with nominal stress.
+- [Notch sensitivity](https://en.wikipedia.org/wiki/Fatigue_(material)) describes how much a stress concentration reduces fatigue strength.
+- [Stress intensity factor](https://en.wikipedia.org/wiki/Stress_intensity_factor) measures the strength of the stress field near a crack tip.
+- [Mode I](https://en.wikipedia.org/wiki/Fracture_mechanics) opens the two faces of a crack apart.
+- [Fracture toughness](https://en.wikipedia.org/wiki/Fracture_toughness) measures resistance to crack extension.
+- [Paris law](https://en.wikipedia.org/wiki/Paris%27_law) relates crack growth per cycle to the change in stress intensity.
+- [Geometry factor](https://en.wikipedia.org/wiki/Stress_intensity_factor) adjusts crack stress intensity for the shape and loading of a part.
+- [Multiaxial fatigue](https://en.wikipedia.org/wiki/Fatigue_(material)) involves repeated stresses in several directions.
+- [Curved beam](https://en.wikipedia.org/wiki/Bending) is a beam whose centre line is curved before loading.
+- [Neutral axis](https://en.wikipedia.org/wiki/Neutral_axis) is the line in a bent section where longitudinal bending strain vanishes.
+- [Neutral radius](https://en.wikipedia.org/wiki/Neutral_axis) locates the neutral axis of a curved beam relative to its centre of curvature.
+- [Centroid](https://en.wikipedia.org/wiki/Centroid) is the geometric centre of an area or a group of areas.
+- [Second moment of area](https://en.wikipedia.org/wiki/Second_moment_of_area) measures how an area's position affects its resistance to bending.
+- [Interference fit](https://en.wikipedia.org/wiki/Interference_fit) joins parts whose unloaded sizes overlap.
+- [Radial interference](https://en.wikipedia.org/wiki/Interference_fit) is that size overlap measured in the radius direction.
+- [Fillet weld](https://en.wikipedia.org/wiki/Fillet_weld) joins surfaces with a weld whose section is roughly triangular.
+- [Weld throat](https://en.wikipedia.org/wiki/Fillet_weld) is the shortest distance through a fillet weld from its root to its face.
+- [Power screw](https://en.wikipedia.org/wiki/Leadscrew) converts rotation into linear motion and force.
+- [Lead](https://en.wikipedia.org/wiki/Lead_(engineering)) is the distance a screw advances in one turn.
+- [Friction coefficient](https://en.wikipedia.org/wiki/Friction) relates friction force to the force pressing surfaces together.
+- [Self-locking](https://en.wikipedia.org/wiki/Leadscrew) means an axial load cannot drive the screw backwards in the model.
+- [Clutch](https://en.wikipedia.org/wiki/Clutch) transmits torque through contacting surfaces.
+- [Uniform wear](https://en.wikipedia.org/wiki/Clutch) assumes the same wear rate across a clutch face.
+- [Uniform pressure](https://en.wikipedia.org/wiki/Pressure) assumes pressure does not vary across the loaded area.
+- [Efficiency](https://en.wikipedia.org/wiki/Mechanical_efficiency) is useful output work divided by input work.
+- [SI](https://en.wikipedia.org/wiki/International_System_of_Units) is the system of units used for the library's physical quantities.
+- [Radian](https://en.wikipedia.org/wiki/Radian) measures an angle as arc length divided by radius.
+- [Uncertainty](https://en.wikipedia.org/wiki/Measurement_uncertainty) describes the spread associated with a measured or calculated value.
+- [Standard deviation](https://en.wikipedia.org/wiki/Standard_deviation) expresses the size of that spread in the value's own units.
+- [Correlation](https://en.wikipedia.org/wiki/Correlation) describes how input variations move together.
+- [Gradient](https://en.wikipedia.org/wiki/Gradient) lists how the output changes with each input.
+- [Calibration](https://en.wikipedia.org/wiki/Calibration) relates a model or measurement to reference data.
+- [Coefficient](https://en.wikipedia.org/wiki/Coefficient) is a multiplying value in a formula.
+- [Scatter](https://en.wikipedia.org/wiki/Statistical_dispersion) describes spread left around a fitted relation.
+- [Logarithm](https://en.wikipedia.org/wiki/Logarithm) expresses a number as a power of a chosen base.
+- [Dex](https://en.wikipedia.org/wiki/Dex_(unit)) measures a difference in base-ten logarithms.
+- [Fraction](https://en.wikipedia.org/wiki/Fraction) expresses a number as one integer divided by another.
+- [Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) stores numbers with a finite number of significant digits.
+- [Batch processing](https://en.wikipedia.org/wiki/Batch_processing) applies one operation to a collection of inputs.
+- [Finite element model](https://en.wikipedia.org/wiki/Finite_element_method) divides a body into small regions to estimate its response.
+
+## How the parts fit together
+
+- **Steady stress:** call [`stress_transform_2d`](#stress_transform_2d) or [`mohr_circle_2d`](#mohr_circle_2d) for a plane; call [`principal_stresses_3d`](#principal_stresses_3d) for a full stress state, then choose a [static safety factor](#module-stress).
+- **Repeated loads:** call [`endurance_limit_estimate`](#endurance_limit_estimate), [`size_factor`](#size_factor) and [`surface_factor`](#surface_factor), then pass the corrections to [`marin_endurance_limit`](#marin_endurance_limit); use its result in [`basquin_cycles`](#basquin_cycles) or a [fatigue safety factor](#module-fatigue).
+- **Notched shafts:** choose [`notch_sensitivity_peterson`](#notch_sensitivity_peterson) or [`notch_sensitivity_neuber`](#notch_sensitivity_neuber), then call [`fatigue_notch_factor`](#fatigue_notch_factor); use the factors and endurance limit to [size a shaft](#shafts-gears-and-bearings), then check its safety factor.
+- **Contact:** choose [`hertz_sphere_contact`](#hertz_sphere_contact) for a circular patch or [`hertz_cylinder_contact`](#hertz_cylinder_contact) for line contact; these are alternative geometry models.
+- **Bolts:** call [`bolt_stiffness`](#bolt_stiffness) and [`clamped_member_stiffness`](#clamped_member_stiffness), then pass their results to [`bolted_joint`](#bolted_joint); use [`bolt_torque`](#bolt_torque) to relate a chosen preload to tightening torque.
+- **Springs:** find [`helical_spring_active_coils`](#helical_spring_active_coils), then compute [`helical_spring_rate`](#helical_spring_rate) and [`helical_spring_surge_frequency`](#helical_spring_surge_frequency); check [stress and solid length](#contact-bolts-and-springs) separately.
+- **Gears and bearings:** call [`elastic_coefficient`](#elastic_coefficient) before [`gear_tooth_contact_stress`](#gear_tooth_contact_stress); pass [`bearing_equivalent_radial_load`](#bearing_equivalent_radial_load) into [`bearing_l10_life`](#bearing_l10_life) or [`bearing_l10_hours`](#bearing_l10_hours).
+- **Cracks:** call [`paris_c_to_si`](#paris_c_to_si) when conversion is needed, check [`critical_crack_length`](#critical_crack_length), then choose [`paris_cycles`](#paris_cycles) for a constant geometry factor or [`paris_cycles_with_geometry`](#paris_cycles_with_geometry) for a changing one.
+- **Other joints:** pass a [neutral radius](#neutral_radius_rectangle) to [`curved_beam_stress`](#curved_beam_stress) after finding the centroid radius and their offset; pass [`interference_fit_pressure`](#interference_fit_pressure) into the fit stress and capacity calls; use [screw torque](#power_screw_raise_torque) before screw efficiency, and choose a [clutch model](#clutch_torque_uniform_wear) for the contact assumption.
+- **Call forms:** start with plain numbers; use [measured inputs](#types) for standard deviations, or `_propagate` for correlation and gradients; use a [batch call](#module-batch) when a supported calculation must be repeated across arrays.
+
+![Fatigue inputs feed the corrected endurance limit, which feeds life checks and shaft sizing](../images/fatigue-call-map.svg)
+
+![Bolt and clamped-part stiffness feed the joint check; a chosen preload also feeds tightening torque](../images/bolt-call-map.svg)
+
 This page lists the types of the library. Later tasks add the functions of machine design here.
 
 The same functions are in C#: `csharp/README.md` lists each one with its inputs and units (the name is the Rust name in PascalCase).
