@@ -1,0 +1,3 @@
+I will add short task guides and an index using the existing public functions.
+I will reuse the repository page-example checks and prove that a wrong result fails.
+I will run focused Rust tests, page checks, formatting and clippy; review runs the full gate.
