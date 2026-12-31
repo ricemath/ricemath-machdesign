@@ -56,7 +56,17 @@ fn setup(tag: &str) -> Option<(PathBuf, String)> {
     }
     for args in [
         vec!["git", "add", "-A"],
-        vec!["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x"],
+        vec![
+            "git",
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "commit",
+            "-q",
+            "-m",
+            "x",
+        ],
         vec!["git", "update-ref", "refs/remotes/origin/main", "HEAD"],
     ] {
         assert!(sh(&dir, &path, &args)?.status.success(), "{args:?}");
@@ -74,7 +84,9 @@ fn text(out: &Output) -> String {
 
 #[test]
 fn clean_branch_names_no_language() {
-    let Some((dir, path)) = setup("clean") else { return };
+    let Some((dir, path)) = setup("clean") else {
+        return;
+    };
     let out = sh(&dir, &path, &["sh", "tools/lint.sh"]).unwrap();
     let said = text(&out);
     let _ = fs::remove_dir_all(&dir);
@@ -84,7 +96,9 @@ fn clean_branch_names_no_language() {
 
 #[test]
 fn new_file_lints_only_its_language() {
-    let Some((dir, path)) = setup("new") else { return };
+    let Some((dir, path)) = setup("new") else {
+        return;
+    };
     write(&dir.join("go/new.go"), "package x\n");
     let out = sh(&dir, &path, &["sh", "tools/lint.sh"]).unwrap();
     let said = text(&out);
@@ -96,7 +110,9 @@ fn new_file_lints_only_its_language() {
 
 #[test]
 fn finding_exits_one_and_names_the_language() {
-    let Some((dir, path)) = setup("red") else { return };
+    let Some((dir, path)) = setup("red") else {
+        return;
+    };
     write(&dir.join("fortran/src/b.f90"), "end\n");
     write(&dir.join("fortran/FAIL"), "");
     let out = sh(&dir, &path, &["sh", "tools/lint.sh"]).unwrap();
@@ -109,7 +125,9 @@ fn finding_exits_one_and_names_the_language() {
 
 #[test]
 fn missing_tool_is_an_error() {
-    let Some((dir, path)) = setup("missing") else { return };
+    let Some((dir, path)) = setup("missing") else {
+        return;
+    };
     let bin = format!("{}/fakebin/golangci-lint", dir.display());
     let _ = fs::remove_file(&bin);
     let out = sh(&dir, &path, &["sh", "tools/lint.sh", "go"]).unwrap();
