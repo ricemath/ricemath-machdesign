@@ -884,7 +884,7 @@ fn self_locking_and_clutch_refuse_bad_input() {
     let mut v = SENT_I;
     for (mu, want) in [(0.5, true), (0.001, false)] {
         let r =
-            rm::joint::power_screw_self_locking(0.023, 0.004, mu, 0.2_530_727_415_391_778).unwrap();
+            rm::joint::power_screw_self_locking(0.023, 0.004, mu, 0.253_072_741_539_177_8).unwrap();
         assert_eq!(r, want);
         assert_eq!(
             // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
@@ -893,7 +893,7 @@ fn self_locking_and_clutch_refuse_bad_input() {
                     0.023,
                     0.004,
                     mu,
-                    0.2_530_727_415_391_778,
+                    0.253_072_741_539_177_8,
                     &raw mut v,
                     d,
                 )
