@@ -2,17 +2,6 @@
 //! The calls of the modules drive, fracture and joint.
 //! Each call returns a status; the output arguments change only when the status is 0.
 
-#![expect(clippy::doc_markdown, reason = "the docs name C identifiers")]
-#![expect(clippy::similar_names, reason = "formula symbols differ by one letter")]
-#![expect(
-    clippy::undocumented_unsafe_blocks,
-    reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules"
-)]
-#![expect(
-    missing_debug_implementations,
-    reason = "a C interface type with a raw pointer"
-)]
-
 use super::calls::opt_f64;
 use super::{
     RM_MACHDESIGN_BAD_ARGUMENT, RM_MACHDESIGN_NULL_POINTER, err, guard, out_ref, plain_status,
@@ -38,7 +27,7 @@ fn to_bearing_kind(v: i32) -> Result<BearingKind, rm_machdesign_detail> {
 
 /// One fillet weld: end points in m and the leg in m.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Debug, Clone, Copy)]
 pub struct rm_machdesign_weld {
     /// First end, x in m.
     pub x1_m: f64,
@@ -101,6 +90,7 @@ pub unsafe extern "C" fn rm_machdesign_shaft_diameter_de_goodman(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_diameter_m = unsafe { out_ref(out_diameter_m)? };
         let r = drive::shaft_diameter_de_goodman(
             ma_n_m, mm_n_m, ta_n_m, tm_n_m, se_pa, sut_pa, kf, kfs, n,
@@ -131,6 +121,7 @@ pub unsafe extern "C" fn rm_machdesign_shaft_diameter_de_elliptic(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_diameter_m = unsafe { out_ref(out_diameter_m)? };
         let r = drive::shaft_diameter_de_elliptic(
             ma_n_m, mm_n_m, ta_n_m, tm_n_m, se_pa, sy_pa, kf, kfs, n,
@@ -161,6 +152,7 @@ pub unsafe extern "C" fn rm_machdesign_shaft_safety_factor_de_goodman(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_safety_factor = unsafe { out_ref(out_safety_factor)? };
         let r = drive::shaft_safety_factor_de_goodman(
             d_m, ma_n_m, mm_n_m, ta_n_m, tm_n_m, se_pa, sut_pa, kf, kfs,
@@ -191,6 +183,7 @@ pub unsafe extern "C" fn rm_machdesign_shaft_safety_factor_de_elliptic(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_safety_factor = unsafe { out_ref(out_safety_factor)? };
         let r = drive::shaft_safety_factor_de_elliptic(
             d_m, ma_n_m, mm_n_m, ta_n_m, tm_n_m, se_pa, sy_pa, kf, kfs,
@@ -217,6 +210,7 @@ pub unsafe extern "C" fn rm_machdesign_gear_tooth_bending_stress(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_sigma_pa = unsafe { out_ref(out_sigma_pa)? };
         let r = drive::gear_tooth_bending_stress(wt_n, b_m, m_m, y, k).map_err(plain_status)?;
         *out_sigma_pa = r;
@@ -242,6 +236,7 @@ pub unsafe extern "C" fn rm_machdesign_gear_tooth_contact_stress(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_sigma_pa = unsafe { out_ref(out_sigma_pa)? };
         let r = drive::gear_tooth_contact_stress(
             wt_n,
@@ -273,6 +268,7 @@ pub unsafe extern "C" fn rm_machdesign_elastic_coefficient(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_ze_sqrt_pa = unsafe { out_ref(out_ze_sqrt_pa)? };
         let r = drive::elastic_coefficient(e1_pa, nu1, e2_pa, nu2).map_err(plain_status)?;
         *out_ze_sqrt_pa = r;
@@ -297,7 +293,9 @@ pub unsafe extern "C" fn rm_machdesign_bearing_equivalent_radial_load(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_load_n = unsafe { out_ref(out_load_n)? };
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_is_floored = unsafe { out_ref(out_is_floored)? };
         let r = drive::bearing_equivalent_radial_load(fr_n, fa_n, x, y, v).map_err(plain_status)?;
         *out_load_n = r.load;
@@ -320,6 +318,7 @@ pub unsafe extern "C" fn rm_machdesign_bearing_l10_life(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_life_mrev = unsafe { out_ref(out_life_mrev)? };
         let r = drive::bearing_l10_life(c10_n, p_n, exponent).map_err(plain_status)?;
         *out_life_mrev = r;
@@ -342,7 +341,9 @@ pub unsafe extern "C" fn rm_machdesign_bearing_l10_life_with(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_life_mrev = unsafe { out_ref(out_life_mrev)? };
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let settings = unsafe { settings_ref(settings)? };
         let kind = to_bearing_kind(kind)?;
         let r = drive::bearing_l10_life_with(settings, kind, c10_n, p_n).map_err(plain_status)?;
@@ -366,6 +367,7 @@ pub unsafe extern "C" fn rm_machdesign_bearing_l10_hours(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_hours = unsafe { out_ref(out_hours)? };
         let r = drive::bearing_l10_hours(c10_n, p_n, exponent, speed_rev_per_s)
             .map_err(plain_status)?;
@@ -390,7 +392,9 @@ pub unsafe extern "C" fn rm_machdesign_bearing_l10_hours_with(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_hours = unsafe { out_ref(out_hours)? };
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let settings = unsafe { settings_ref(settings)? };
         let kind = to_bearing_kind(kind)?;
         let r = drive::bearing_l10_hours_with(settings, kind, c10_n, p_n, speed_rev_per_s)
@@ -413,6 +417,7 @@ pub unsafe extern "C" fn rm_machdesign_fatigue_notch_factor(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_kf = unsafe { out_ref(out_kf)? };
         let r = fracture::fatigue_notch_factor(kt, q).map_err(plain_status)?;
         *out_kf = r;
@@ -433,6 +438,7 @@ pub unsafe extern "C" fn rm_machdesign_notch_sensitivity_peterson(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_q = unsafe { out_ref(out_q)? };
         let r = fracture::notch_sensitivity_peterson(r_m, a_m).map_err(plain_status)?;
         *out_q = r;
@@ -453,6 +459,7 @@ pub unsafe extern "C" fn rm_machdesign_notch_sensitivity_neuber(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_q = unsafe { out_ref(out_q)? };
         let r = fracture::notch_sensitivity_neuber(r_m, rho_m).map_err(plain_status)?;
         *out_q = r;
@@ -474,6 +481,7 @@ pub unsafe extern "C" fn rm_machdesign_mode_i_stress_intensity(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_k_pa_sqrt_m = unsafe { out_ref(out_k_pa_sqrt_m)? };
         let r = fracture::mode_i_stress_intensity(sigma_pa, a_m, y).map_err(plain_status)?;
         *out_k_pa_sqrt_m = r;
@@ -495,6 +503,7 @@ pub unsafe extern "C" fn rm_machdesign_critical_crack_length(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_a_m = unsafe { out_ref(out_a_m)? };
         let r =
             fracture::critical_crack_length(kic_pa_sqrt_m, sigma_pa, y).map_err(plain_status)?;
@@ -516,6 +525,7 @@ pub unsafe extern "C" fn rm_machdesign_paris_c_to_si(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_c_si = unsafe { out_ref(out_c_si)? };
         let r = fracture::paris_c_to_si(c, m).map_err(plain_status)?;
         *out_c_si = r;
@@ -540,6 +550,7 @@ pub unsafe extern "C" fn rm_machdesign_paris_cycles(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_cycles = unsafe { out_ref(out_cycles)? };
         let r =
             fracture::paris_cycles(a0_m, af_m, delta_sigma_pa, y, c, m).map_err(plain_status)?;
@@ -567,7 +578,9 @@ pub unsafe extern "C" fn rm_machdesign_paris_cycles_with_geometry(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_cycles = unsafe { out_ref(out_cycles)? };
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let kic_pa_sqrt_m = unsafe { opt_f64(kic_pa_sqrt_m)? };
         let y = y.ok_or(err(RM_MACHDESIGN_NULL_POINTER))?;
         let r = fracture::paris_cycles_with_geometry(
@@ -601,6 +614,7 @@ pub unsafe extern "C" fn rm_machdesign_sines_criterion(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_n = unsafe { out_ref(out_n)? };
         let r = fracture::sines_criterion(tau_oct_a_pa, sigma_h_mean_pa, alpha, beta_pa)
             .map_err(plain_status)?;
@@ -624,6 +638,7 @@ pub unsafe extern "C" fn rm_machdesign_crossland_criterion(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_n = unsafe { out_ref(out_n)? };
         let r = fracture::crossland_criterion(sqrt_j2_a_pa, sigma_h_max_pa, alpha, beta_pa)
             .map_err(plain_status)?;
@@ -644,6 +659,7 @@ pub unsafe extern "C" fn rm_machdesign_sines_beta(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_beta_pa = unsafe { out_ref(out_beta_pa)? };
         let r = fracture::sines_beta(f_pa).map_err(plain_status)?;
         *out_beta_pa = r;
@@ -664,6 +680,7 @@ pub unsafe extern "C" fn rm_machdesign_crossland_alpha(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_alpha = unsafe { out_ref(out_alpha)? };
         let r = fracture::crossland_alpha(t_pa, f_pa).map_err(plain_status)?;
         *out_alpha = r;
@@ -690,7 +707,9 @@ pub unsafe extern "C" fn rm_machdesign_curved_beam_stress(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_inner_pa = unsafe { out_ref(out_inner_pa)? };
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_outer_pa = unsafe { out_ref(out_outer_pa)? };
         let r = joint::curved_beam_stress(moment_n_m, force_n, area_m2, r_c_m, e_m, r_i_m, r_o_m)
             .map_err(plain_status)?;
@@ -713,6 +732,7 @@ pub unsafe extern "C" fn rm_machdesign_neutral_radius_rectangle(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_r_n_m = unsafe { out_ref(out_r_n_m)? };
         let r = joint::neutral_radius_rectangle(r_i_m, h_m).map_err(plain_status)?;
         *out_r_n_m = r;
@@ -733,6 +753,7 @@ pub unsafe extern "C" fn rm_machdesign_neutral_radius_circle(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_r_n_m = unsafe { out_ref(out_r_n_m)? };
         let r = joint::neutral_radius_circle(r_c_m, radius_m).map_err(plain_status)?;
         *out_r_n_m = r;
@@ -755,6 +776,7 @@ pub unsafe extern "C" fn rm_machdesign_neutral_radius_trapezoid(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_r_n_m = unsafe { out_ref(out_r_n_m)? };
         let r = joint::neutral_radius_trapezoid(r_i_m, h_m, b_i_m, b_o_m).map_err(plain_status)?;
         *out_r_n_m = r;
@@ -778,6 +800,7 @@ pub unsafe extern "C" fn rm_machdesign_neutral_radius_t_section(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_r_n_m = unsafe { out_ref(out_r_n_m)? };
         let r = joint::neutral_radius_t_section(
             r_i_m,
@@ -805,6 +828,7 @@ pub unsafe extern "C" fn rm_machdesign_curved_beam_eccentricity_rectangle(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_e_m = unsafe { out_ref(out_e_m)? };
         let r = joint::curved_beam_eccentricity_rectangle(r_i_m, h_m).map_err(plain_status)?;
         *out_e_m = r;
@@ -825,6 +849,7 @@ pub unsafe extern "C" fn rm_machdesign_curved_beam_eccentricity_circle(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_e_m = unsafe { out_ref(out_e_m)? };
         let r = joint::curved_beam_eccentricity_circle(r_c_m, radius_m).map_err(plain_status)?;
         *out_e_m = r;
@@ -851,6 +876,7 @@ pub unsafe extern "C" fn rm_machdesign_interference_fit_pressure(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_pressure_pa = unsafe { out_ref(out_pressure_pa)? };
         let r = joint::interference_fit_pressure(
             delta_m, r_m, r_i_m, r_o_m, e_i_pa, nu_i, e_o_pa, nu_o,
@@ -884,10 +910,15 @@ pub unsafe extern "C" fn rm_machdesign_interference_fit_stresses(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_pressure_pa = unsafe { out_ref(out_pressure_pa)? };
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_hub_contact_hoop_pa = unsafe { out_ref(out_hub_contact_hoop_pa)? };
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_hub_outer_hoop_pa = unsafe { out_ref(out_hub_outer_hoop_pa)? };
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_shaft_contact_hoop_pa = unsafe { out_ref(out_shaft_contact_hoop_pa)? };
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_shaft_bore_hoop_pa = unsafe { out_ref(out_shaft_bore_hoop_pa)? };
         let r = joint::interference_fit_stresses(
             delta_m, r_m, r_i_m, r_o_m, e_i_pa, nu_i, e_o_pa, nu_o,
@@ -918,7 +949,9 @@ pub unsafe extern "C" fn rm_machdesign_interference_fit_capacity(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_axial_force_n = unsafe { out_ref(out_axial_force_n)? };
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_torque_n_m = unsafe { out_ref(out_torque_n_m)? };
         let r = joint::interference_fit_capacity(pressure_pa, mu, r_m, length_m)
             .map_err(plain_status)?;
@@ -956,16 +989,27 @@ pub unsafe extern "C" fn rm_machdesign_fillet_weld_group_stress(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_centroid_x_m = unsafe { out_ref(out_centroid_x_m)? };
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_centroid_y_m = unsafe { out_ref(out_centroid_y_m)? };
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_area_m2 = unsafe { out_ref(out_area_m2)? };
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_i_xx_m4 = unsafe { out_ref(out_i_xx_m4)? };
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_i_yy_m4 = unsafe { out_ref(out_i_yy_m4)? };
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_i_xy_m4 = unsafe { out_ref(out_i_xy_m4)? };
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_max_stress_pa = unsafe { out_ref(out_max_stress_pa)? };
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_point_x_m = unsafe { out_ref(out_point_x_m)? };
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_point_y_m = unsafe { out_ref(out_point_y_m)? };
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_weld = unsafe { out_ref(out_weld)? };
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let welds = unsafe { weld_list(welds, n_welds)? };
         let r = joint::fillet_weld_group_stress(
             &welds,
@@ -1006,6 +1050,7 @@ pub unsafe extern "C" fn rm_machdesign_power_screw_raise_torque(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_torque_n_m = unsafe { out_ref(out_torque_n_m)? };
         let r = joint::power_screw_raise_torque(
             force_n, d_m, lead_m, mu, alpha_rad, collar_mu, collar_d_m,
@@ -1034,6 +1079,7 @@ pub unsafe extern "C" fn rm_machdesign_power_screw_lower_torque(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_torque_n_m = unsafe { out_ref(out_torque_n_m)? };
         let r = joint::power_screw_lower_torque(
             force_n, d_m, lead_m, mu, alpha_rad, collar_mu, collar_d_m,
@@ -1058,6 +1104,7 @@ pub unsafe extern "C" fn rm_machdesign_power_screw_efficiency(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_efficiency = unsafe { out_ref(out_efficiency)? };
         let r = joint::power_screw_efficiency(force_n, lead_m, torque_n_m).map_err(plain_status)?;
         *out_efficiency = r;
@@ -1080,6 +1127,7 @@ pub unsafe extern "C" fn rm_machdesign_power_screw_self_locking(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_is_self_locking = unsafe { out_ref(out_is_self_locking)? };
         let r =
             joint::power_screw_self_locking(d_m, lead_m, mu, alpha_rad).map_err(plain_status)?;
@@ -1104,6 +1152,7 @@ pub unsafe extern "C" fn rm_machdesign_clutch_torque_uniform_wear(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_torque_n_m = unsafe { out_ref(out_torque_n_m)? };
         let r = joint::clutch_torque_uniform_wear(faces, mu, force_n, r_i_m, r_o_m)
             .map_err(plain_status)?;
@@ -1128,6 +1177,7 @@ pub unsafe extern "C" fn rm_machdesign_clutch_torque_uniform_pressure(
 ) -> i32 {
     guard(detail, || {
         // SAFETY: the caller keeps the promises of the function contract.
+        // SAFETY: the caller supplies the readable inputs and distinct writable outputs required above.
         let out_torque_n_m = unsafe { out_ref(out_torque_n_m)? };
         let r = joint::clutch_torque_uniform_pressure(faces, mu, force_n, r_i_m, r_o_m)
             .map_err(plain_status)?;
