@@ -14,7 +14,9 @@ fn repository_folder(folder: &str) -> Option<PathBuf> {
 #[test]
 fn manual_npm_workflow_cannot_publish() {
     // Given a manual run, when the workflow conditions are evaluated, then only a dry run is permitted.
-    let Some(folder) = repository_folder(".github") else { return };
+    let Some(folder) = repository_folder(".github") else {
+        return;
+    };
     let text = fs::read_to_string(folder.join("workflows/npm.yml")).expect("npm workflow");
     assert!(text.contains("    tags: ['npm-v*']\n"));
     assert!(text.contains("  workflow_dispatch:"));
@@ -36,7 +38,9 @@ fn manual_npm_workflow_cannot_publish() {
 #[test]
 fn npm_archive_test_is_in_the_gate() {
     // Given the repository, when the package gate step is read, then it builds and tests the installed archive.
-    let Some(folder) = repository_folder("tools") else { return };
+    let Some(folder) = repository_folder("tools") else {
+        return;
+    };
     let text = fs::read_to_string(folder.join("gate.d/80-npm-package.sh")).expect("npm gate step");
     assert!(text.contains("wasm/build-npm.sh"));
     assert!(text.contains("node --test wasm/tests/package.mjs"));
