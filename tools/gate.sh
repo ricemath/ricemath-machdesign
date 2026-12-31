@@ -272,6 +272,7 @@ if ! command -v tsc >/dev/null 2>&1; then
     echo "gate: missing tool: tsc" >&2
     exit 1
 fi
+tsc -p wasm/js
 node wasm/js/test/run.mjs "$wasm_file" "$wasm_bits"
 step "C#: format, build (warnings are errors, no package source), tests, user page example"
 if ! command -v dotnet >/dev/null 2>&1; then
@@ -287,6 +288,7 @@ if ! command -v eslint >/dev/null 2>&1; then
     echo "gate: missing tool: eslint" >&2
     exit 1
 fi
+tsc -p excel
 eslint --config excel/eslint.config.mjs excel/dist
 node excel/test/run.mjs "$wasm_file" "$wasm_bits"
 step "Go: gofmt, go vet, golangci-lint, tests with the race detector, user page example"
