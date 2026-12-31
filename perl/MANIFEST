@@ -9,11 +9,11 @@ Makefile.PL
 NOTICE
 README.head.md
 README.md
+lib/Math/RiceMath/Machdesign.pm
 lib/Math/RiceMath/Machdesign/Error.pm
 lib/Math/RiceMath/Machdesign/Generated.pm
 lib/Math/RiceMath/Machdesign/Native.pm
 lib/Math/RiceMath/Machdesign/Settings.pm
-lib/Math/RiceMath/Machdesign.pm
 t/00_coverage.t
 t/01_replay.t
 t/02_errors.t

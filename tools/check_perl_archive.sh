@@ -30,7 +30,7 @@ perl -MCPAN::Meta -MCPAN::Meta::Validator -e '
     my $meta = CPAN::Meta->load_file("META.json");
     my $validator = CPAN::Meta::Validator->new($meta->as_struct);
     $validator->is_valid or die join("\n", $validator->errors);
-    join(" ", @{$meta->licenses}) eq "mit apache_2_0" or die "license metadata differs\n";
+    join(" ", $meta->licenses) eq "mit apache_2_0" or die "license metadata differs\n";
     $meta->name eq "Math-RiceMath-Machdesign" or die "distribution name differs\n";
 '
 perl Makefile.PL

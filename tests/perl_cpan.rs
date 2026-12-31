@@ -81,4 +81,21 @@ fn cpan_archive_has_metadata_licenses_and_external_replay() {
     assert!(workflow.contains("PLRMATHMACHDESIGN_LIB"));
     assert!(workflow.contains("refs/tags/perl-v"));
     assert!(!workflow.contains("Beams"));
+    let manifest = fs::read_to_string(root.join("Cargo.toml")).unwrap();
+    let version = manifest
+        .lines()
+        .find(|line| line.starts_with("version = "))
+        .unwrap()
+        .trim_start_matches("version = ")
+        .trim_matches('"');
+    let module = fs::read_to_string(root.join("perl/lib/Math/RiceMath/Machdesign.pm")).unwrap();
+    assert!(module.contains(&format!("our $VERSION     = '{version}';")));
+    let (test, publish) = workflow.split_once("\n  publish:\n").expect("publish job");
+    assert!(test.contains("PLRMATHMACHDESIGN_LIB="));
+    assert!(publish.contains("    needs: test\n"));
+    assert!(publish.contains("    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))\n"));
+    assert!(publish.contains("if [ \"$tag\" != \"$archive_version\" ]; then"));
+    assert!(publish.contains("if: steps.metacpan.outputs.exists != 'true'"));
+    assert!(publish.contains("elif [ \"$status\" = 404 ]; then"));
+    assert_eq!(workflow.matches("cpan-upload -u").count(), 1);
 }

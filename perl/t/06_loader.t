@@ -58,6 +58,7 @@ my $path      = $candidate->filename;
 {
     local $INC{'Alien/RiceMath.pm'} = __FILE__;
     local *Alien::RiceMath::dynamic_libs = sub { return ( "$path.missing", $path ) };
+    is_deeply( [ Alien::RiceMath::dynamic_libs() ], [ "$path.missing", $path ], "provider paths are controlled" );
     ok( Alien::RiceMath->can('dynamic_libs'), "optional provider is installed for this test" );
     is( Math::RiceMath::Machdesign::Native::_alien_library(), $path, "installed Alien returns an existing library" );
 }
