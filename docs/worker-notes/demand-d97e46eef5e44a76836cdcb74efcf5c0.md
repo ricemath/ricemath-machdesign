@@ -6,3 +6,4 @@ Found the package failure: tree() copies a checker that Cargo intentionally omit
 Initial mw-test selection passed pytest collection flags to Cargo; retry focused Rust tests with --full to disable affected-file selection.
 Checkout parity tests: 4 passed in 0.92 seconds. Checker and self-test pass for 208 functions across 13 languages.
 Package extraction under target needs an isolated workspace marker; prepare that test-only manifest and reproduce the missing-file failure before validating the guard.
+Without the missing-file guard, all four extracted-package parity tests fail at the checker copy, matching review findings. Migration comparison confirms 665 identical gap pairs.
