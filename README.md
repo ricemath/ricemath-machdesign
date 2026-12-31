@@ -58,6 +58,8 @@ surge = 280.6760327332779 +/- 6.276106888465654 Hz
 
 The list of the functions, with their units, is in [docs/pages/functions.md](docs/pages/functions.md).
 
+Worked examples from daily design work, with the Rust and Python programs and their results, are in [docs/pages/examples.md](docs/pages/examples.md).
+
 ## Why
 
 Reports and student projects write these formulas again, with the constants typed by hand. Then two results from

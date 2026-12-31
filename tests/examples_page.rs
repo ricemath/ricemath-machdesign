@@ -76,10 +76,11 @@ fn parse(page: &str) -> Vec<Example> {
 
 /// Count the sentences of a paragraph: one full stop, question or exclamation mark ends a sentence.
 fn sentences(lines: &[String]) -> usize {
-    lines
-        .join(" ")
-        .chars()
-        .filter(|c| matches!(c, '.' | '!' | '?'))
+    let text = lines.join(" ");
+    let chars: Vec<char> = text.chars().collect();
+    (0..chars.len())
+        .filter(|&i| matches!(chars[i], '.' | '!' | '?'))
+        .filter(|&i| chars.get(i + 1).is_none_or(|c| c.is_whitespace()))
         .count()
 }
 
