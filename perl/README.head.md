@@ -11,10 +11,22 @@ another unit has the unit in its name.
 
 ## Install
 
-Build the C library from the source folder, then build the distribution:
+Install the Perl distribution from CPAN:
+
+```sh
+cpanm Math::RiceMath::Machdesign
+```
+
+The C library is separate. Get the source from
+[the repository](https://github.com/ricemath/ricemath-machdesign), then build the C library:
 
 ```
-cargo build --release -p ricemath-machdesign-capi
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-machdesign-capi
+```
+
+For an install from the source folder:
+
+```sh
 cd perl
 perl Makefile.PL
 make
@@ -23,7 +35,10 @@ make install
 ```
 
 Set `PLRMATHMACHDESIGN_LIB` to the file of the C library (for example `target/release/libricemath_machdesign_capi.so`)
-when the library is not in a folder that the system searches. For a run before `make install`, use
+when the library is not in a folder that the system searches. Linux uses `libricemath_machdesign_capi.so`,
+macOS uses `libricemath_machdesign_capi.dylib`, and Windows uses `ricemath_machdesign_capi.dll`. The loader checks
+this variable first, then optional `Alien::RiceMath`, then system folders through `FFI::CheckLib`, then the
+repository target folder. `Alien::RiceMath` is not required. For a run before `make install`, use
 `perl -Iperl/lib program.pl` from the source folder.
 
 ## A first call

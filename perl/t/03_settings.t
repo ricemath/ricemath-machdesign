@@ -19,6 +19,8 @@ sub unescape {
 }
 
 # The config cases of spec/config_cases.tsv, the same file as the other languages.
+subtest config_cases => sub {
+TestHelper::needs_folder('spec');
 my $cases = 0;
 for my $line ( TestHelper::lines( TestHelper::path(qw(spec config_cases.tsv)), ':encoding(UTF-8)' ) ) {
     next if $line eq q{} || $line =~ /\A#/ || $line =~ /\Aid\t/;
@@ -46,6 +48,8 @@ for my $line ( TestHelper::lines( TestHelper::path(qw(spec config_cases.tsv)), '
     $cases++;
 }
 cmp_ok( $cases, '>', 0, 'a config case was replayed' );
+done_testing;
+};
 
 my $s      = $class->new;
 my $before = $s->fingerprint;
@@ -81,5 +85,4 @@ is( endurance_limit_estimate(8.0e8), 360_000_000, 'the default settings are used
 $class->set_default(undef);
 ok( !defined $class->get_default, 'reset default' );
 is( endurance_limit_estimate(6e8), $plain, 'the built-in default after a reset' );
-diag("settings: $cases config cases");
 done_testing;
