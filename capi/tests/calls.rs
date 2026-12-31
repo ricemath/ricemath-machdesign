@@ -1,7 +1,6 @@
 //! The C calls of stress, fatigue, contact, bolt and spring give the bits of the Rust calls on the
 //! rows of the reference files in tests/data, refuse one bad input each, and follow the settings.
 
-
 use core::ptr::{null, null_mut};
 
 type TestResult<T = ()> = Result<T, Box<dyn std::error::Error>>;
@@ -36,12 +35,18 @@ fn out() -> Out {
 type Res = Result<(Vec<f64>, Vec<i32>), rm::Error>;
 
 fn list(s: &str) -> TestResult<Vec<f64>> {
-    s.split(',').map(|x| x.parse().map_err(Into::into)).collect()
+    s.split(',')
+        .map(|x| x.parse().map_err(Into::into))
+        .collect()
 }
 
 fn rows(data: &str, prefix: &str) -> TestResult<Vec<(Vec<f64>, Vec<f64>)>> {
     data.lines()
-        .filter(|l| l.split('\t').next().is_some_and(|id| id.trim_end_matches(|c: char| c.is_ascii_digit()) == prefix))
+        .filter(|l| {
+            l.split('\t')
+                .next()
+                .is_some_and(|id| id.trim_end_matches(|c: char| c.is_ascii_digit()) == prefix)
+        })
         .map(|l| {
             let mut columns = l.split('\t');
             let _ = columns.next();
@@ -53,7 +58,9 @@ fn rows(data: &str, prefix: &str) -> TestResult<Vec<(Vec<f64>, Vec<f64>)>> {
 }
 
 fn tensor(x: &[f64]) -> TestResult<StressTensor3D> {
-    let [xx, yy, zz, xy, yz, zx, ..] = x else { return Err("short tensor fixture".into()); };
+    let [xx, yy, zz, xy, yz, zx, ..] = x else {
+        return Err("short tensor fixture".into());
+    };
     Ok(StressTensor3D {
         xx: *xx,
         yy: *yy,
@@ -99,7 +106,11 @@ fn replay(
         let mut o = out();
         assert_eq!(c(&x, &mut o), RM_MACHDESIGN_OK, "{prefix}");
         for (k, v) in rf.iter().enumerate() {
-            assert_eq!(o.f.get(k).ok_or("missing C output")?.to_bits(), v.to_bits(), "{prefix} out {k}");
+            assert_eq!(
+                o.f.get(k).ok_or("missing C output")?.to_bits(),
+                v.to_bits(),
+                "{prefix} out {k}"
+            );
         }
         for (k, v) in ri.iter().enumerate() {
             assert_eq!(*o.i.get(k).ok_or("missing C flag")?, *v, "{prefix} int {k}");
@@ -127,7 +138,7 @@ fn replay(
 }
 
 #[test]
-fn stress_calls_replay_reference_rows() {
+fn stress_calls_replay_reference_rows() -> TestResult {
     let d = null_mut();
     replay(
         STRESS,
@@ -138,7 +149,7 @@ fn stress_calls_replay_reference_rows() {
             rm_machdesign_von_mises_stress(x[0], x[1], x[2], x[3], x[4], x[5], &raw mut o.f[0], d)
         },
         |x| Ok(f1(rm::stress::von_mises_stress(&tensor(x)?)?)),
-    );
+    )?;
     replay(
         STRESS,
         "principal_stresses_3d",
@@ -154,7 +165,7 @@ fn stress_calls_replay_reference_rows() {
                 vec![],
             ))
         },
-    );
+    )?;
     replay(
         STRESS,
         "stress_invariants_3d",
@@ -168,7 +179,7 @@ fn stress_calls_replay_reference_rows() {
             let i = rm::stress::stress_invariants_3d(&tensor(x)?)?;
             Ok((vec![i.i1, i.i2, i.i3], vec![]))
         },
-    );
+    )?;
     replay(
         STRESS,
         "von_mises_safety_factor",
@@ -189,15 +200,23 @@ fn stress_calls_replay_reference_rows() {
             )
         },
         |x| Ok(sf(rm::stress::von_mises_safety_factor(&tensor(x)?, x[6])?)),
-    );
+    )?;
+    Ok(())
+}
+
+#[test]
+fn stress_calls_replay_reference_rows_2() -> TestResult {
+    let d = null_mut();
     replay(
         STRESS,
         "octahedral_shear_stress",
         0,
         // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
-        |x, o| unsafe { rm_machdesign_octahedral_shear_stress(x[0], x[1], x[2], &raw mut o.f[0], d) },
+        |x, o| unsafe {
+            rm_machdesign_octahedral_shear_stress(x[0], x[1], x[2], &raw mut o.f[0], d)
+        },
         |x| Ok(f1(rm::stress::octahedral_shear_stress(x[0], x[1], x[2])?)),
-    );
+    )?;
     replay(
         STRESS,
         "tresca_stress",
@@ -205,21 +224,29 @@ fn stress_calls_replay_reference_rows() {
         // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe { rm_machdesign_tresca_stress(x[0], x[1], x[2], &raw mut o.f[0], d) },
         |x| Ok(f1(rm::stress::tresca_stress(x[0], x[1], x[2])?)),
-    );
+    )?;
     replay(
         STRESS,
         "tresca_safety_factor",
         0,
         // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe {
-            rm_machdesign_tresca_safety_factor(x[0], x[1], x[2], x[3], &raw mut o.f[0], &raw mut o.i[0], d)
+            rm_machdesign_tresca_safety_factor(
+                x[0],
+                x[1],
+                x[2],
+                x[3],
+                &raw mut o.f[0],
+                &raw mut o.i[0],
+                d,
+            )
         },
         |x| {
             Ok(sf(rm::stress::tresca_safety_factor(
                 x[0], x[1], x[2], x[3],
             )?))
         },
-    );
+    )?;
     replay(
         STRESS,
         "stress_transform_2d",
@@ -233,7 +260,7 @@ fn stress_calls_replay_reference_rows() {
             let t = rm::stress::stress_transform_2d(x[0], x[1], x[2], x[3])?;
             Ok((vec![t.sigma_x, t.sigma_y, t.tau], vec![]))
         },
-    );
+    )?;
     replay(
         STRESS,
         "mohr_circle_2d",
@@ -252,7 +279,13 @@ fn stress_calls_replay_reference_rows() {
                 vec![],
             ))
         },
-    );
+    )?;
+    Ok(())
+}
+
+#[test]
+fn stress_calls_replay_reference_rows_3() -> TestResult {
+    let d = null_mut();
     replay(
         STRESS,
         "max_normal_stress_safety_factor",
@@ -274,7 +307,7 @@ fn stress_calls_replay_reference_rows() {
                 x[0], x[1], x[2], x[3],
             )?))
         },
-    );
+    )?;
     replay(
         STRESS,
         "coulomb_mohr_safety_factor",
@@ -296,7 +329,7 @@ fn stress_calls_replay_reference_rows() {
                 x[0], x[1], x[2], x[3],
             )?))
         },
-    );
+    )?;
     replay(
         STRESS,
         "modified_mohr_safety_factor",
@@ -318,18 +351,33 @@ fn stress_calls_replay_reference_rows() {
                 x[0], x[1], x[2], x[3],
             )?))
         },
-    );
+    )?;
+    Ok(())
+}
+
+#[test]
+fn stress_calls_replay_reference_rows_4() -> TestResult {
+    let d = null_mut();
     // no load: the factor is infinity and the flag is 1
     let mut o = out();
     // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe {
-        rm_machdesign_tresca_safety_factor(0.0, 0.0, 0.0, 250e6, &raw mut o.f[0], &raw mut o.i[0], d)
+        rm_machdesign_tresca_safety_factor(
+            0.0,
+            0.0,
+            0.0,
+            250e6,
+            &raw mut o.f[0],
+            &raw mut o.i[0],
+            d,
+        )
     };
     assert_eq!((st, o.f[0], o.i[0]), (0, f64::INFINITY, 1));
+    Ok(())
 }
 
 #[test]
-fn fatigue_calls_replay_reference_rows() {
+fn fatigue_calls_replay_reference_rows() -> TestResult {
     let d = null_mut();
     replay(
         FATIGUE,
@@ -338,7 +386,7 @@ fn fatigue_calls_replay_reference_rows() {
         // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe { rm_machdesign_endurance_limit_estimate(x[0], &raw mut o.f[0], d) },
         |x| Ok(f1(rm::fatigue::endurance_limit_estimate(x[0])?)),
-    );
+    )?;
     let mut b = [0u8; 512];
     let blk = settings_block(&mut b);
     replay(
@@ -346,14 +394,16 @@ fn fatigue_calls_replay_reference_rows() {
         "endurance_limit_estimate",
         0,
         // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
-        |x, o| unsafe { rm_machdesign_endurance_limit_estimate_with(blk, x[0], &raw mut o.f[0], d) },
+        |x, o| unsafe {
+            rm_machdesign_endurance_limit_estimate_with(blk, x[0], &raw mut o.f[0], d)
+        },
         |x| {
             Ok(f1(rm::fatigue::endurance_limit_estimate_with(
                 &Settings::DEFAULT,
                 x[0],
             )?))
         },
-    );
+    )?;
     replay(
         FATIGUE,
         "size_factor",
@@ -368,7 +418,7 @@ fn fatigue_calls_replay_reference_rows() {
                 x[0],
             )?))
         },
-    );
+    )?;
     replay(
         FATIGUE,
         "surface_factor",
@@ -376,7 +426,7 @@ fn fatigue_calls_replay_reference_rows() {
         // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe { rm_machdesign_surface_factor(x[0], x[1], x[2], &raw mut o.f[0], d) },
         |x| Ok(f1(rm::fatigue::surface_factor(x[0], x[1], x[2])?)),
-    );
+    )?;
     replay(
         FATIGUE,
         "marin_endurance_limit",
@@ -412,22 +462,38 @@ fn fatigue_calls_replay_reference_rows() {
                 r.used.iter().map(|u| i32::from(*u)).collect(),
             ))
         },
-    );
+    )?;
+    Ok(())
+}
+
+#[test]
+fn fatigue_calls_replay_reference_rows_2() -> TestResult {
+    let d = null_mut();
     replay(
         FATIGUE,
         "basquin_strength",
         0,
         // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
-        |x, o| unsafe { rm_machdesign_basquin_strength(x[0], x[1], x[2], x[3], &raw mut o.f[0], d) },
+        |x, o| unsafe {
+            rm_machdesign_basquin_strength(x[0], x[1], x[2], x[3], &raw mut o.f[0], d)
+        },
         |x| Ok(f1(rm::fatigue::basquin_strength(x[0], x[1], x[2], x[3])?)),
-    );
+    )?;
     replay(
         FATIGUE,
         "basquin_cycles",
         0,
         // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe {
-            rm_machdesign_basquin_cycles(x[0], x[1], x[2], x[3], &raw mut o.f[0], &raw mut o.i[0], d)
+            rm_machdesign_basquin_cycles(
+                x[0],
+                x[1],
+                x[2],
+                x[3],
+                &raw mut o.f[0],
+                &raw mut o.i[0],
+                d,
+            )
         },
         |x| {
             Ok(match rm::fatigue::basquin_cycles(x[0], x[1], x[2], x[3])? {
@@ -435,17 +501,25 @@ fn fatigue_calls_replay_reference_rows() {
                 _ => (vec![f64::INFINITY], vec![1]),
             })
         },
-    );
+    )?;
     replay(
         FATIGUE,
         "modified_goodman",
         0,
         // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe {
-            rm_machdesign_modified_goodman(x[0], x[1], x[2], x[3], &raw mut o.f[0], &raw mut o.i[0], d)
+            rm_machdesign_modified_goodman(
+                x[0],
+                x[1],
+                x[2],
+                x[3],
+                &raw mut o.f[0],
+                &raw mut o.i[0],
+                d,
+            )
         },
         |x| Ok(sf(rm::fatigue::modified_goodman(x[0], x[1], x[2], x[3])?)),
-    );
+    )?;
     replay(
         FATIGUE,
         "soderberg",
@@ -455,15 +529,17 @@ fn fatigue_calls_replay_reference_rows() {
             rm_machdesign_soderberg(x[0], x[1], x[2], x[3], &raw mut o.f[0], &raw mut o.i[0], d)
         },
         |x| Ok(sf(rm::fatigue::soderberg(x[0], x[1], x[2], x[3])?)),
-    );
+    )?;
     replay(
         FATIGUE,
         "gerber",
         0,
         // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
-        |x, o| unsafe { rm_machdesign_gerber(x[0], x[1], x[2], x[3], &raw mut o.f[0], &raw mut o.i[0], d) },
+        |x, o| unsafe {
+            rm_machdesign_gerber(x[0], x[1], x[2], x[3], &raw mut o.f[0], &raw mut o.i[0], d)
+        },
         |x| Ok(sf(rm::fatigue::gerber(x[0], x[1], x[2], x[3])?)),
-    );
+    )?;
     replay(
         FATIGUE,
         "elliptic",
@@ -473,7 +549,13 @@ fn fatigue_calls_replay_reference_rows() {
             rm_machdesign_elliptic(x[0], x[1], x[2], x[3], &raw mut o.f[0], &raw mut o.i[0], d)
         },
         |x| Ok(sf(rm::fatigue::elliptic(x[0], x[1], x[2], x[3])?)),
-    );
+    )?;
+    Ok(())
+}
+
+#[test]
+fn fatigue_calls_replay_reference_rows_3() -> TestResult {
+    let d = null_mut();
     replay(
         FATIGUE,
         "langer_first_cycle",
@@ -483,7 +565,7 @@ fn fatigue_calls_replay_reference_rows() {
             rm_machdesign_langer_first_cycle(x[0], x[1], x[2], &raw mut o.f[0], &raw mut o.i[0], d)
         },
         |x| Ok(sf(rm::fatigue::langer_first_cycle(x[0], x[1], x[2])?)),
-    );
+    )?;
 
     // Palmgren-Miner: slices, empty slice, length mismatch, null pointer with a length
     let (a, t) = ([1e4, 5e4], [1e5, 1e6]);
@@ -542,10 +624,11 @@ fn fatigue_calls_replay_reference_rows() {
     // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe { rm_machdesign_size_factor(b"nope".as_ptr(), 4, 0.0076, &raw mut v, d) };
     assert_eq!((st, v), (RM_MACHDESIGN_CONFIG_UNKNOWN_SET, SENT));
+    Ok(())
 }
 
 #[test]
-fn contact_calls_replay_reference_rows() {
+fn contact_calls_replay_reference_rows() -> TestResult {
     let d = null_mut();
     for (name, at) in [
         ("hertz_sphere_a", 0),
@@ -586,7 +669,7 @@ fn contact_calls_replay_reference_rows() {
                 )?;
                 Ok((vec![h.a, h.p_max, h.approach], vec![]))
             },
-        );
+        )?;
     }
     for (name, at) in [("hertz_cylinder_b", 0), ("hertz_cylinder_p", 1)] {
         replay(
@@ -624,7 +707,7 @@ fn contact_calls_replay_reference_rows() {
                 )?;
                 Ok((vec![h.b, h.p_max], vec![]))
             },
-        );
+        )?;
     }
     // both diameters null: an error, outputs stay
     let (mut a, mut b, mut c) = (SENT, SENT, SENT);
@@ -646,6 +729,7 @@ fn contact_calls_replay_reference_rows() {
     };
     assert_eq!(st, RM_MACHDESIGN_OUT_OF_RANGE);
     assert_eq!((a, b, c), (SENT, SENT, SENT));
+    Ok(())
 }
 
 fn settings_block(b: &mut [u8; 512]) -> *mut u8 {
@@ -661,7 +745,7 @@ fn settings_block(b: &mut [u8; 512]) -> *mut u8 {
 }
 
 #[test]
-fn bolt_calls_replay_reference_rows() {
+fn bolt_calls_replay_reference_rows() -> TestResult {
     let d = null_mut();
     replay(
         CBS,
@@ -672,7 +756,7 @@ fn bolt_calls_replay_reference_rows() {
             rm_machdesign_bolt_stiffness(x[0], x[1], x[2], x[3], x[4], &raw mut o.f[0], d)
         },
         |x| Ok(f1(rm::bolt::bolt_stiffness(x[0], x[1], x[2], x[3], x[4])?)),
-    );
+    )?;
     replay(
         CBS,
         "bolt_torque",
@@ -680,7 +764,7 @@ fn bolt_calls_replay_reference_rows() {
         // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe { rm_machdesign_bolt_torque(x[0], x[1], x[2], &raw mut o.f[0], d) },
         |x| Ok(f1(rm::bolt::bolt_torque(x[0], x[1], x[2])?)),
-    );
+    )?;
     for (name, at) in [
         ("bolted_joint_c", 0),
         ("bolted_joint_sep", 1),
@@ -710,7 +794,7 @@ fn bolt_calls_replay_reference_rows() {
                     vec![],
                 ))
             },
-        );
+        )?;
     }
     // clamped members: the fixture is d, d_w, t0.., e0..
     let mut bk = [0u8; 512];
@@ -802,19 +886,22 @@ fn bolt_calls_replay_reference_rows() {
         );
         assert_eq!(v, SENT);
     }
+    Ok(())
 }
 
 #[test]
-fn spring_calls_replay_reference_rows() {
+fn spring_calls_replay_reference_rows() -> TestResult {
     let d = null_mut();
     replay(
         CBS,
         "spring_direct_shear_factor",
         0,
         // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
-        |x, o| unsafe { rm_machdesign_helical_spring_direct_shear_factor(x[0], &raw mut o.f[0], d) },
+        |x, o| unsafe {
+            rm_machdesign_helical_spring_direct_shear_factor(x[0], &raw mut o.f[0], d)
+        },
         |x| Ok(f1(rm::spring::helical_spring_direct_shear_factor(x[0])?)),
-    );
+    )?;
     replay(
         CBS,
         "spring_stress",
@@ -822,7 +909,7 @@ fn spring_calls_replay_reference_rows() {
         // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe { rm_machdesign_helical_spring_stress(x[0], x[1], x[2], &raw mut o.f[0], d) },
         |x| Ok(f1(rm::spring::helical_spring_stress(x[0], x[1], x[2])?)),
-    );
+    )?;
     replay(
         CBS,
         "spring_stress_k",
@@ -836,15 +923,17 @@ fn spring_calls_replay_reference_rows() {
                 x[0], x[1], x[2], x[3],
             )?))
         },
-    );
+    )?;
     replay(
         CBS,
         "spring_rate",
         0,
         // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
-        |x, o| unsafe { rm_machdesign_helical_spring_rate(x[0], x[1], x[2], x[3], &raw mut o.f[0], d) },
+        |x, o| unsafe {
+            rm_machdesign_helical_spring_rate(x[0], x[1], x[2], x[3], &raw mut o.f[0], d)
+        },
         |x| Ok(f1(rm::spring::helical_spring_rate(x[0], x[1], x[2], x[3])?)),
-    );
+    )?;
     for (name, code, hold) in [
         (
             "spring_surge_both",
@@ -879,9 +968,15 @@ fn spring_calls_replay_reference_rows() {
                     hold, x[0], x[1], x[2], x[3], x[4],
                 )?))
             },
-        );
+        )?;
     }
     // end types (no reference file): same bits as Rust; a wrong code is a bad argument
+    Ok(())
+}
+
+#[test]
+fn spring_calls_replay_reference_rows_2() -> TestResult {
+    let d = null_mut();
     for (code, end) in [
         (RM_MACHDESIGN_END_PLAIN, EndType::Plain),
         (RM_MACHDESIGN_END_PLAIN_GROUND, EndType::PlainGround),
@@ -902,7 +997,9 @@ fn spring_calls_replay_reference_rows() {
         );
         assert_eq!(
             // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
-            unsafe { rm_machdesign_helical_spring_solid_length(code, 0.002, 10.0, &raw mut len, d) },
+            unsafe {
+                rm_machdesign_helical_spring_solid_length(code, 0.002, 10.0, &raw mut len, d)
+            },
             0
         );
         assert_eq!(
@@ -939,10 +1036,11 @@ fn spring_calls_replay_reference_rows() {
         } != 0
     );
     assert_eq!(v, SENT);
+    Ok(())
 }
 
 #[test]
-fn a_changed_setting_changes_a_with_call_as_in_rust() {
+fn a_changed_setting_changes_a_with_call_as_in_rust() -> TestResult {
     let d = null_mut();
     let mut bk = [0u8; 512];
     let blk = settings_block(&mut bk);
@@ -1055,4 +1153,5 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() {
         RM_MACHDESIGN_NULL_POINTER
     );
     assert_eq!(v, SENT);
+    Ok(())
 }

@@ -1,7 +1,6 @@
 //! The C batch calls give the bits of the plain calls; a length error leaves the output as it was;
 //! four threads with their own settings blocks give the result of one thread.
 
-
 use core::ptr::{null, null_mut};
 use ricemath_machdesign_capi::*;
 

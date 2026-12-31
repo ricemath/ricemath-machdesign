@@ -1,6 +1,5 @@
 //! Tests of the module `drive` against the fixtures of `tools/oracle/mach_drive.py`.
 
-
 use ricemath_machdesign::drive::*;
 use ricemath_machdesign::{Error, Measured, Propagated, Settings};
 

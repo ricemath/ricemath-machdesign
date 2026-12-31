@@ -1,7 +1,6 @@
 //! The C calls with uncertainty: replay of the reference files with the bits of the Rust call, warnings,
 //! cases that are not available, exact inputs, and the table against the public functions of the crate.
 
-
 use ricemath_machdesign::{bolt, drive, fatigue, fracture, joint, spring, stress};
 use ricemath_machdesign_capi::*;
 use std::collections::BTreeSet;

@@ -1,6 +1,5 @@
 //! Tests of the module `stress` against the fixtures of tools/oracle/stress.py.
 
-
 use ricemath_machdesign::stress::*;
 use ricemath_machdesign::{Error, Measured, UncertainError};
 
@@ -420,7 +419,10 @@ fn monte_carlo_von_mises_with_correlation() {
         s ^= s << 13;
         s ^= s >> 7;
         s ^= s << 17;
-        ((f64::from(u32::try_from(s >> 43).unwrap()) * 4_294_967_296.0 + f64::from(u32::try_from((s >> 11) & 0xffff_ffff).unwrap())) + 0.5) / 9_007_199_254_740_992.0
+        ((f64::from(u32::try_from(s >> 43).unwrap()) * 4_294_967_296.0
+            + f64::from(u32::try_from((s >> 11) & 0xffff_ffff).unwrap()))
+            + 0.5)
+            / 9_007_199_254_740_992.0
     };
     let base = [80e6, -20e6, 30e6, 25e6, -10e6, 15e6];
     let sd = [2e6, 2e6, 1e6, 1e6, 1e6, 1e6];

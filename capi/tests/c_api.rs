@@ -1,7 +1,6 @@
 //! The C calls give the same results as the Rust calls: each line of `spec/config_cases.tsv`,
 //! each null pointer, and the buffer and info calls.
 
-
 use core::mem::MaybeUninit;
 use ricemath_machdesign::Settings;
 use ricemath_machdesign_capi::*;

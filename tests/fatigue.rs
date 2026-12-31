@@ -1,6 +1,5 @@
 //! Tests of the module `fatigue` against the fixtures of tools/oracle/fatigue.py.
 
-
 use ricemath_machdesign::fatigue::*;
 use ricemath_machdesign::settings::SizeFactor;
 use ricemath_machdesign::stress::SafetyFactor;
@@ -473,7 +472,10 @@ fn sampler() -> impl FnMut() -> f64 {
         s ^= s << 13;
         s ^= s >> 7;
         s ^= s << 17;
-        ((f64::from(u32::try_from(s >> 43).unwrap()) * 4_294_967_296.0 + f64::from(u32::try_from((s >> 11) & 0xffff_ffff).unwrap())) + 0.5) / 9_007_199_254_740_992.0
+        ((f64::from(u32::try_from(s >> 43).unwrap()) * 4_294_967_296.0
+            + f64::from(u32::try_from((s >> 11) & 0xffff_ffff).unwrap()))
+            + 0.5)
+            / 9_007_199_254_740_992.0
     }
 }
 

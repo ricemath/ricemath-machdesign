@@ -1,7 +1,6 @@
 //! The C calls of drive, fracture and joint give the bits of the Rust calls on the rows of the
 //! reference files in tests/data, refuse one bad input each, and follow the settings.
 
-
 use core::ptr::{null, null_mut};
 
 type TestResult<T = ()> = Result<T, Box<dyn std::error::Error>>;
@@ -32,12 +31,18 @@ fn out() -> Out {
 type Res = Result<(Vec<f64>, Vec<i32>), rm::Error>;
 
 fn list(s: &str) -> TestResult<Vec<f64>> {
-    s.split(',').map(|x| x.parse().map_err(Into::into)).collect()
+    s.split(',')
+        .map(|x| x.parse().map_err(Into::into))
+        .collect()
 }
 
 fn rows(data: &str, prefix: &str) -> TestResult<Vec<(Vec<f64>, f64)>> {
     data.lines()
-        .filter(|l| l.split('\t').next().is_some_and(|id| id.trim_end_matches(|c: char| c.is_ascii_digit()) == prefix))
+        .filter(|l| {
+            l.split('\t')
+                .next()
+                .is_some_and(|id| id.trim_end_matches(|c: char| c.is_ascii_digit()) == prefix)
+        })
         .map(|l| {
             let mut columns = l.split('\t');
             let _ = columns.next();
@@ -68,7 +73,11 @@ fn replay(
         let mut o = out();
         assert_eq!(c(&x, &mut o), RM_MACHDESIGN_OK, "{prefix}");
         for (k, v) in rf.iter().enumerate() {
-            assert_eq!(o.f.get(k).ok_or("missing C output")?.to_bits(), v.to_bits(), "{prefix} out {k}");
+            assert_eq!(
+                o.f.get(k).ok_or("missing C output")?.to_bits(),
+                v.to_bits(),
+                "{prefix} out {k}"
+            );
         }
         for (k, v) in ri.iter().enumerate() {
             assert_eq!(*o.i.get(k).ok_or("missing C flag")?, *v, "{prefix} int {k}");
@@ -100,12 +109,12 @@ macro_rules! scalar {
         replay($data, $prefix, 0,
             // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
             |x, o| unsafe { $c($(x[$i],)* &mut o.f[0], null_mut()) },
-            |x| Ok(one($rust($(x[$i]),*)?)))
+            |x| Ok(one($rust($(x[$i]),*)?)))?
     };
 }
 
 #[test]
-fn drive_calls_replay_reference_rows() {
+fn drive_calls_replay_reference_rows() -> TestResult {
     scalar!(
         DRIVE,
         "shaft_goodman",
@@ -162,6 +171,11 @@ fn drive_calls_replay_reference_rows() {
         rm::drive::bearing_l10_life,
         [0, 1, 2]
     );
+    Ok(())
+}
+
+#[test]
+fn drive_calls_replay_reference_rows_2() -> TestResult {
     scalar!(
         DRIVE,
         "bearing_hours",
@@ -190,7 +204,7 @@ fn drive_calls_replay_reference_rows() {
             let r = rm::drive::bearing_equivalent_radial_load(x[0], x[1], x[2], x[3], x[4])?;
             Ok((vec![r.load], vec![i32::from(r.floored)]))
         },
-    );
+    )?;
     // a load below V Fr is raised and flagged
     let (mut v, mut fl) = (SENT, SENT_I);
     assert_eq!(
@@ -210,10 +224,11 @@ fn drive_calls_replay_reference_rows() {
         0
     );
     assert_eq!((v, fl), (1000.0, 1));
+    Ok(())
 }
 
 #[test]
-fn bearing_with_calls_follow_the_settings_as_in_rust() {
+fn bearing_with_calls_follow_the_settings_as_in_rust() -> TestResult {
     let d = null_mut();
     let mut b = [0u8; 512];
     let al = rm_machdesign_settings_align();
@@ -310,10 +325,11 @@ fn bearing_with_calls_follow_the_settings_as_in_rust() {
         0
     );
     assert_eq!(u, SENT);
+    Ok(())
 }
 
 #[test]
-fn fracture_calls_replay_reference_rows() {
+fn fracture_calls_replay_reference_rows() -> TestResult {
     scalar!(
         FRACTURE,
         "notch_factor",
@@ -391,6 +407,7 @@ fn fracture_calls_replay_reference_rows() {
         rm::fracture::crossland_alpha,
         [0, 1]
     );
+    Ok(())
 }
 
 extern "C" fn y_const(_a: f64) -> f64 {
@@ -402,7 +419,7 @@ extern "C" fn y_edge(a: f64) -> f64 {
 }
 
 #[test]
-fn paris_with_geometry_follows_the_callback_as_in_rust() {
+fn paris_with_geometry_follows_the_callback_as_in_rust() -> TestResult {
     let d = null_mut();
     let (mut a, mut b) = (SENT, SENT);
     // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
@@ -504,10 +521,11 @@ fn paris_with_geometry_follows_the_callback_as_in_rust() {
     };
     assert_ne!(st, 0);
     assert_eq!(c, SENT);
+    Ok(())
 }
 
 #[test]
-fn joint_calls_replay_reference_rows() {
+fn joint_calls_replay_reference_rows() -> TestResult {
     scalar!(
         JOINT,
         "rect_rn",
@@ -564,6 +582,11 @@ fn joint_calls_replay_reference_rows() {
         rm::joint::power_screw_raise_torque,
         [0, 1, 2, 3, 4, 5, 6]
     );
+    Ok(())
+}
+
+#[test]
+fn joint_calls_replay_reference_rows_2() -> TestResult {
     scalar!(
         JOINT,
         "screw_lower",
@@ -617,9 +640,14 @@ fn joint_calls_replay_reference_rows() {
                 let r = rm::joint::curved_beam_stress(x[0], x[1], x[2], x[3], x[4], x[5], x[6])?;
                 Ok((vec![r.inner, r.outer], vec![]))
             },
-        );
+        )?;
     }
     // cap0 holds the axial force and cap1 the torque
+    Ok(())
+}
+
+#[test]
+fn joint_calls_replay_reference_rows_3() -> TestResult {
     for (id, at) in [("cap0", 0), ("cap1", 1)] {
         let data: String = JOINT
             .lines()
@@ -647,7 +675,7 @@ fn joint_calls_replay_reference_rows() {
                 let r = rm::joint::interference_fit_capacity(x[0], x[1], x[2], x[3])?;
                 Ok((vec![r.axial_force, r.torque], vec![]))
             },
-        );
+        )?;
     }
     // fit_s{k}{n}: output k of case n
     for k in 0..5 {
@@ -695,8 +723,9 @@ fn joint_calls_replay_reference_rows() {
                     vec![],
                 ))
             },
-        );
+        )?;
     }
+    Ok(())
 }
 
 fn welds_of(row: &[f64]) -> Vec<Weld> {
@@ -725,7 +754,7 @@ fn c_welds(w: &[Weld]) -> Vec<rm_machdesign_weld> {
 }
 
 #[test]
-fn weld_group_replays_reference_rows_and_refuses_bad_input() {
+fn weld_group_replays_reference_rows_and_refuses_bad_input() -> TestResult {
     let d = null_mut();
     for (x, w) in rows(JOINT, "weld")? {
         let welds = welds_of(&x);
@@ -818,10 +847,11 @@ fn weld_group_replays_reference_rows_and_refuses_bad_input() {
         );
         assert!(g.iter().all(|v| v.to_bits() == SENT.to_bits()) && i2 == SENT_I);
     }
+    Ok(())
 }
 
 #[test]
-fn self_locking_and_clutch_refuse_bad_input() {
+fn self_locking_and_clutch_refuse_bad_input() -> TestResult {
     let d = null_mut();
     let mut v = SENT_I;
     for (mu, want) in [(0.5, true), (0.001, false)] {
@@ -857,4 +887,5 @@ fn self_locking_and_clutch_refuse_bad_input() {
         RM_MACHDESIGN_NULL_POINTER
     );
     assert_eq!(v, SENT_I);
+    Ok(())
 }

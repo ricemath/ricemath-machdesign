@@ -1,6 +1,5 @@
 //! Tests of the module `fracture` against the fixtures of `tools/oracle/mach_fracture.py`.
 
-
 use ricemath_machdesign::fracture::*;
 use ricemath_machdesign::{Error, Measured, Propagated};
 

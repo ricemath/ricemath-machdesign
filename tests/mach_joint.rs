@@ -1,6 +1,5 @@
 //! Tests of the module `joint` against the fixtures of `tools/oracle/mach_joint.py`.
 
-
 use ricemath_machdesign::joint::*;
 use ricemath_machdesign::{Error, Measured, UncertainError};
 
