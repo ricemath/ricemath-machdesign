@@ -1027,7 +1027,7 @@ package body Ricemath_Machdesign.Settings is
    end Apply_Env_Text;
 
    pragma Annotate (gnatcheck, Exempt_On, "Unassigned_OUT_Parameters",
-                    "Used is set through the helper before each return");
+                    "Used is set before the first test that can end the call");
    procedure Apply_Env_Var
      (S      : in out Settings_Record;
       Name   : String;
