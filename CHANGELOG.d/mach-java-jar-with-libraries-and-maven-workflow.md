@@ -1,0 +1,1 @@
+- Java: one jar with the native libraries of five platforms (`java/pom.xml`, loader from the jar, `.github/workflows/maven.yml`); the gate replays from a jar built here.
