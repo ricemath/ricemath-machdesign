@@ -25,7 +25,7 @@ Maven:
 
 Gradle:
 
-```text
+```kotlin
 implementation("com.ricemath:ricemath-machdesign:0.1.0")
 ```
 
