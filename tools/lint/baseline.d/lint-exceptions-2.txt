@@ -1,0 +1,19 @@
+capi/src/calls.rs 1
+capi/src/calls_more.rs 2
+-capi/tests/batch.rs
+-capi/tests/c_api.rs
+-capi/tests/calls.rs
+-capi/tests/calls_more.rs
+-capi/tests/soname.rs
+-capi/tests/uncertain.rs
+-examples/mach_cbs.rs
+-examples/mach_drive.rs
+-examples/mach_fracture.rs
+-examples/mach_joint.rs
+-examples/read_config.rs
+-tests/fatigue.rs
+-tests/mach_cbs.rs
+-tests/mach_drive.rs
+-tests/mach_fracture.rs
+-tests/mach_joint.rs
+-tests/stress.rs

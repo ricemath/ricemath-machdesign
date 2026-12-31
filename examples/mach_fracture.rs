@@ -4,7 +4,7 @@ use ricemath_machdesign::Measured;
 use ricemath_machdesign::fracture::{critical_crack_length, paris_c_to_si, paris_cycles_u};
 use std::io::{self, Write};
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn core::error::Error>> {
     let mut out = io::stdout().lock();
     // C = 1e-8 mm per cycle for dK in MPa sqrt(m), m = 3.
     let c = paris_c_to_si(1e-8, 3.0).map_err(|e| format!("{e:?}"))?;

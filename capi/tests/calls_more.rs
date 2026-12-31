@@ -3,7 +3,7 @@
 
 use core::ptr::{null, null_mut};
 
-type TestResult<T = ()> = Result<T, Box<dyn std::error::Error>>;
+type TestResult<T = ()> = Result<T, Box<dyn core::error::Error>>;
 use ricemath_machdesign as rm;
 use ricemath_machdesign::drive::BearingKind;
 use ricemath_machdesign::joint::Weld;
@@ -114,7 +114,7 @@ macro_rules! scalar {
 }
 
 #[test]
-fn drive_calls_replay_reference_rows() -> TestResult {
+fn drive_calls_replay_reference_rows() {
     scalar!(
         DRIVE,
         "shaft_goodman",
@@ -171,7 +171,6 @@ fn drive_calls_replay_reference_rows() -> TestResult {
         rm::drive::bearing_l10_life,
         [0, 1, 2]
     );
-    Ok(())
 }
 
 #[test]
@@ -228,7 +227,7 @@ fn drive_calls_replay_reference_rows_2() -> TestResult {
 }
 
 #[test]
-fn bearing_with_calls_follow_the_settings_as_in_rust() -> TestResult {
+fn bearing_with_calls_follow_the_settings_as_in_rust() {
     let d = null_mut();
     let mut b = [0u8; 512];
     let al = rm_machdesign_settings_align();
@@ -305,6 +304,17 @@ fn bearing_with_calls_follow_the_settings_as_in_rust() -> TestResult {
     );
     let rr = rm::drive::bearing_l10_life_with(&s, BearingKind::Roller, 5000.0, 1000.0).unwrap();
     assert_eq!(roller.to_bits(), rr.to_bits());
+}
+
+#[test]
+fn bearing_with_calls_refuse_bad_inputs() {
+    let d = null_mut();
+    let mut b = [0u8; 512];
+    let off = b.as_ptr().align_offset(rm_machdesign_settings_align());
+    let blk = b.as_mut_ptr().wrapping_add(off);
+    // SAFETY: the buffer is large enough and aligned for Settings.
+    assert_eq!(unsafe { rm_machdesign_settings_default(blk, d) }, 0);
+    let kind = RM_MACHDESIGN_BEARING_BALL;
     // invalid inputs: kind, settings, a number
     let mut u = SENT;
     assert_eq!(
@@ -324,12 +334,11 @@ fn bearing_with_calls_follow_the_settings_as_in_rust() -> TestResult {
         },
         0
     );
-    assert_eq!(u, SENT);
-    Ok(())
+    assert_eq!(u.to_bits(), SENT.to_bits());
 }
 
 #[test]
-fn fracture_calls_replay_reference_rows() -> TestResult {
+fn fracture_calls_replay_reference_rows() {
     scalar!(
         FRACTURE,
         "notch_factor",
@@ -407,7 +416,6 @@ fn fracture_calls_replay_reference_rows() -> TestResult {
         rm::fracture::crossland_alpha,
         [0, 1]
     );
-    Ok(())
 }
 
 extern "C" fn y_const(_a: f64) -> f64 {
@@ -419,7 +427,7 @@ extern "C" fn y_edge(a: f64) -> f64 {
 }
 
 #[test]
-fn paris_with_geometry_follows_the_callback_as_in_rust() -> TestResult {
+fn paris_with_geometry_follows_the_callback_as_in_rust() {
     let d = null_mut();
     let (mut a, mut b) = (SENT, SENT);
     // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
@@ -464,6 +472,11 @@ fn paris_with_geometry_follows_the_callback_as_in_rust() -> TestResult {
     .unwrap();
     assert_eq!(b.to_bits(), r.to_bits());
     assert_ne!(a, b);
+}
+
+#[test]
+fn paris_geometry_refuses_bad_inputs() {
+    let d = null_mut();
     // kic given: an end length at or above the critical length is refused as in Rust
     let kic = 5e7;
     let rust =
@@ -486,7 +499,7 @@ fn paris_with_geometry_follows_the_callback_as_in_rust() -> TestResult {
             d,
         )
     };
-    assert!(rust.is_err() && st != 0 && c == SENT);
+    assert!(rust.is_err() && st != 0 && c.to_bits() == SENT.to_bits());
     // null callback, bad number
     // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe {
@@ -520,12 +533,11 @@ fn paris_with_geometry_follows_the_callback_as_in_rust() -> TestResult {
         )
     };
     assert_ne!(st, 0);
-    assert_eq!(c, SENT);
-    Ok(())
+    assert_eq!(c.to_bits(), SENT.to_bits());
 }
 
 #[test]
-fn joint_calls_replay_reference_rows() -> TestResult {
+fn joint_calls_replay_reference_rows() {
     scalar!(
         JOINT,
         "rect_rn",
@@ -582,7 +594,6 @@ fn joint_calls_replay_reference_rows() -> TestResult {
         rm::joint::power_screw_raise_torque,
         [0, 1, 2, 3, 4, 5, 6]
     );
-    Ok(())
 }
 
 #[test]
@@ -728,15 +739,21 @@ fn joint_calls_replay_reference_rows_3() -> TestResult {
     Ok(())
 }
 
-fn welds_of(row: &[f64]) -> Vec<Weld> {
-    row[6..]
+fn welds_of(row: &[f64]) -> TestResult<Vec<Weld>> {
+    row.get(6..)
+        .ok_or("short weld fixture")?
         .chunks(5)
-        .map(|c| Weld {
-            x1: c[0],
-            y1: c[1],
-            x2: c[2],
-            y2: c[3],
-            leg: c[4],
+        .map(|chunk| {
+            let [x1, y1, x2, y2, leg] = chunk else {
+                return Err("short weld record".into());
+            };
+            Ok(Weld {
+                x1: *x1,
+                y1: *y1,
+                x2: *x2,
+                y2: *y2,
+                leg: *leg,
+            })
         })
         .collect()
 }
@@ -757,7 +774,7 @@ fn c_welds(w: &[Weld]) -> Vec<rm_machdesign_weld> {
 fn weld_group_replays_reference_rows_and_refuses_bad_input() -> TestResult {
     let d = null_mut();
     for (x, w) in rows(JOINT, "weld")? {
-        let welds = welds_of(&x);
+        let welds = welds_of(&x)?;
         let cw = c_welds(&welds);
         let r = rm::joint::fillet_weld_group_stress(&welds, [x[0], x[1], x[2]], [x[3], x[4]], x[5])
             .unwrap();
@@ -805,6 +822,14 @@ fn weld_group_replays_reference_rows_and_refuses_bad_input() -> TestResult {
         }
         assert_eq!(usize::try_from(idx).unwrap(), r.weld);
         assert!((r.max_stress - w).abs() <= 1e-9 * w.abs());
+    }
+    Ok(())
+}
+#[test]
+fn weld_group_refuses_bad_input() -> TestResult {
+    for (x, _) in rows(JOINT, "weld")? {
+        let welds = welds_of(&x)?;
+        let cw = c_welds(&welds);
         // a NaN force, an empty list and a null list are refused; the outputs stay
         let mut g = [SENT; 9];
         let mut i2 = SENT_I;
@@ -851,7 +876,7 @@ fn weld_group_replays_reference_rows_and_refuses_bad_input() -> TestResult {
 }
 
 #[test]
-fn self_locking_and_clutch_refuse_bad_input() -> TestResult {
+fn self_locking_and_clutch_refuse_bad_input() {
     let d = null_mut();
     let mut v = SENT_I;
     for (mu, want) in [(0.5, true), (0.001, false)] {
@@ -888,5 +913,4 @@ fn self_locking_and_clutch_refuse_bad_input() -> TestResult {
         RM_MACHDESIGN_NULL_POINTER
     );
     assert_eq!(v, SENT_I);
-    Ok(())
 }

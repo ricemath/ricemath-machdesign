@@ -3,7 +3,7 @@
 
 use core::ptr::{null, null_mut};
 
-type TestResult<T = ()> = Result<T, Box<dyn std::error::Error>>;
+type TestResult<T = ()> = Result<T, Box<dyn core::error::Error>>;
 use ricemath_machdesign as rm;
 use ricemath_machdesign::fatigue::MarinFactors;
 use ricemath_machdesign::settings::SizeFactor;
@@ -358,7 +358,7 @@ fn stress_calls_replay_reference_rows_3() -> TestResult {
 }
 
 #[test]
-fn stress_calls_replay_reference_rows_4() -> TestResult {
+fn stress_calls_replay_reference_rows_4() {
     let d = null_mut();
     // no load: the factor is infinity and the flag is 1
     let mut o = out();
@@ -375,7 +375,6 @@ fn stress_calls_replay_reference_rows_4() -> TestResult {
         )
     };
     assert_eq!((st, o.f[0], o.i[0]), (0, f64::INFINITY, 1));
-    Ok(())
 }
 
 #[test]
@@ -429,6 +428,12 @@ fn fatigue_calls_replay_reference_rows() -> TestResult {
         |x, o| unsafe { rm_machdesign_surface_factor(x[0], x[1], x[2], &raw mut o.f[0], d) },
         |x| Ok(f1(rm::fatigue::surface_factor(x[0], x[1], x[2])?)),
     )?;
+    Ok(())
+}
+
+#[test]
+fn marin_reference_rows() -> TestResult {
+    let d = null_mut();
     replay(
         FATIGUE,
         "marin_endurance_limit",
@@ -600,7 +605,7 @@ fn fatigue_calls_replay_reference_rows_3() -> TestResult {
         unsafe { rm_machdesign_palmgren_miner_damage(null(), 2, t.as_ptr(), 2, &raw mut v, d) },
         RM_MACHDESIGN_NULL_POINTER
     );
-    assert_eq!(v, SENT);
+    assert_eq!(v.to_bits(), SENT.to_bits());
     // Marin: a null factor is not used
     let (mut v, mut used) = (SENT, [SENT_I; 6]);
     let (s, z) = (0.8, 0.9);
@@ -673,6 +678,12 @@ fn contact_calls_replay_reference_rows() -> TestResult {
             },
         )?;
     }
+    Ok(())
+}
+
+#[test]
+fn cylinder_calls_replay_reference_rows() -> TestResult {
+    let d = null_mut();
     for (name, at) in [("hertz_cylinder_b", 0), ("hertz_cylinder_p", 1)] {
         replay(
             CBS,
@@ -798,6 +809,12 @@ fn bolt_calls_replay_reference_rows() -> TestResult {
             },
         )?;
     }
+    Ok(())
+}
+
+#[test]
+fn clamped_calls_replay_reference_rows() -> TestResult {
+    let d = null_mut();
     // clamped members: the fixture is d, d_w, t0.., e0..
     let mut bk = [0u8; 512];
     let blk = settings_block(&mut bk);
@@ -842,6 +859,15 @@ fn bolt_calls_replay_reference_rows() -> TestResult {
             0
         );
         assert_eq!(w.to_bits(), rust.to_bits());
+    }
+    Ok(())
+}
+#[test]
+fn clamped_calls_refuse_invalid_layers() -> TestResult {
+    let d = null_mut();
+    for (x, _) in rows(CBS, "clamped")? {
+        let n = (x.len() - 2) / 2;
+        let (t, e) = (&x[2..2 + n], &x[2 + n..]);
         // no layer, and more than 8 layers: errors, output stays
         let mut v = SENT;
         assert!(
@@ -886,7 +912,7 @@ fn bolt_calls_replay_reference_rows() -> TestResult {
                 )
             } != 0
         );
-        assert_eq!(v, SENT);
+        assert_eq!(v.to_bits(), SENT.to_bits());
     }
     Ok(())
 }
@@ -977,7 +1003,7 @@ fn spring_calls_replay_reference_rows() -> TestResult {
 }
 
 #[test]
-fn spring_calls_replay_reference_rows_2() -> TestResult {
+fn spring_calls_replay_reference_rows_2() {
     let d = null_mut();
     for (code, end) in [
         (RM_MACHDESIGN_END_PLAIN, EndType::Plain),
@@ -1037,12 +1063,11 @@ fn spring_calls_replay_reference_rows_2() -> TestResult {
             rm_machdesign_helical_spring_active_coils(RM_MACHDESIGN_END_SQUARED, 2.0, &raw mut v, d)
         } != 0
     );
-    assert_eq!(v, SENT);
-    Ok(())
+    assert_eq!(v.to_bits(), SENT.to_bits());
 }
 
 #[test]
-fn a_changed_setting_changes_a_with_call_as_in_rust() -> TestResult {
+fn a_changed_setting_changes_a_with_call_as_in_rust() {
     let d = null_mut();
     let mut bk = [0u8; 512];
     let blk = settings_block(&mut bk);
@@ -1074,6 +1099,14 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> TestResult {
             .to_bits()
     );
     assert_ne!(c_val, base);
+}
+
+#[test]
+fn changed_cone_angle_follows_rust() {
+    let d = null_mut();
+    let mut bk = [0u8; 512];
+    let blk = settings_block(&mut bk);
+    let mut s = Settings::DEFAULT;
     // cone half angle
     let key = b"cone_half_angle";
     let angle = 45.0_f64.to_radians();
@@ -1123,14 +1156,17 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> TestResult {
             .to_bits()
     );
     assert!(wide > base);
+}
+
+#[test]
+fn bad_and_null_settings_leave_output_unchanged() {
+    let d = null_mut();
+    let (t, e) = ([0.02], [200e9]);
     // a setting outside its range is refused as in Rust (BadSetting)
     let key = b"cone_half_angle";
     let mut bad = Settings::DEFAULT;
     bad.cone_half_angle = Measured::exact(1.5);
-    let mut b2 = [0u8; 512];
-    let blk2 = settings_block(&mut b2);
-    // SAFETY: the block holds a settings record; the test writes a copy of the Rust record into it.
-    unsafe { blk2.cast::<Settings>().write(bad) };
+    let blk2 = core::ptr::from_mut(&mut bad).cast::<u8>();
     let mut v = SENT;
     // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe {
@@ -1146,7 +1182,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> TestResult {
         )
     };
     assert_eq!(st, RM_MACHDESIGN_BAD_SETTING);
-    assert_eq!(v, SENT);
+    assert_eq!(v.to_bits(), SENT.to_bits());
     let _ = key;
     // null settings
     assert_eq!(
@@ -1154,6 +1190,5 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> TestResult {
         unsafe { rm_machdesign_endurance_limit_estimate_with(null(), 6e8, &raw mut v, d) },
         RM_MACHDESIGN_NULL_POINTER
     );
-    assert_eq!(v, SENT);
-    Ok(())
+    assert_eq!(v.to_bits(), SENT.to_bits());
 }

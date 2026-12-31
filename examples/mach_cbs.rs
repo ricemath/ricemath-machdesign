@@ -6,7 +6,7 @@ use ricemath_machdesign::contact::hertz_sphere_contact_u;
 use ricemath_machdesign::spring::{EndHold, helical_spring_surge_frequency_u};
 use std::io::{self, Write};
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn core::error::Error>> {
     let mut out = io::stdout().lock();
     let m = |v: f64| Measured::new(v, 0.01 * v).map_err(|e| format!("{e:?}"));
     let e = Measured::exact(200e9);

@@ -6,7 +6,7 @@ use ricemath_machdesign_capi::*;
 use std::collections::BTreeSet;
 use std::fs;
 
-type TestResult<T = ()> = Result<T, Box<dyn std::error::Error>>;
+type TestResult<T = ()> = Result<T, Box<dyn core::error::Error>>;
 
 fn detail() -> rm_machdesign_detail {
     rm_machdesign_detail {
@@ -139,8 +139,8 @@ fn check<const N: usize>(
         assert_eq!(st, RM_MACHDESIGN_OK, "{row}");
         assert_eq!(out.value.to_bits(), p.output.value.to_bits(), "{row}");
         assert_eq!(out.std_dev.to_bits(), p.output.std_dev.to_bits(), "{row}");
-        for i in 0..N {
-            assert_eq!(g[i].to_bits(), p.gradient[i].to_bits(), "{row}[{i}]");
+        for (i, (actual, expected)) in g.iter().zip(p.gradient).enumerate() {
+            assert_eq!(actual.to_bits(), expected.to_bits(), "{row}[{i}]");
         }
         assert_eq!(
             out.warning_kind != RM_MACHDESIGN_WARNING_NONE,
@@ -160,7 +160,7 @@ const JOINT: &str = include_str!("../../tests/data/mach_joint.tsv");
 const STRESS: &str = include_str!("../../tests/data/stress.tsv");
 
 #[test]
-fn drive_rows_have_the_bits_of_the_rust_call() -> TestResult {
+fn drive_rows_have_the_bits_of_the_rust_call() {
     replay!(
         DRIVE,
         "shaft_goodman",
@@ -206,11 +206,10 @@ fn drive_rows_have_the_bits_of_the_rust_call() -> TestResult {
         rm_machdesign_gear_tooth_bending_stress_u,
         rm_machdesign_gear_tooth_bending_stress_propagate
     );
-    Ok(())
 }
 
 #[test]
-fn drive_rows_have_the_bits_of_the_rust_call_more() -> TestResult {
+fn drive_rows_have_the_bits_of_the_rust_call_more() {
     replay!(
         DRIVE,
         "gear_contact",
@@ -256,11 +255,10 @@ fn drive_rows_have_the_bits_of_the_rust_call_more() -> TestResult {
         rm_machdesign_bearing_l10_hours_u,
         rm_machdesign_bearing_l10_hours_propagate
     );
-    Ok(())
 }
 
 #[test]
-fn fracture_rows_have_the_bits_of_the_rust_call() -> TestResult {
+fn fracture_rows_have_the_bits_of_the_rust_call() {
     replay!(
         FRACTURE,
         "notch_factor",
@@ -306,11 +304,10 @@ fn fracture_rows_have_the_bits_of_the_rust_call() -> TestResult {
         rm_machdesign_critical_crack_length_u,
         rm_machdesign_critical_crack_length_propagate
     );
-    Ok(())
 }
 
 #[test]
-fn fracture_rows_have_the_bits_of_the_rust_call_more() -> TestResult {
+fn fracture_rows_have_the_bits_of_the_rust_call_more() {
     replay!(
         FRACTURE,
         "c_si",
@@ -365,11 +362,10 @@ fn fracture_rows_have_the_bits_of_the_rust_call_more() -> TestResult {
         rm_machdesign_crossland_alpha_u,
         rm_machdesign_crossland_alpha_propagate
     );
-    Ok(())
 }
 
 #[test]
-fn joint_rows_have_the_bits_of_the_rust_call() -> TestResult {
+fn joint_rows_have_the_bits_of_the_rust_call() {
     replay!(
         JOINT,
         "rect_rn",
@@ -424,11 +420,10 @@ fn joint_rows_have_the_bits_of_the_rust_call() -> TestResult {
         rm_machdesign_curved_beam_eccentricity_circle_u,
         rm_machdesign_curved_beam_eccentricity_circle_propagate
     );
-    Ok(())
 }
 
 #[test]
-fn joint_rows_have_the_bits_of_the_rust_call_more() -> TestResult {
+fn joint_rows_have_the_bits_of_the_rust_call_more() {
     replay!(
         JOINT,
         "fit_p",
@@ -483,11 +478,10 @@ fn joint_rows_have_the_bits_of_the_rust_call_more() -> TestResult {
         rm_machdesign_clutch_torque_uniform_pressure_u,
         rm_machdesign_clutch_torque_uniform_pressure_propagate
     );
-    Ok(())
 }
 
 #[test]
-fn stress_rows_have_the_bits_of_the_rust_call() -> TestResult {
+fn stress_rows_have_the_bits_of_the_rust_call() {
     replay!(
         STRESS,
         "von_mises_stress",
@@ -524,11 +518,10 @@ fn stress_rows_have_the_bits_of_the_rust_call() -> TestResult {
         rm_machdesign_tresca_stress_u,
         rm_machdesign_tresca_stress_propagate
     );
-    Ok(())
 }
 
 #[test]
-fn stress_rows_have_the_bits_of_the_rust_call_more() -> TestResult {
+fn stress_rows_have_the_bits_of_the_rust_call_more() {
     replay!(
         STRESS,
         "tresca_safety_factor",
@@ -565,11 +558,10 @@ fn stress_rows_have_the_bits_of_the_rust_call_more() -> TestResult {
         rm_machdesign_modified_mohr_safety_factor_u,
         rm_machdesign_modified_mohr_safety_factor_propagate
     );
-    Ok(())
 }
 
 #[test]
-fn a_seam_gives_a_warning_field_and_no_error() -> TestResult {
+fn a_seam_gives_a_warning_field_and_no_error() {
     // The values of the Rust test `seam_gives_near_limit`: a 100 / -100 stress pair with standard deviation 5.
     let m = |value, std_dev| rm_machdesign_measured { value, std_dev };
     let inputs = [m(100.0, 5.0), m(-100.0, 5.0), m(200.0, 0.0), m(800.0, 0.0)];
@@ -597,11 +589,10 @@ fn a_seam_gives_a_warning_field_and_no_error() -> TestResult {
     assert_eq!(st, RM_MACHDESIGN_OK);
     assert_eq!(out.warning_kind, RM_MACHDESIGN_WARNING_NONE);
     assert!(out.warning_input.is_null());
-    Ok(())
 }
 
 #[test]
-fn an_output_that_is_not_available_has_its_status_and_reason() -> TestResult {
+fn an_output_that_is_not_available_has_its_status_and_reason() {
     let v = [0.0; 6];
     let v7 = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 350e6];
     let _ = v;
@@ -627,7 +618,6 @@ fn an_output_that_is_not_available_has_its_status_and_reason() -> TestResult {
     assert_eq!(reason, b"no load");
     assert_eq!(out.warning_kind, -1, "the output stays as it was");
     assert_eq!(g, [5.0; 7]);
-    Ok(())
 }
 
 #[test]
@@ -709,7 +699,7 @@ fn bad_standard_deviation_bad_correlation_and_null_pointers_have_statuses() -> T
 }
 
 #[test]
-fn an_exact_input_gives_the_value_of_the_plain_call() -> TestResult {
+fn an_exact_input_gives_the_value_of_the_plain_call() {
     let v = [1.0e-4, 1.0e-4, 200e9, 0.01, 0.01];
     let inputs: Vec<rm_machdesign_measured> = v
         .iter()
@@ -732,7 +722,6 @@ fn an_exact_input_gives_the_value_of_the_plain_call() -> TestResult {
     assert_eq!(out.value.to_bits(), plain.to_bits());
     assert_eq!(c_plain.to_bits(), plain.to_bits());
     assert_eq!(out.std_dev, 0.0);
-    Ok(())
 }
 
 /// Names `x` of each `x_propagate` that the source files of the crate define (a function or a macro argument).
@@ -818,12 +807,11 @@ fn the_table_equals_the_public_forms_of_the_crate() -> TestResult {
 }
 
 #[test]
-fn the_unused_modules_are_linked() -> TestResult {
+fn the_unused_modules_are_linked() {
     // The module imports keep the replay macros short; this line keeps them used.
     let _ = (
         fatigue::modified_goodman,
         spring::helical_spring_stress,
         stress::tresca_stress,
     );
-    Ok(())
 }

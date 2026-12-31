@@ -7,7 +7,7 @@ use ricemath_machdesign::drive::{
 };
 use std::io::{self, Write};
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn core::error::Error>> {
     let mut out = io::stdout().lock();
     let m = |v: f64| Measured::new(v, 0.01 * v).map_err(|e| format!("{e:?}"));
     let d = shaft_diameter_de_goodman_u(

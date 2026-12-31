@@ -3,7 +3,7 @@
 
 use core::mem::MaybeUninit;
 
-type TestResult<T = ()> = Result<T, Box<dyn std::error::Error>>;
+type TestResult<T = ()> = Result<T, Box<dyn core::error::Error>>;
 use ricemath_machdesign::Settings;
 use ricemath_machdesign_capi::*;
 use std::fs;
@@ -151,7 +151,7 @@ unsafe { rm_machdesign_settings_get(
 }
 
 #[test]
-fn each_null_pointer_gives_its_status() -> TestResult {
+fn each_null_pointer_gives_its_status() {
     let mut b = block();
     let p = b.0.as_mut_ptr();
     let null = core::ptr::null_mut::<u8>();
@@ -196,6 +196,16 @@ fn each_null_pointer_gives_its_status() -> TestResult {
         1
     );
     assert_eq!((m.value, m.std_dev), (7.0, 7.0));
+}
+
+#[test]
+fn null_setter_pointers_give_their_status() {
+    let mut b = block();
+    let p = b.0.as_mut_ptr();
+    let null = core::ptr::null_mut::<u8>();
+    let key = "constants.speed_of_light";
+    let mut n = 9usize;
+    let mut d = detail();
     assert_eq!(
         // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
         unsafe { rm_machdesign_settings_set(null, key.as_ptr(), key.len(), 1.0, 0.0, null.cast()) },
@@ -259,6 +269,16 @@ fn each_null_pointer_gives_its_status() -> TestResult {
         },
         1
     );
+}
+
+#[test]
+fn null_env_and_output_pointers_give_their_status() {
+    let mut b = block();
+    let p = b.0.as_mut_ptr();
+    let null = core::ptr::null_mut::<u8>();
+    let key = "constants.speed_of_light";
+    let mut n = 9usize;
+    let mut d = detail();
     let mut u = 5i32;
     assert_eq!(
         // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
@@ -328,11 +348,10 @@ fn each_null_pointer_gives_its_status() -> TestResult {
     );
 
     assert_eq!(n, 9);
-    Ok(())
 }
 
 #[test]
-fn set_get_fraction_named_validate_and_errors() -> TestResult {
+fn set_get_fraction_named_validate_and_errors() {
     let mut b = block();
     let p = b.0.as_mut_ptr();
     let key = "constants.gravitational_constant";
@@ -362,6 +381,14 @@ fn set_get_fraction_named_validate_and_errors() -> TestResult {
             std_dev: 1e-14
         }
     );
+}
+
+#[test]
+fn fraction_named_and_validation_errors() {
+    let mut b = block();
+    let p = b.0.as_mut_ptr();
+    let key = "constants.gravitational_constant";
+    let mut d = detail();
     // a negative standard deviation is an UncertainError
     assert_eq!(
         // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
@@ -443,11 +470,10 @@ fn set_get_fraction_named_validate_and_errors() -> TestResult {
     );
 
     assert_eq!(rm_machdesign_settings_size(), size_of::<Settings>());
-    Ok(())
 }
 
 #[test]
-fn yaml_buffer_fingerprint_and_info_match_rust() -> TestResult {
+fn yaml_buffer_fingerprint_and_info_match_rust() {
     let b = block();
     let p = b.0.as_ptr();
     let want = Settings::DEFAULT.yaml().to_string();
@@ -532,12 +558,10 @@ unsafe { o.assume_init() };
         unsafe { rm_machdesign_settings_info(99, o.as_mut_ptr(), core::ptr::null_mut()) },
         RM_MACHDESIGN_BAD_ARGUMENT
     );
-
-    Ok(())
 }
 
 #[test]
-fn env_var_and_uncertain_structs() -> TestResult {
+fn env_var_and_uncertain_structs() {
     let mut b = block();
     let p = b.0.as_mut_ptr();
     let (n, v) = ("RICEMATH_MACHDESIGN_CONSTANTS__SPEED_OF_LIGHT", "3e8");
@@ -589,5 +613,4 @@ fn env_var_and_uncertain_structs() -> TestResult {
         (u.warning_kind, u.warning_input_len),
         (RM_MACHDESIGN_WARNING_NEAR_LIMIT, 4)
     );
-    Ok(())
 }
