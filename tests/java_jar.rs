@@ -26,8 +26,7 @@ fn run_check(pom: &Path) -> bool {
         .arg("Cargo.toml")
         .current_dir(root())
         .status()
-        .map(|s| s.success())
-        .unwrap_or(false)
+        .is_ok_and(|s| s.success())
 }
 
 #[test]
