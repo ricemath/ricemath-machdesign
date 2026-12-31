@@ -9,10 +9,6 @@
     clippy::indexing_slicing,
     reason = "array indices are checked or fixed by the formula"
 )]
-#![expect(
-    clippy::unreadable_literal,
-    reason = "digits are copied from the source"
-)]
 #![expect(clippy::doc_markdown, reason = "the form of the formula is kept")]
 
 use crate::config::{ConfigError, ConfigErrorKind};
