@@ -174,6 +174,9 @@ package body Batch_Tests is
             end;
          end loop;
          if Op = Endurance then
+            Settings.Set (S, "endurance_limit.sut_limit", Args (1) / 4.0,
+                          Result => Config);
+            Assert (Settings.Succeeded (Config), "custom boundary");
             Settings.Set (S, "endurance_limit.cap", Want / 2.0, Result => Config);
             Assert (Settings.Succeeded (Config), "custom cap");
             Mixed;
@@ -221,6 +224,12 @@ package body Batch_Tests is
          end;
          Assert (Seen (Op) > 0, Key (Op) & " has no replay rows");
       end loop;
+   exception
+      when others =>
+         if Ada.Text_IO.Is_Open (File) then
+            Ada.Text_IO.Close (File);
+         end if;
+         raise;
    end Replay;
 
    overriding procedure Register_Tests (T : in out Test_Case) is
