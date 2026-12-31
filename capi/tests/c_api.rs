@@ -14,6 +14,7 @@ fn block() -> Block {
     assert!(rm_machdesign_settings_size() <= 512);
     assert!(rm_machdesign_settings_align() <= 16);
     let mut b = Block([0; 512]);
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe { rm_machdesign_settings_default(b.0.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(st, RM_MACHDESIGN_OK);
     b
@@ -78,6 +79,7 @@ fn config_cases_give_the_same_result_through_c() {
         };
         let mut applied = 12345usize;
         let mut d = detail();
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         let st = unsafe {
             if form == "yaml" {
                 rm_machdesign_settings_apply_yaml(
@@ -117,6 +119,7 @@ fn config_cases_give_the_same_result_through_c() {
                 value: -1.0,
                 std_dev: -1.0,
             };
+            // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
             let st = unsafe {
                 rm_machdesign_settings_get(
                     b.0.as_ptr(),
@@ -148,6 +151,7 @@ fn each_null_pointer_gives_its_status() {
     };
     let mut n = 9usize;
     let mut d = detail();
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     unsafe {
         assert_eq!(
             rm_machdesign_settings_default(null, &raw mut d),
@@ -280,6 +284,7 @@ fn set_get_fraction_named_validate_and_errors() {
     let p = b.0.as_mut_ptr();
     let key = "constants.gravitational_constant";
     let mut d = detail();
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     unsafe {
         assert_eq!(
             rm_machdesign_settings_set(p, key.as_ptr(), key.len(), 6.7e-11, 1e-14, &raw mut d),
@@ -350,7 +355,7 @@ fn set_get_fraction_named_validate_and_errors() {
         );
         // misaligned block
         assert_eq!(
-            rm_machdesign_settings_validate(p.add(1), &raw mut d),
+            rm_machdesign_settings_validate(p.wrapping_add(1), &raw mut d),
             RM_MACHDESIGN_BAD_ARGUMENT
         );
     }
@@ -363,6 +368,7 @@ fn yaml_buffer_fingerprint_and_info_match_rust() {
     let p = b.0.as_ptr();
     let want = Settings::DEFAULT.yaml().to_string();
     let mut needed = 0usize;
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     unsafe {
         assert_eq!(
             rm_machdesign_settings_yaml(
@@ -433,6 +439,7 @@ fn env_var_and_uncertain_structs() {
     let p = b.0.as_mut_ptr();
     let (n, v) = ("RICEMATH_MACHDESIGN_CONSTANTS__SPEED_OF_LIGHT", "3e8");
     let mut used = -1i32;
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     unsafe {
         assert_eq!(
             rm_machdesign_settings_apply_env_var(

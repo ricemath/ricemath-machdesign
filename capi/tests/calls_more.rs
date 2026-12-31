@@ -98,6 +98,7 @@ fn replay(
 macro_rules! scalar {
     ($data:expr, $prefix:expr, $c:ident, $rust:path, [$($i:tt),*]) => {
         replay($data, $prefix, 0,
+            // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
             |x, o| unsafe { $c($(x[$i],)* &mut o.f[0], null_mut()) },
             |x| one($rust($(x[$i]),*)?))
     };
@@ -172,6 +173,7 @@ fn drive_calls_replay_reference_rows() {
         DRIVE,
         "bearing_load",
         0,
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe {
             rm_machdesign_bearing_equivalent_radial_load(
                 x[0],
@@ -192,6 +194,7 @@ fn drive_calls_replay_reference_rows() {
     // a load below V Fr is raised and flagged
     let (mut v, mut fl) = (SENT, SENT_I);
     assert_eq!(
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         unsafe {
             rm_machdesign_bearing_equivalent_radial_load(
                 1000.0,
@@ -215,16 +218,20 @@ fn bearing_with_calls_follow_the_settings_as_in_rust() {
     let mut b = [0u8; 512];
     let al = rm_machdesign_settings_align();
     let off = b.as_ptr().align_offset(al);
-    let blk = unsafe { b.as_mut_ptr().add(off) };
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+    let blk = unsafe { b.as_mut_ptr().wrapping_add(off) };
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     assert_eq!(unsafe { rm_machdesign_settings_default(blk, d) }, 0);
     let mut s = Settings::DEFAULT;
     let (mut base, mut base_h, mut v, mut h) = (SENT, SENT, SENT, SENT);
     let kind = RM_MACHDESIGN_BEARING_BALL;
     assert_eq!(
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         unsafe { rm_machdesign_bearing_l10_life_with(blk, kind, 5000.0, 1000.0, &raw mut base, d) },
         0
     );
     assert_eq!(
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         unsafe {
             rm_machdesign_bearing_l10_hours_with(
                 blk,
@@ -242,16 +249,19 @@ fn bearing_with_calls_follow_the_settings_as_in_rust() {
     assert_eq!(base.to_bits(), rust.to_bits());
     let key = b"bearing_exponent_ball";
     assert_eq!(
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         unsafe { rm_machdesign_settings_set(blk, key.as_ptr(), key.len(), 3.5, 0.0, d) },
         0
     );
     s.set("bearing_exponent_ball", Measured::exact(3.5))
         .unwrap();
     assert_eq!(
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         unsafe { rm_machdesign_bearing_l10_life_with(blk, kind, 5000.0, 1000.0, &raw mut v, d) },
         0
     );
     assert_eq!(
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         unsafe {
             rm_machdesign_bearing_l10_hours_with(blk, kind, 5000.0, 1000.0, 25.0, &raw mut h, d)
         },
@@ -265,6 +275,7 @@ fn bearing_with_calls_follow_the_settings_as_in_rust() {
     // the roller exponent is not changed
     let mut roller = SENT;
     assert_eq!(
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         unsafe {
             rm_machdesign_bearing_l10_life_with(
                 blk,
@@ -282,14 +293,17 @@ fn bearing_with_calls_follow_the_settings_as_in_rust() {
     // invalid inputs: kind, settings, a number
     let mut u = SENT;
     assert_eq!(
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         unsafe { rm_machdesign_bearing_l10_life_with(blk, 9, 5000.0, 1000.0, &raw mut u, d) },
         RM_MACHDESIGN_BAD_ARGUMENT
     );
     assert_eq!(
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         unsafe { rm_machdesign_bearing_l10_life_with(null(), kind, 5000.0, 1000.0, &raw mut u, d) },
         RM_MACHDESIGN_NULL_POINTER
     );
     assert_ne!(
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         unsafe {
             rm_machdesign_bearing_l10_hours_with(blk, kind, 5000.0, 1000.0, f64::NAN, &raw mut u, d)
         },
@@ -391,6 +405,7 @@ extern "C" fn y_edge(a: f64) -> f64 {
 fn paris_with_geometry_follows_the_callback_as_in_rust() {
     let d = null_mut();
     let (mut a, mut b) = (SENT, SENT);
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe {
         rm_machdesign_paris_cycles_with_geometry(
             1e-3,
@@ -410,6 +425,7 @@ fn paris_with_geometry_follows_the_callback_as_in_rust() {
         rm::fracture::paris_cycles_with_geometry(1e-3, 1e-2, 1e8, 1e-32, 3.0, None, 64, |_| 1.12)
             .unwrap();
     assert_eq!(a.to_bits(), r.to_bits());
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe {
         rm_machdesign_paris_cycles_with_geometry(
             1e-3,
@@ -438,6 +454,7 @@ fn paris_with_geometry_follows_the_callback_as_in_rust() {
             1.12
         });
     let mut c = SENT;
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe {
         rm_machdesign_paris_cycles_with_geometry(
             1e-3,
@@ -454,6 +471,7 @@ fn paris_with_geometry_follows_the_callback_as_in_rust() {
     };
     assert!(rust.is_err() && st != 0 && c == SENT);
     // null callback, bad number
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe {
         rm_machdesign_paris_cycles_with_geometry(
             1e-3,
@@ -469,6 +487,7 @@ fn paris_with_geometry_follows_the_callback_as_in_rust() {
         )
     };
     assert_eq!(st, RM_MACHDESIGN_NULL_POINTER);
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe {
         rm_machdesign_paris_cycles_with_geometry(
             f64::NAN,
@@ -578,6 +597,7 @@ fn joint_calls_replay_reference_rows() {
             JOINT,
             prefix,
             at,
+            // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
             |x, o| unsafe {
                 let (a, b) = o.f.split_at_mut(1);
                 rm_machdesign_curved_beam_stress(
@@ -610,6 +630,7 @@ fn joint_calls_replay_reference_rows() {
             &data,
             "cap",
             at,
+            // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
             |x, o| unsafe {
                 let (a, b) = o.f.split_at_mut(1);
                 rm_machdesign_interference_fit_capacity(
@@ -639,6 +660,7 @@ fn joint_calls_replay_reference_rows() {
             &data,
             "fit_s",
             k,
+            // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
             |x, o| unsafe {
                 let p = o.f.as_mut_ptr();
                 rm_machdesign_interference_fit_stresses(
@@ -651,10 +673,10 @@ fn joint_calls_replay_reference_rows() {
                     x[6],
                     x[7],
                     p,
-                    p.add(1),
-                    p.add(2),
-                    p.add(3),
-                    p.add(4),
+                    p.wrapping_add(1),
+                    p.wrapping_add(2),
+                    p.wrapping_add(3),
+                    p.wrapping_add(4),
                     null_mut(),
                 )
             },
@@ -713,6 +735,7 @@ fn weld_group_replays_reference_rows_and_refuses_bad_input() {
         let mut f = [SENT; 9];
         let mut idx = SENT_I;
         let p = f.as_mut_ptr();
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         let st = unsafe {
             rm_machdesign_fillet_weld_group_stress(
                 cw.as_ptr(),
@@ -724,14 +747,14 @@ fn weld_group_replays_reference_rows_and_refuses_bad_input() {
                 x[4],
                 x[5],
                 p,
-                p.add(1),
-                p.add(2),
-                p.add(3),
-                p.add(4),
-                p.add(5),
-                p.add(6),
-                p.add(7),
-                p.add(8),
+                p.wrapping_add(1),
+                p.wrapping_add(2),
+                p.wrapping_add(3),
+                p.wrapping_add(4),
+                p.wrapping_add(5),
+                p.wrapping_add(6),
+                p.wrapping_add(7),
+                p.wrapping_add(8),
                 &raw mut idx,
                 d,
             )
@@ -757,6 +780,7 @@ fn weld_group_replays_reference_rows_and_refuses_bad_input() {
         let mut g = [SENT; 9];
         let mut i2 = SENT_I;
         let q = g.as_mut_ptr();
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         let call = |wp: *const rm_machdesign_weld, n: usize, fx: f64, q: *mut f64, i2: &mut i32| unsafe {
             rm_machdesign_fillet_weld_group_stress(
                 wp,
@@ -768,14 +792,14 @@ fn weld_group_replays_reference_rows_and_refuses_bad_input() {
                 x[4],
                 x[5],
                 q,
-                q.add(1),
-                q.add(2),
-                q.add(3),
-                q.add(4),
-                q.add(5),
-                q.add(6),
-                q.add(7),
-                q.add(8),
+                q.wrapping_add(1),
+                q.wrapping_add(2),
+                q.wrapping_add(3),
+                q.wrapping_add(4),
+                q.wrapping_add(5),
+                q.wrapping_add(6),
+                q.wrapping_add(7),
+                q.wrapping_add(8),
                 i2,
                 null_mut(),
             )
@@ -804,6 +828,7 @@ fn self_locking_and_clutch_refuse_bad_input() {
         let r = rm::joint::power_screw_self_locking(0.023, 0.004, mu, 0.2530727415391778).unwrap();
         assert_eq!(r, want);
         assert_eq!(
+            // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
             unsafe {
                 rm_machdesign_power_screw_self_locking(
                     0.023,
@@ -820,12 +845,14 @@ fn self_locking_and_clutch_refuse_bad_input() {
     }
     v = SENT_I;
     assert_ne!(
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         unsafe {
             rm_machdesign_power_screw_self_locking(f64::NAN, 0.004, 0.1, 0.25, &raw mut v, d)
         },
         0
     );
     assert_eq!(
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         unsafe { rm_machdesign_power_screw_self_locking(0.023, 0.004, 0.1, 0.25, null_mut(), d) },
         RM_MACHDESIGN_NULL_POINTER
     );

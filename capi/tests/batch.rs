@@ -10,6 +10,7 @@ struct Block([u8; 512]);
 
 fn block() -> Block {
     let mut b = Block([0; 512]);
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe { rm_machdesign_settings_default(b.0.as_mut_ptr(), null_mut()) };
     assert_eq!(st, RM_MACHDESIGN_OK);
     b
@@ -24,6 +25,7 @@ fn inputs(n: usize, shift: f64) -> Vec<f64> {
 fn run_endurance(settings: &Block, sut: &[f64]) -> Vec<u64> {
     let mut out = vec![0.0; sut.len()];
     let (mut idx, mut st) = (0usize, -1i32);
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let r = unsafe {
         rm_machdesign_endurance_limit_estimate_batch(
             settings.0.as_ptr(),
@@ -45,6 +47,7 @@ fn run_endurance(settings: &Block, sut: &[f64]) -> Vec<u64> {
 fn batch_equals_plain_calls() {
     let (a, b, c) = (inputs(150, 0.0), inputs(150, 1.0), inputs(150, -0.5));
     let mut out = vec![0.0; 150];
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let r = unsafe {
         rm_machdesign_tresca_stress_batch(
             a.as_ptr(),
@@ -61,6 +64,7 @@ fn batch_equals_plain_calls() {
     assert_eq!(r, RM_MACHDESIGN_OK);
     for i in 0..150 {
         let mut one = 0.0;
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         let r = unsafe { rm_machdesign_tresca_stress(a[i], b[i], c[i], &raw mut one, null_mut()) };
         assert_eq!(r, RM_MACHDESIGN_OK);
         assert_eq!(one.to_bits(), out[i].to_bits());
@@ -72,6 +76,7 @@ fn length_error_leaves_output() {
     let a = [1.0, 2.0];
     let mut out = [7.0; 3];
     let mut d = core::mem::MaybeUninit::<rm_machdesign_detail>::uninit();
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let r = unsafe {
         rm_machdesign_tresca_stress_batch(
             a.as_ptr(),
@@ -87,6 +92,7 @@ fn length_error_leaves_output() {
     };
     assert_eq!(r, RM_MACHDESIGN_LENGTH_MISMATCH);
     assert_eq!(out, [7.0; 3]);
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let r = unsafe {
         rm_machdesign_tresca_stress_batch(
             null(),
@@ -110,6 +116,7 @@ fn bad_element_is_reported() {
     let mut out = [0.0; 3];
     let (mut idx, mut st) = (0usize, 0i32);
     let s = block();
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let r = unsafe {
         rm_machdesign_endurance_limit_estimate_batch(
             s.0.as_ptr(),

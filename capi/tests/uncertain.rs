@@ -78,6 +78,7 @@ macro_rules! replay {
             let mut out = blank();
             let mut g = [0.0; $n];
             let mut d = detail();
+            // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
             let st = unsafe {
                 $c_p(
                     v.as_ptr(),
@@ -93,6 +94,7 @@ macro_rules! replay {
             // correlated inputs
             let mut out = blank();
             let mut g = [0.0; $n];
+            // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
             let st = unsafe {
                 $c_p(
                     v.as_ptr(),
@@ -114,6 +116,7 @@ macro_rules! replay {
                 })
                 .collect();
             let mut out = blank();
+            // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
             let st = unsafe { $c_u(m.as_ptr(), &mut out, &mut d) };
             let want = $m::$name(&v, &sd, None);
             let mut g2 = [0.0; $n];
@@ -133,25 +136,22 @@ fn check<const N: usize>(
     d: &rm_machdesign_detail,
     row: &str,
 ) {
-    match want {
-        Ok(p) => {
-            assert_eq!(st, RM_MACHDESIGN_OK, "{row}");
-            assert_eq!(out.value.to_bits(), p.output.value.to_bits(), "{row}");
-            assert_eq!(out.std_dev.to_bits(), p.output.std_dev.to_bits(), "{row}");
-            for i in 0..N {
-                assert_eq!(g[i].to_bits(), p.gradient[i].to_bits(), "{row}[{i}]");
-            }
-            assert_eq!(
-                out.warning_kind != RM_MACHDESIGN_WARNING_NONE,
-                p.output.warning.is_some(),
-                "{row}"
-            );
+    if let Ok(p) = want {
+        assert_eq!(st, RM_MACHDESIGN_OK, "{row}");
+        assert_eq!(out.value.to_bits(), p.output.value.to_bits(), "{row}");
+        assert_eq!(out.std_dev.to_bits(), p.output.std_dev.to_bits(), "{row}");
+        for i in 0..N {
+            assert_eq!(g[i].to_bits(), p.gradient[i].to_bits(), "{row}[{i}]");
         }
-        Err(_) => {
-            assert!(st != RM_MACHDESIGN_OK, "{row}");
-            assert_eq!(d.kind, st);
-            assert_eq!(out.warning_kind, -1, "outputs stay as they were");
-        }
+        assert_eq!(
+            out.warning_kind != RM_MACHDESIGN_WARNING_NONE,
+            p.output.warning.is_some(),
+            "{row}"
+        );
+    } else {
+        assert!(st != RM_MACHDESIGN_OK, "{row}");
+        assert_eq!(d.kind, st);
+        assert_eq!(out.warning_kind, -1, "outputs stay as they were");
     }
 }
 
@@ -553,20 +553,24 @@ fn a_seam_gives_a_warning_field_and_no_error() {
     let mut out = blank();
     let mut d = detail();
     let st =
-        unsafe { rm_machdesign_modified_mohr_safety_factor_u(inputs.as_ptr(), &mut out, &mut d) };
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+        unsafe { rm_machdesign_modified_mohr_safety_factor_u(inputs.as_ptr(), &raw mut out, &raw mut d) };
     assert_eq!(st, RM_MACHDESIGN_OK);
     assert_eq!(out.warning_kind, RM_MACHDESIGN_WARNING_NEAR_LIMIT);
     assert!(!out.warning_input.is_null() && out.warning_input_len > 0);
     // The seam at zero mean stress of the fatigue line.
     let inputs = [m(100e6, 0.0), m(1e6, 1e6), m(200e6, 0.0), m(600e6, 0.0)];
-    let st = unsafe { rm_machdesign_modified_goodman_u(inputs.as_ptr(), &mut out, &mut d) };
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+    let st = unsafe { rm_machdesign_modified_goodman_u(inputs.as_ptr(), &raw mut out, &raw mut d) };
     assert_eq!(st, RM_MACHDESIGN_OK);
     assert_eq!(out.warning_kind, RM_MACHDESIGN_WARNING_NEAR_LIMIT);
+    // SAFETY: the successful C call returned a static string with this length.
     let name = unsafe { core::slice::from_raw_parts(out.warning_input, out.warning_input_len) };
     assert_eq!(name, b"sm");
     // Far from the seam: no warning.
     let inputs = [m(100e6, 0.0), m(100e6, 1e6), m(200e6, 0.0), m(600e6, 0.0)];
-    let st = unsafe { rm_machdesign_modified_goodman_u(inputs.as_ptr(), &mut out, &mut d) };
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+    let st = unsafe { rm_machdesign_modified_goodman_u(inputs.as_ptr(), &raw mut out, &raw mut d) };
     assert_eq!(st, RM_MACHDESIGN_OK);
     assert_eq!(out.warning_kind, RM_MACHDESIGN_WARNING_NONE);
     assert!(out.warning_input.is_null());
@@ -581,18 +585,20 @@ fn an_output_that_is_not_available_has_its_status_and_reason() {
     let mut out = blank();
     let mut g = [5.0; 7];
     let mut d = detail();
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe {
         rm_machdesign_von_mises_safety_factor_propagate(
             v7.as_ptr(),
             s.as_ptr(),
             core::ptr::null(),
-            &mut out,
+            &raw mut out,
             g.as_mut_ptr(),
-            &mut d,
+            &raw mut d,
         )
     };
     assert_eq!(st, RM_MACHDESIGN_UNAVAILABLE);
     assert_eq!(d.kind, RM_MACHDESIGN_UNAVAILABLE);
+    // SAFETY: the successful C call returned a static string with this length.
     let reason = unsafe { core::slice::from_raw_parts(d.reason, d.reason_len) };
     assert_eq!(reason, b"no load");
     assert_eq!(out.warning_kind, -1, "the output stays as it was");
@@ -607,42 +613,46 @@ fn bad_standard_deviation_bad_correlation_and_null_pointers_have_statuses() {
     let mut out = blank();
     let mut g = [0.0; 5];
     let mut d = detail();
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe {
         rm_machdesign_bolt_stiffness_propagate(
             v.as_ptr(),
             s.as_ptr(),
             core::ptr::null(),
-            &mut out,
+            &raw mut out,
             g.as_mut_ptr(),
-            &mut d,
+            &raw mut d,
         )
     };
     assert_eq!(st, RM_MACHDESIGN_BAD_STD_DEV);
     let mut bad = corr(5);
     bad[1] = 0.5; // not symmetric
     let z = [0.0; 5];
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe {
         rm_machdesign_bolt_stiffness_propagate(
             v.as_ptr(),
             z.as_ptr(),
             bad.as_ptr(),
-            &mut out,
+            &raw mut out,
             g.as_mut_ptr(),
-            &mut d,
+            &raw mut d,
         )
     };
     assert_eq!(st, RM_MACHDESIGN_BAD_CORRELATION);
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe {
         rm_machdesign_bolt_stiffness_propagate(
             core::ptr::null(),
             z.as_ptr(),
             core::ptr::null(),
-            &mut out,
+            &raw mut out,
             g.as_mut_ptr(),
-            &mut d,
+            &raw mut d,
         )
     };
     assert_eq!(st, RM_MACHDESIGN_NULL_POINTER);
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe {
         rm_machdesign_bolt_stiffness_propagate(
             v.as_ptr(),
@@ -650,22 +660,24 @@ fn bad_standard_deviation_bad_correlation_and_null_pointers_have_statuses() {
             core::ptr::null(),
             core::ptr::null_mut(),
             g.as_mut_ptr(),
-            &mut d,
+            &raw mut d,
         )
     };
     assert_eq!(st, RM_MACHDESIGN_NULL_POINTER);
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe {
         rm_machdesign_bolt_stiffness_propagate(
             v.as_ptr(),
             z.as_ptr(),
             core::ptr::null(),
-            &mut out,
+            &raw mut out,
             core::ptr::null_mut(),
-            &mut d,
+            &raw mut d,
         )
     };
     assert_eq!(st, RM_MACHDESIGN_NULL_POINTER);
-    let st = unsafe { rm_machdesign_bolt_stiffness_u(core::ptr::null(), &mut out, &mut d) };
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+    let st = unsafe { rm_machdesign_bolt_stiffness_u(core::ptr::null(), &raw mut out, &raw mut d) };
     assert_eq!(st, RM_MACHDESIGN_NULL_POINTER);
     assert_eq!(out.warning_kind, -1);
 }
@@ -682,12 +694,14 @@ fn an_exact_input_gives_the_value_of_the_plain_call() {
         .collect();
     let mut out = blank();
     let mut d = detail();
-    let st = unsafe { rm_machdesign_bolt_stiffness_u(inputs.as_ptr(), &mut out, &mut d) };
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+    let st = unsafe { rm_machdesign_bolt_stiffness_u(inputs.as_ptr(), &raw mut out, &raw mut d) };
     assert_eq!(st, RM_MACHDESIGN_OK);
     let plain = bolt::bolt_stiffness(v[0], v[1], v[2], v[3], v[4]).unwrap();
     let mut c_plain = 0.0;
     let st =
-        unsafe { rm_machdesign_bolt_stiffness(v[0], v[1], v[2], v[3], v[4], &mut c_plain, &mut d) };
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+        unsafe { rm_machdesign_bolt_stiffness(v[0], v[1], v[2], v[3], v[4], &raw mut c_plain, &raw mut d) };
     assert_eq!(st, RM_MACHDESIGN_OK);
     assert_eq!(out.value.to_bits(), plain.to_bits());
     assert_eq!(c_plain.to_bits(), plain.to_bits());

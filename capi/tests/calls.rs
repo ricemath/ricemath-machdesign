@@ -132,8 +132,9 @@ fn stress_calls_replay_reference_rows() {
         STRESS,
         "von_mises_stress",
         0,
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe {
-            rm_machdesign_von_mises_stress(x[0], x[1], x[2], x[3], x[4], x[5], &mut o.f[0], d)
+            rm_machdesign_von_mises_stress(x[0], x[1], x[2], x[3], x[4], x[5], &raw mut o.f[0], d)
         },
         |x| Ok(f1(rm::stress::von_mises_stress(&tensor(x))?)),
     );
@@ -141,6 +142,7 @@ fn stress_calls_replay_reference_rows() {
         STRESS,
         "principal_stresses_3d",
         0,
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe {
             let [a, b, c, ..] = &mut o.f;
             rm_machdesign_principal_stresses_3d(x[0], x[1], x[2], x[3], x[4], x[5], a, b, c, d)
@@ -156,6 +158,7 @@ fn stress_calls_replay_reference_rows() {
         STRESS,
         "stress_invariants_3d",
         0,
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe {
             let [a, b, c, ..] = &mut o.f;
             rm_machdesign_stress_invariants_3d(x[0], x[1], x[2], x[3], x[4], x[5], a, b, c, d)
@@ -169,6 +172,7 @@ fn stress_calls_replay_reference_rows() {
         STRESS,
         "von_mises_safety_factor",
         0,
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe {
             rm_machdesign_von_mises_safety_factor(
                 x[0],
@@ -178,8 +182,8 @@ fn stress_calls_replay_reference_rows() {
                 x[4],
                 x[5],
                 x[6],
-                &mut o.f[0],
-                &mut o.i[0],
+                &raw mut o.f[0],
+                &raw mut o.i[0],
                 d,
             )
         },
@@ -189,22 +193,25 @@ fn stress_calls_replay_reference_rows() {
         STRESS,
         "octahedral_shear_stress",
         0,
-        |x, o| unsafe { rm_machdesign_octahedral_shear_stress(x[0], x[1], x[2], &mut o.f[0], d) },
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+        |x, o| unsafe { rm_machdesign_octahedral_shear_stress(x[0], x[1], x[2], &raw mut o.f[0], d) },
         |x| Ok(f1(rm::stress::octahedral_shear_stress(x[0], x[1], x[2])?)),
     );
     replay(
         STRESS,
         "tresca_stress",
         0,
-        |x, o| unsafe { rm_machdesign_tresca_stress(x[0], x[1], x[2], &mut o.f[0], d) },
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+        |x, o| unsafe { rm_machdesign_tresca_stress(x[0], x[1], x[2], &raw mut o.f[0], d) },
         |x| Ok(f1(rm::stress::tresca_stress(x[0], x[1], x[2])?)),
     );
     replay(
         STRESS,
         "tresca_safety_factor",
         0,
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe {
-            rm_machdesign_tresca_safety_factor(x[0], x[1], x[2], x[3], &mut o.f[0], &mut o.i[0], d)
+            rm_machdesign_tresca_safety_factor(x[0], x[1], x[2], x[3], &raw mut o.f[0], &raw mut o.i[0], d)
         },
         |x| {
             Ok(sf(rm::stress::tresca_safety_factor(
@@ -216,6 +223,7 @@ fn stress_calls_replay_reference_rows() {
         STRESS,
         "stress_transform_2d",
         0,
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe {
             let [a, b, c, ..] = &mut o.f;
             rm_machdesign_stress_transform_2d(x[0], x[1], x[2], x[3], a, b, c, d)
@@ -229,6 +237,7 @@ fn stress_calls_replay_reference_rows() {
         STRESS,
         "mohr_circle_2d",
         0,
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe {
             let [a, b, c, e, f, g, ..] = &mut o.f;
             rm_machdesign_mohr_circle_2d(x[0], x[1], x[2], a, b, c, e, f, g, d)
@@ -247,14 +256,15 @@ fn stress_calls_replay_reference_rows() {
         STRESS,
         "max_normal_stress_safety_factor",
         0,
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe {
             rm_machdesign_max_normal_stress_safety_factor(
                 x[0],
                 x[1],
                 x[2],
                 x[3],
-                &mut o.f[0],
-                &mut o.i[0],
+                &raw mut o.f[0],
+                &raw mut o.i[0],
                 d,
             )
         },
@@ -268,14 +278,15 @@ fn stress_calls_replay_reference_rows() {
         STRESS,
         "coulomb_mohr_safety_factor",
         0,
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe {
             rm_machdesign_coulomb_mohr_safety_factor(
                 x[0],
                 x[1],
                 x[2],
                 x[3],
-                &mut o.f[0],
-                &mut o.i[0],
+                &raw mut o.f[0],
+                &raw mut o.i[0],
                 d,
             )
         },
@@ -289,14 +300,15 @@ fn stress_calls_replay_reference_rows() {
         STRESS,
         "modified_mohr_safety_factor",
         0,
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe {
             rm_machdesign_modified_mohr_safety_factor(
                 x[0],
                 x[1],
                 x[2],
                 x[3],
-                &mut o.f[0],
-                &mut o.i[0],
+                &raw mut o.f[0],
+                &raw mut o.i[0],
                 d,
             )
         },
@@ -308,8 +320,9 @@ fn stress_calls_replay_reference_rows() {
     );
     // no load: the factor is infinity and the flag is 1
     let mut o = out();
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe {
-        rm_machdesign_tresca_safety_factor(0.0, 0.0, 0.0, 250e6, &mut o.f[0], &mut o.i[0], d)
+        rm_machdesign_tresca_safety_factor(0.0, 0.0, 0.0, 250e6, &raw mut o.f[0], &raw mut o.i[0], d)
     };
     assert_eq!((st, o.f[0], o.i[0]), (0, f64::INFINITY, 1));
 }
@@ -321,7 +334,8 @@ fn fatigue_calls_replay_reference_rows() {
         FATIGUE,
         "endurance_limit_estimate",
         0,
-        |x, o| unsafe { rm_machdesign_endurance_limit_estimate(x[0], &mut o.f[0], d) },
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+        |x, o| unsafe { rm_machdesign_endurance_limit_estimate(x[0], &raw mut o.f[0], d) },
         |x| Ok(f1(rm::fatigue::endurance_limit_estimate(x[0])?)),
     );
     let mut b = [0u8; 512];
@@ -330,7 +344,8 @@ fn fatigue_calls_replay_reference_rows() {
         FATIGUE,
         "endurance_limit_estimate",
         0,
-        |x, o| unsafe { rm_machdesign_endurance_limit_estimate_with(blk, x[0], &mut o.f[0], d) },
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+        |x, o| unsafe { rm_machdesign_endurance_limit_estimate_with(blk, x[0], &raw mut o.f[0], d) },
         |x| {
             Ok(f1(rm::fatigue::endurance_limit_estimate_with(
                 &Settings::DEFAULT,
@@ -342,8 +357,9 @@ fn fatigue_calls_replay_reference_rows() {
         FATIGUE,
         "size_factor",
         0,
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe {
-            rm_machdesign_size_factor(b"nasa_rp1123".as_ptr(), 11, x[0], &mut o.f[0], d)
+            rm_machdesign_size_factor(b"nasa_rp1123".as_ptr(), 11, x[0], &raw mut o.f[0], d)
         },
         |x| {
             Ok(f1(rm::fatigue::size_factor(
@@ -356,24 +372,26 @@ fn fatigue_calls_replay_reference_rows() {
         FATIGUE,
         "surface_factor",
         0,
-        |x, o| unsafe { rm_machdesign_surface_factor(x[0], x[1], x[2], &mut o.f[0], d) },
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+        |x, o| unsafe { rm_machdesign_surface_factor(x[0], x[1], x[2], &raw mut o.f[0], d) },
         |x| Ok(f1(rm::fatigue::surface_factor(x[0], x[1], x[2])?)),
     );
     replay(
         FATIGUE,
         "marin_endurance_limit",
         0,
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe {
             let p = &x[1..7];
             rm_machdesign_marin_endurance_limit(
                 x[0],
-                &p[0],
-                &p[1],
-                &p[2],
-                &p[3],
-                &p[4],
-                &p[5],
-                &mut o.f[0],
+                &raw const p[0],
+                &raw const p[1],
+                &raw const p[2],
+                &raw const p[3],
+                &raw const p[4],
+                &raw const p[5],
+                &raw mut o.f[0],
                 o.i.as_mut_ptr(),
                 d,
             )
@@ -398,15 +416,17 @@ fn fatigue_calls_replay_reference_rows() {
         FATIGUE,
         "basquin_strength",
         0,
-        |x, o| unsafe { rm_machdesign_basquin_strength(x[0], x[1], x[2], x[3], &mut o.f[0], d) },
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+        |x, o| unsafe { rm_machdesign_basquin_strength(x[0], x[1], x[2], x[3], &raw mut o.f[0], d) },
         |x| Ok(f1(rm::fatigue::basquin_strength(x[0], x[1], x[2], x[3])?)),
     );
     replay(
         FATIGUE,
         "basquin_cycles",
         0,
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe {
-            rm_machdesign_basquin_cycles(x[0], x[1], x[2], x[3], &mut o.f[0], &mut o.i[0], d)
+            rm_machdesign_basquin_cycles(x[0], x[1], x[2], x[3], &raw mut o.f[0], &raw mut o.i[0], d)
         },
         |x| {
             Ok(match rm::fatigue::basquin_cycles(x[0], x[1], x[2], x[3])? {
@@ -419,8 +439,9 @@ fn fatigue_calls_replay_reference_rows() {
         FATIGUE,
         "modified_goodman",
         0,
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe {
-            rm_machdesign_modified_goodman(x[0], x[1], x[2], x[3], &mut o.f[0], &mut o.i[0], d)
+            rm_machdesign_modified_goodman(x[0], x[1], x[2], x[3], &raw mut o.f[0], &raw mut o.i[0], d)
         },
         |x| Ok(sf(rm::fatigue::modified_goodman(x[0], x[1], x[2], x[3])?)),
     );
@@ -428,8 +449,9 @@ fn fatigue_calls_replay_reference_rows() {
         FATIGUE,
         "soderberg",
         0,
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe {
-            rm_machdesign_soderberg(x[0], x[1], x[2], x[3], &mut o.f[0], &mut o.i[0], d)
+            rm_machdesign_soderberg(x[0], x[1], x[2], x[3], &raw mut o.f[0], &raw mut o.i[0], d)
         },
         |x| Ok(sf(rm::fatigue::soderberg(x[0], x[1], x[2], x[3])?)),
     );
@@ -437,15 +459,17 @@ fn fatigue_calls_replay_reference_rows() {
         FATIGUE,
         "gerber",
         0,
-        |x, o| unsafe { rm_machdesign_gerber(x[0], x[1], x[2], x[3], &mut o.f[0], &mut o.i[0], d) },
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+        |x, o| unsafe { rm_machdesign_gerber(x[0], x[1], x[2], x[3], &raw mut o.f[0], &raw mut o.i[0], d) },
         |x| Ok(sf(rm::fatigue::gerber(x[0], x[1], x[2], x[3])?)),
     );
     replay(
         FATIGUE,
         "elliptic",
         0,
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe {
-            rm_machdesign_elliptic(x[0], x[1], x[2], x[3], &mut o.f[0], &mut o.i[0], d)
+            rm_machdesign_elliptic(x[0], x[1], x[2], x[3], &raw mut o.f[0], &raw mut o.i[0], d)
         },
         |x| Ok(sf(rm::fatigue::elliptic(x[0], x[1], x[2], x[3])?)),
     );
@@ -453,8 +477,9 @@ fn fatigue_calls_replay_reference_rows() {
         FATIGUE,
         "langer_first_cycle",
         0,
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe {
-            rm_machdesign_langer_first_cycle(x[0], x[1], x[2], &mut o.f[0], &mut o.i[0], d)
+            rm_machdesign_langer_first_cycle(x[0], x[1], x[2], &raw mut o.f[0], &raw mut o.i[0], d)
         },
         |x| Ok(sf(rm::fatigue::langer_first_cycle(x[0], x[1], x[2])?)),
     );
@@ -463,7 +488,8 @@ fn fatigue_calls_replay_reference_rows() {
     let (a, t) = ([1e4, 5e4], [1e5, 1e6]);
     let mut v = SENT;
     let st =
-        unsafe { rm_machdesign_palmgren_miner_damage(a.as_ptr(), 2, t.as_ptr(), 2, &mut v, d) };
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+        unsafe { rm_machdesign_palmgren_miner_damage(a.as_ptr(), 2, t.as_ptr(), 2, &raw mut v, d) };
     assert_eq!(st, 0);
     assert_eq!(
         v.to_bits(),
@@ -473,33 +499,37 @@ fn fatigue_calls_replay_reference_rows() {
     );
     let mut v = SENT;
     assert_eq!(
-        unsafe { rm_machdesign_palmgren_miner_damage(null(), 0, null(), 0, &mut v, d) },
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+        unsafe { rm_machdesign_palmgren_miner_damage(null(), 0, null(), 0, &raw mut v, d) },
         0
     );
     assert_eq!(v, 0.0);
     let mut v = SENT;
     assert!(
-        unsafe { rm_machdesign_palmgren_miner_damage(a.as_ptr(), 2, t.as_ptr(), 1, &mut v, d) }
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+        unsafe { rm_machdesign_palmgren_miner_damage(a.as_ptr(), 2, t.as_ptr(), 1, &raw mut v, d) }
             != 0
     );
     assert_eq!(
-        unsafe { rm_machdesign_palmgren_miner_damage(null(), 2, t.as_ptr(), 2, &mut v, d) },
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+        unsafe { rm_machdesign_palmgren_miner_damage(null(), 2, t.as_ptr(), 2, &raw mut v, d) },
         RM_MACHDESIGN_NULL_POINTER
     );
     assert_eq!(v, SENT);
     // Marin: a null factor is not used
     let (mut v, mut used) = (SENT, [SENT_I; 6]);
     let (s, z) = (0.8, 0.9);
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe {
         rm_machdesign_marin_endurance_limit(
             300e6,
-            &s,
-            &z,
+            &raw const s,
+            &raw const z,
             null(),
             null(),
             null(),
             null(),
-            &mut v,
+            &raw mut v,
             used.as_mut_ptr(),
             d,
         )
@@ -508,7 +538,8 @@ fn fatigue_calls_replay_reference_rows() {
     assert!((v - 216e6).abs() < 1e-3);
     // size factor: a wrong key is the status of an unknown set
     let mut v = SENT;
-    let st = unsafe { rm_machdesign_size_factor(b"nope".as_ptr(), 4, 0.0076, &mut v, d) };
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+    let st = unsafe { rm_machdesign_size_factor(b"nope".as_ptr(), 4, 0.0076, &raw mut v, d) };
     assert_eq!((st, v), (RM_MACHDESIGN_CONFIG_UNKNOWN_SET, SENT));
 }
 
@@ -524,6 +555,7 @@ fn contact_calls_replay_reference_rows() {
             CBS,
             name,
             at,
+            // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
             |x, o| unsafe {
                 let (d1, d2) = (opt(x[3]), opt(x[6]));
                 let [a, b, c, ..] = &mut o.f;
@@ -560,6 +592,7 @@ fn contact_calls_replay_reference_rows() {
             CBS,
             name,
             at,
+            // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
             |x, o| unsafe {
                 let (d1, d2) = (opt(x[3]), opt(x[6]));
                 let [a, b, ..] = &mut o.f;
@@ -594,6 +627,7 @@ fn contact_calls_replay_reference_rows() {
     }
     // both diameters null: an error, outputs stay
     let (mut a, mut b, mut c) = (SENT, SENT, SENT);
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe {
         rm_machdesign_hertz_sphere_contact(
             1.0,
@@ -603,9 +637,9 @@ fn contact_calls_replay_reference_rows() {
             1e9,
             0.3,
             null(),
-            &mut a,
-            &mut b,
-            &mut c,
+            &raw mut a,
+            &raw mut b,
+            &raw mut c,
             d,
         )
     };
@@ -617,8 +651,10 @@ fn settings_block(b: &mut [u8; 512]) -> *mut u8 {
     // an aligned view into the buffer: the block needs the alignment of the settings record
     let al = rm_machdesign_settings_align();
     let off = b.as_ptr().align_offset(al);
-    let p = unsafe { b.as_mut_ptr().add(off) };
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+    let p = unsafe { b.as_mut_ptr().wrapping_add(off) };
     assert!(off + rm_machdesign_settings_size() <= 512);
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     assert_eq!(unsafe { rm_machdesign_settings_default(p, null_mut()) }, 0);
     p
 }
@@ -630,8 +666,9 @@ fn bolt_calls_replay_reference_rows() {
         CBS,
         "bolt_stiffness",
         0,
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe {
-            rm_machdesign_bolt_stiffness(x[0], x[1], x[2], x[3], x[4], &mut o.f[0], d)
+            rm_machdesign_bolt_stiffness(x[0], x[1], x[2], x[3], x[4], &raw mut o.f[0], d)
         },
         |x| Ok(f1(rm::bolt::bolt_stiffness(x[0], x[1], x[2], x[3], x[4])?)),
     );
@@ -639,7 +676,8 @@ fn bolt_calls_replay_reference_rows() {
         CBS,
         "bolt_torque",
         0,
-        |x, o| unsafe { rm_machdesign_bolt_torque(x[0], x[1], x[2], &mut o.f[0], d) },
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+        |x, o| unsafe { rm_machdesign_bolt_torque(x[0], x[1], x[2], &raw mut o.f[0], d) },
         |x| Ok(f1(rm::bolt::bolt_torque(x[0], x[1], x[2])?)),
     );
     for (name, at) in [
@@ -653,6 +691,7 @@ fn bolt_calls_replay_reference_rows() {
             CBS,
             name,
             at,
+            // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
             |x, o| unsafe {
                 let [a, b, c, e, f, ..] = &mut o.f;
                 rm_machdesign_bolted_joint(x[0], x[1], x[2], x[3], x[4], x[5], 2, a, b, c, e, f, d)
@@ -682,6 +721,7 @@ fn bolt_calls_replay_reference_rows() {
         let rust = rm::bolt::clamped_member_stiffness(x[0], x[1], &layers).unwrap();
         let mut v = SENT;
         assert_eq!(
+            // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
             unsafe {
                 rm_machdesign_clamped_member_stiffness(
                     x[0],
@@ -689,7 +729,7 @@ fn bolt_calls_replay_reference_rows() {
                     t.as_ptr(),
                     e.as_ptr(),
                     n,
-                    &mut v,
+                    &raw mut v,
                     d,
                 )
             },
@@ -699,6 +739,7 @@ fn bolt_calls_replay_reference_rows() {
         assert!((rust - want[0]).abs() <= 1e-12 * want[0]);
         let mut w = SENT;
         assert_eq!(
+            // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
             unsafe {
                 rm_machdesign_clamped_member_stiffness_with(
                     blk,
@@ -707,7 +748,7 @@ fn bolt_calls_replay_reference_rows() {
                     t.as_ptr(),
                     e.as_ptr(),
                     n,
-                    &mut w,
+                    &raw mut w,
                     d,
                 )
             },
@@ -717,6 +758,7 @@ fn bolt_calls_replay_reference_rows() {
         // no layer, and more than 8 layers: errors, output stays
         let mut v = SENT;
         assert!(
+            // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
             unsafe {
                 rm_machdesign_clamped_member_stiffness(
                     x[0],
@@ -724,12 +766,13 @@ fn bolt_calls_replay_reference_rows() {
                     t.as_ptr(),
                     e.as_ptr(),
                     0,
-                    &mut v,
+                    &raw mut v,
                     d,
                 )
             } != 0
         );
         assert!(
+            // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
             unsafe {
                 rm_machdesign_clamped_member_stiffness(
                     x[0],
@@ -737,12 +780,13 @@ fn bolt_calls_replay_reference_rows() {
                     t.as_ptr(),
                     e.as_ptr(),
                     9,
-                    &mut v,
+                    &raw mut v,
                     d,
                 )
             } != 0
         );
         assert!(
+            // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
             unsafe {
                 rm_machdesign_clamped_member_stiffness(
                     f64::NAN,
@@ -750,7 +794,7 @@ fn bolt_calls_replay_reference_rows() {
                     t.as_ptr(),
                     e.as_ptr(),
                     n,
-                    &mut v,
+                    &raw mut v,
                     d,
                 )
             } != 0
@@ -766,22 +810,25 @@ fn spring_calls_replay_reference_rows() {
         CBS,
         "spring_direct_shear_factor",
         0,
-        |x, o| unsafe { rm_machdesign_helical_spring_direct_shear_factor(x[0], &mut o.f[0], d) },
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+        |x, o| unsafe { rm_machdesign_helical_spring_direct_shear_factor(x[0], &raw mut o.f[0], d) },
         |x| Ok(f1(rm::spring::helical_spring_direct_shear_factor(x[0])?)),
     );
     replay(
         CBS,
         "spring_stress",
         0,
-        |x, o| unsafe { rm_machdesign_helical_spring_stress(x[0], x[1], x[2], &mut o.f[0], d) },
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+        |x, o| unsafe { rm_machdesign_helical_spring_stress(x[0], x[1], x[2], &raw mut o.f[0], d) },
         |x| Ok(f1(rm::spring::helical_spring_stress(x[0], x[1], x[2])?)),
     );
     replay(
         CBS,
         "spring_stress_k",
         0,
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         |x, o| unsafe {
-            rm_machdesign_helical_spring_stress_k(x[0], x[1], x[2], x[3], &mut o.f[0], d)
+            rm_machdesign_helical_spring_stress_k(x[0], x[1], x[2], x[3], &raw mut o.f[0], d)
         },
         |x| {
             Ok(f1(rm::spring::helical_spring_stress_k(
@@ -793,7 +840,8 @@ fn spring_calls_replay_reference_rows() {
         CBS,
         "spring_rate",
         0,
-        |x, o| unsafe { rm_machdesign_helical_spring_rate(x[0], x[1], x[2], x[3], &mut o.f[0], d) },
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+        |x, o| unsafe { rm_machdesign_helical_spring_rate(x[0], x[1], x[2], x[3], &raw mut o.f[0], d) },
         |x| Ok(f1(rm::spring::helical_spring_rate(x[0], x[1], x[2], x[3])?)),
     );
     for (name, code, hold) in [
@@ -812,6 +860,7 @@ fn spring_calls_replay_reference_rows() {
             CBS,
             name,
             0,
+            // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
             |x, o| unsafe {
                 rm_machdesign_helical_spring_surge_frequency(
                     code,
@@ -820,7 +869,7 @@ fn spring_calls_replay_reference_rows() {
                     x[2],
                     x[3],
                     x[4],
-                    &mut o.f[0],
+                    &raw mut o.f[0],
                     d,
                 )
             },
@@ -840,7 +889,8 @@ fn spring_calls_replay_reference_rows() {
     ] {
         let (mut na, mut len) = (SENT, SENT);
         assert_eq!(
-            unsafe { rm_machdesign_helical_spring_active_coils(code, 10.0, &mut na, d) },
+            // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+            unsafe { rm_machdesign_helical_spring_active_coils(code, 10.0, &raw mut na, d) },
             0
         );
         assert_eq!(
@@ -850,7 +900,8 @@ fn spring_calls_replay_reference_rows() {
                 .to_bits()
         );
         assert_eq!(
-            unsafe { rm_machdesign_helical_spring_solid_length(code, 0.002, 10.0, &mut len, d) },
+            // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+            unsafe { rm_machdesign_helical_spring_solid_length(code, 0.002, 10.0, &raw mut len, d) },
             0
         );
         assert_eq!(
@@ -862,24 +913,28 @@ fn spring_calls_replay_reference_rows() {
     }
     let mut v = SENT;
     assert_eq!(
-        unsafe { rm_machdesign_helical_spring_active_coils(9, 10.0, &mut v, d) },
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+        unsafe { rm_machdesign_helical_spring_active_coils(9, 10.0, &raw mut v, d) },
         RM_MACHDESIGN_BAD_ARGUMENT
     );
     assert_eq!(
-        unsafe { rm_machdesign_helical_spring_solid_length(-1, 0.002, 10.0, &mut v, d) },
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+        unsafe { rm_machdesign_helical_spring_solid_length(-1, 0.002, 10.0, &raw mut v, d) },
         RM_MACHDESIGN_BAD_ARGUMENT
     );
     assert_eq!(
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         unsafe {
             rm_machdesign_helical_spring_surge_frequency(
-                5, 80e9, 0.002, 0.016, 10.0, 7850.0, &mut v, d,
+                5, 80e9, 0.002, 0.016, 10.0, 7850.0, &raw mut v, d,
             )
         },
         RM_MACHDESIGN_BAD_ARGUMENT
     );
     assert!(
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         unsafe {
-            rm_machdesign_helical_spring_active_coils(RM_MACHDESIGN_END_SQUARED, 2.0, &mut v, d)
+            rm_machdesign_helical_spring_active_coils(RM_MACHDESIGN_END_SQUARED, 2.0, &raw mut v, d)
         } != 0
     );
     assert_eq!(v, SENT);
@@ -894,6 +949,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() {
     // endurance limit ratio
     let key = b"endurance_limit.ratio";
     assert_eq!(
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         unsafe { rm_machdesign_settings_set(blk, key.as_ptr(), key.len(), 0.4, 0.0, d) },
         0
     );
@@ -901,11 +957,13 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() {
         .unwrap();
     let (mut c_val, mut base) = (SENT, SENT);
     assert_eq!(
-        unsafe { rm_machdesign_endurance_limit_estimate_with(blk, 600e6, &mut c_val, d) },
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+        unsafe { rm_machdesign_endurance_limit_estimate_with(blk, 600e6, &raw mut c_val, d) },
         0
     );
     assert_eq!(
-        unsafe { rm_machdesign_endurance_limit_estimate(600e6, &mut base, d) },
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+        unsafe { rm_machdesign_endurance_limit_estimate(600e6, &raw mut base, d) },
         0
     );
     assert_eq!(
@@ -914,11 +972,12 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() {
             .unwrap()
             .to_bits()
     );
-    assert!(c_val != base);
+    assert_ne!(c_val, base);
     // cone half angle
     let key = b"cone_half_angle";
     let angle = 45.0_f64.to_radians();
     assert_eq!(
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         unsafe { rm_machdesign_settings_set(blk, key.as_ptr(), key.len(), angle, 0.0, d) },
         0
     );
@@ -926,6 +985,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() {
     let (t, e) = ([0.02], [200e9]);
     let (mut wide, mut base) = (SENT, SENT);
     assert_eq!(
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         unsafe {
             rm_machdesign_clamped_member_stiffness_with(
                 blk,
@@ -934,13 +994,14 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() {
                 t.as_ptr(),
                 e.as_ptr(),
                 1,
-                &mut wide,
+                &raw mut wide,
                 d,
             )
         },
         0
     );
     assert_eq!(
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
         unsafe {
             rm_machdesign_clamped_member_stiffness(
                 0.01,
@@ -948,7 +1009,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() {
                 t.as_ptr(),
                 e.as_ptr(),
                 1,
-                &mut base,
+                &raw mut base,
                 d,
             )
         },
@@ -970,6 +1031,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() {
     // SAFETY: the block holds a settings record; the test writes a copy of the Rust record into it.
     unsafe { blk2.cast::<Settings>().write(bad) };
     let mut v = SENT;
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe {
         rm_machdesign_clamped_member_stiffness_with(
             blk2,
@@ -978,7 +1040,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() {
             t.as_ptr(),
             e.as_ptr(),
             1,
-            &mut v,
+            &raw mut v,
             d,
         )
     };
@@ -987,7 +1049,8 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() {
     let _ = key;
     // null settings
     assert_eq!(
-        unsafe { rm_machdesign_endurance_limit_estimate_with(null(), 6e8, &mut v, d) },
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+        unsafe { rm_machdesign_endurance_limit_estimate_with(null(), 6e8, &raw mut v, d) },
         RM_MACHDESIGN_NULL_POINTER
     );
     assert_eq!(v, SENT);
