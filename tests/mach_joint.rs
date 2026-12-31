@@ -1,10 +1,6 @@
 //! Tests of the module `joint` against the fixtures of `tools/oracle/mach_joint.py`.
 
 #![expect(
-    clippy::unreadable_literal,
-    reason = "digits are copied from the source"
-)]
-#![expect(
     clippy::cast_precision_loss,
     reason = "index to f64 conversion is exact for the sizes used"
 )]
@@ -123,7 +119,7 @@ fn neutral_radius_and_eccentricity() {
     // The task value.
     close(
         neutral_radius_rectangle(0.05, 0.02).unwrap(),
-        0.0594402682398,
+        0.059_440_268_239_8,
         1e-11,
     );
     // A trapezoid with equal widths is a rectangle.
@@ -256,7 +252,7 @@ fn power_screws() {
     let al = 14.5_f64.to_radians();
     close(
         power_screw_raise_torque(5000.0, 0.023, 0.004, 0.12, al, 0.0, 0.0).unwrap(),
-        10.3813430722,
+        10.381_343_072_2,
         1e-11,
     );
     assert!(power_screw_self_locking(0.023, 0.004, 0.12, al).unwrap());
@@ -311,7 +307,7 @@ fn clutches() {
     );
     close(
         clutch_torque_uniform_pressure(2.0, 0.3, 1000.0, 0.05, 0.1).unwrap(),
-        46.6666666667,
+        46.666_666_666_7,
         1e-11,
     );
     assert!(clutch_torque_uniform_wear(2.0, 0.3, 1000.0, 0.1, 0.05).is_err());

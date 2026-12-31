@@ -9,10 +9,6 @@
     clippy::indexing_slicing,
     reason = "array indices are checked or fixed by the formula"
 )]
-#![expect(
-    clippy::unreadable_literal,
-    reason = "digits are copied from the source"
-)]
 #![expect(clippy::doc_markdown, reason = "the form of the formula is kept")]
 
 use crate::config::{ConfigError, ConfigErrorKind};
@@ -61,10 +57,10 @@ impl Constants {
     pub const CODATA2022: Constants = Constants {
         gravitational_constant: Measured::raw(6.67430e-11, 0.00015e-11),
         speed_of_light: Measured::exact(299_792_458.0),
-        planck_constant: Measured::exact(6.62607015e-34),
-        boltzmann_constant: Measured::exact(1.380649e-23),
-        elementary_charge: Measured::exact(1.602176634e-19),
-        stefan_boltzmann_constant: Measured::exact(5.6703744191844294e-08),
+        planck_constant: Measured::exact(6.626_070_15e-34),
+        boltzmann_constant: Measured::exact(1.380_649e-23),
+        elementary_charge: Measured::exact(1.602_176_634e-19),
+        stefan_boltzmann_constant: Measured::exact(5.670_374_419_184_429_4e-08),
         key: "codata2022",
         citation: CODATA_CITATION,
     };
