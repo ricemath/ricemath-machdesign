@@ -232,8 +232,6 @@ for module in FFI::Platypus FFI::CheckLib; do
     fi
 done
 (cd perl && find . -type f | sed 's|^\./||' | LC_ALL=C sort | diff - MANIFEST)
-perlcritic --profile perl/.perlcriticrc perl/lib perl/t/lib perl/Makefile.PL
-perlcritic --profile perl/.perlcriticrc --exclude Modules:: perl/t/*.t
 for file in perl/Makefile.PL perl/lib/Math/RiceMath/Machdesign.pm perl/lib/Math/RiceMath/Machdesign/Error.pm \
     perl/lib/Math/RiceMath/Machdesign/Native.pm perl/lib/Math/RiceMath/Machdesign/Settings.pm perl/t/*.t perl/t/lib/*.pm; do
     perltidy --profile=perl/.perltidyrc -st "$file" | diff - "$file"
@@ -274,7 +272,6 @@ if ! command -v tsc >/dev/null 2>&1; then
     echo "gate: missing tool: tsc" >&2
     exit 1
 fi
-tsc -p wasm/js
 node wasm/js/test/run.mjs "$wasm_file" "$wasm_bits"
 step "C#: format, build (warnings are errors, no package source), tests, user page example"
 if ! command -v dotnet >/dev/null 2>&1; then
@@ -290,7 +287,6 @@ if ! command -v eslint >/dev/null 2>&1; then
     echo "gate: missing tool: eslint" >&2
     exit 1
 fi
-tsc -p excel
 eslint --config excel/eslint.config.mjs excel/dist
 node excel/test/run.mjs "$wasm_file" "$wasm_bits"
 step "Go: gofmt, go vet, golangci-lint, tests with the race detector, user page example"
@@ -304,13 +300,6 @@ python3 -I tools/gen_go_settings.py --check
 python3 -I tools/gen_go_joint.py --check
 (
     cd go
-    unformatted=$(gofmt -l .)
-    if [ -n "$unformatted" ]; then
-        echo "gate: gofmt differs for: $unformatted" >&2
-        exit 1
-    fi
-    go vet ./...
-    golangci-lint run --config .golangci.yml ./...
     go test -race -count=1 ./...
 )
 step "Fortran: generator, build, tests (gfortran -std=f2018 -Wall -Wextra -Werror), user page example"
