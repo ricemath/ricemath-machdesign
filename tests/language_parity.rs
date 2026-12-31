@@ -10,6 +10,7 @@ fn tree(tag: &str) -> PathBuf {
     fs::create_dir_all(root.join("capi/include")).unwrap();
     for l in ["go", "java"] {
         fs::create_dir_all(root.join(l)).unwrap();
+        fs::write(root.join(l).join("keep.txt"), "").unwrap(); // git keeps the folder
     }
     let me = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/check_language_functions.py");
     fs::copy(me, root.join("tools/check_language_functions.py")).unwrap();
@@ -100,9 +101,7 @@ fn two_branches_taking_the_same_function_from_two_languages_merge() {
     assert!(git(&root, &["commit", "-q", "-m", "base"]).status.success());
     for (branch, lang) in [("one", "go"), ("two", "java")] {
         git(&root, &["checkout", "-q", "-b", branch, "base"]);
-        fs::write(root.join(lang).join("a.src"), "").unwrap();
         let ext = if lang == "go" { "a.go" } else { "A.java" };
-        fs::remove_file(root.join(lang).join("a.src")).unwrap();
         fs::write(root.join(lang).join(ext), "alpha\n").unwrap();
         assert!(run(&root, "--write").status.success());
         git(&root, &["add", "-A"]);
