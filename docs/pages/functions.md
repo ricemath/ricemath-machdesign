@@ -8,18 +8,18 @@ This library helps you check how machine parts carry loads and how long they may
 
 **What you can do with it:**
 
-- Check a steady load with [`von_mises_safety_factor`](#von_mises_safety_factor).
+- Check a <abbr title="A load that stays constant during the check.">steady load</abbr> with [`von_mises_safety_factor`](#von_mises_safety_factor).
 - Estimate life under repeated loads with [`basquin_cycles`](#basquin_cycles).
-- Find pressure where curved parts touch with [`hertz_sphere_contact`](#hertz_sphere_contact).
-- Check how a bolt shares a load with [`bolted_joint`](#bolted_joint).
-- Size a shaft with [`shaft_diameter_de_goodman`](#shaft_diameter_de_goodman).
-- Estimate how long a crack grows with [`paris_cycles`](#paris_cycles).
-- Check a tight shaft and hub with [`interference_fit_pressure`](#interference_fit_pressure).
-- Check a coiled spring with [`helical_spring_stress`](#helical_spring_stress).
+- Find [pressure](https://en.wikipedia.org/wiki/Pressure) where curved parts touch with [`hertz_sphere_contact`](#hertz_sphere_contact).
+- Check how a [bolt](https://en.wikipedia.org/wiki/Bolted_joint) shares a load with [`bolted_joint`](#bolted_joint).
+- Size a [shaft](https://en.wikipedia.org/wiki/Shaft_(mechanical_component)) with [`shaft_diameter_de_goodman`](#shaft_diameter_de_goodman).
+- Estimate how long a [crack](https://en.wikipedia.org/wiki/Fracture_mechanics) grows with [`paris_cycles`](#paris_cycles).
+- Check a tight shaft and hub ([interference fit](https://en.wikipedia.org/wiki/Interference_fit)) with [`interference_fit_pressure`](#interference_fit_pressure).
+- Check a [coiled spring](https://en.wikipedia.org/wiki/Coil_spring) with [`helical_spring_stress`](#helical_spring_stress).
 
 **Who uses it:**
 
-- Mechanical engineers check whether a shaft can carry bending and twisting loads.
+- Mechanical engineers check whether a shaft can carry [bending](https://en.wikipedia.org/wiki/Bending) and [twisting loads](https://en.wikipedia.org/wiki/Torsion_(mechanics)).
 - Maintenance engineers estimate growth of an observed crack between inspections.
 - Product designers check bolt loads and spring sizes in an assembly.
 - Engineering teachers compare failure checks for the same part and load.

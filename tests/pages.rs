@@ -163,9 +163,14 @@ fn function_page_displays_accessible_local_drawings() {
         let (alt, target) = part
             .split_once("](")
             .expect("an image has alternative text");
-        assert!(!alt.trim().is_empty());
+        assert_ne!(alt.trim(), "");
         let target = target.split(')').next().expect("an image has a target");
-        assert!(target.starts_with("../images/") && target.ends_with(".svg"));
+        assert!(target.starts_with("../images/"));
+        assert!(
+            Path::new(target)
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("svg"))
+        );
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("docs/pages")
             .join(target);
@@ -178,4 +183,42 @@ fn function_page_displays_accessible_local_drawings() {
         count += 1;
     }
     assert!((1..=4).contains(&count), "one to four local drawings");
+}
+
+#[test]
+fn function_navigation_targets_existing_sections() {
+    // Given navigation links, when followed locally, then every target has one section.
+    let text = function_page();
+    let anchors: Vec<String> = text
+        .lines()
+        .filter(|line| line.starts_with('#'))
+        .map(|line| {
+            line.trim_start_matches('#')
+                .trim()
+                .to_ascii_lowercase()
+                .chars()
+                .filter(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '-' || *c == ' ')
+                .map(|c| if c == ' ' { '-' } else { c })
+                .collect()
+        })
+        .collect();
+    for link in text.split("](#").skip(1) {
+        let target = link.split(')').next().expect("a link has a target");
+        assert_eq!(
+            anchors.iter().filter(|anchor| *anchor == target).count(),
+            1,
+            "{target}"
+        );
+    }
+    for section in text.split("\n### ").skip(1) {
+        let body = section
+            .split("\n## ")
+            .next()
+            .expect("a function has a section");
+        let guidance = body
+            .split_once("**How it fits:**")
+            .expect("every function has guidance")
+            .1;
+        assert!(guidance.contains("](#"), "{body}");
+    }
 }
