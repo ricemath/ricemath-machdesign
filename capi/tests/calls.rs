@@ -1,25 +1,6 @@
 //! The C calls of stress, fatigue, contact, bolt and spring give the bits of the Rust calls on the
 //! rows of the reference files in tests/data, refuse one bad input each, and follow the settings.
 
-#![expect(clippy::borrow_as_ptr, reason = "the form of the formula is kept")]
-#![expect(
-    clippy::cast_ptr_alignment,
-    reason = "alignment of the pointer is checked before the cast"
-)]
-#![expect(clippy::float_cmp, reason = "the form of the formula is kept")]
-#![expect(clippy::float_cmp_const, reason = "the form of the formula is kept")]
-#![expect(
-    clippy::indexing_slicing,
-    reason = "array indices are checked or fixed by the formula"
-)]
-#![expect(clippy::manual_assert_eq, reason = "the form of the formula is kept")]
-#![expect(clippy::ref_option, reason = "the form of the formula is kept")]
-#![expect(
-    clippy::undocumented_unsafe_blocks,
-    reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules"
-)]
-#![expect(clippy::unwrap_used, reason = "the form of the formula is kept")]
-#![expect(clippy::too_many_lines, reason = "long table-like function")]
 
 use core::ptr::{null, null_mut};
 use ricemath_machdesign as rm;

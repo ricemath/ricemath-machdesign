@@ -1,21 +1,6 @@
 //! The C calls give the same results as the Rust calls: each line of `spec/config_cases.tsv`,
 //! each null pointer, and the buffer and info calls.
 
-#![expect(
-    clippy::cognitive_complexity,
-    reason = "the form of the formula is kept"
-)]
-#![expect(
-    clippy::multiple_unsafe_ops_per_block,
-    reason = "one block reads the pointers of a call together"
-)]
-#![expect(clippy::panic, reason = "the form of the formula is kept")]
-#![expect(clippy::too_many_lines, reason = "long test function")]
-#![expect(
-    clippy::undocumented_unsafe_blocks,
-    reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules"
-)]
-#![expect(clippy::unwrap_used, reason = "the form of the formula is kept")]
 
 use core::mem::MaybeUninit;
 use ricemath_machdesign::Settings;

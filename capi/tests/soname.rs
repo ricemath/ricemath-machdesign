@@ -2,14 +2,6 @@
 //! Given a Linux build, the library has the SONAME lib<name>.so, and a program linked with the
 //! full path of the file keeps only that short name in its NEEDED list.
 #![cfg(target_os = "linux")]
-#![expect(
-    clippy::expect_used,
-    reason = "a failed build or link is a test failure"
-)]
-#![expect(
-    clippy::panic,
-    reason = "a program that cannot start is a test failure"
-)]
 
 use std::env;
 use std::fs;

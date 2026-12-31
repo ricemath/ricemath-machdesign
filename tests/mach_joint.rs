@@ -1,9 +1,5 @@
 //! Tests of the module `joint` against the fixtures of `tools/oracle/mach_joint.py`.
 
-#![expect(
-    clippy::cast_precision_loss,
-    reason = "index to f64 conversion is exact for the sizes used"
-)]
 
 use ricemath_machdesign::joint::*;
 use ricemath_machdesign::{Error, Measured, UncertainError};

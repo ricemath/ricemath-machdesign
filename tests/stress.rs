@@ -1,14 +1,5 @@
 //! Tests of the module `stress` against the fixtures of tools/oracle/stress.py.
 
-#![expect(
-    clippy::cast_precision_loss,
-    reason = "index to f64 conversion is exact for the sizes used"
-)]
-#![expect(clippy::needless_range_loop, reason = "index loops mirror the formula")]
-#![expect(
-    clippy::inconsistent_digit_grouping,
-    reason = "digits are grouped as the source prints them"
-)]
 
 use ricemath_machdesign::stress::*;
 use ricemath_machdesign::{Error, Measured, UncertainError};
