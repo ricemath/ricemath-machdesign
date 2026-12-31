@@ -32,7 +32,7 @@ fn run(program: &str, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
-/// The folder of the workspace target: CARGO_TARGET_DIR, or target/ next to the workspace.
+/// The folder of the workspace target: `CARGO_TARGET_DIR`, or target/ next to the workspace.
 fn target_dir() -> PathBuf {
     match env::var("CARGO_TARGET_DIR") {
         Ok(dir) if !dir.is_empty() => PathBuf::from(dir),
@@ -42,7 +42,7 @@ fn target_dir() -> PathBuf {
     }
 }
 
-/// The target triple when the build is for a system other than the default one (CARGO_BUILD_TARGET).
+/// The target triple when the build is for a system other than the default one (`CARGO_BUILD_TARGET`).
 fn build_triple() -> Option<String> {
     env::var("CARGO_BUILD_TARGET")
         .ok()
