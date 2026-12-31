@@ -115,6 +115,7 @@ public sealed class MachdesignException : Exception
     }
 }
 
+/// <summary>The functions of the C library of ricemath-machdesign, one static method for each call.</summary>
 public static partial class Machdesign
 {
     private static readonly object DefaultLock = new();

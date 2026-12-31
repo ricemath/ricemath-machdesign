@@ -20,6 +20,13 @@ internal static class Loader
         : OperatingSystem.IsMacOS() ? "libricemath_machdesign_capi.dylib"
         : "libricemath_machdesign_capi.so";
 
+    private static string Rid()
+    {
+        string os = OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux";
+        string arch = RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64";
+        return os + "-" + arch;
+    }
+
     private static IntPtr Resolve(string name, Assembly assembly, DllImportSearchPath? path)
     {
         if (name != Native.Lib)
@@ -49,6 +56,8 @@ internal static class Loader
         }
 
         list.Add(Path.Combine(AppContext.BaseDirectory, file));
+        // The NuGet package holds the file as runtimes/<rid>/native/<file>.
+        list.Add(Path.Combine(AppContext.BaseDirectory, "runtimes", Rid(), "native", file));
         var roots = new System.Collections.Generic.List<string>();
         string? target = Environment.GetEnvironmentVariable("CARGO_TARGET_DIR");
         if (!string.IsNullOrEmpty(target))

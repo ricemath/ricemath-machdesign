@@ -1,0 +1,1 @@
+- Complete the CPAN archive with license texts, release metadata, optional Alien discovery, archive tests and a pinned workflow.

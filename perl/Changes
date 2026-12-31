@@ -1,0 +1,5 @@
+Revision history for Math-RiceMath-Machdesign
+
+0.1.0
+    Initial C library bindings, settings and uncertainty support.
+    Complete CPAN archive and optional native library discovery.

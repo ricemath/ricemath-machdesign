@@ -53,3 +53,6 @@ vb/**/obj/
 /wasm/js/LICENSE-MIT
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
+
+# Native libraries copied into the jar folder by the Maven workflow
+java/src/main/resources/

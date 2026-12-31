@@ -10,7 +10,16 @@ C library, so the results have the same bits. Units are SI (Pa, m, N, rad). The 
 
 ## Install
 
-The assembly is built from the source folder. You need the .NET 10 SDK and the Rust toolchain.
+Add the package. It holds the C library for each platform, so you install no C library and no other package.
+
+```sh
+dotnet add package RiceMath.Machdesign
+```
+
+Platforms in the package: Linux x64 and arm64 (`linux-x64`, `linux-arm64`), macOS Intel and Apple silicon
+(`osx-x64`, `osx-arm64`) and Windows x64 (`win-x64`). The package needs .NET 10.
+
+To build from the source folder instead, you need the .NET 10 SDK and the Rust toolchain.
 
 ```sh
 cargo build --release -p ricemath-machdesign-capi
@@ -19,7 +28,7 @@ dotnet build -c Release csharp/Ricemath.Machdesign
 
 Add a project reference to `csharp/Ricemath.Machdesign/Ricemath.Machdesign.csproj`. The assembly finds the C library
 (`libricemath_machdesign_capi.so`, `.dylib` or `ricemath_machdesign_capi.dll`) in this order: the file that the variable
-`RICEMATH_MACHDESIGN_LIB` names, the folder of the assembly, then the folders `release` and `debug` of `target/`
+`RICEMATH_MACHDESIGN_LIB` names, the folder of the assembly, the folder `runtimes/<rid>/native` of the assembly (the package puts the file there), then the folders `release` and `debug` of `target/`
 (or of `CARGO_TARGET_DIR`), the newest first. It reads no other file and installs nothing.
 
 ## Example
