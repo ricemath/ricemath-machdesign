@@ -32,7 +32,7 @@ fn out() -> Out {
 }
 
 /// What the Rust call gives: the doubles and the integers in the order of the C outputs.
-type Res = Result<(Vec<f64>, Vec<i32>), rm::Error>;
+type Res = TestResult<(Vec<f64>, Vec<i32>)>;
 
 fn list(s: &str) -> TestResult<Vec<f64>> {
     s.split(',')
@@ -130,7 +130,7 @@ fn replay(
             "{prefix}: {st}"
         );
         assert!(
-            o.f.iter().all(|v| v.to_bits() == SENT.to_bits()) && o.i.iter().all(|v| v.to_bits() == SENT.to_bits()_I),
+            o.f.iter().all(|v| v.to_bits() == SENT.to_bits()) && o.i.iter().all(|v| *v == SENT_I),
             "{prefix}"
         );
     }
@@ -737,7 +737,7 @@ fn settings_block(b: &mut [u8; 512]) -> *mut u8 {
     let al = rm_machdesign_settings_align();
     let off = b.as_ptr().align_offset(al);
     // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
-    let p = unsafe { b.as_mut_ptr().wrapping_add(off) };
+    let p = b.as_mut_ptr().wrapping_add(off);
     assert!(off + rm_machdesign_settings_size() <= 512);
     // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     assert_eq!(unsafe { rm_machdesign_settings_default(p, null_mut()) }, 0);

@@ -28,7 +28,7 @@ fn out() -> Out {
     }
 }
 
-type Res = Result<(Vec<f64>, Vec<i32>), rm::Error>;
+type Res = TestResult<(Vec<f64>, Vec<i32>)>;
 
 fn list(s: &str) -> TestResult<Vec<f64>> {
     s.split(',')
@@ -64,7 +64,7 @@ fn replay(
     prefix: &str,
     at: usize,
     c: impl Fn(&[f64], &mut Out) -> i32,
-    r: impl Fn(&[f64]) -> Result<(Vec<f64>, Vec<i32>), rm::Error>,
+    r: impl Fn(&[f64]) -> Res,
 ) -> TestResult {
     let found = rows(data, prefix)?;
     assert!(!found.is_empty(), "{prefix}");
@@ -96,7 +96,7 @@ fn replay(
             "{prefix}: {st}"
         );
         assert!(
-            o.f.iter().all(|v| v.to_bits() == SENT.to_bits()) && o.i.iter().all(|v| v.to_bits() == SENT.to_bits()_I),
+            o.f.iter().all(|v| v.to_bits() == SENT.to_bits()) && o.i.iter().all(|v| *v == SENT_I),
             "{prefix}"
         );
     }
@@ -855,7 +855,8 @@ fn self_locking_and_clutch_refuse_bad_input() -> TestResult {
     let d = null_mut();
     let mut v = SENT_I;
     for (mu, want) in [(0.5, true), (0.001, false)] {
-        let r = rm::joint::power_screw_self_locking(0.023, 0.004, mu, 0.2530727415391778).unwrap();
+        let r =
+            rm::joint::power_screw_self_locking(0.023, 0.004, mu, 0.2_530_727_415_391_778).unwrap();
         assert_eq!(r, want);
         assert_eq!(
             // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
@@ -864,7 +865,7 @@ fn self_locking_and_clutch_refuse_bad_input() -> TestResult {
                     0.023,
                     0.004,
                     mu,
-                    0.2530727415391778,
+                    0.2_530_727_415_391_778,
                     &raw mut v,
                     d,
                 )
