@@ -1,0 +1,1 @@
+- Worked examples page `docs/pages/examples.md`: three tasks of machine design (bolt torque, helical spring stress, endurance limit estimate), each with a Rust and a Python program. `tests/examples_page.rs` checks the form of the page and runs each block; the printed result must equal the one on the page. The README links the page.
