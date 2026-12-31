@@ -1,9 +1,15 @@
 //! The gap files of the languages: one file for each language, in a temporary tree.
+//! The packaged crate omits tools/: skip these repository tests when the checker is absent.
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
-fn tree(tag: &str) -> PathBuf {
+fn tree(tag: &str) -> Option<PathBuf> {
+    let me = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/check_language_functions.py");
+    if !me.is_file() {
+        eprintln!("skipped: tools/check_language_functions.py is not in this package");
+        return None;
+    }
     let root = std::env::temp_dir().join(format!("rm_gaps_{}_{tag}", std::process::id()));
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(root.join("tools")).unwrap();
@@ -12,11 +18,10 @@ fn tree(tag: &str) -> PathBuf {
         fs::create_dir_all(root.join(l)).unwrap();
         fs::write(root.join(l).join("keep.txt"), "").unwrap(); // git keeps the folder
     }
-    let me = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/check_language_functions.py");
     fs::copy(me, root.join("tools/check_language_functions.py")).unwrap();
     let h = "int rm_t_alpha(void);\nint rm_t_beta(void);\nint rm_t_gamma(void);\n";
     fs::write(root.join("capi/include/t.h"), h).unwrap();
-    root
+    Some(root)
 }
 
 fn run(root: &Path, arg: &str) -> Output {
@@ -35,7 +40,7 @@ fn read(root: &Path, l: &str) -> String {
 
 #[test]
 fn one_file_for_each_language_and_write_only_takes_lines_away() {
-    let root = tree("a");
+    let Some(root) = tree("a") else { return };
     assert!(run(&root, "--write").status.success());
     let (go, java) = (read(&root, "go"), read(&root, "java"));
     assert_eq!(go, java);
@@ -56,7 +61,7 @@ fn one_file_for_each_language_and_write_only_takes_lines_away() {
 
 #[test]
 fn empty_list_removes_the_file() {
-    let root = tree("e");
+    let Some(root) = tree("e") else { return };
     run(&root, "--write");
     fs::write(root.join("go/a.go"), "alpha beta gamma\n").unwrap();
     assert!(run(&root, "--write").status.success());
@@ -67,7 +72,7 @@ fn empty_list_removes_the_file() {
 
 #[test]
 fn wrong_name_and_old_list_are_errors() {
-    let root = tree("w");
+    let Some(root) = tree("w") else { return };
     run(&root, "--write");
     fs::write(root.join("tools/language_gaps/klingon.txt"), "# x\nalpha\n").unwrap();
     let out = run(&root, "");
@@ -99,10 +104,11 @@ fn git(root: &Path, args: &[&str]) -> Output {
 
 #[test]
 fn two_branches_taking_the_same_function_from_two_languages_merge() {
+    let Some(root) = tree("g") else { return };
     if Command::new("git").arg("--version").output().is_err() {
+        let _ = fs::remove_dir_all(&root);
         return;
     }
-    let root = tree("g");
     run(&root, "--write");
     assert!(git(&root, &["init", "-q", "-b", "base"]).status.success());
     git(&root, &["add", "-A"]);

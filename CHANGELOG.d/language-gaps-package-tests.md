@@ -1,0 +1,1 @@
+- Language-gap parity tests skip repository-only checks when the checker is absent from the packaged crate, before accessing temporary files or external tools.
