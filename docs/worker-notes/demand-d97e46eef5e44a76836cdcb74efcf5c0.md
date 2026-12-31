@@ -4,3 +4,5 @@ Keep strict checker behavior and fix test prerequisites within task scope.
 Run focused checks through mw-test; leave the whole gate to merge tests.
 Found the package failure: tree() copies a checker that Cargo intentionally omits. Existing repository tests skip absent tool files; apply that same boundary here.
 Initial mw-test selection passed pytest collection flags to Cargo; retry focused Rust tests with --full to disable affected-file selection.
+Checkout parity tests: 4 passed in 0.92 seconds. Checker and self-test pass for 208 functions across 13 languages.
+Package extraction under target needs an isolated workspace marker; prepare that test-only manifest and reproduce the missing-file failure before validating the guard.
