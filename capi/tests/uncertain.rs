@@ -650,7 +650,7 @@ fn bad_standard_deviation_bad_correlation_and_null_pointers_have_statuses() -> T
         )
     };
     assert_eq!(st, RM_MACHDESIGN_BAD_STD_DEV);
-    let mut bad = corr(5);
+    let mut bad = corr(5)?;
     bad[1] = 0.5; // not symmetric
     let z = [0.0; 5];
     // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.

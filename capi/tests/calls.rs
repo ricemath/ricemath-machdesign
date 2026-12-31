@@ -32,7 +32,7 @@ fn out() -> Out {
 }
 
 /// What the Rust call gives: the doubles and the integers in the order of the C outputs.
-type Res = TestResult<(Vec<f64>, Vec<i32>)>;
+type Res = Result<(Vec<f64>, Vec<i32>), rm::Error>;
 
 fn list(s: &str) -> TestResult<Vec<f64>> {
     s.split(',')
@@ -57,9 +57,11 @@ fn rows(data: &str, prefix: &str) -> TestResult<Vec<(Vec<f64>, Vec<f64>)>> {
         .collect()
 }
 
-fn tensor(x: &[f64]) -> TestResult<StressTensor3D> {
+fn tensor(x: &[f64]) -> Result<StressTensor3D, rm::Error> {
     let [xx, yy, zz, xy, yz, zx, ..] = x else {
-        return Err("short tensor fixture".into());
+        return Err(rm::Error::OutOfRange {
+            argument: "tensor fixture",
+        });
     };
     Ok(StressTensor3D {
         xx: *xx,
@@ -102,7 +104,7 @@ fn replay(
     let found = rows(data, prefix)?;
     assert!(!found.is_empty(), "{prefix}");
     for (x, want) in found {
-        let (rf, ri) = r(&x)?;
+        let (rf, ri) = r(&x).map_err(|e| format!("{e:?}"))?;
         let mut o = out();
         assert_eq!(c(&x, &mut o), RM_MACHDESIGN_OK, "{prefix}");
         for (k, v) in rf.iter().enumerate() {

@@ -314,7 +314,10 @@ impl Rng {
             .0
             .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1_442_695_040_888_963_407);
-        ((self.0 >> 11) as f64 + 0.5) / 9_007_199_254_740_992.0
+        ((f64::from(u32::try_from(self.0 >> 43).unwrap()) * 4_294_967_296.0
+            + f64::from(u32::try_from((self.0 >> 11) & 0xffff_ffff).unwrap()))
+            + 0.5)
+            / 9_007_199_254_740_992.0
     }
     fn normal(&mut self) -> f64 {
         let (u, v) = (self.uniform(), self.uniform());
