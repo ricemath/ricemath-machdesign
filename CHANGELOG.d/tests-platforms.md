@@ -1,0 +1,1 @@
+- Tests: the SONAME test finds the C library in the target folders and skips with a line on musl or a cross build without one; CI builds the C library before the tests.
