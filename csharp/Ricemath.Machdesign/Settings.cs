@@ -31,6 +31,7 @@ public sealed unsafe class Settings : IDisposable
         Machdesign.Check(status, in detail, null);
     }
 
+    /// <summary>Gives the memory back when <see cref="Dispose"/> was not called.</summary>
     ~Settings() => Free();
 
     internal nint Address => block == null ? throw new ObjectDisposedException(nameof(Settings)) : (nint)block;

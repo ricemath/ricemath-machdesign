@@ -1,0 +1,1 @@
+- Complete the npm archive with WebAssembly and licences, default loading, installation tests and trusted publishing guarded by npm version tags.

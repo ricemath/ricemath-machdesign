@@ -1,7 +1,12 @@
 .perlcriticrc
 .perltidyrc
+Changes
+LICENSE
+LICENSE-APACHE
+LICENSE-MIT
 MANIFEST
 Makefile.PL
+NOTICE
 README.head.md
 README.md
 lib/Math/RiceMath/Machdesign.pm
@@ -15,4 +20,5 @@ t/02_errors.t
 t/03_settings.t
 t/04_uncertain.t
 t/05_page.t
+t/06_loader.t
 t/lib/TestHelper.pm

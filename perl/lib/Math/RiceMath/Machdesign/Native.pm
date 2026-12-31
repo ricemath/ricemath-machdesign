@@ -2,7 +2,9 @@ package Math::RiceMath::Machdesign::Native;
 use strict;
 use warnings;
 use Config;
-use Encode        ();
+use Encode         ();
+use File::Basename ();
+use File::Spec;
 use FFI::CheckLib ();
 use FFI::Platypus 2.00;
 use FFI::Platypus::Buffer qw(scalar_to_buffer buffer_to_scalar);
@@ -28,15 +30,40 @@ sub _fail {
     );
 }
 
+sub _repository_library {
+    my $root = File::Spec->rel2abs( File::Spec->catdir( File::Basename::dirname(__FILE__), ('..') x 5 ) );
+    return if !-f File::Spec->catfile( $root, 'Cargo.toml' ) || !-d File::Spec->catdir( $root, 'capi' );
+    my $target = File::Spec->rel2abs( $ENV{CARGO_TARGET_DIR} // 'target', $root );
+    for my $profile (qw(debug release)) {
+        for my $name (qw(libricemath_machdesign_capi.so libricemath_machdesign_capi.dylib ricemath_machdesign_capi.dll)) {
+            my $file = File::Spec->catfile( $target, $profile, $name );
+            return $file if -f $file;
+        }
+    }
+    return;
+}
+
+sub _alien_library {
+    return if !eval { require Alien::RiceMath; 1 };
+    my @paths = eval { Alien::RiceMath->dynamic_libs };
+    return ( grep { defined && -f } @paths )[0];
+}
+
+sub _library_path {
+    my $path = $ENV{PLRMATHMACHDESIGN_LIB};
+    return $path if defined $path && length $path && -f $path;
+    if ( !defined $path || !length $path ) {
+        $path = _alien_library() // FFI::CheckLib::find_lib( lib => 'ricemath_machdesign_capi' ) // _repository_library();
+        return $path if defined $path && -f $path;
+    }
+    die "machdesign: install ricemath-machdesign-capi (or optional Alien::RiceMath), FFI::Platypus and FFI::CheckLib; "
+      . "set PLRMATHMACHDESIGN_LIB to the C library file\n";
+}
+
 sub _ffi {
     return $ffi if $ffi;
     $Config{ptrsize} == 8 or die "machdesign: a 64-bit perl is needed\n";
-    my $path = $ENV{PLRMATHMACHDESIGN_LIB};
-    if ( !defined $path || $path eq q{} ) {
-        $path = FFI::CheckLib::find_lib( lib => 'ricemath_machdesign_capi' );
-    }
-    defined $path
-      or die "machdesign: set PLRMATHMACHDESIGN_LIB to the library file of ricemath-machdesign-capi\n";
+    my $path = _library_path();
     $ffi = FFI::Platypus->new( api => 2, lib => $path );
     return $ffi;
 }

@@ -89,6 +89,9 @@ sub _invoke {
     return _result( $outs, @value );
 }
 
+# Resolve the native library when the module loads, so installation failures have one clear diagnostic.
+Math::RiceMath::Machdesign::Native::_ffi();
+
 1;
 
 __END__
