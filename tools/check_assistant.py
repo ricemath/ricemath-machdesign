@@ -69,9 +69,9 @@ def build(kind: object, value: object) -> object:
 
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
-    as_dict = getattr(value, "_asdict", None)
-    if callable(as_dict):
-        return {k: simple(v) for k, v in as_dict().items()}
+    if hasattr(value, "_asdict"):
+        fields: dict[str, object] = typing.cast("typing.Any", value)._asdict()
+        return {k: simple(v) for k, v in fields.items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else str(value)
@@ -186,7 +186,9 @@ def layout(data: Entry) -> str:
     def one(x: object) -> str:
         return json.dumps(x, ensure_ascii=False)
 
-    rows = lambda items: ",\n".join(" " + one(i) for i in items)  # noqa: E731
+    def rows(items: list[object]) -> str:
+        return ",\n".join(" " + one(i) for i in items)
+
     return (
         f'{{"library": {one(data["library"])},\n"groups": [\n{rows(data["groups"])}\n],\n'
         f'"functions": [\n{rows(data["functions"])}\n]}}\n'
