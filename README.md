@@ -60,6 +60,8 @@ The list of the functions, with their units, is in [docs/pages/functions.md](doc
 
 Worked examples from daily design work, with the Rust and Python programs and their results, are in [docs/pages/examples.md](docs/pages/examples.md).
 
+Find a calculation by task in the [how-to guides](docs/guide/index.md).
+
 ## Why
 
 Reports and student projects write these formulas again, with the constants typed by hand. Then two results from
