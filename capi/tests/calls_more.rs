@@ -114,7 +114,7 @@ macro_rules! scalar {
 }
 
 #[test]
-fn drive_calls_replay_reference_rows() {
+fn drive_calls_replay_reference_rows() -> TestResult {
     scalar!(
         DRIVE,
         "shaft_goodman",
@@ -171,6 +171,7 @@ fn drive_calls_replay_reference_rows() {
         rm::drive::bearing_l10_life,
         [0, 1, 2]
     );
+    Ok(())
 }
 
 #[test]
@@ -338,7 +339,7 @@ fn bearing_with_calls_refuse_bad_inputs() {
 }
 
 #[test]
-fn fracture_calls_replay_reference_rows() {
+fn fracture_calls_replay_reference_rows() -> TestResult {
     scalar!(
         FRACTURE,
         "notch_factor",
@@ -416,6 +417,7 @@ fn fracture_calls_replay_reference_rows() {
         rm::fracture::crossland_alpha,
         [0, 1]
     );
+    Ok(())
 }
 
 extern "C" fn y_const(_a: f64) -> f64 {
@@ -537,7 +539,7 @@ fn paris_geometry_refuses_bad_inputs() {
 }
 
 #[test]
-fn joint_calls_replay_reference_rows() {
+fn joint_calls_replay_reference_rows() -> TestResult {
     scalar!(
         JOINT,
         "rect_rn",
@@ -594,6 +596,7 @@ fn joint_calls_replay_reference_rows() {
         rm::joint::power_screw_raise_torque,
         [0, 1, 2, 3, 4, 5, 6]
     );
+    Ok(())
 }
 
 #[test]

@@ -160,7 +160,6 @@ fn each_null_pointer_gives_its_status() {
         value: 7.0,
         std_dev: 7.0,
     };
-    let mut n = 9usize;
     let mut d = detail();
     // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
 
@@ -205,7 +204,6 @@ fn null_setter_pointers_give_their_status() {
     let null = core::ptr::null_mut::<u8>();
     let key = "constants.speed_of_light";
     let mut n = 9usize;
-    let mut d = detail();
     assert_eq!(
         // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
         unsafe { rm_machdesign_settings_set(null, key.as_ptr(), key.len(), 1.0, 0.0, null.cast()) },
@@ -278,7 +276,6 @@ fn null_env_and_output_pointers_give_their_status() {
     let null = core::ptr::null_mut::<u8>();
     let key = "constants.speed_of_light";
     let mut n = 9usize;
-    let mut d = detail();
     let mut u = 5i32;
     assert_eq!(
         // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.

@@ -160,7 +160,7 @@ const JOINT: &str = include_str!("../../tests/data/mach_joint.tsv");
 const STRESS: &str = include_str!("../../tests/data/stress.tsv");
 
 #[test]
-fn drive_rows_have_the_bits_of_the_rust_call() {
+fn drive_rows_have_the_bits_of_the_rust_call() -> TestResult {
     replay!(
         DRIVE,
         "shaft_goodman",
@@ -206,10 +206,11 @@ fn drive_rows_have_the_bits_of_the_rust_call() {
         rm_machdesign_gear_tooth_bending_stress_u,
         rm_machdesign_gear_tooth_bending_stress_propagate
     );
+    Ok(())
 }
 
 #[test]
-fn drive_rows_have_the_bits_of_the_rust_call_more() {
+fn drive_rows_have_the_bits_of_the_rust_call_more() -> TestResult {
     replay!(
         DRIVE,
         "gear_contact",
@@ -255,10 +256,11 @@ fn drive_rows_have_the_bits_of_the_rust_call_more() {
         rm_machdesign_bearing_l10_hours_u,
         rm_machdesign_bearing_l10_hours_propagate
     );
+    Ok(())
 }
 
 #[test]
-fn fracture_rows_have_the_bits_of_the_rust_call() {
+fn fracture_rows_have_the_bits_of_the_rust_call() -> TestResult {
     replay!(
         FRACTURE,
         "notch_factor",
@@ -304,10 +306,11 @@ fn fracture_rows_have_the_bits_of_the_rust_call() {
         rm_machdesign_critical_crack_length_u,
         rm_machdesign_critical_crack_length_propagate
     );
+    Ok(())
 }
 
 #[test]
-fn fracture_rows_have_the_bits_of_the_rust_call_more() {
+fn fracture_rows_have_the_bits_of_the_rust_call_more() -> TestResult {
     replay!(
         FRACTURE,
         "c_si",
@@ -362,10 +365,11 @@ fn fracture_rows_have_the_bits_of_the_rust_call_more() {
         rm_machdesign_crossland_alpha_u,
         rm_machdesign_crossland_alpha_propagate
     );
+    Ok(())
 }
 
 #[test]
-fn joint_rows_have_the_bits_of_the_rust_call() {
+fn joint_rows_have_the_bits_of_the_rust_call() -> TestResult {
     replay!(
         JOINT,
         "rect_rn",
@@ -420,10 +424,11 @@ fn joint_rows_have_the_bits_of_the_rust_call() {
         rm_machdesign_curved_beam_eccentricity_circle_u,
         rm_machdesign_curved_beam_eccentricity_circle_propagate
     );
+    Ok(())
 }
 
 #[test]
-fn joint_rows_have_the_bits_of_the_rust_call_more() {
+fn joint_rows_have_the_bits_of_the_rust_call_more() -> TestResult {
     replay!(
         JOINT,
         "fit_p",
@@ -478,10 +483,11 @@ fn joint_rows_have_the_bits_of_the_rust_call_more() {
         rm_machdesign_clutch_torque_uniform_pressure_u,
         rm_machdesign_clutch_torque_uniform_pressure_propagate
     );
+    Ok(())
 }
 
 #[test]
-fn stress_rows_have_the_bits_of_the_rust_call() {
+fn stress_rows_have_the_bits_of_the_rust_call() -> TestResult {
     replay!(
         STRESS,
         "von_mises_stress",
@@ -518,10 +524,11 @@ fn stress_rows_have_the_bits_of_the_rust_call() {
         rm_machdesign_tresca_stress_u,
         rm_machdesign_tresca_stress_propagate
     );
+    Ok(())
 }
 
 #[test]
-fn stress_rows_have_the_bits_of_the_rust_call_more() {
+fn stress_rows_have_the_bits_of_the_rust_call_more() -> TestResult {
     replay!(
         STRESS,
         "tresca_safety_factor",
@@ -558,6 +565,7 @@ fn stress_rows_have_the_bits_of_the_rust_call_more() {
         rm_machdesign_modified_mohr_safety_factor_u,
         rm_machdesign_modified_mohr_safety_factor_propagate
     );
+    Ok(())
 }
 
 #[test]

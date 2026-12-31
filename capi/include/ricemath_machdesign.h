@@ -231,7 +231,7 @@ int32_t rm_machdesign_endurance_limit_estimate(double sut_pa, double* out_se_pri
 /* Estimate of the endurance limit of a test bar, with a settings block. */
 int32_t rm_machdesign_endurance_limit_estimate_with(const uint8_t* settings, double sut_pa, double* out_se_prime_pa, rm_machdesign_detail* detail);
 
-/* Size factor of a named set (`nasa_rp1123`); an unknown key gives RM_MACHDESIGN_CONFIG_UNKNOWN_SET. */
+/* Size factor of a named set (`nasa_rp1123`); an unknown key gives `RM_MACHDESIGN_CONFIG_UNKNOWN_SET`. */
 int32_t rm_machdesign_size_factor(const uint8_t* set_key, size_t set_key_len, double diameter_m, double* out_kb, rm_machdesign_detail* detail);
 
 /* Surface factor with the coefficients `a` and `b` (plain call). */
@@ -297,13 +297,13 @@ int32_t rm_machdesign_helical_spring_stress_k(double force_n, double d_mean_m, d
 /* Spring rate in N/m (plain call). */
 int32_t rm_machdesign_helical_spring_rate(double g_pa, double d_m, double d_mean_m, double na, double* out_rate_n_per_m, rm_machdesign_detail* detail);
 
-/* Active coils from the total coils (`end_type`: RM_MACHDESIGN_END_*). */
+/* Active coils from the total coils (`end_type`: `RM_MACHDESIGN_END_*`). */
 int32_t rm_machdesign_helical_spring_active_coils(int32_t end_type, double nt, double* out_na, rm_machdesign_detail* detail);
 
-/* Solid length in m (`end_type`: RM_MACHDESIGN_END_*). */
+/* Solid length in m (`end_type`: `RM_MACHDESIGN_END_*`). */
 int32_t rm_machdesign_helical_spring_solid_length(int32_t end_type, double d_m, double nt, double* out_length_m, rm_machdesign_detail* detail);
 
-/* Surge frequency in Hz (`hold`: RM_MACHDESIGN_HOLD_*). */
+/* Surge frequency in Hz (`hold`: `RM_MACHDESIGN_HOLD_*`). */
 int32_t rm_machdesign_helical_spring_surge_frequency(int32_t hold, double g_pa, double d_m, double d_mean_m, double na, double rho_kg_per_m3, double* out_frequency_hz, rm_machdesign_detail* detail);
 
 /* Diameter of a solid round shaft in m, distortion energy and Goodman line (plain call). */
@@ -333,13 +333,13 @@ int32_t rm_machdesign_bearing_equivalent_radial_load(double fr_n, double fa_n, d
 /* Rating life in 10^6 revolutions (plain call). */
 int32_t rm_machdesign_bearing_l10_life(double c10_n, double p_n, double exponent, double* out_life_mrev, rm_machdesign_detail* detail);
 
-/* Rating life in 10^6 revolutions, with a settings block (`kind`: RM_MACHDESIGN_BEARING_*). */
+/* Rating life in 10^6 revolutions, with a settings block (`kind`: `RM_MACHDESIGN_BEARING_*`). */
 int32_t rm_machdesign_bearing_l10_life_with(const uint8_t* settings, int32_t kind, double c10_n, double p_n, double* out_life_mrev, rm_machdesign_detail* detail);
 
 /* Rating life in hours (plain call). */
 int32_t rm_machdesign_bearing_l10_hours(double c10_n, double p_n, double exponent, double speed_rev_per_s, double* out_hours, rm_machdesign_detail* detail);
 
-/* Rating life in hours, with a settings block (`kind`: RM_MACHDESIGN_BEARING_*). */
+/* Rating life in hours, with a settings block (`kind`: `RM_MACHDESIGN_BEARING_*`). */
 int32_t rm_machdesign_bearing_l10_hours_with(const uint8_t* settings, int32_t kind, double c10_n, double p_n, double speed_rev_per_s, double* out_hours, rm_machdesign_detail* detail);
 
 /* Fatigue notch factor (plain call). */
@@ -357,7 +357,7 @@ int32_t rm_machdesign_mode_i_stress_intensity(double sigma_pa, double a_m, doubl
 /* Critical crack length in m (plain call). */
 int32_t rm_machdesign_critical_crack_length(double kic_pa_sqrt_m, double sigma_pa, double y, double* out_a_m, rm_machdesign_detail* detail);
 
-/* Paris coefficient in SI units from mm per cycle and MPa sqrt(m). */
+/* Paris coefficient in SI units from mm per cycle and `MPa sqrt(m)`. */
 int32_t rm_machdesign_paris_c_to_si(double c, double m, double* out_c_si, rm_machdesign_detail* detail);
 
 /* Cycles of crack growth from `a0_m` to `af_m` with a constant `y` (plain call). */
