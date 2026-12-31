@@ -21,7 +21,8 @@ fn tree(tag: &str) -> PathBuf {
 
 fn run(root: &Path, arg: &str) -> Output {
     let mut c = Command::new("python3");
-    c.args(["-I", "tools/check_language_functions.py"]).current_dir(root);
+    c.args(["-I", "tools/check_language_functions.py"])
+        .current_dir(root);
     if !arg.is_empty() {
         c.arg(arg);
     }
@@ -82,7 +83,14 @@ fn wrong_name_and_old_list_are_errors() {
 
 fn git(root: &Path, args: &[&str]) -> Output {
     Command::new("git")
-        .args(["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"])
+        .args([
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "commit.gpgsign=false",
+        ])
         .args(args)
         .current_dir(root)
         .output()
@@ -108,7 +116,11 @@ fn two_branches_taking_the_same_function_from_two_languages_merge() {
         assert!(git(&root, &["commit", "-q", "-m", branch]).status.success());
     }
     let merged = git(&root, &["merge", "-q", "--no-edit", "one"]);
-    assert!(merged.status.success(), "{}", String::from_utf8_lossy(&merged.stdout));
+    assert!(
+        merged.status.success(),
+        "{}",
+        String::from_utf8_lossy(&merged.stdout)
+    );
     assert!(run(&root, "").status.success());
     let _ = fs::remove_dir_all(&root);
 }
