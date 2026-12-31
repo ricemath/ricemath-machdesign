@@ -90,6 +90,17 @@ fn cpan_archive_has_metadata_licenses_and_external_replay() {
         .trim_matches('"');
     let module = fs::read_to_string(root.join("perl/lib/Math/RiceMath/Machdesign.pm")).unwrap();
     assert!(module.contains(&format!("our $VERSION     = '{version}';")));
+}
+
+#[test]
+fn cpan_publish_requires_tested_matching_new_tag_release() {
+    // Given the workflow, when publish prerequisites are checked, then uploads require a tested new tag release.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join(".github").is_dir() {
+        eprintln!("skip CPAN workflow: .github/ is absent from the crate archive");
+        return;
+    }
+    let workflow = fs::read_to_string(root.join(".github/workflows/cpan.yml")).unwrap();
     let (test, publish) = workflow.split_once("\n  publish:\n").expect("publish job");
     assert!(test.contains("PLRMATHMACHDESIGN_LIB="));
     assert!(publish.contains("    needs: test\n"));
