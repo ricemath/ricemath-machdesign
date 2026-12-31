@@ -25,7 +25,7 @@ src/exact.rs 2
 src/fatigue.rs 4
 src/fracture.rs 4
 src/joint.rs 1
-src/settings.rs 3
+src/settings.rs 2
 src/spring.rs 1
 src/stress.rs 5
 src/uncertain.rs 4
@@ -33,7 +33,7 @@ tests/fatigue.rs 3
 tests/mach_cbs.rs 1
 tests/mach_drive.rs 1
 tests/mach_fracture.rs 1
-tests/mach_joint.rs 2
+tests/mach_joint.rs 1
 tests/stress.rs 3
 wasm/examples/rust_bits.rs 4
 wasm/src/lib.rs 3
