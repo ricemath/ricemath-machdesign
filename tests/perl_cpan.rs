@@ -11,7 +11,15 @@ fn loading_without_a_library_names_packages_and_variable() {
     }
     let output = std::process::Command::new("perl")
         .current_dir(root)
-        .args(["-Iperl/lib", "-MMath::RiceMath::Machdesign", "-e", "1"])
+        .args([
+            "-Iperl/lib",
+            "-MConfig",
+            "-e",
+            r#"if (defined $ENV{HOME}) {
+                unshift @INC, "$ENV{HOME}/perl5/lib/perl5", "$ENV{HOME}/perl5/lib/perl5/$Config{archname}";
+            }
+            require Math::RiceMath::Machdesign;"#,
+        ])
         .env("PLRMATHMACHDESIGN_LIB", root.join("perl/t/no-such-library"))
         .output()
         .expect("Perl runs");

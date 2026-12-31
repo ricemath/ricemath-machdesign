@@ -26,7 +26,13 @@ set -- Math-RiceMath-Machdesign-*.tar.gz
 [ "$#" -eq 1 ] && [ -f "$1" ]
 tar -xzf "$1" -C "$archive_tmp/unpacked"
 cd "$archive_tmp/unpacked"/Math-RiceMath-Machdesign-*
-perl -MCPAN::Meta -e 'CPAN::Meta->load_file("META.json")->validate or die "invalid CPAN metadata\n"'
+perl -MCPAN::Meta -MCPAN::Meta::Validator -e '
+    my $meta = CPAN::Meta->load_file("META.json");
+    my $validator = CPAN::Meta::Validator->new($meta->as_struct);
+    $validator->is_valid or die join("\n", $validator->errors);
+    join(" ", @{$meta->licenses}) eq "mit apache_2_0" or die "license metadata differs\n";
+    $meta->name eq "Math-RiceMath-Machdesign" or die "distribution name differs\n";
+'
 perl Makefile.PL
 make test
 printf '%s\n' 'CPAN ARCHIVE GREEN'
