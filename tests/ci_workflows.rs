@@ -4,9 +4,10 @@
 
 use std::fs;
 
-const FILES: [&str; 9] = [
+const FILES: [&str; 10] = [
     "nuget.yml",
     "ci.yml",
+    "cpan.yml",
     "release.yml",
     "platform-tests.yml",
     "platform-wheels.yml",

@@ -7,6 +7,7 @@ use TestHelper;
 use Math::RiceMath::Machdesign ();
 
 # Each call of the C header is a function of the package; a call with `_u` and `_propagate` has the option std_dev.
+TestHelper::needs_folder('capi');
 my @names     = TestHelper::header_names();
 my %in_header = map { $_ => 1 } @names;
 my %open      = %{ Math::RiceMath::Machdesign::open_calls() };

@@ -8,6 +8,7 @@ use Math::RiceMath::Machdesign ();
 
 # Replay of the reference data of tests/data/*.tsv (read in place, the same files as the other languages): a row whose
 # name is a function of the package with only number inputs is called and compared with the reference.
+TestHelper::needs_folder('tests');
 my $dir  = TestHelper::path( 'tests', 'data' );
 my @file = sort glob "$dir/*.tsv";
 BAIL_OUT("no reference data in $dir") if !@file;
