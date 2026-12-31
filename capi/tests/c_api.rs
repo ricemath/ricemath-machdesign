@@ -16,7 +16,7 @@ fn block() -> Block {
     assert!(rm_machdesign_settings_align() <= 16);
     let mut b = Block([0; 512]);
     // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
-    let st =  
+    let st =
 // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
 unsafe { rm_machdesign_settings_default(b.0.as_mut_ptr(), core::ptr::null_mut()) } ;
     assert_eq!(st, RM_MACHDESIGN_OK);
@@ -128,8 +128,8 @@ fn config_cases_give_the_same_result_through_c() -> TestResult {
                 std_dev: -1.0,
             };
             // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
-            let st = 
-                
+            let st =
+
 // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
 unsafe { rm_machdesign_settings_get(
                     b.0.as_ptr(),
@@ -514,7 +514,7 @@ fn yaml_buffer_fingerprint_and_info_match_rust() -> TestResult {
             unsafe { rm_machdesign_settings_info(i, o.as_mut_ptr(), core::ptr::null_mut()) },
             0
         );
-        let o = 
+        let o =
 // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
 unsafe { o.assume_init() };
         let got = core::str::from_utf8(

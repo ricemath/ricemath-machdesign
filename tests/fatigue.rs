@@ -373,8 +373,14 @@ fn the_seam_at_zero_mean_stress_gives_near_limit() {
 
 #[test]
 fn endurance_rule_has_a_seam_and_settings_variance() {
-    assert_eq!(endurance_limit_estimate(1400.0 * M).unwrap(), 700.0 * M);
-    assert_eq!(endurance_limit_estimate(1e9).unwrap(), 500.0 * M);
+    assert_eq!(
+        endurance_limit_estimate(1400.0 * M).unwrap().to_bits(),
+        (700.0 * M).to_bits()
+    );
+    assert_eq!(
+        endurance_limit_estimate(1e9).unwrap().to_bits(),
+        (500.0 * M).to_bits()
+    );
     assert_eq!(
         endurance_limit_estimate(0.0),
         Err(Error::OutOfRange { argument: "sut" })
@@ -392,8 +398,10 @@ fn endurance_rule_has_a_seam_and_settings_variance() {
     let u = endurance_limit_estimate_u(&s, Measured::exact(600.0 * M)).unwrap();
     close(u.std_dev, 12.0 * M, 1e-12);
     assert_eq!(
-        endurance_limit_estimate_with(&s, 600.0 * M).unwrap(),
-        300.0 * M
+        endurance_limit_estimate_with(&s, 600.0 * M)
+            .unwrap()
+            .to_bits(),
+        (300.0 * M).to_bits()
     );
 }
 

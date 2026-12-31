@@ -272,7 +272,7 @@ fn principal_example_of_the_task() {
         zx: 15e6,
     };
     let w = principal_stresses_3d(&t).unwrap();
-    close(w[0], 88_554_696.1234, 1e-10);
+    close(w[0], 88_554_696.123_4, 1e-10);
     close(w[2], -28_917_028.752, 1e-10);
     close(von_mises_stress(&t).unwrap(), 101_734_949.747, 1e-10);
 }

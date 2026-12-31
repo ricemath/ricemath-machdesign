@@ -15,9 +15,9 @@ fn block() -> Block {
     b
 }
 
-fn inputs(n: usize, shift: f64) -> Vec<f64> {
+fn inputs(n: u32, shift: f64) -> Vec<f64> {
     (0..n)
-        .map(|i| 1.0e6 * (1.0 + f64::from(u32::try_from(i).unwrap()) * 0.37 + shift))
+        .map(|i| 1.0e6 * (1.0 + f64::from(i) * 0.37 + shift))
         .collect()
 }
 
