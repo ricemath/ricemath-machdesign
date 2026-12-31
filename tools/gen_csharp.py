@@ -212,7 +212,7 @@ def function_lines(func):
     if len(outs) > 1:
         ret = pn + "Result"
         fields = ", ".join(f"double {pascal(o[4:])}" for o in outs)
-        out.extend([f"    /// <summary>Results of <see cref=\"{pn}()\" />.</summary>",
+        out.extend([f"    /// <summary>Results of <c>{pn}</c>.</summary>",
                     f"    public readonly record struct {ret}({fields});", ""])
     params, call, pre, doc = _params(lead, ins)
     if SETTINGS in lead:
@@ -244,7 +244,8 @@ def machdesign_file(funcs) -> str:
            "namespace Ricemath.Machdesign;", ""]
     for cls, prefix, text in ENUMS.values():
         out.extend([f"/// <summary>{text}</summary>", f"public enum {cls}", "{"])
-        out.extend(f"    {pascal(n.lower())} = {v}," for n, v in enum_values(prefix))
+        for n, v in enum_values(prefix):
+            out.extend([f"    /// <summary>The value {v}: {n.lower().replace('_', ' ')}.</summary>", f"    {pascal(n.lower())} = {v},"])
         out.extend(["}", ""])
     out.extend(["public static partial class Machdesign", "{",
                 "    private static readonly Dictionary<string, string> CalibrationList = new()", "    {"])
