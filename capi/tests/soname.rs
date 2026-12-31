@@ -12,6 +12,7 @@
 )]
 
 use std::env;
+use std::io::{self, Write};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -78,7 +79,7 @@ fn library_or_skip() -> Option<PathBuf> {
         return Some(lib);
     }
     if no_shared_library_expected() {
-        println!("no shared C library on this system: soname test skipped");
+        writeln!(io::stdout(), "no shared C library on this system: soname test skipped").expect("stdout");
         return None;
     }
     Some(build_shared_library())
