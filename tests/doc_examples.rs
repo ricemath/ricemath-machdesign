@@ -1,6 +1,6 @@
 //! Task guides have complete examples whose displayed output is checked.
 
-use std::error::Error;
+use core::error::Error;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
