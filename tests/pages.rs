@@ -220,5 +220,9 @@ fn function_navigation_targets_existing_sections() {
             .expect("every function has guidance")
             .1;
         assert!(guidance.contains("](#"), "{body}");
+        assert!(
+            guidance.contains("https://en.wikipedia.org/wiki/"),
+            "{body}"
+        );
     }
 }
