@@ -1,27 +1,12 @@
 //! The C calls with uncertainty: replay of the reference files with the bits of the Rust call, warnings,
 //! cases that are not available, exact inputs, and the table against the public functions of the crate.
 
-#![expect(clippy::borrow_as_ptr, reason = "the form of the formula is kept")]
-#![expect(
-    clippy::cognitive_complexity,
-    reason = "the form of the formula is kept"
-)]
-#![expect(
-    clippy::indexing_slicing,
-    reason = "array indices are checked or fixed by the formula"
-)]
-#![expect(clippy::single_match_else, reason = "the form of the formula is kept")]
-#![expect(clippy::too_many_lines, reason = "long test function")]
-#![expect(
-    clippy::undocumented_unsafe_blocks,
-    reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules"
-)]
-#![expect(clippy::unwrap_used, reason = "the form of the formula is kept")]
-
 use ricemath_machdesign::{bolt, drive, fatigue, fracture, joint, spring, stress};
 use ricemath_machdesign_capi::*;
 use std::collections::BTreeSet;
 use std::fs;
+
+type TestResult<T = ()> = Result<T, Box<dyn core::error::Error>>;
 
 fn detail() -> rm_machdesign_detail {
     rm_machdesign_detail {
@@ -46,54 +31,53 @@ fn blank() -> rm_machdesign_uncertain {
     }
 }
 
-fn rows(data: &str, name: &str) -> Vec<Vec<f64>> {
+fn rows(data: &str, name: &str) -> TestResult<Vec<Vec<f64>>> {
     data.lines()
         .filter(|l| {
             l.split('\t')
                 .next()
-                .unwrap()
-                .trim_end_matches(|c: char| c.is_ascii_digit())
-                == name
+                .is_some_and(|id| id.trim_end_matches(|c: char| c.is_ascii_digit()) == name)
         })
         .map(|l| {
             l.split('\t')
                 .nth(1)
-                .unwrap()
+                .ok_or("missing fixture input")?
                 .split(',')
-                .map(|x| x.parse::<f64>().unwrap())
+                .map(|x| x.parse().map_err(Into::into))
                 .collect()
         })
         .collect()
 }
 
 /// A correlation matrix that is not the identity: 0.3 between each pair of the first two inputs.
-fn corr(n: usize) -> Vec<f64> {
+fn corr(n: usize) -> TestResult<Vec<f64>> {
     let mut m = vec![0.0; n * n];
     for i in 0..n {
-        m[i * n + i] = 1.0;
+        *m.get_mut(i * n + i).ok_or("short correlation matrix")? = 1.0;
     }
     if n > 1 {
-        m[1] = 0.3;
-        m[n] = 0.3;
+        *m.get_mut(1).ok_or("short correlation matrix")? = 0.3;
+        *m.get_mut(n).ok_or("short correlation matrix")? = 0.3;
     }
-    m
+    Ok(m)
 }
 
 macro_rules! replay {
     ($data:expr, $row:literal, $m:ident, $name:ident, $n:literal, $c_u:ident, $c_p:ident) => {{
-        let r = rows($data, $row);
+        let r = rows($data, $row)?;
         assert!(!r.is_empty(), "{}", $row);
         for x in r {
             let v: [f64; $n] = x.clone().try_into().unwrap();
             let z = [0.0; $n];
             let sd: [f64; $n] = core::array::from_fn(|i| v[i].abs() * 0.01);
-            let mut c = corr($n);
+            let mut c = corr($n)?;
             let c2: [[f64; $n]; $n] =
                 core::array::from_fn(|i| core::array::from_fn(|j| c[i * $n + j]));
             // exact inputs, no correlation
             let mut out = blank();
             let mut g = [0.0; $n];
             let mut d = detail();
+            // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
             let st = unsafe {
                 $c_p(
                     v.as_ptr(),
@@ -109,6 +93,7 @@ macro_rules! replay {
             // correlated inputs
             let mut out = blank();
             let mut g = [0.0; $n];
+            // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
             let st = unsafe {
                 $c_p(
                     v.as_ptr(),
@@ -130,6 +115,7 @@ macro_rules! replay {
                 })
                 .collect();
             let mut out = blank();
+            // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
             let st = unsafe { $c_u(m.as_ptr(), &mut out, &mut d) };
             let want = $m::$name(&v, &sd, None);
             let mut g2 = [0.0; $n];
@@ -149,25 +135,22 @@ fn check<const N: usize>(
     d: &rm_machdesign_detail,
     row: &str,
 ) {
-    match want {
-        Ok(p) => {
-            assert_eq!(st, RM_MACHDESIGN_OK, "{row}");
-            assert_eq!(out.value.to_bits(), p.output.value.to_bits(), "{row}");
-            assert_eq!(out.std_dev.to_bits(), p.output.std_dev.to_bits(), "{row}");
-            for i in 0..N {
-                assert_eq!(g[i].to_bits(), p.gradient[i].to_bits(), "{row}[{i}]");
-            }
-            assert_eq!(
-                out.warning_kind != RM_MACHDESIGN_WARNING_NONE,
-                p.output.warning.is_some(),
-                "{row}"
-            );
+    if let Ok(p) = want {
+        assert_eq!(st, RM_MACHDESIGN_OK, "{row}");
+        assert_eq!(out.value.to_bits(), p.output.value.to_bits(), "{row}");
+        assert_eq!(out.std_dev.to_bits(), p.output.std_dev.to_bits(), "{row}");
+        for (i, (actual, expected)) in g.iter().zip(p.gradient).enumerate() {
+            assert_eq!(actual.to_bits(), expected.to_bits(), "{row}[{i}]");
         }
-        Err(_) => {
-            assert!(st != RM_MACHDESIGN_OK, "{row}");
-            assert_eq!(d.kind, st);
-            assert_eq!(out.warning_kind, -1, "outputs stay as they were");
-        }
+        assert_eq!(
+            out.warning_kind != RM_MACHDESIGN_WARNING_NONE,
+            p.output.warning.is_some(),
+            "{row}"
+        );
+    } else {
+        assert!(st != RM_MACHDESIGN_OK, "{row}");
+        assert_eq!(d.kind, st);
+        assert_eq!(out.warning_kind, -1, "outputs stay as they were");
     }
 }
 
@@ -177,7 +160,7 @@ const JOINT: &str = include_str!("../../tests/data/mach_joint.tsv");
 const STRESS: &str = include_str!("../../tests/data/stress.tsv");
 
 #[test]
-fn drive_rows_have_the_bits_of_the_rust_call() {
+fn drive_rows_have_the_bits_of_the_rust_call() -> TestResult {
     replay!(
         DRIVE,
         "shaft_goodman",
@@ -223,6 +206,11 @@ fn drive_rows_have_the_bits_of_the_rust_call() {
         rm_machdesign_gear_tooth_bending_stress_u,
         rm_machdesign_gear_tooth_bending_stress_propagate
     );
+    Ok(())
+}
+
+#[test]
+fn drive_rows_have_the_bits_of_the_rust_call_more() -> TestResult {
     replay!(
         DRIVE,
         "gear_contact",
@@ -268,10 +256,11 @@ fn drive_rows_have_the_bits_of_the_rust_call() {
         rm_machdesign_bearing_l10_hours_u,
         rm_machdesign_bearing_l10_hours_propagate
     );
+    Ok(())
 }
 
 #[test]
-fn fracture_rows_have_the_bits_of_the_rust_call() {
+fn fracture_rows_have_the_bits_of_the_rust_call() -> TestResult {
     replay!(
         FRACTURE,
         "notch_factor",
@@ -317,6 +306,11 @@ fn fracture_rows_have_the_bits_of_the_rust_call() {
         rm_machdesign_critical_crack_length_u,
         rm_machdesign_critical_crack_length_propagate
     );
+    Ok(())
+}
+
+#[test]
+fn fracture_rows_have_the_bits_of_the_rust_call_more() -> TestResult {
     replay!(
         FRACTURE,
         "c_si",
@@ -371,10 +365,11 @@ fn fracture_rows_have_the_bits_of_the_rust_call() {
         rm_machdesign_crossland_alpha_u,
         rm_machdesign_crossland_alpha_propagate
     );
+    Ok(())
 }
 
 #[test]
-fn joint_rows_have_the_bits_of_the_rust_call() {
+fn joint_rows_have_the_bits_of_the_rust_call() -> TestResult {
     replay!(
         JOINT,
         "rect_rn",
@@ -429,6 +424,11 @@ fn joint_rows_have_the_bits_of_the_rust_call() {
         rm_machdesign_curved_beam_eccentricity_circle_u,
         rm_machdesign_curved_beam_eccentricity_circle_propagate
     );
+    Ok(())
+}
+
+#[test]
+fn joint_rows_have_the_bits_of_the_rust_call_more() -> TestResult {
     replay!(
         JOINT,
         "fit_p",
@@ -483,10 +483,11 @@ fn joint_rows_have_the_bits_of_the_rust_call() {
         rm_machdesign_clutch_torque_uniform_pressure_u,
         rm_machdesign_clutch_torque_uniform_pressure_propagate
     );
+    Ok(())
 }
 
 #[test]
-fn stress_rows_have_the_bits_of_the_rust_call() {
+fn stress_rows_have_the_bits_of_the_rust_call() -> TestResult {
     replay!(
         STRESS,
         "von_mises_stress",
@@ -523,6 +524,11 @@ fn stress_rows_have_the_bits_of_the_rust_call() {
         rm_machdesign_tresca_stress_u,
         rm_machdesign_tresca_stress_propagate
     );
+    Ok(())
+}
+
+#[test]
+fn stress_rows_have_the_bits_of_the_rust_call_more() -> TestResult {
     replay!(
         STRESS,
         "tresca_safety_factor",
@@ -559,6 +565,7 @@ fn stress_rows_have_the_bits_of_the_rust_call() {
         rm_machdesign_modified_mohr_safety_factor_u,
         rm_machdesign_modified_mohr_safety_factor_propagate
     );
+    Ok(())
 }
 
 #[test]
@@ -569,20 +576,24 @@ fn a_seam_gives_a_warning_field_and_no_error() {
     let mut out = blank();
     let mut d = detail();
     let st =
-        unsafe { rm_machdesign_modified_mohr_safety_factor_u(inputs.as_ptr(), &mut out, &mut d) };
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+        unsafe { rm_machdesign_modified_mohr_safety_factor_u(inputs.as_ptr(), &raw mut out, &raw mut d) };
     assert_eq!(st, RM_MACHDESIGN_OK);
     assert_eq!(out.warning_kind, RM_MACHDESIGN_WARNING_NEAR_LIMIT);
     assert!(!out.warning_input.is_null() && out.warning_input_len > 0);
     // The seam at zero mean stress of the fatigue line.
     let inputs = [m(100e6, 0.0), m(1e6, 1e6), m(200e6, 0.0), m(600e6, 0.0)];
-    let st = unsafe { rm_machdesign_modified_goodman_u(inputs.as_ptr(), &mut out, &mut d) };
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+    let st = unsafe { rm_machdesign_modified_goodman_u(inputs.as_ptr(), &raw mut out, &raw mut d) };
     assert_eq!(st, RM_MACHDESIGN_OK);
     assert_eq!(out.warning_kind, RM_MACHDESIGN_WARNING_NEAR_LIMIT);
+    // SAFETY: the successful C call returned a static string with this length.
     let name = unsafe { core::slice::from_raw_parts(out.warning_input, out.warning_input_len) };
     assert_eq!(name, b"sm");
     // Far from the seam: no warning.
     let inputs = [m(100e6, 0.0), m(100e6, 1e6), m(200e6, 0.0), m(600e6, 0.0)];
-    let st = unsafe { rm_machdesign_modified_goodman_u(inputs.as_ptr(), &mut out, &mut d) };
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+    let st = unsafe { rm_machdesign_modified_goodman_u(inputs.as_ptr(), &raw mut out, &raw mut d) };
     assert_eq!(st, RM_MACHDESIGN_OK);
     assert_eq!(out.warning_kind, RM_MACHDESIGN_WARNING_NONE);
     assert!(out.warning_input.is_null());
@@ -597,18 +608,20 @@ fn an_output_that_is_not_available_has_its_status_and_reason() {
     let mut out = blank();
     let mut g = [5.0; 7];
     let mut d = detail();
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe {
         rm_machdesign_von_mises_safety_factor_propagate(
             v7.as_ptr(),
             s.as_ptr(),
             core::ptr::null(),
-            &mut out,
+            &raw mut out,
             g.as_mut_ptr(),
-            &mut d,
+            &raw mut d,
         )
     };
     assert_eq!(st, RM_MACHDESIGN_UNAVAILABLE);
     assert_eq!(d.kind, RM_MACHDESIGN_UNAVAILABLE);
+    // SAFETY: the successful C call returned a static string with this length.
     let reason = unsafe { core::slice::from_raw_parts(d.reason, d.reason_len) };
     assert_eq!(reason, b"no load");
     assert_eq!(out.warning_kind, -1, "the output stays as it was");
@@ -616,49 +629,53 @@ fn an_output_that_is_not_available_has_its_status_and_reason() {
 }
 
 #[test]
-fn bad_standard_deviation_bad_correlation_and_null_pointers_have_statuses() {
+fn bad_standard_deviation_bad_correlation_and_null_pointers_have_statuses() -> TestResult {
     let v = [1.0e-4, 1.0e-4, 200e9, 0.01, 0.01];
     let mut s = [0.0; 5];
     s[0] = -1.0;
     let mut out = blank();
     let mut g = [0.0; 5];
     let mut d = detail();
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe {
         rm_machdesign_bolt_stiffness_propagate(
             v.as_ptr(),
             s.as_ptr(),
             core::ptr::null(),
-            &mut out,
+            &raw mut out,
             g.as_mut_ptr(),
-            &mut d,
+            &raw mut d,
         )
     };
     assert_eq!(st, RM_MACHDESIGN_BAD_STD_DEV);
-    let mut bad = corr(5);
+    let mut bad = corr(5)?;
     bad[1] = 0.5; // not symmetric
     let z = [0.0; 5];
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe {
         rm_machdesign_bolt_stiffness_propagate(
             v.as_ptr(),
             z.as_ptr(),
             bad.as_ptr(),
-            &mut out,
+            &raw mut out,
             g.as_mut_ptr(),
-            &mut d,
+            &raw mut d,
         )
     };
     assert_eq!(st, RM_MACHDESIGN_BAD_CORRELATION);
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe {
         rm_machdesign_bolt_stiffness_propagate(
             core::ptr::null(),
             z.as_ptr(),
             core::ptr::null(),
-            &mut out,
+            &raw mut out,
             g.as_mut_ptr(),
-            &mut d,
+            &raw mut d,
         )
     };
     assert_eq!(st, RM_MACHDESIGN_NULL_POINTER);
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe {
         rm_machdesign_bolt_stiffness_propagate(
             v.as_ptr(),
@@ -666,24 +683,27 @@ fn bad_standard_deviation_bad_correlation_and_null_pointers_have_statuses() {
             core::ptr::null(),
             core::ptr::null_mut(),
             g.as_mut_ptr(),
-            &mut d,
+            &raw mut d,
         )
     };
     assert_eq!(st, RM_MACHDESIGN_NULL_POINTER);
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     let st = unsafe {
         rm_machdesign_bolt_stiffness_propagate(
             v.as_ptr(),
             z.as_ptr(),
             core::ptr::null(),
-            &mut out,
+            &raw mut out,
             core::ptr::null_mut(),
-            &mut d,
+            &raw mut d,
         )
     };
     assert_eq!(st, RM_MACHDESIGN_NULL_POINTER);
-    let st = unsafe { rm_machdesign_bolt_stiffness_u(core::ptr::null(), &mut out, &mut d) };
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+    let st = unsafe { rm_machdesign_bolt_stiffness_u(core::ptr::null(), &raw mut out, &raw mut d) };
     assert_eq!(st, RM_MACHDESIGN_NULL_POINTER);
     assert_eq!(out.warning_kind, -1);
+    Ok(())
 }
 
 #[test]
@@ -698,12 +718,14 @@ fn an_exact_input_gives_the_value_of_the_plain_call() {
         .collect();
     let mut out = blank();
     let mut d = detail();
-    let st = unsafe { rm_machdesign_bolt_stiffness_u(inputs.as_ptr(), &mut out, &mut d) };
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+    let st = unsafe { rm_machdesign_bolt_stiffness_u(inputs.as_ptr(), &raw mut out, &raw mut d) };
     assert_eq!(st, RM_MACHDESIGN_OK);
     let plain = bolt::bolt_stiffness(v[0], v[1], v[2], v[3], v[4]).unwrap();
     let mut c_plain = 0.0;
     let st =
-        unsafe { rm_machdesign_bolt_stiffness(v[0], v[1], v[2], v[3], v[4], &mut c_plain, &mut d) };
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+        unsafe { rm_machdesign_bolt_stiffness(v[0], v[1], v[2], v[3], v[4], &raw mut c_plain, &raw mut d) };
     assert_eq!(st, RM_MACHDESIGN_OK);
     assert_eq!(out.value.to_bits(), plain.to_bits());
     assert_eq!(c_plain.to_bits(), plain.to_bits());
@@ -711,14 +733,14 @@ fn an_exact_input_gives_the_value_of_the_plain_call() {
 }
 
 /// Names `x` of each `x_propagate` that the source files of the crate define (a function or a macro argument).
-fn crate_forms() -> BTreeSet<String> {
+fn crate_forms() -> TestResult<BTreeSet<String>> {
     let mut names = BTreeSet::new();
-    for f in fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../src")).unwrap() {
-        let path = f.unwrap().path();
+    for f in fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../src"))? {
+        let path = f?.path();
         if path.extension().is_none_or(|e| e != "rs") {
             continue;
         }
-        let text = fs::read_to_string(path).unwrap();
+        let text = fs::read_to_string(path)?;
         for word in text.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')) {
             if let Some(n) = word.strip_suffix("_propagate") {
                 if !n.is_empty() && n != "name" {
@@ -727,27 +749,31 @@ fn crate_forms() -> BTreeSet<String> {
             }
         }
     }
-    names
+    Ok(names)
 }
 
 /// Forms with another shape: `tools/gen_capi_uncertain.py` names each one in `OPEN` with its reason.
-fn open_forms() -> BTreeSet<String> {
+fn open_forms() -> TestResult<BTreeSet<String>> {
     let text = fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../tools/gen_capi_uncertain.py"
-    ))
-    .unwrap();
-    let start = text.find("OPEN = {").unwrap();
-    let body = &text[start..text[start..].find("\n}\n").unwrap() + start];
-    body.lines()
+    ))?;
+    let start = text.find("OPEN = {").ok_or("missing OPEN table")?;
+    let body = &text[start
+        ..text[start..]
+            .find("\n}\n")
+            .ok_or("missing end of OPEN table")?
+            + start];
+    Ok(body
+        .lines()
         .skip(1)
         .filter_map(|l| l.trim().strip_prefix('"').and_then(|r| r.split('"').next()))
         .map(str::to_string)
-        .collect()
+        .collect())
 }
 
 #[test]
-fn the_table_equals_the_public_forms_of_the_crate() {
+fn the_table_equals_the_public_forms_of_the_crate() -> TestResult {
     let table: BTreeSet<String> = UNCERTAIN_TABLE
         .iter()
         .map(|(n, _)| (*n).to_string())
@@ -757,9 +783,9 @@ fn the_table_equals_the_public_forms_of_the_crate() {
         UNCERTAIN_TABLE.len(),
         "a name twice in the table"
     );
-    let open = open_forms();
+    let open = open_forms()?;
     assert!(table.is_disjoint(&open));
-    let all = crate_forms();
+    let all = crate_forms()?;
     let known: BTreeSet<String> = table.union(&open).cloned().collect();
     let missing: Vec<_> = all.difference(&known).collect();
     assert!(
@@ -785,6 +811,7 @@ fn the_table_equals_the_public_forms_of_the_crate() {
             "{n}_propagate"
         );
     }
+    Ok(())
 }
 
 #[test]

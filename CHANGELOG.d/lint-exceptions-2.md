@@ -1,0 +1,1 @@
+- Removed 64 lint exceptions in complete C test files, Rust reference tests, examples and the C call generator; 56 exceptions remain. Public function signatures and numerical formulas are unchanged.

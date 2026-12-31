@@ -44,6 +44,8 @@ def doc_before(text, pos):
 
 def comment(doc, indent=""):
     doc = [d for d in doc if not d.startswith("# Safety") and d]
+    # Keep C macro names and engineering units in the established plain C comment form.
+    doc = [re.sub(r"`(RM_MACHDESIGN_[A-Z_*]+|MPa sqrt\(m\))`", r"\1", d) for d in doc]
     return "".join(f"{indent}/* {d} */\n" for d in doc[:1]) if doc else ""
 
 

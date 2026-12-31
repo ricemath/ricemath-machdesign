@@ -2,14 +2,6 @@
 //! Given a Linux build, the library has the SONAME lib<name>.so, and a program linked with the
 //! full path of the file keeps only that short name in its NEEDED list.
 #![cfg(target_os = "linux")]
-#![expect(
-    clippy::expect_used,
-    reason = "a failed build or link is a test failure"
-)]
-#![expect(
-    clippy::panic,
-    reason = "a program that cannot start is a test failure"
-)]
 
 use std::env;
 use std::fs;
@@ -17,19 +9,18 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+type TestResult<T = ()> = Result<T, Box<dyn core::error::Error>>;
+
 const SHORT_NAME: &str = "libricemath_machdesign_capi.so";
 
-fn run(program: &str, args: &[&str]) -> String {
-    let out = Command::new(program)
-        .args(args)
-        .output()
-        .unwrap_or_else(|e| panic!("{program} could not start: {e}"));
+fn run(program: &str, args: &[&str]) -> TestResult<String> {
+    let out = Command::new(program).args(args).output()?;
     assert!(
         out.status.success(),
         "{program} {args:?} failed: {}",
         String::from_utf8_lossy(&out.stderr)
     );
-    String::from_utf8_lossy(&out.stdout).into_owned()
+    Ok(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
 /// The folder of the workspace target: `CARGO_TARGET_DIR`, or target/ next to the workspace.
@@ -76,23 +67,22 @@ fn no_shared_library_expected() -> bool {
 
 /// The library to link, or None when this system makes no shared library (musl or a cross build)
 /// and none is in the target folder. A normal Linux build builds it, and a failure stays an error.
-fn library_or_skip() -> Option<PathBuf> {
+fn library_or_skip() -> TestResult<Option<PathBuf>> {
     if let Some(lib) = find_shared_library() {
-        return Some(lib);
+        return Ok(Some(lib));
     }
     if no_shared_library_expected() {
         writeln!(
             io::stdout(),
             "no shared C library on this system: soname test skipped"
-        )
-        .expect("stdout");
-        return None;
+        )?;
+        return Ok(None);
     }
-    Some(build_shared_library())
+    Ok(Some(build_shared_library()?))
 }
 
 /// Builds the C library into a folder of its own, so that no cargo lock is shared with this test run.
-fn build_shared_library() -> PathBuf {
+fn build_shared_library() -> TestResult<PathBuf> {
     let target = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("soname-target");
     let status = Command::new("cargo")
         .args([
@@ -105,12 +95,11 @@ fn build_shared_library() -> PathBuf {
             "ricemath-machdesign-capi",
         ])
         .env("CARGO_TARGET_DIR", &target)
-        .status()
-        .expect("cargo could not start");
+        .status()?;
     assert!(status.success(), "building the C library failed");
     let lib = target.join("debug").join(SHORT_NAME);
     assert!(lib.is_file(), "missing {}", lib.display());
-    lib
+    Ok(lib)
 }
 
 /// The names in the lines `key: [name]` of readelf output (SONAME or NEEDED).
@@ -127,11 +116,11 @@ fn readelf_names(dynamic: &str, key: &str) -> Vec<String> {
 }
 
 #[test]
-fn shared_library_has_short_soname() {
-    let Some(lib) = library_or_skip() else {
-        return;
+fn shared_library_has_short_soname() -> TestResult {
+    let Some(lib) = library_or_skip()? else {
+        return Ok(());
     };
-    let dynamic = run("readelf", &["-d", lib.to_str().expect("utf-8 path")]);
+    let dynamic = run("readelf", &["-d", lib.to_str().expect("utf-8 path")])?;
     let soname = readelf_names(&dynamic, "Library soname");
     assert_eq!(
         soname,
@@ -139,12 +128,13 @@ fn shared_library_has_short_soname() {
         "SONAME of {}",
         lib.display()
     );
+    Ok(())
 }
 
 #[test]
-fn program_linked_by_full_path_needs_only_short_name() {
-    let Some(lib) = library_or_skip() else {
-        return;
+fn program_linked_by_full_path_needs_only_short_name() -> TestResult {
+    let Some(lib) = library_or_skip()? else {
+        return Ok(());
     };
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("soname-link");
     fs::create_dir_all(&dir).expect("create link folder");
@@ -175,8 +165,8 @@ fn program_linked_by_full_path_needs_only_short_name() {
             "-o",
             program.to_str().expect("utf-8 path"),
         ],
-    );
-    let dynamic = run("readelf", &["-d", program.to_str().expect("utf-8 path")]);
+    )?;
+    let dynamic = run("readelf", &["-d", program.to_str().expect("utf-8 path")])?;
     let needed = readelf_names(&dynamic, "Shared library");
     assert!(
         needed.iter().any(|n| n == SHORT_NAME),
@@ -186,4 +176,5 @@ fn program_linked_by_full_path_needs_only_short_name() {
         needed.iter().all(|n| !n.contains('/')),
         "NEEDED {needed:?} holds a path"
     );
+    Ok(())
 }

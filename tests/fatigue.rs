@@ -1,12 +1,5 @@
 //! Tests of the module `fatigue` against the fixtures of tools/oracle/fatigue.py.
 
-#![expect(clippy::float_cmp_const, reason = "the form of the formula is kept")]
-#![expect(
-    clippy::cast_precision_loss,
-    reason = "index to f64 conversion is exact for the sizes used"
-)]
-#![expect(clippy::needless_range_loop, reason = "index loops mirror the formula")]
-
 use ricemath_machdesign::fatigue::*;
 use ricemath_machdesign::settings::SizeFactor;
 use ricemath_machdesign::stress::SafetyFactor;
@@ -380,8 +373,14 @@ fn the_seam_at_zero_mean_stress_gives_near_limit() {
 
 #[test]
 fn endurance_rule_has_a_seam_and_settings_variance() {
-    assert_eq!(endurance_limit_estimate(1400.0 * M).unwrap(), 700.0 * M);
-    assert_eq!(endurance_limit_estimate(1e9).unwrap(), 500.0 * M);
+    assert_eq!(
+        endurance_limit_estimate(1400.0 * M).unwrap().to_bits(),
+        (700.0 * M).to_bits()
+    );
+    assert_eq!(
+        endurance_limit_estimate(1e9).unwrap().to_bits(),
+        (500.0 * M).to_bits()
+    );
     assert_eq!(
         endurance_limit_estimate(0.0),
         Err(Error::OutOfRange { argument: "sut" })
@@ -399,8 +398,10 @@ fn endurance_rule_has_a_seam_and_settings_variance() {
     let u = endurance_limit_estimate_u(&s, Measured::exact(600.0 * M)).unwrap();
     close(u.std_dev, 12.0 * M, 1e-12);
     assert_eq!(
-        endurance_limit_estimate_with(&s, 600.0 * M).unwrap(),
-        300.0 * M
+        endurance_limit_estimate_with(&s, 600.0 * M)
+            .unwrap()
+            .to_bits(),
+        (300.0 * M).to_bits()
     );
 }
 
@@ -479,7 +480,10 @@ fn sampler() -> impl FnMut() -> f64 {
         s ^= s << 13;
         s ^= s >> 7;
         s ^= s << 17;
-        ((s >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        ((f64::from(u32::try_from(s >> 43).unwrap()) * 4_294_967_296.0
+            + f64::from(u32::try_from((s >> 11) & 0xffff_ffff).unwrap()))
+            + 0.5)
+            / 9_007_199_254_740_992.0
     }
 }
 
@@ -510,8 +514,8 @@ fn monte_carlo_gerber_with_correlation() {
     let sd = [5.0 * M, 8.0 * M, 6.0 * M, 15.0 * M];
     let rho = 0.5_f64;
     let mut r = [[0.0; 4]; 4];
-    for i in 0..4 {
-        r[i][i] = 1.0;
+    for (i, row) in r.iter_mut().enumerate() {
+        row[i] = 1.0;
     }
     r[0][1] = rho;
     r[1][0] = rho;

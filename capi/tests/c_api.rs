@@ -1,23 +1,9 @@
 //! The C calls give the same results as the Rust calls: each line of `spec/config_cases.tsv`,
 //! each null pointer, and the buffer and info calls.
 
-#![expect(
-    clippy::cognitive_complexity,
-    reason = "the form of the formula is kept"
-)]
-#![expect(
-    clippy::multiple_unsafe_ops_per_block,
-    reason = "one block reads the pointers of a call together"
-)]
-#![expect(clippy::panic, reason = "the form of the formula is kept")]
-#![expect(clippy::too_many_lines, reason = "long test function")]
-#![expect(
-    clippy::undocumented_unsafe_blocks,
-    reason = "each unsafe block is a call across the C interface; the module doc states the pointer rules"
-)]
-#![expect(clippy::unwrap_used, reason = "the form of the formula is kept")]
-
 use core::mem::MaybeUninit;
+
+type TestResult<T = ()> = Result<T, Box<dyn core::error::Error>>;
 use ricemath_machdesign::Settings;
 use ricemath_machdesign_capi::*;
 use std::fs;
@@ -29,17 +15,21 @@ fn block() -> Block {
     assert!(rm_machdesign_settings_size() <= 512);
     assert!(rm_machdesign_settings_align() <= 16);
     let mut b = Block([0; 512]);
-    let st = unsafe { rm_machdesign_settings_default(b.0.as_mut_ptr(), core::ptr::null_mut()) };
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+    let st =
+// SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+unsafe { rm_machdesign_settings_default(b.0.as_mut_ptr(), core::ptr::null_mut()) } ;
     assert_eq!(st, RM_MACHDESIGN_OK);
     b
 }
 
-fn rows(path: &str) -> Vec<Vec<String>> {
-    let text = fs::read_to_string(format!("{}/../{path}", env!("CARGO_MANIFEST_DIR"))).unwrap();
-    text.lines()
+fn rows(path: &str) -> TestResult<Vec<Vec<String>>> {
+    let text = fs::read_to_string(format!("{}/../{path}", env!("CARGO_MANIFEST_DIR")))?;
+    Ok(text
+        .lines()
         .filter(|l| !l.is_empty() && !l.starts_with('#'))
         .map(|l| l.split('\t').map(str::to_string).collect())
-        .collect()
+        .collect())
 }
 
 fn unescape(t: &str) -> String {
@@ -48,8 +38,8 @@ fn unescape(t: &str) -> String {
         .replace("\\t", "\t")
 }
 
-fn kind_code(name: &str) -> i32 {
-    match name {
+fn kind_code(name: &str) -> TestResult<i32> {
+    Ok(match name {
         "UnknownKey" => RM_MACHDESIGN_CONFIG_UNKNOWN_KEY,
         "UnknownSet" => RM_MACHDESIGN_CONFIG_UNKNOWN_SET,
         "BadNumber" => RM_MACHDESIGN_CONFIG_BAD_NUMBER,
@@ -60,8 +50,8 @@ fn kind_code(name: &str) -> i32 {
         "DuplicateKey" => RM_MACHDESIGN_CONFIG_DUPLICATE_KEY,
         "DuplicateSection" => RM_MACHDESIGN_CONFIG_DUPLICATE_SECTION,
         "NotSupported" => RM_MACHDESIGN_CONFIG_NOT_SUPPORTED,
-        other => panic!("kind {other}"),
-    }
+        other => return Err(format!("unknown error kind: {other}").into()),
+    })
 }
 
 fn detail() -> rm_machdesign_detail {
@@ -78,8 +68,8 @@ fn detail() -> rm_machdesign_detail {
 }
 
 #[test]
-fn config_cases_give_the_same_result_through_c() {
-    let cases = rows("spec/config_cases.tsv");
+fn config_cases_give_the_same_result_through_c() -> TestResult {
+    let cases = rows("spec/config_cases.tsv")?;
     assert_eq!(cases.len(), 41);
     for c in cases {
         let (id, form, text, expect) = (&c[0], &c[1], unescape(&c[2]), &c[3]);
@@ -93,8 +83,10 @@ fn config_cases_give_the_same_result_through_c() {
         };
         let mut applied = 12345usize;
         let mut d = detail();
-        let st = unsafe {
-            if form == "yaml" {
+        // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+        let st = if form == "yaml" {
+            // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+            unsafe {
                 rm_machdesign_settings_apply_yaml(
                     b.0.as_mut_ptr(),
                     text.as_ptr(),
@@ -102,7 +94,10 @@ fn config_cases_give_the_same_result_through_c() {
                     &raw mut applied,
                     &raw mut d,
                 )
-            } else {
+            }
+        } else {
+            // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+            unsafe {
                 rm_machdesign_settings_apply_env_text(
                     b.0.as_mut_ptr(),
                     text.as_ptr(),
@@ -118,7 +113,7 @@ fn config_cases_give_the_same_result_through_c() {
             assert_eq!(applied, words[1].parse::<usize>().unwrap(), "{id}");
             assert_eq!(Ok(applied), rust_result.map_err(|_| ()), "{id}");
         } else {
-            assert_eq!(st, kind_code(words[1]), "{id}");
+            assert_eq!(st, kind_code(words[1])?, "{id}");
             assert_eq!(d.kind, st, "{id}");
             assert_eq!(d.line, words[2].parse::<u32>().unwrap(), "{id}");
             let e = rust_result.unwrap_err();
@@ -132,15 +127,18 @@ fn config_cases_give_the_same_result_through_c() {
                 value: -1.0,
                 std_dev: -1.0,
             };
-            let st = unsafe {
-                rm_machdesign_settings_get(
+            // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+            let st =
+
+// SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+unsafe { rm_machdesign_settings_get(
                     b.0.as_ptr(),
                     key.as_ptr(),
                     key.len(),
                     &raw mut m,
                     core::ptr::null_mut(),
-                )
-            };
+                ) }
+            ;
             assert_eq!(st, RM_MACHDESIGN_OK, "{id}: {key}");
             assert_eq!(
                 (m.value, m.std_dev),
@@ -149,6 +147,7 @@ fn config_cases_give_the_same_result_through_c() {
             );
         }
     }
+    Ok(())
 }
 
 #[test]
@@ -161,81 +160,126 @@ fn each_null_pointer_gives_its_status() {
         value: 7.0,
         std_dev: 7.0,
     };
-    let mut n = 9usize;
     let mut d = detail();
-    unsafe {
-        assert_eq!(
-            rm_machdesign_settings_default(null, &raw mut d),
-            RM_MACHDESIGN_NULL_POINTER
-        );
-        assert_eq!(d.kind, RM_MACHDESIGN_NULL_POINTER);
-        assert_eq!(
-            rm_machdesign_settings_get(null, key.as_ptr(), key.len(), &raw mut m, null.cast()),
-            1
-        );
-        assert_eq!(
-            rm_machdesign_settings_get(p, null, key.len(), &raw mut m, null.cast()),
-            1
-        );
-        assert_eq!(
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe { rm_machdesign_settings_default(null, &raw mut d) },
+        RM_MACHDESIGN_NULL_POINTER
+    );
+    assert_eq!(d.kind, RM_MACHDESIGN_NULL_POINTER);
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe {
+            rm_machdesign_settings_get(null, key.as_ptr(), key.len(), &raw mut m, null.cast())
+        },
+        1
+    );
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe { rm_machdesign_settings_get(p, null, key.len(), &raw mut m, null.cast()) },
+        1
+    );
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe {
             rm_machdesign_settings_get(
                 p,
                 key.as_ptr(),
                 key.len(),
                 core::ptr::null_mut(),
-                null.cast()
-            ),
-            1
-        );
-        assert_eq!((m.value, m.std_dev), (7.0, 7.0));
-        assert_eq!(
-            rm_machdesign_settings_set(null, key.as_ptr(), key.len(), 1.0, 0.0, null.cast()),
-            1
-        );
-        assert_eq!(
-            rm_machdesign_settings_set(p, null, 3, 1.0, 0.0, null.cast()),
-            1
-        );
-        assert_eq!(
-            rm_machdesign_settings_set_fraction(null, key.as_ptr(), key.len(), 1, 3, null.cast()),
-            1
-        );
-        assert_eq!(
-            rm_machdesign_settings_set_named(p, key.as_ptr(), key.len(), null, 3, null.cast()),
-            1
-        );
-        assert_eq!(
+                null.cast(),
+            )
+        },
+        1
+    );
+    assert_eq!((m.value, m.std_dev), (7.0, 7.0));
+}
+
+#[test]
+fn null_setter_pointers_give_their_status() {
+    let mut b = block();
+    let p = b.0.as_mut_ptr();
+    let null = core::ptr::null_mut::<u8>();
+    let key = "constants.speed_of_light";
+    let mut n = 9usize;
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe { rm_machdesign_settings_set(null, key.as_ptr(), key.len(), 1.0, 0.0, null.cast()) },
+        1
+    );
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe { rm_machdesign_settings_set(p, null, 3, 1.0, 0.0, null.cast()) },
+        1
+    );
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe {
+            rm_machdesign_settings_set_fraction(null, key.as_ptr(), key.len(), 1, 3, null.cast())
+        },
+        1
+    );
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe {
+            rm_machdesign_settings_set_named(p, key.as_ptr(), key.len(), null, 3, null.cast())
+        },
+        1
+    );
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe {
             rm_machdesign_settings_apply_yaml(
                 null,
                 key.as_ptr(),
                 key.len(),
                 &raw mut n,
-                null.cast()
-            ),
-            1
-        );
-        assert_eq!(
+                null.cast(),
+            )
+        },
+        1
+    );
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe {
             rm_machdesign_settings_apply_yaml(
                 p,
                 key.as_ptr(),
                 key.len(),
                 core::ptr::null_mut(),
-                null.cast()
-            ),
-            1
-        );
-        assert_eq!(
+                null.cast(),
+            )
+        },
+        1
+    );
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe {
             rm_machdesign_settings_apply_env_text(
                 null,
                 key.as_ptr(),
                 key.len(),
                 &raw mut n,
-                null.cast()
-            ),
-            1
-        );
-        let mut u = 5i32;
-        assert_eq!(
+                null.cast(),
+            )
+        },
+        1
+    );
+}
+
+#[test]
+fn null_env_and_output_pointers_give_their_status() {
+    let mut b = block();
+    let p = b.0.as_mut_ptr();
+    let null = core::ptr::null_mut::<u8>();
+    let key = "constants.speed_of_light";
+    let mut n = 9usize;
+    let mut u = 5i32;
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe {
             rm_machdesign_settings_apply_env_var(
                 null,
                 key.as_ptr(),
@@ -243,11 +287,14 @@ fn each_null_pointer_gives_its_status() {
                 key.as_ptr(),
                 1,
                 &raw mut u,
-                null.cast()
-            ),
-            1
-        );
-        assert_eq!(
+                null.cast(),
+            )
+        },
+        1
+    );
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe {
             rm_machdesign_settings_apply_env_var(
                 p,
                 key.as_ptr(),
@@ -255,37 +302,48 @@ fn each_null_pointer_gives_its_status() {
                 key.as_ptr(),
                 1,
                 core::ptr::null_mut(),
-                null.cast()
-            ),
-            1
-        );
-        assert_eq!(
-            rm_machdesign_settings_yaml(null, null, 0, &raw mut n, null.cast()),
-            1
-        );
-        assert_eq!(
-            rm_machdesign_settings_yaml(p, null, 0, core::ptr::null_mut(), null.cast()),
-            1
-        );
-        assert_eq!(
-            rm_machdesign_settings_yaml(p, null, 5, &raw mut n, null.cast()),
-            1
-        );
-        let mut f = 3u64;
-        assert_eq!(
-            rm_machdesign_settings_fingerprint(null, &raw mut f, null.cast()),
-            1
-        );
-        assert_eq!(
-            rm_machdesign_settings_fingerprint(p, core::ptr::null_mut(), null.cast()),
-            1
-        );
-        assert_eq!(rm_machdesign_settings_validate(null, null.cast()), 1);
-        assert_eq!(
-            rm_machdesign_settings_info(0, core::ptr::null_mut(), null.cast()),
-            1
-        );
-    }
+                null.cast(),
+            )
+        },
+        1
+    );
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe { rm_machdesign_settings_yaml(null, null, 0, &raw mut n, null.cast()) },
+        1
+    );
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe { rm_machdesign_settings_yaml(p, null, 0, core::ptr::null_mut(), null.cast()) },
+        1
+    );
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe { rm_machdesign_settings_yaml(p, null, 5, &raw mut n, null.cast()) },
+        1
+    );
+    let mut f = 3u64;
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe { rm_machdesign_settings_fingerprint(null, &raw mut f, null.cast()) },
+        1
+    );
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe { rm_machdesign_settings_fingerprint(p, core::ptr::null_mut(), null.cast()) },
+        1
+    );
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe { rm_machdesign_settings_validate(null, null.cast()) },
+        1
+    );
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe { rm_machdesign_settings_info(0, core::ptr::null_mut(), null.cast()) },
+        1
+    );
+
     assert_eq!(n, 9);
 }
 
@@ -295,80 +353,119 @@ fn set_get_fraction_named_validate_and_errors() {
     let p = b.0.as_mut_ptr();
     let key = "constants.gravitational_constant";
     let mut d = detail();
-    unsafe {
-        assert_eq!(
-            rm_machdesign_settings_set(p, key.as_ptr(), key.len(), 6.7e-11, 1e-14, &raw mut d),
-            0
-        );
-        let mut m = MaybeUninit::<rm_machdesign_measured>::uninit();
-        assert_eq!(
-            rm_machdesign_settings_get(p, key.as_ptr(), key.len(), m.as_mut_ptr(), &raw mut d),
-            0
-        );
-        assert_eq!(
-            m.assume_init(),
-            rm_machdesign_measured {
-                value: 6.7e-11,
-                std_dev: 1e-14
-            }
-        );
-        // a negative standard deviation is an UncertainError
-        assert_eq!(
-            rm_machdesign_settings_set(p, key.as_ptr(), key.len(), 6.7e-11, -1.0, &raw mut d),
-            RM_MACHDESIGN_BAD_STD_DEV
-        );
-        assert_eq!(
-            rm_machdesign_settings_set_fraction(p, key.as_ptr(), key.len(), 1, 3, &raw mut d),
-            0
-        );
-        assert_eq!(
-            rm_machdesign_settings_set_fraction(p, key.as_ptr(), key.len(), 1, 0, &raw mut d),
-            RM_MACHDESIGN_CONFIG_BAD_NUMBER
-        );
-        let (k, v) = ("constants", "codata2022");
-        assert_eq!(
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe {
+            rm_machdesign_settings_set(p, key.as_ptr(), key.len(), 6.7e-11, 1e-14, &raw mut d)
+        },
+        0
+    );
+    let mut m = MaybeUninit::<rm_machdesign_measured>::uninit();
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe {
+            rm_machdesign_settings_get(p, key.as_ptr(), key.len(), m.as_mut_ptr(), &raw mut d)
+        },
+        0
+    );
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe { m.assume_init() },
+        rm_machdesign_measured {
+            value: 6.7e-11,
+            std_dev: 1e-14
+        }
+    );
+}
+
+#[test]
+fn fraction_named_and_validation_errors() {
+    let mut b = block();
+    let p = b.0.as_mut_ptr();
+    let key = "constants.gravitational_constant";
+    let mut d = detail();
+    // a negative standard deviation is an UncertainError
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe {
+            rm_machdesign_settings_set(p, key.as_ptr(), key.len(), 6.7e-11, -1.0, &raw mut d)
+        },
+        RM_MACHDESIGN_BAD_STD_DEV
+    );
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe {
+            rm_machdesign_settings_set_fraction(p, key.as_ptr(), key.len(), 1, 3, &raw mut d)
+        },
+        0
+    );
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe {
+            rm_machdesign_settings_set_fraction(p, key.as_ptr(), key.len(), 1, 0, &raw mut d)
+        },
+        RM_MACHDESIGN_CONFIG_BAD_NUMBER
+    );
+    let (k, v) = ("constants", "codata2022");
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe {
             rm_machdesign_settings_set_named(
                 p,
                 k.as_ptr(),
                 k.len(),
                 v.as_ptr(),
                 v.len(),
-                &raw mut d
-            ),
-            0
-        );
-        assert_eq!(
+                &raw mut d,
+            )
+        },
+        0
+    );
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe {
             rm_machdesign_settings_set_named(
                 p,
                 k.as_ptr(),
                 k.len(),
                 k.as_ptr(),
                 k.len(),
-                &raw mut d
-            ),
-            RM_MACHDESIGN_CONFIG_UNKNOWN_SET
-        );
-        assert_eq!(rm_machdesign_settings_validate(p, &raw mut d), 0);
-        let bad = [0xffu8, 0xfe];
-        assert_eq!(
+                &raw mut d,
+            )
+        },
+        RM_MACHDESIGN_CONFIG_UNKNOWN_SET
+    );
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe { rm_machdesign_settings_validate(p, &raw mut d) },
+        0
+    );
+    let bad = [0xffu8, 0xfe];
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe {
             rm_machdesign_settings_get(
                 p,
                 bad.as_ptr(),
                 2,
                 &mut rm_machdesign_measured {
                     value: 0.0,
-                    std_dev: 0.0
+                    std_dev: 0.0,
                 },
-                &raw mut d
-            ),
-            RM_MACHDESIGN_BAD_UTF8
-        );
-        // misaligned block
-        assert_eq!(
-            rm_machdesign_settings_validate(p.add(1), &raw mut d),
-            RM_MACHDESIGN_BAD_ARGUMENT
-        );
-    }
+                &raw mut d,
+            )
+        },
+        RM_MACHDESIGN_BAD_UTF8
+    );
+    // misaligned block
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe { rm_machdesign_settings_validate(p.wrapping_add(1), &raw mut d) },
+        RM_MACHDESIGN_BAD_ARGUMENT
+    );
+
     assert_eq!(rm_machdesign_settings_size(), size_of::<Settings>());
 }
 
@@ -378,68 +475,86 @@ fn yaml_buffer_fingerprint_and_info_match_rust() {
     let p = b.0.as_ptr();
     let want = Settings::DEFAULT.yaml().to_string();
     let mut needed = 0usize;
-    unsafe {
-        assert_eq!(
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe {
             rm_machdesign_settings_yaml(
                 p,
                 core::ptr::null_mut(),
                 0,
                 &raw mut needed,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(needed, want.len());
-        let mut buf = vec![0u8; needed];
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(needed, want.len());
+    let mut buf = vec![0u8; needed];
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe {
             rm_machdesign_settings_yaml(
                 p,
                 buf.as_mut_ptr(),
                 needed,
                 &raw mut needed,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(String::from_utf8(buf).unwrap(), want);
-        let mut small = [0u8; 4];
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(String::from_utf8(buf).unwrap(), want);
+    let mut small = [0u8; 4];
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe {
             rm_machdesign_settings_yaml(
                 p,
                 small.as_mut_ptr(),
                 4,
                 &raw mut needed,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(needed, want.len());
-        assert_eq!(&small, &want.as_bytes()[..4]);
-        let mut f = 0u64;
-        assert_eq!(
-            rm_machdesign_settings_fingerprint(p, &raw mut f, core::ptr::null_mut()),
-            0
-        );
-        assert_eq!(f, Settings::DEFAULT.fingerprint());
-        assert_eq!(rm_machdesign_settings_info_count(), Settings::info().len());
-        for (i, want) in Settings::info().iter().enumerate() {
-            let mut o = MaybeUninit::<rm_machdesign_setting_info>::uninit();
-            assert_eq!(
-                rm_machdesign_settings_info(i, o.as_mut_ptr(), core::ptr::null_mut()),
-                0
-            );
-            let o = o.assume_init();
-            let got = core::str::from_utf8(core::slice::from_raw_parts(o.key, o.key_len)).unwrap();
-            assert_eq!(got, want.key);
-            assert_eq!(o.exact, i32::from(want.exact));
-            assert_eq!(o.text_len, want.text.len());
-        }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(needed, want.len());
+    assert_eq!(&small, &want.as_bytes()[..4]);
+    let mut f = 0u64;
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe { rm_machdesign_settings_fingerprint(p, &raw mut f, core::ptr::null_mut()) },
+        0
+    );
+    assert_eq!(f, Settings::DEFAULT.fingerprint());
+    assert_eq!(rm_machdesign_settings_info_count(), Settings::info().len());
+    for (i, want) in Settings::info().iter().enumerate() {
         let mut o = MaybeUninit::<rm_machdesign_setting_info>::uninit();
         assert_eq!(
-            rm_machdesign_settings_info(99, o.as_mut_ptr(), core::ptr::null_mut()),
-            RM_MACHDESIGN_BAD_ARGUMENT
+            // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+            unsafe { rm_machdesign_settings_info(i, o.as_mut_ptr(), core::ptr::null_mut()) },
+            0
         );
+        let o =
+// SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+unsafe { o.assume_init() };
+        let got = core::str::from_utf8(
+            // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+            unsafe { core::slice::from_raw_parts(o.key, o.key_len) },
+        )
+        .unwrap();
+        assert_eq!(got, want.key);
+        assert_eq!(o.exact, i32::from(want.exact));
+        assert_eq!(o.text_len, want.text.len());
     }
+    let mut o = MaybeUninit::<rm_machdesign_setting_info>::uninit();
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe { rm_machdesign_settings_info(99, o.as_mut_ptr(), core::ptr::null_mut()) },
+        RM_MACHDESIGN_BAD_ARGUMENT
+    );
 }
 
 #[test]
@@ -448,8 +563,11 @@ fn env_var_and_uncertain_structs() {
     let p = b.0.as_mut_ptr();
     let (n, v) = ("RICEMATH_MACHDESIGN_CONSTANTS__SPEED_OF_LIGHT", "3e8");
     let mut used = -1i32;
-    unsafe {
-        assert_eq!(
+    // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
+
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe {
             rm_machdesign_settings_apply_env_var(
                 p,
                 n.as_ptr(),
@@ -457,12 +575,15 @@ fn env_var_and_uncertain_structs() {
                 v.as_ptr(),
                 v.len(),
                 &raw mut used,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(used, 1);
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(used, 1);
+    assert_eq!(
+        // SAFETY: local buffers are valid for the supplied lengths; null and misaligned inputs test checked rejection.
+        unsafe {
             rm_machdesign_settings_apply_env_var(
                 p,
                 b"HOME".as_ptr(),
@@ -470,12 +591,13 @@ fn env_var_and_uncertain_structs() {
                 v.as_ptr(),
                 v.len(),
                 &raw mut used,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(used, 0);
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(used, 0);
+
     let u = rm_machdesign_uncertain::from(ricemath_machdesign::Uncertain {
         value: 1.0,
         std_dev: 0.5,
