@@ -5,3 +5,4 @@ The initial Rust checks now fail on the missing index, as intended. I am adding 
 Four guide drafts and the index are written. Their examples are generated from existing oracle rows; I am wiring output checks into the gate.
 Python guide outputs match. The Rust runner needed dependency search paths for per-target build folders; I fixed that without changing library code.
 Both language examples now pass, including the wrong-number regression. I am checking packaging behavior and final documentation links.
+Focused Rust tests, page checks, formatting and clippy pass. Live mutations of every Python guide output are rejected; the full gate remains for review.

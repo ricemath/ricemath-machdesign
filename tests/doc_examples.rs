@@ -31,6 +31,19 @@ fn guides() -> Result<Vec<PathBuf>, Box<dyn Error>> {
         }
     }
     assert!(pages.len() >= 4, "index needs at least four guides");
+    for path in pages.iter().chain(core::iter::once(&root.join("index.md"))) {
+        let text = std::fs::read_to_string(path)?;
+        for rest in text.split("](").skip(1) {
+            let target = rest.split(')').next().ok_or("unfinished link")?;
+            let target = target.split('#').next().ok_or("missing link target")?;
+            assert!(root.join(target).is_file(), "missing guide link: {target}");
+        }
+    }
+    let readme = std::fs::read_to_string(root.join("../../README.md"))?;
+    let (_, after_install) = readme
+        .split_once("## Install")
+        .ok_or("missing Install section")?;
+    assert!(after_install.contains("](docs/guide/index.md)"));
     Ok(pages)
 }
 
@@ -97,18 +110,17 @@ fn guide_index_and_rust_examples() -> TestResult {
         let code = blocks(&text);
         assert_eq!(code.iter().filter(|(k, _)| *k == "rust").count(), 1);
         assert_eq!(code.iter().filter(|(k, _)| *k == "python").count(), 1);
-        for pair in code.windows(2) {
-            let [(kind, body), (next, want)] = pair else {
-                continue;
-            };
+        for (index, (kind, body)) in code.iter().enumerate() {
             if *kind != "rust" {
                 continue;
             }
+            let (next, want) = code.get(index + 1).ok_or("Rust example lacks output")?;
             assert_eq!(*next, "text", "Rust example needs displayed output");
             let source = work.join("example.rs");
             let binary = work.join("example");
             std::fs::write(&source, body)?;
-            let mut command = Command::new("rustc");
+            let mut command = Command::new("nice");
+            command.arg("-n").arg("10").arg("rustc");
             command
                 .arg("--edition=2024")
                 .arg(&source)
