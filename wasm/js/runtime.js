@@ -1,5 +1,5 @@
 // @ricemath/machdesign: machine design functions for JavaScript and TypeScript.
-// The package reads no file and no environment. Give the wasm bytes to `init`.
+// Load the adjacent wasm file by default, or accept caller-provided bytes.
 // Each call copies its arguments into the module memory and gives the memory back, also after an error.
 import { CALLS, ENUMS } from "./calls.js";
 
@@ -50,7 +50,18 @@ export function initSync(source) {
 }
 
 export async function init(source) {
-  const s = await source;
+  let s = await source;
+  if (s === undefined) {
+    const url = new URL("./machdesign.wasm", import.meta.url);
+    if (url.protocol === "file:") {
+      const { readFile } = await import("node:fs/promises");
+      s = await readFile(url);
+    } else {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`machdesign: wasm fetch failed: ${response.status}`);
+      s = await response.arrayBuffer();
+    }
+  }
   if (typeof Response !== "undefined" && s instanceof Response) {
     setExports((await WebAssembly.instantiateStreaming(s, {})).instance.exports);
   } else if (s instanceof WebAssembly.Module) {
@@ -59,6 +70,9 @@ export async function init(source) {
     setExports((await WebAssembly.instantiate(s, {})).instance.exports);
   }
 }
+
+/** Load the adjacent WebAssembly file, or use an explicit source. */
+export const load = init;
 
 function setExports(exports) {
   if (exports.rm_machdesign_settings_align() > 16) throw new Error("settings block alignment above 16");

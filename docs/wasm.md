@@ -29,8 +29,10 @@ Read `memory.buffer` again after each call: it can move when the memory grows.
 
 ## JavaScript package
 
-`wasm/js/` wraps these exports as the package `@ricemath/machdesign` (see `wasm/js/README.md`). `paris_cycles_with_geometry`
-(a function pointer argument) is the one call that the package does not export.
+`wasm/js/` wraps these exports as the package `@ricemath/machdesign` (see `wasm/js/README.md`). Install it with `npm install @ricemath/machdesign`, then call `await load()` from the package to load
+its included wasm file. `bash wasm/build-npm.sh` prepares the package from a checkout.
+`node --test wasm/tests/package.mjs` checks the packed archive and its offline installation.
+`paris_cycles_with_geometry` (a function pointer argument) is the one call that the package does not export.
 
 ## Open
 

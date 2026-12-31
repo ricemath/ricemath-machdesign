@@ -175,8 +175,10 @@ export type Layer = [thickness: number, modulus: number] | { thickness: number; 
 /** The result of a batch call. `firstBad` is the first element that gave an error (its value is NaN). */
 export interface BatchResult { values: Float64Array; firstBad: { index: number; kind: string } | null }
 
-/** Load the WebAssembly file. The package reads no file: give the bytes. */
-export function init(source: WasmSource): Promise<void>;
+/** Load the adjacent WebAssembly file, or use an explicit source. */
+export function load(source?: WasmSource): Promise<void>;
+/** Load the adjacent WebAssembly file, or use an explicit source. */
+export function init(source?: WasmSource): Promise<void>;
 /** Load the WebAssembly file from bytes or a module. */
 export function initSync(source: BufferSource | WebAssembly.Module): void;
 
