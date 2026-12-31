@@ -1,0 +1,1 @@
+- Add task guides for combined stress, fatigue safety, spring rate and bolt torque, with a question index and checked Rust and Python examples.

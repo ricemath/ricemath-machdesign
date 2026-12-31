@@ -58,6 +58,8 @@ surge = 280.6760327332779 +/- 6.276106888465654 Hz
 
 The list of the functions, with their units, is in [docs/pages/functions.md](docs/pages/functions.md).
 
+Find a calculation by task in the [how-to guides](docs/guide/index.md).
+
 ## Why
 
 Reports and student projects write these formulas again, with the constants typed by hand. Then two results from
