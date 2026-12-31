@@ -48,5 +48,11 @@ vb/**/obj/
 /docs/bibliography/works.bib
 /docs/pages/bibliography.md
 
+# npm package build output
+/wasm/js/machdesign.wasm
+/wasm/js/LICENSE-MIT
+/wasm/js/LICENSE-APACHE
+/wasm/js/NOTICE
+
 # Native libraries copied into the jar folder by the Maven workflow
 java/src/main/resources/

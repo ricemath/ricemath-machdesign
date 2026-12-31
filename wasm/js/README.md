@@ -11,14 +11,21 @@ The same functions are in C# (`csharp/README.md`), in Excel (Office.js) as custo
 
 ## Start
 
-The package reads no file and no environment. Give it the bytes of `machdesign.wasm`:
+Install the complete package (Node.js 22 or later):
+
+```sh
+npm install @ricemath/machdesign
+```
+
+`load()` loads the included `machdesign.wasm` beside the wrapper, using a file read in Node
+or `fetch` in a browser. An explicit byte buffer, module or response is also accepted.
+The package does not read the environment.
 
 ```js
 // example
-import { readFileSync } from "node:fs";
-import { init, vonMisesSafetyFactor, boltTorque, Settings, MachDesignError } from "@ricemath/machdesign";
+import { load, vonMisesSafetyFactor, boltTorque, Settings, MachDesignError } from "@ricemath/machdesign";
 
-await init(readFileSync(new URL("./machdesign.wasm", import.meta.url)));
+await load();
 
 // Named arguments (the Rust argument names, in camelCase) or plain arguments.
 const n = vonMisesSafetyFactor({ sigmaXx: 80e6, sigmaYy: -20e6, sigmaZz: 30e6, sigmaXy: 25e6, sigmaYz: -10e6, sigmaZx: 15e6, sy: 350e6 });
@@ -56,6 +63,7 @@ OutOfRange force
 `fingerprint()` (a `bigint`). The package does not read a config file or `process.env`. In Node, these two lines do it:
 
 ```js
+import { readFileSync } from "node:fs";
 const settings = Settings.fromYaml(readFileSync("machdesign.yml", "utf8"));
 settings.applyEnv(process.env);
 ```

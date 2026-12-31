@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build the WebAssembly file. The file is not in git. A missing target is an error.
+# Build the WebAssembly module and complete npm package. Build output is not in git.
 # Usage: wasm/build.sh   (prints the path of the file on the last line)
 set -eu
 cd "$(dirname "$0")/.."
@@ -9,5 +9,8 @@ if ! rustup target list --installed | grep -qx wasm32-unknown-unknown; then
     exit 1
 fi
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-machdesign-wasm \
-    --target wasm32-unknown-unknown --release
-echo "${CARGO_TARGET_DIR:-target}/wasm32-unknown-unknown/release/ricemath_machdesign_wasm.wasm"
+    --target wasm32-unknown-unknown --release "$@"
+wasm_file="${CARGO_TARGET_DIR:-target}/wasm32-unknown-unknown/release/ricemath_machdesign_wasm.wasm"
+cp "$wasm_file" wasm/js/machdesign.wasm
+cp LICENSE-MIT LICENSE-APACHE NOTICE wasm/js/
+echo "$wasm_file"
