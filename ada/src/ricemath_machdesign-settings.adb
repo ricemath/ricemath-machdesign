@@ -318,6 +318,8 @@ package body Ricemath_Machdesign.Settings is
 
    --  The text of a decimal number: an optional sign, digits with an
    --  optional point, an optional exponent. No other form.
+   pragma Annotate (gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity",
+                    "one flat case on the characters of a decimal number");
    procedure Parse_Decimal (T : String; Ok : out Boolean; V : out Long_Float)
    is
       I      : Natural := T'First;
@@ -394,6 +396,7 @@ package body Ricemath_Machdesign.Settings is
             Ok := False;
       end;
    end Parse_Decimal;
+   pragma Annotate (gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");
 
    --  The integer of a digit text; False when it is above 2**53.
    procedure Parse_Size
@@ -721,6 +724,8 @@ package body Ricemath_Machdesign.Settings is
       end if;
    end Check_Pending;
 
+   pragma Annotate (gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity",
+                    "one flat case on the forms of a YAML line");
    procedure Yaml_Line
      (T : String; S : in out Settings_Record; C : in out Context;
       Y : in out Yaml_State; No, LS, LE : Natural)
@@ -869,6 +874,7 @@ package body Ricemath_Machdesign.Settings is
          end;
       end;
    end Yaml_Line;
+   pragma Annotate (gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");
 
    function Yaml_Pass
      (T : String; S : in out Settings_Record; C : in out Context)
@@ -907,6 +913,8 @@ package body Ricemath_Machdesign.Settings is
       end if;
    end Env_Leaf;
 
+   pragma Annotate (gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity",
+                    "one flat case on the forms of an environment name");
    function Env_Pass
      (T : String; S : in out Settings_Record; C : in out Context)
       return Natural
@@ -971,6 +979,7 @@ package body Ricemath_Machdesign.Settings is
       end loop;
       return Count;
    end Env_Pass;
+   pragma Annotate (gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");
 
    ---------------------------------------------------------------
    --  The public apply functions
@@ -1017,6 +1026,8 @@ package body Ricemath_Machdesign.Settings is
       Apply_Text (S, Text, True, Result);
    end Apply_Env_Text;
 
+   pragma Annotate (gnatcheck, Exempt_On, "Unassigned_OUT_Parameters",
+                    "Used is set through the helper before each return");
    procedure Apply_Env_Var
      (S      : in out Settings_Record;
       Name   : String;
@@ -1060,6 +1071,7 @@ package body Ricemath_Machdesign.Settings is
       when Fail =>
          Result := (Error => C.Err, Applied => 0);
    end Apply_Env_Var;
+   pragma Annotate (gnatcheck, Exempt_Off, "Unassigned_OUT_Parameters");
 
    procedure Apply_Environment
      (S : in out Settings_Record; Result : out Config_Result)
