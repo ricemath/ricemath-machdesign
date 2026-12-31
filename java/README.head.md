@@ -11,16 +11,46 @@ has the unit in its name.
 
 ## Install
 
-Build the C library from the source folder, then compile the package:
+Add one dependency. The jar has the native libraries inside; no C library is to be installed.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-machdesign</artifactId>
+  <version>0.1.0</version>
+</dependency>
+```
+
+Gradle:
+
+```text
+implementation("com.ricemath:ricemath-machdesign:0.1.0")
+```
+
+Run a program with native access allowed:
+
+```
+java --enable-native-access=ALL-UNNAMED -cp ricemath-machdesign-0.1.0.jar:out Program
+```
+
+The jar holds the library for these platforms:
+
+- linux-x86_64 and linux-aarch64
+- macos-x86_64 and macos-aarch64
+- windows-x86_64
+
+With no setting, the package copies the library of your platform to a private temporary folder, loads it and removes
+it when the program ends. To use another library file, set the property `-Dricemath.machdesign.library=<file>` or the
+variable `RICEMATH_MACHDESIGN_LIB`; this goes first. A platform that the jar does not hold gives an error that names
+the platform and the property.
+
+To build from the source folder instead, build the C library, then compile the package:
 
 ```
 cargo build --release -p ricemath-machdesign-capi
 javac --release 22 -d out $(find java/src java/generated -name '*.java')
-```
-
-Run a program with the class folder and the library file:
-
-```
 java --enable-native-access=ALL-UNNAMED -Dricemath.machdesign.library=target/release/libricemath_machdesign_capi.so -cp out Program
 ```
 
