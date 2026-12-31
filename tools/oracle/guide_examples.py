@@ -15,7 +15,9 @@ def example(table: str, row: str, module: str, function: str, unit: str) -> str:
     setup = ""
     if function == "von_mises_stress":
         imports = "use ricemath_machdesign::stress::{von_mises_stress, StressTensor3D};"
-        components = ", ".join(f"{k}: {v}" for k, v in zip(("xx", "yy", "zz", "xy", "yz", "zx"), args, strict=True))
+        components = ", ".join(
+            f"{k}: {v}" for k, v in zip(("xx", "yy", "zz", "xy", "yz", "zx"), args, strict=True)
+        )
         setup = f"    let stress = StressTensor3D {{ {components} }}; // Pa\n"
         rust_args = "&stress"
     call = f"    let result = {function}({rust_args})?;\n"
@@ -24,27 +26,54 @@ def example(table: str, row: str, module: str, function: str, unit: str) -> str:
         call += '    let SafetyFactor::Finite(result) = result else { return Err("no finite load".into()); };\n'
     output = f"{float(fields[2]):.6f} {unit}".rstrip() + "\n"
     suffix = f" {unit}" if unit else ""
-    rust = (f"{imports}\n\nfn main() -> Result<(), Box<dyn std::error::Error>> {{\n"
-            f"{setup}{call}" + '    println!("{result:.6}' + suffix + '");\n    Ok(())\n}\n')
-    python = (f"from pyrmathmachdesign import {function}\n\n"
-              f"result = {function}({', '.join(args)})\n"
-              + 'print(f"{result:.6f}' + suffix + '")\n')
+    rust = (
+        f"{imports}\n\nfn main() -> Result<(), Box<dyn std::error::Error>> {{\n"
+        f"{setup}{call}" + '    println!("{result:.6}' + suffix + '");\n    Ok(())\n}\n'
+    )
+    python = (
+        f"from pyrmathmachdesign import {function}\n\n"
+        f"result = {function}({', '.join(args)})\n"
+        'print(f"{result:.6f}' + suffix + '")\n'
+    )
     return f"```rust\n{rust}```\n\n```text\n{output}```\n\n```python\n{python}```\n\n```text\n{output}```\n"
 
 
 def main() -> None:
     """Replace only the generated example region in each guide."""
     cases = (
-        ("check-combined-stress", "stress.tsv", "von_mises_stress0", "stress", "von_mises_stress", "Pa"),
-        ("check-fatigue-safety", "fatigue.tsv", "modified_goodman0", "fatigue", "modified_goodman", ""),
-        ("find-a-spring-rate", "mach_cbs.tsv", "spring_rate0", "spring", "helical_spring_rate", "N/m"),
+        (
+            "check-combined-stress",
+            "stress.tsv",
+            "von_mises_stress0",
+            "stress",
+            "von_mises_stress",
+            "Pa",
+        ),
+        (
+            "check-fatigue-safety",
+            "fatigue.tsv",
+            "modified_goodman0",
+            "fatigue",
+            "modified_goodman",
+            "",
+        ),
+        (
+            "find-a-spring-rate",
+            "mach_cbs.tsv",
+            "spring_rate0",
+            "spring",
+            "helical_spring_rate",
+            "N/m",
+        ),
         ("find-a-bolt-torque", "mach_cbs.tsv", "bolt_torque0", "bolt", "bolt_torque", "N m"),
     )
     for slug, *case in cases:
         path = ROOT / "docs/guide" / f"{slug}.md"
         before, rest = path.read_text().split("<!-- examples -->\n")
         _, after = rest.split("<!-- /examples -->")
-        path.write_text(before + "<!-- examples -->\n" + example(*case) + "<!-- /examples -->" + after)
+        path.write_text(
+            before + "<!-- examples -->\n" + example(*case) + "<!-- /examples -->" + after
+        )
 
 
 if __name__ == "__main__":

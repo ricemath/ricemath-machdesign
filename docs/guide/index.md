@@ -13,6 +13,6 @@
 | How do I allow for a tensile mean stress? Modified Goodman, fatigue factor | [Check fatigue safety](check-fatigue-safety.md) |
 | How stiff is a helical coil? Spring constant, force per deflection | [Find a spring rate](find-a-spring-rate.md) |
 | What tightening torque gives a preload? Nut factor, torque coefficient | [Find a bolt torque](find-a-bolt-torque.md) |
-| How do I use numbers with an uncertainty? Standard deviation, measured inputs | [Uncertainty and function forms](../pages/functions.md#the-forms-of-a-call) |
+| How do I use numbers with an uncertainty? Standard deviation, measured inputs | [Uncertainty and function forms](../pages/functions.md) |
 
 See the [function list](../pages/functions.md) for other calculations.
