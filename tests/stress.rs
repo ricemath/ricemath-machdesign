@@ -420,14 +420,14 @@ fn monte_carlo_von_mises_with_correlation() {
         s ^= s << 13;
         s ^= s >> 7;
         s ^= s << 17;
-        ((s >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        ((f64::from(u32::try_from(s >> 43).unwrap()) * 4_294_967_296.0 + f64::from(u32::try_from((s >> 11) & 0xffff_ffff).unwrap())) + 0.5) / 9_007_199_254_740_992.0
     };
     let base = [80e6, -20e6, 30e6, 25e6, -10e6, 15e6];
     let sd = [2e6, 2e6, 1e6, 1e6, 1e6, 1e6];
     let rho = 0.6_f64;
     let mut r = [[0.0; 6]; 6];
-    for i in 0..6 {
-        r[i][i] = 1.0;
+    for (i, row) in r.iter_mut().enumerate() {
+        row[i] = 1.0;
     }
     r[0][1] = rho;
     r[1][0] = rho;

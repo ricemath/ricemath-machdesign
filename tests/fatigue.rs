@@ -473,7 +473,7 @@ fn sampler() -> impl FnMut() -> f64 {
         s ^= s << 13;
         s ^= s >> 7;
         s ^= s << 17;
-        ((s >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        ((f64::from(u32::try_from(s >> 43).unwrap()) * 4_294_967_296.0 + f64::from(u32::try_from((s >> 11) & 0xffff_ffff).unwrap())) + 0.5) / 9_007_199_254_740_992.0
     }
 }
 
@@ -504,8 +504,8 @@ fn monte_carlo_gerber_with_correlation() {
     let sd = [5.0 * M, 8.0 * M, 6.0 * M, 15.0 * M];
     let rho = 0.5_f64;
     let mut r = [[0.0; 4]; 4];
-    for i in 0..4 {
-        r[i][i] = 1.0;
+    for (i, row) in r.iter_mut().enumerate() {
+        row[i] = 1.0;
     }
     r[0][1] = rho;
     r[1][0] = rho;

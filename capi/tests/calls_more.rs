@@ -3,6 +3,8 @@
 
 
 use core::ptr::{null, null_mut};
+
+type TestResult<T = ()> = Result<T, Box<dyn std::error::Error>>;
 use ricemath_machdesign as rm;
 use ricemath_machdesign::drive::BearingKind;
 use ricemath_machdesign::joint::Weld;
@@ -29,28 +31,25 @@ fn out() -> Out {
 
 type Res = Result<(Vec<f64>, Vec<i32>), rm::Error>;
 
-fn list(s: &str) -> Vec<f64> {
-    s.split(',').map(|x| x.parse().unwrap()).collect()
+fn list(s: &str) -> TestResult<Vec<f64>> {
+    s.split(',').map(|x| x.parse().map_err(Into::into)).collect()
 }
 
-fn rows(data: &str, prefix: &str) -> Vec<(Vec<f64>, f64)> {
+fn rows(data: &str, prefix: &str) -> TestResult<Vec<(Vec<f64>, f64)>> {
     data.lines()
-        .filter(|l| {
-            l.split('\t')
-                .next()
-                .unwrap()
-                .trim_end_matches(|c: char| c.is_ascii_digit())
-                == prefix
-        })
+        .filter(|l| l.split('\t').next().is_some_and(|id| id.trim_end_matches(|c: char| c.is_ascii_digit()) == prefix))
         .map(|l| {
-            let c: Vec<&str> = l.split('\t').collect();
-            (list(c[1]), c[2].parse().unwrap())
+            let mut columns = l.split('\t');
+            let _ = columns.next();
+            let input = columns.next().ok_or("missing fixture input")?;
+            let output = columns.next().ok_or("missing fixture output")?;
+            Ok((list(input)?, output.parse()?))
         })
         .collect()
 }
 
-fn one(v: f64) -> Res {
-    Ok((vec![v], vec![]))
+fn one(v: f64) -> (Vec<f64>, Vec<i32>) {
+    (vec![v], vec![])
 }
 
 /// Replay `prefix` of `data`: C bits equal Rust bits, Rust equals the reference value at output
@@ -61,26 +60,26 @@ fn replay(
     at: usize,
     c: impl Fn(&[f64], &mut Out) -> i32,
     r: impl Fn(&[f64]) -> Result<(Vec<f64>, Vec<i32>), rm::Error>,
-) {
-    let found = rows(data, prefix);
+) -> TestResult {
+    let found = rows(data, prefix)?;
     assert!(!found.is_empty(), "{prefix}");
     for (x, w) in found {
-        let (rf, ri) = r(&x).unwrap();
+        let (rf, ri) = r(&x)?;
         let mut o = out();
         assert_eq!(c(&x, &mut o), RM_MACHDESIGN_OK, "{prefix}");
         for (k, v) in rf.iter().enumerate() {
-            assert_eq!(o.f[k].to_bits(), v.to_bits(), "{prefix} out {k}");
+            assert_eq!(o.f.get(k).ok_or("missing C output")?.to_bits(), v.to_bits(), "{prefix} out {k}");
         }
         for (k, v) in ri.iter().enumerate() {
-            assert_eq!(o.i[k], *v, "{prefix} int {k}");
+            assert_eq!(*o.i.get(k).ok_or("missing C flag")?, *v, "{prefix} int {k}");
         }
         assert!(
-            (rf[at] - w).abs() <= 1e-9 * w.abs().max(1e-300),
+            (rf.get(at).ok_or("missing Rust output")? - w).abs() <= 1e-9 * w.abs().max(1e-300),
             "{prefix}: {} vs {w}",
-            rf[at]
+            rf.get(at).ok_or("missing Rust output")?
         );
         let mut bad = x.clone();
-        bad[0] = f64::NAN;
+        *bad.first_mut().ok_or("missing first input")? = f64::NAN;
         let mut o = out();
         let st = c(&bad, &mut o);
         assert!(
@@ -88,10 +87,11 @@ fn replay(
             "{prefix}: {st}"
         );
         assert!(
-            o.f.iter().all(|v| *v == SENT) && o.i.iter().all(|v| *v == SENT_I),
+            o.f.iter().all(|v| v.to_bits() == SENT.to_bits()) && o.i.iter().all(|v| v.to_bits() == SENT.to_bits()_I),
             "{prefix}"
         );
     }
+    Ok(())
 }
 
 /// A call with `n` doubles in and one double out.
@@ -100,7 +100,7 @@ macro_rules! scalar {
         replay($data, $prefix, 0,
             // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
             |x, o| unsafe { $c($(x[$i],)* &mut o.f[0], null_mut()) },
-            |x| one($rust($(x[$i]),*)?))
+            |x| Ok(one($rust($(x[$i]),*)?)))
     };
 }
 
@@ -219,7 +219,7 @@ fn bearing_with_calls_follow_the_settings_as_in_rust() {
     let al = rm_machdesign_settings_align();
     let off = b.as_ptr().align_offset(al);
     // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
-    let blk = unsafe { b.as_mut_ptr().wrapping_add(off) };
+    let blk = b.as_mut_ptr().wrapping_add(off);
     // SAFETY: pointers refer to live, correctly sized local buffers or are null to test rejection.
     assert_eq!(unsafe { rm_machdesign_settings_default(blk, d) }, 0);
     let mut s = Settings::DEFAULT;
@@ -271,7 +271,7 @@ fn bearing_with_calls_follow_the_settings_as_in_rust() {
     let rh =
         rm::drive::bearing_l10_hours_with(&s, BearingKind::Ball, 5000.0, 1000.0, 25.0).unwrap();
     assert_eq!((v.to_bits(), h.to_bits()), (r.to_bits(), rh.to_bits()));
-    assert!(v != base && h != base_h);
+    assert!(v.to_bits() != base.to_bits() && h.to_bits() != base_h.to_bits());
     // the roller exponent is not changed
     let mut roller = SENT;
     assert_eq!(
@@ -624,7 +624,7 @@ fn joint_calls_replay_reference_rows() {
         let data: String = JOINT
             .lines()
             .filter(|l| l.starts_with(id))
-            .map(|l| format!("{l}\n"))
+            .flat_map(|l| [l, "\n"])
             .collect();
         replay(
             &data,
@@ -654,7 +654,7 @@ fn joint_calls_replay_reference_rows() {
         let data: String = JOINT
             .lines()
             .filter(|l| l.starts_with(&format!("fit_s{k}")))
-            .map(|l| format!("{l}\n"))
+            .flat_map(|l| [l, "\n"])
             .collect();
         replay(
             &data,
@@ -727,7 +727,7 @@ fn c_welds(w: &[Weld]) -> Vec<rm_machdesign_weld> {
 #[test]
 fn weld_group_replays_reference_rows_and_refuses_bad_input() {
     let d = null_mut();
-    for (x, w) in rows(JOINT, "weld") {
+    for (x, w) in rows(JOINT, "weld")? {
         let welds = welds_of(&x);
         let cw = c_welds(&welds);
         let r = rm::joint::fillet_weld_group_stress(&welds, [x[0], x[1], x[2]], [x[3], x[4]], x[5])
@@ -816,7 +816,7 @@ fn weld_group_replays_reference_rows_and_refuses_bad_input() {
             call(null(), 1, x[0], q, &mut i2),
             RM_MACHDESIGN_NULL_POINTER
         );
-        assert!(g.iter().all(|v| *v == SENT) && i2 == SENT_I);
+        assert!(g.iter().all(|v| v.to_bits() == SENT.to_bits()) && i2 == SENT_I);
     }
 }
 

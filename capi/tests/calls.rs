@@ -3,6 +3,8 @@
 
 
 use core::ptr::{null, null_mut};
+
+type TestResult<T = ()> = Result<T, Box<dyn std::error::Error>>;
 use ricemath_machdesign as rm;
 use ricemath_machdesign::fatigue::MarinFactors;
 use ricemath_machdesign::settings::SizeFactor;
@@ -33,35 +35,33 @@ fn out() -> Out {
 /// What the Rust call gives: the doubles and the integers in the order of the C outputs.
 type Res = Result<(Vec<f64>, Vec<i32>), rm::Error>;
 
-fn list(s: &str) -> Vec<f64> {
-    s.split(',').map(|x| x.parse().unwrap()).collect()
+fn list(s: &str) -> TestResult<Vec<f64>> {
+    s.split(',').map(|x| x.parse().map_err(Into::into)).collect()
 }
 
-fn rows(data: &str, prefix: &str) -> Vec<(Vec<f64>, Vec<f64>)> {
+fn rows(data: &str, prefix: &str) -> TestResult<Vec<(Vec<f64>, Vec<f64>)>> {
     data.lines()
-        .filter(|l| {
-            l.split('\t')
-                .next()
-                .unwrap()
-                .trim_end_matches(|c: char| c.is_ascii_digit())
-                == prefix
-        })
+        .filter(|l| l.split('\t').next().is_some_and(|id| id.trim_end_matches(|c: char| c.is_ascii_digit()) == prefix))
         .map(|l| {
-            let c: Vec<&str> = l.split('\t').collect();
-            (list(c[1]), list(c[2]))
+            let mut columns = l.split('\t');
+            let _ = columns.next();
+            let input = columns.next().ok_or("missing fixture input")?;
+            let output = columns.next().ok_or("missing fixture output")?;
+            Ok((list(input)?, list(output)?))
         })
         .collect()
 }
 
-fn tensor(x: &[f64]) -> StressTensor3D {
-    StressTensor3D {
-        xx: x[0],
-        yy: x[1],
-        zz: x[2],
-        xy: x[3],
-        yz: x[4],
-        zx: x[5],
-    }
+fn tensor(x: &[f64]) -> TestResult<StressTensor3D> {
+    let [xx, yy, zz, xy, yz, zx, ..] = x else { return Err("short tensor fixture".into()); };
+    Ok(StressTensor3D {
+        xx: *xx,
+        yy: *yy,
+        zz: *zz,
+        xy: *xy,
+        yz: *yz,
+        zx: *zx,
+    })
 }
 
 fn sf(f: SafetyFactor) -> (Vec<f64>, Vec<i32>) {
@@ -79,8 +79,8 @@ fn opt(x: f64) -> Option<f64> {
     if x.is_infinite() { None } else { Some(x) }
 }
 
-fn ptr(o: &Option<f64>) -> *const f64 {
-    o.as_ref().map_or(null(), core::ptr::from_ref)
+fn ptr(o: Option<&f64>) -> *const f64 {
+    o.map_or(null(), core::ptr::from_ref)
 }
 
 /// Replay `prefix` of `data`: C bits equal Rust bits, Rust equals the reference at index `at`,
@@ -91,27 +91,27 @@ fn replay(
     at: usize,
     c: impl Fn(&[f64], &mut Out) -> i32,
     r: impl Fn(&[f64]) -> Res,
-) {
-    let found = rows(data, prefix);
+) -> TestResult {
+    let found = rows(data, prefix)?;
     assert!(!found.is_empty(), "{prefix}");
     for (x, want) in found {
-        let (rf, ri) = r(&x).unwrap();
+        let (rf, ri) = r(&x)?;
         let mut o = out();
         assert_eq!(c(&x, &mut o), RM_MACHDESIGN_OK, "{prefix}");
         for (k, v) in rf.iter().enumerate() {
-            assert_eq!(o.f[k].to_bits(), v.to_bits(), "{prefix} out {k}");
+            assert_eq!(o.f.get(k).ok_or("missing C output")?.to_bits(), v.to_bits(), "{prefix} out {k}");
         }
         for (k, v) in ri.iter().enumerate() {
-            assert_eq!(o.i[k], *v, "{prefix} int {k}");
+            assert_eq!(*o.i.get(k).ok_or("missing C flag")?, *v, "{prefix} int {k}");
         }
-        let w = want[0];
+        let w = *want.first().ok_or("missing fixture result")?;
         assert!(
-            (rf[at] - w).abs() <= 1e-12 * w.abs().max(1e-300),
+            (rf.get(at).ok_or("missing Rust output")? - w).abs() <= 1e-12 * w.abs().max(1e-300),
             "{prefix}: {} vs {w}",
-            rf[at]
+            rf.get(at).ok_or("missing Rust output")?
         );
         let mut bad = x.clone();
-        bad[0] = f64::NAN;
+        *bad.first_mut().ok_or("missing first input")? = f64::NAN;
         let mut o = out();
         let st = c(&bad, &mut o);
         assert!(
@@ -119,10 +119,11 @@ fn replay(
             "{prefix}: {st}"
         );
         assert!(
-            o.f.iter().all(|v| *v == SENT) && o.i.iter().all(|v| *v == SENT_I),
+            o.f.iter().all(|v| v.to_bits() == SENT.to_bits()) && o.i.iter().all(|v| v.to_bits() == SENT.to_bits()_I),
             "{prefix}"
         );
     }
+    Ok(())
 }
 
 #[test]
@@ -136,7 +137,7 @@ fn stress_calls_replay_reference_rows() {
         |x, o| unsafe {
             rm_machdesign_von_mises_stress(x[0], x[1], x[2], x[3], x[4], x[5], &raw mut o.f[0], d)
         },
-        |x| Ok(f1(rm::stress::von_mises_stress(&tensor(x))?)),
+        |x| Ok(f1(rm::stress::von_mises_stress(&tensor(x)?)?)),
     );
     replay(
         STRESS,
@@ -149,7 +150,7 @@ fn stress_calls_replay_reference_rows() {
         },
         |x| {
             Ok((
-                rm::stress::principal_stresses_3d(&tensor(x))?.to_vec(),
+                rm::stress::principal_stresses_3d(&tensor(x)?)?.to_vec(),
                 vec![],
             ))
         },
@@ -164,7 +165,7 @@ fn stress_calls_replay_reference_rows() {
             rm_machdesign_stress_invariants_3d(x[0], x[1], x[2], x[3], x[4], x[5], a, b, c, d)
         },
         |x| {
-            let i = rm::stress::stress_invariants_3d(&tensor(x))?;
+            let i = rm::stress::stress_invariants_3d(&tensor(x)?)?;
             Ok((vec![i.i1, i.i2, i.i3], vec![]))
         },
     );
@@ -187,7 +188,7 @@ fn stress_calls_replay_reference_rows() {
                 d,
             )
         },
-        |x| Ok(sf(rm::stress::von_mises_safety_factor(&tensor(x), x[6])?)),
+        |x| Ok(sf(rm::stress::von_mises_safety_factor(&tensor(x)?, x[6])?)),
     );
     replay(
         STRESS,
@@ -563,10 +564,10 @@ fn contact_calls_replay_reference_rows() {
                     x[0],
                     x[1],
                     x[2],
-                    ptr(&d1),
+                    ptr(d1.as_ref()),
                     x[4],
                     x[5],
-                    ptr(&d2),
+                    ptr(d2.as_ref()),
                     a,
                     b,
                     c,
@@ -600,10 +601,10 @@ fn contact_calls_replay_reference_rows() {
                     x[0],
                     x[1],
                     x[2],
-                    ptr(&d1),
+                    ptr(d1.as_ref()),
                     x[4],
                     x[5],
-                    ptr(&d2),
+                    ptr(d2.as_ref()),
                     x[7],
                     a,
                     b,
@@ -714,7 +715,7 @@ fn bolt_calls_replay_reference_rows() {
     // clamped members: the fixture is d, d_w, t0.., e0..
     let mut bk = [0u8; 512];
     let blk = settings_block(&mut bk);
-    for (x, want) in rows(CBS, "clamped") {
+    for (x, want) in rows(CBS, "clamped")? {
         let n = (x.len() - 2) / 2;
         let (t, e) = (&x[2..2 + n], &x[2 + n..]);
         let layers: Vec<(f64, f64)> = t.iter().copied().zip(e.iter().copied()).collect();
