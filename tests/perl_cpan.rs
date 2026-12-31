@@ -2,6 +2,28 @@
 use std::{fs, path::Path};
 
 #[test]
+fn loading_without_a_library_names_packages_and_variable() {
+    // Given an unavailable explicit library, when Perl loads the module, then one error explains installation.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("perl").is_dir() {
+        eprintln!("skip loader check: perl/ is absent from the crate archive");
+        return;
+    }
+    let output = std::process::Command::new("perl")
+        .current_dir(root)
+        .args(["-Iperl/lib", "-MMath::RiceMath::Machdesign", "-e", "1"])
+        .env("PLRMATHMACHDESIGN_LIB", root.join("perl/t/no-such-library"))
+        .output()
+        .expect("Perl runs");
+    assert!(!output.status.success(), "loading must fail without the library");
+    let error = String::from_utf8_lossy(&output.stderr);
+    for name in ["PLRMATHMACHDESIGN_LIB", "ricemath-machdesign-capi", "Alien::RiceMath", "FFI::Platypus", "FFI::CheckLib"] {
+        assert!(error.contains(name), "missing {name}: {error}");
+    }
+    assert_eq!(error.matches("machdesign: install").count(), 1);
+}
+
+#[test]
 fn cpan_archive_has_metadata_licenses_and_external_replay() {
     // Given a checkout, when the archive inputs are read, then metadata and replay are complete.
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
