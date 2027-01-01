@@ -97,6 +97,7 @@ test("all seven batch aliases replay generated oracle rows as ranges", () => {
     const rows = readFileSync(root(`tests/data/${file}.tsv`), "utf8").split("\n")
       .map((line) => line.split("\t")).filter(([name]) => new RegExp(`^${prefix}\\d+$`).test(name));
     assert.ok(rows.length > 0, id);
+    rows.push(...rows);
     const inputs = rows.map((r) => r[1].split(",").map(Number));
     const expected = rows.map((r) => Number(r[2]));
     const columns = inputs[0].map((_, j) => inputs.map((r) => [r[j]]));
@@ -111,7 +112,7 @@ test("all seven batch aliases replay generated oracle rows as ranges", () => {
     const scalar = x.invoke(id, inputs[0]);
     assert.deepEqual(x.invoke(id, rowArgs), [[scalar, scalar]], id);
     assert.deepEqual(x.invoke(id, [rowArgs[0], ...inputs[0].slice(1)]), [[scalar, scalar]], id);
-    fails(() => x.invoke(id, [[], ...inputs[0].slice(1)]), "#VALUE!");
+    assert.deepEqual(x.invoke(id, [[], ...inputs[0].slice(1)]), [], id);
     fails(() => x.invoke(id, [[[NaN]], ...inputs[0].slice(1)]), "#NUM!");
   }
 });
@@ -236,6 +237,38 @@ test("exported Settings methods replay config values and preserve a failed mutat
   target.setFraction(fraction[0], Number(fraction[2]), 1);
   assert.equal(target.get(fraction[0]).value, Number(fraction[2]));
   target.validate();
+});
+
+test("setting metadata and count match the C wasm exports", () => {
+  const native = new WebAssembly.Instance(new WebAssembly.Module(readFileSync(wasmPath)), {}).exports;
+  const count = native.rm_machdesign_settings_info_count();
+  assert.equal(x.invoke("SETTINGS_INFO_COUNT", []), count);
+  assert.ok(count > 0);
+  const out = native.rm_wasm_alloc(44);
+  const detail = native.rm_wasm_alloc(32);
+  const decoder = new TextDecoder();
+  try {
+    for (let i = 0; i < count; i++) {
+      assert.equal(native.rm_machdesign_settings_info(i, out, detail), 0);
+      const view = new DataView(native.memory.buffer);
+      const strings = [];
+      for (let j = 0; j < 5; j++) {
+        const pointer = view.getUint32(out + j * 8, true);
+        const length = view.getUint32(out + j * 8 + 4, true);
+        strings.push(decoder.decode(new Uint8Array(native.memory.buffer, pointer, length)));
+      }
+      const exact = view.getInt32(out + 40, true) !== 0;
+      assert.deepEqual(x.invoke("SETTINGS_INFO", [i]), [[...strings.slice(0, 4), exact, strings[4]]]);
+    }
+  } finally {
+    native.rm_wasm_free(detail, 32);
+    native.rm_wasm_free(out, 44);
+  }
+  for (const index of [-1, count, NaN, Infinity, 0.5])
+    fails(() => x.invoke("SETTINGS_INFO", [index]), "#NUM!", "index");
+  fails(() => x.invoke("SETTINGS_INFO", ["text"]), "#VALUE!", "index");
+  fails(() => x.invoke("SETTINGS_INFO", []), "#VALUE!", "index");
+  assert.deepEqual(x.invoke("SETTINGS_INFO", [[[0]]]), x.invoke("SETTINGS_INFO", [0]));
 });
 
 // ---- User page ----
