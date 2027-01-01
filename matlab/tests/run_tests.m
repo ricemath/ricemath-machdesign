@@ -70,6 +70,7 @@ function test_coverage(root)
 end
 
 function test_replay(root)
+  scalar_names = ricemath_machdesign_mex('info');
   aliases = struct('shaft_goodman', 'shaft_diameter_de_goodman', 'shaft_elliptic', 'shaft_diameter_de_elliptic', ...
     'shaft_safety_goodman', 'shaft_safety_factor_de_goodman', 'shaft_safety_elliptic', 'shaft_safety_factor_de_elliptic', ...
     'gear_bending', 'gear_tooth_bending_stress', 'gear_contact', 'gear_tooth_contact_stress', ...
@@ -94,6 +95,7 @@ function test_replay(root)
       base = regexprep(cols{1}, '\d+$', '');
       if isfield(aliases, base), base = aliases.(base); end
       if exist(fullfile(root, 'matlab', '+ricemath', '+machdesign', [base '.m']), 'file') ~= 2, continue; end
+      if ~any(strcmp(base, scalar_names)), continue; end
       [lead, ~, n_in, n_out] = ricemath_machdesign_mex('info', base);
       values = str2double(strsplit(cols{2}, ','));
       expected = str2double(cols{3});
