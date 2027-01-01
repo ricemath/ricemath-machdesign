@@ -6,9 +6,9 @@ import { fileURLToPath } from "node:url";
 import * as x from "../dist/index.js";
 import { show } from "./probe.mjs";
 
-const [wasmPath, bitsPath] = process.argv.slice(2);
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const root = (p) => here("../../" + p);
+const [wasmPath = root("wasm/js/machdesign.wasm"), bitsPath] = process.argv.slice(2);
 let passed = 0;
 const test = (name, body) => {
   try { body(); passed++; } catch (e) { console.error("FAIL " + name); throw e; }
@@ -80,6 +80,40 @@ test("a range gives an array, a cell gives a number", () => {
   const row = x.invoke("VON_MISES_SAFETY_FACTOR", [80e6, ...T, 350e6]);
   assert.deepEqual(row, [[3.440312310280933, false]]);
   assert.deepEqual(x.invoke("VON_MISES_SAFETY_FACTOR", [0, 0, 0, 0, 0, 0, 350e6]), [[Infinity, true]]);
+});
+
+// Batch C calls use the existing worksheet range interface rather than separate ids.
+test("all seven batch aliases replay generated oracle rows as ranges", () => {
+  const groups = [
+    ["mach_cbs", "bolt_torque", "BOLT_TORQUE"],
+    ["fatigue", "endurance_limit_estimate", "ENDURANCE_LIMIT_ESTIMATE"],
+    ["mach_drive", "gear_bending", "GEAR_TOOTH_BENDING_STRESS"],
+    ["mach_cbs", "spring_rate", "HELICAL_SPRING_RATE"],
+    ["mach_cbs", "spring_stress", "HELICAL_SPRING_STRESS"],
+    ["stress", "octahedral_shear_stress", "OCTAHEDRAL_SHEAR_STRESS"],
+    ["stress", "tresca_stress", "TRESCA_STRESS"],
+  ];
+  for (const [file, prefix, id] of groups) {
+    const rows = readFileSync(root(`tests/data/${file}.tsv`), "utf8").split("\n")
+      .map((line) => line.split("\t")).filter(([name]) => new RegExp(`^${prefix}\\d+$`).test(name));
+    assert.ok(rows.length > 0, id);
+    const inputs = rows.map((r) => r[1].split(",").map(Number));
+    const expected = rows.map((r) => Number(r[2]));
+    const columns = inputs[0].map((_, j) => inputs.map((r) => [r[j]]));
+    const result = x.invoke(id, columns);
+    assert.equal(result.length, rows.length, id);
+    for (let i = 0; i < rows.length; i++) {
+      assert.equal(result[i].length, 1, id);
+      assert.ok(Math.abs(result[i][0] - expected[i]) <= Math.abs(expected[i]) * 1e-12, rows[i][0]);
+      assert.equal(result[i][0], x.invoke(id, inputs[i]), rows[i][0]);
+    }
+    const rowArgs = inputs[0].map((v) => [[v, v]]);
+    const scalar = x.invoke(id, inputs[0]);
+    assert.deepEqual(x.invoke(id, rowArgs), [[scalar, scalar]], id);
+    assert.deepEqual(x.invoke(id, [rowArgs[0], ...inputs[0].slice(1)]), [[scalar, scalar]], id);
+    fails(() => x.invoke(id, [[], ...inputs[0].slice(1)]), "#VALUE!");
+    fails(() => x.invoke(id, [[[NaN]], ...inputs[0].slice(1)]), "#NUM!");
+  }
 });
 
 // ---- One invalid input for each function ----
@@ -173,6 +207,35 @@ test("settings from variables, set default, write as YAML, describe", () => {
   assert.deepEqual([row[1], row[5]], [0.4, "config text"]);
   fails(() => x.invoke("SETTINGS_FROM_YAML", ["machdesign:\n  no.such: 1\n"]), "#VALUE!", "ConfigUnknownKey");
   fails(() => x.invoke("SETTINGS_GET", ["no.such.key", text]), "#VALUE!");
+});
+
+test("exported Settings methods replay config values and preserve a failed mutation", () => {
+  for (const [id, form, raw, expect, checks = ""] of cases) {
+    if (form !== "yaml" || !expect.startsWith("ok")) continue;
+    const source = x.settingsFromYaml(unescape(raw));
+    const target = x.settingsDefault();
+    for (const check of checks.split(";").filter(Boolean)) {
+      const [key] = check.split("=");
+      const value = source.get(key);
+      target.set(key, value.value, value.stdDev);
+      assert.deepEqual(target.get(key), value, id);
+    }
+    target.validate();
+    assert.equal(target.fingerprint(), x.settingsFromYaml(target.yaml()).fingerprint(), id);
+    const before = target.yaml();
+    assert.throws(() => target.setFraction("cone_half_angle", 1, 0));
+    assert.equal(target.yaml(), before, id);
+  }
+  const registry = readFileSync(root("spec/settings.tsv"), "utf8").trim().split("\n").slice(1)
+    .map((line) => line.split("\t"));
+  const target = x.settingsDefault();
+  for (const [key, kind, value] of registry) {
+    if (kind === "set") assert.equal(target.setNamed(key, value), target);
+  }
+  const fraction = registry.find(([key]) => key === "bearing_exponent_ball");
+  target.setFraction(fraction[0], Number(fraction[2]), 1);
+  assert.equal(target.get(fraction[0]).value, Number(fraction[2]));
+  target.validate();
 });
 
 // ---- User page ----
