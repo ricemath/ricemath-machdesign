@@ -26,13 +26,11 @@ in the table below. When the table is empty, no language has such a limit.
 | excel | octahedral_shear_stress_batch | the name is OCTAHEDRAL_SHEAR_STRESS: a range in place of a number gives an array |
 | excel | paris_cycles_with_geometry | the function takes a C callback for the geometry factor y(a); a cell cannot hold a function pointer |
 | excel | settings_apply_yaml | the name is SETTINGS_FROM_YAML |
-| excel | settings_fingerprint | the name is SETTINGS_SET_DEFAULT: its result is the fingerprint of the settings |
-| excel | settings_info | the name is SETTINGS_DESCRIBE: a table with one row for each setting |
-| excel | settings_info_count | the name is SETTINGS_DESCRIBE: the number of its rows is the count |
-| excel | settings_set | the settings are config text in a cell and a function cannot change a value in place; SETTINGS_GET reads a key and the text is the input of each call |
-| excel | settings_set_fraction | the settings are config text in a cell and a function cannot change a value in place; the text is the input of each call |
-| excel | settings_set_named | the settings are config text in a cell and a function cannot change a value in place; the text is the input of each call |
-| excel | settings_validate | the name is SETTINGS_YAML: the parser checks the text and a bad line gives #VALUE! with its reason |
+| excel | settings_fingerprint | the name is Settings.fingerprint (the TypeScript class exported by excel/src/index.ts) |
+| excel | settings_set | the name is Settings.set (the TypeScript class exported by excel/src/index.ts) |
+| excel | settings_set_fraction | the name is Settings.setFraction (the TypeScript class exported by excel/src/index.ts) |
+| excel | settings_set_named | the name is Settings.setNamed (the TypeScript class exported by excel/src/index.ts) |
+| excel | settings_validate | the name is Settings.validate (the TypeScript class exported by excel/src/index.ts) |
 | excel | tresca_stress_batch | the name is TRESCA_STRESS: a range in place of a number gives an array |
 | excel-xll | bolt_torque_batch | Excel fills a range with one call for each cell, and a worksheet function cannot take a list of calls |
 | excel-xll | clamped_member_stiffness | the layer thicknesses and moduli are two lists of different length, and a worksheet function cannot take them as a typed list |

@@ -21,7 +21,9 @@ fn excel_task_operations_have_no_gap() {
     let table = fs::read_to_string(root.join("docs/language-coverage.md"))
         .expect("repository coverage table must be readable");
     assert!(!table.contains("<<<<<<<"), "coverage merge must be resolved");
-    assert!(table.contains("| excel | settings_info_count | the name is SETTINGS_INFO_COUNT |"),
+    let source = fs::read_to_string(root.join("excel/src/index.ts"))
+        .expect("Excel entry point must be readable");
+    assert!(source.contains("SETTINGS_INFO_COUNT: () => SETTING_METADATA.len"),
         "metadata count must count C setting records, not expanded description rows");
     let output = Command::new("python3")
         .args(["-I", "tools/check_language_functions.py"])
