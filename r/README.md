@@ -80,3 +80,4 @@ The functions that take arrays, a callback, a struct or optional pointers (`bolt
 docs/language-coverage.md gives the reason of each. The batch calls are the plain functions, which take vectors.
 The functions `settings_validate(settings)`, `settings_fingerprint(settings)` (16 hex digits),
 `settings_set_fraction(key, num, den, settings)` and `settings_set_named(key, set_key, settings)` work on a copy.
+
