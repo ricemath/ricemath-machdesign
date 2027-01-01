@@ -51,6 +51,26 @@ module ricemath_machdesign_base
         integer(c_int64_t), allocatable :: block(:)
     end type md_settings
 
+    !> Metadata of one setting, with owned text in the Fortran representation.
+    type, public :: setting_info
+        character(len=:), allocatable :: key, unit, citation, locator, text
+        logical :: exact = .false.
+    end type setting_info
+
+    type, bind(c) :: setting_info_c
+        type(c_ptr) :: key
+        integer(c_size_t) :: key_len
+        type(c_ptr) :: unit
+        integer(c_size_t) :: unit_len
+        type(c_ptr) :: citation
+        integer(c_size_t) :: citation_len
+        type(c_ptr) :: locator
+        integer(c_size_t) :: locator_len
+        type(c_ptr) :: text
+        integer(c_size_t) :: text_len
+        integer(c_int32_t) :: exact
+    end type setting_info_c
+
     interface
         function c_settings_size() result(n) bind(c, name='rm_machdesign_settings_size')
             import :: c_size_t
@@ -155,6 +175,17 @@ module ricemath_machdesign_base
             type(detail_c), intent(out) :: detail
             integer(c_int32_t) :: status
         end function c_settings_validate
+        function c_settings_info_count() result(n) bind(c, name='rm_machdesign_settings_info_count')
+            import :: c_size_t
+            integer(c_size_t) :: n
+        end function c_settings_info_count
+        function c_settings_info(index, out, detail) result(status) bind(c, name='rm_machdesign_settings_info')
+            import :: c_size_t, c_int32_t, setting_info_c, detail_c
+            integer(c_size_t), value :: index
+            type(setting_info_c), intent(out) :: out
+            type(detail_c), intent(out) :: detail
+            integer(c_int32_t) :: status
+        end function c_settings_info
     end interface
 
     public :: finish, fail, given, from_c, error_message
@@ -162,6 +193,7 @@ module ricemath_machdesign_base
     public :: settings_apply_yaml, settings_apply_env_text, settings_from_file, settings_from_env
     public :: settings_to_yaml, settings_describe, settings_fingerprint, settings_validate
     public :: settings_set_default, settings_default_get, settings_env_prefix
+    public :: settings_info, settings_info_count
 
     character(len=*), parameter :: settings_env_prefix = 'RICEMATH_MACHDESIGN_'
     type(md_settings), save :: program_default
@@ -531,6 +563,33 @@ contains
             text = text // trim(row) // new_line('a') // '    source: ' // note // new_line('a')
         end do
     end subroutine settings_describe
+
+    !> Number of metadata entries; settings_info uses indices from 1 through this count.
+    function settings_info_count() result(n)
+        integer :: n
+        n = int(c_settings_info_count())
+    end function settings_info_count
+
+    !> settings_info(index, info): read metadata at a one-based index; preserve info on an error.
+    subroutine settings_info(index, info, stat, errmsg)
+        integer, intent(in) :: index
+        type(setting_info), intent(inout) :: info
+        integer, intent(out), optional :: stat
+        character(len=*), intent(out), optional :: errmsg
+        type(setting_info_c) :: raw
+        type(detail_c) :: detail
+        integer(c_int32_t) :: status
+        status = c_settings_info(int(index, c_size_t) - 1_c_size_t, raw, detail)
+        if (status == 0_c_int32_t) then
+            info%key = text_of(raw%key, raw%key_len)
+            info%unit = text_of(raw%unit, raw%unit_len)
+            info%citation = text_of(raw%citation, raw%citation_len)
+            info%locator = text_of(raw%locator, raw%locator_len)
+            info%text = text_of(raw%text, raw%text_len)
+            info%exact = raw%exact /= 0_c_int32_t
+        end if
+        call finish(status, detail, stat, errmsg)
+    end subroutine settings_info
 
     function settings_fingerprint(s) result(fp)
         type(md_settings), intent(in) :: s

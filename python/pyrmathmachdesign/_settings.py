@@ -335,6 +335,11 @@ class Settings:
             result[text["key"]] = (text["unit"], text["citation"])
         return result
 
+    def validate(self) -> None:
+        """Validate all settings; raise a settings error for an invalid value."""
+        detail = n.Detail()
+        n.check(n.settings_validate(self._addr, ctypes.byref(detail)), detail)
+
     def fingerprint(self) -> int:
         """FNV-1a (64 bit) of the config text. It names a set of settings; it is not a security hash."""
         out, detail = ctypes.c_uint64(0), n.Detail()

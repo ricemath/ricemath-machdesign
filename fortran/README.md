@@ -97,6 +97,9 @@ Without it the defaults are used.
 - `settings_to_yaml(s, text)`: write the settings as YAML text.
 - `settings_describe(s, text)`: the value, standard deviation and source of each key.
 - `settings_fingerprint(s)` and `settings_validate(s)`.
+- `settings_info_count()` gives the number of metadata entries. `settings_info(index, info, stat, errmsg)`
+  reads one entry into `type(setting_info)` using an index from 1 through that count. Its fields are
+  `key`, `unit`, `citation`, `locator`, `text` and logical `exact`. An invalid index preserves `info`.
 
 The keys and the config text are in `docs/pages/settings.md`. The package reads no file and no variable unless you call
 `settings_from_file` or `settings_from_env`.

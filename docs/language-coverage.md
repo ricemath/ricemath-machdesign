@@ -7,3 +7,7 @@ in the table below. When the table is empty, no language has such a limit.
 
 | language | function | reason |
 |---|---|---|
+| java | settings_apply_yaml | the name is Settings.applyYaml |
+| wasm | settings_apply_yaml | the name is rm_machdesign_settings_apply_yaml, exported through the capi wildcard re-export in wasm/src/lib.rs |
+| wasm | settings_info | the name is rm_machdesign_settings_info, exported through the capi wildcard re-export in wasm/src/lib.rs |
+| wasm | settings_info_count | the name is rm_machdesign_settings_info_count, exported through the capi wildcard re-export in wasm/src/lib.rs |
