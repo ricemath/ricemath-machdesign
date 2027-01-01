@@ -368,6 +368,68 @@ def special_m(name, comment, args):
     return "\n".join(lines) + "\n"
 
 
+def special_input(arg, i):
+    """Marshal one MATLAB input according to its header type."""
+    lines = []
+    n = arg.split()[-1]
+    val = f"prhs[{i}]"
+    if n == "settings":
+        lines.append(f"        uint8_t* {n} = block_of({val});")
+    elif n == "key":
+        lines.append(f'        char* {n} = text_of({val}, "key");')
+    elif arg.startswith("int64_t "):
+        lines.append(f"        int64_t {n} = integer_of({val});")
+    elif arg.startswith("uint32_t "):
+        lines.append(f"        uint32_t {n} = count_of({val});")
+    elif n == "welds":
+        lines.append(f"        size_t n_welds = mxGetM({val}), i;")
+        lines.append(f"        const double* rows = vector_of({val});")
+        lines += ["        rm_machdesign_weld* welds = (rm_machdesign_weld*)mxMalloc(n_welds * sizeof *welds);",
+                  f'        if (mxGetN({val}) != 5) mexErrMsgIdAndTxt("ricemath:machdesign:bad_argument", "welds must have five columns");',
+                  "        for (i = 0; i < n_welds; i++) {",
+                  "            welds[i].x1_m = rows[i]; welds[i].y1_m = rows[n_welds + i];",
+                  "            welds[i].x2_m = rows[2 * n_welds + i]; welds[i].y2_m = rows[3 * n_welds + i];",
+                  "            welds[i].leg_m = rows[4 * n_welds + i];", "        }"]
+    elif arg.startswith("const double* "):
+        lines.append(f"        const double* {n} = {'vector_of' if n in VECTORS else 'optional_of'}({val});")
+        if n in VECTORS:
+            lines.append(f"        size_t len_{n} = mxGetNumberOfElements({val});")
+    else:
+        lines.append(f"        double {n} = real_scalar_of({val});")
+    return lines
+
+
+def special_argument(arg):
+    """The C argument, including lengths derived from MATLAB arrays."""
+    n = arg.split()[-1]
+    if n == "detail":
+        return "&d"
+    if n == "key":
+        return "(const uint8_t*)key"
+    if n == "key_len":
+        return "strlen(key)"
+    if n in LENGTHS:
+        return "n_welds" if n == "n_welds" else "len_" + LENGTHS[n]
+    if n.startswith("out"):
+        return n if n == "out_used" else "&" + n
+    return n
+
+
+def special_output(arg, i):
+    """Write one typed C result to a MATLAB output."""
+    lines = []
+    ctype, n = arg.split("* ")
+    if n == "out_used":
+        lines += [f"        plhs[{i}] = mxCreateDoubleMatrix(1, 6, mxREAL);",
+                  f"        {{ size_t j; for (j = 0; j < 6; j++) mxGetPr(plhs[{i}])[j] = out_used[j]; }}"]
+    elif ctype == "uint64_t":
+        lines += [f"        plhs[{i}] = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);",
+                  f"        memcpy(mxGetData(plhs[{i}]), &{n}, sizeof {n});"]
+    else:
+        lines.append(f"        plhs[{i}] = mxCreateDoubleScalar((double){n});")
+    return lines
+
+
 def special_inc(table):
     """Generate marshalling, with lengths derived from the caller's arrays."""
     lines = [f"/* {NOTICE} */",
@@ -378,67 +440,21 @@ def special_inc(table):
         _comment, args = table[name]
         ins, outs = special_form(args)
         lines += [f'    if (strcmp(name, "{name}") == 0) {{',
-                  f'        if (nrhs != {len(ins) + 2} || nlhs > {max(len(outs), 1)})',
+                  f"        if (nrhs != {len(ins) + 2} || nlhs > {max(len(outs), 1)})",
                   '            mexErrMsgIdAndTxt("ricemath:machdesign:bad_argument", "%s: wrong number of arguments or outputs", name);']
         for i, arg in enumerate(ins, 2):
-            n = arg.split()[-1]
-            val = f"prhs[{i}]"
-            if n == "settings":
-                lines.append(f"        uint8_t* {n} = block_of({val});")
-            elif n == "key":
-                lines.append(f'        char* {n} = text_of({val}, "key");')
-            elif arg.startswith("int64_t "):
-                lines.append(f'        int64_t {n} = integer_of({val});')
-            elif arg.startswith("uint32_t "):
-                lines.append(f'        uint32_t {n} = count_of({val});')
-            elif n == "welds":
-                lines.append(f"        size_t n_welds = mxGetM({val}), i;")
-                lines.append(f"        const double* rows = vector_of({val});")
-                lines += [f"        rm_machdesign_weld* welds = (rm_machdesign_weld*)mxMalloc(n_welds * sizeof *welds);",
-                          f'        if (mxGetN({val}) != 5) mexErrMsgIdAndTxt("ricemath:machdesign:bad_argument", "welds must have five columns");',
-                          "        for (i = 0; i < n_welds; i++) {",
-                          "            welds[i].x1_m = rows[i]; welds[i].y1_m = rows[n_welds + i];",
-                          "            welds[i].x2_m = rows[2 * n_welds + i]; welds[i].y2_m = rows[3 * n_welds + i];",
-                          "            welds[i].leg_m = rows[4 * n_welds + i];", "        }"]
-            elif arg.startswith("const double* "):
-                lines.append(f"        const double* {n} = {'vector_of' if n in VECTORS else 'optional_of'}({val});")
-                if n in VECTORS:
-                    lines.append(f"        size_t len_{n} = mxGetNumberOfElements({val});")
-            else:
-                lines.append(f"        double {n} = real_scalar_of({val});")
+            lines += special_input(arg, i)
         if "clamped_member" in name:
-            lines += ['        if (len_layer_thickness_m != len_layer_modulus_pa)',
+            lines += ["        if (len_layer_thickness_m != len_layer_modulus_pa)",
                       '            mexErrMsgIdAndTxt("ricemath:machdesign:length_mismatch", "layer arrays must have equal lengths");']
         for arg in outs:
             ctype, n = arg.split("* ")
             lines.append(f"        {ctype} {n}{'[6]' if n == 'out_used' else ''};")
-        parts = []
-        for arg in args:
-            n = arg.split()[-1]
-            if n == "detail":
-                parts.append("&d")
-            elif n == "key":
-                parts.append("(const uint8_t*)key")
-            elif n == "key_len":
-                parts.append("strlen(key)")
-            elif n in LENGTHS:
-                parts.append("n_welds" if n == "n_welds" else "len_" + LENGTHS[n])
-            elif n.startswith("out"):
-                parts.append(n if n == "out_used" else "&" + n)
-            else:
-                parts.append(n)
+        parts = [special_argument(arg) for arg in args]
         lines += [f"        status = rm_machdesign_{name}({', '.join(parts)});",
                   "        if (status) fail(name, status, &d, 0, 0);"]
         for i, arg in enumerate(outs):
-            ctype, n = arg.split("* ")
-            if n == "out_used":
-                lines += [f"        plhs[{i}] = mxCreateDoubleMatrix(1, 6, mxREAL);",
-                          f"        {{ size_t j; for (j = 0; j < 6; j++) mxGetPr(plhs[{i}])[j] = out_used[j]; }}"]
-            elif ctype == "uint64_t":
-                lines += [f"        plhs[{i}] = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);",
-                          f"        memcpy(mxGetData(plhs[{i}]), &{n}, sizeof {n});"]
-            else:
-                lines.append(f"        plhs[{i}] = mxCreateDoubleScalar((double){n});")
+            lines += special_output(arg, i)
         if name == "settings_set_fraction":
             lines.append("        plhs[0] = block_out(settings);")
         lines += ["        return;", "    }"]
