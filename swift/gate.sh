@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Gate of the Swift package: generator check, build with warnings as errors, tests, page example.
-# Run from any folder. A missing swift is the only reason for SKIPPED; each other fault is an error.
+# Run from any folder. A missing swift is an error; each other fault is also an error.
 set -euo pipefail
-command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+command -v swift >/dev/null 2>&1 || { echo "MISSING TOOL: swift" >&2; exit 1; }
 here="${BASH_SOURCE[0]}"
 case "$here" in
     */*) cd "${here%/*}/.." ;;

@@ -2,7 +2,7 @@
 # Gate of the Visual Basic package: build (warnings are errors, no package source), tests and the example of the page.
 set -euo pipefail
 cd "${BASH_SOURCE[0]%/*}/.."
-command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
+command -v dotnet >/dev/null 2>&1 || { echo "MISSING TOOL: dotnet" >&2; exit 1; }
 export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
 
 nice -n 10 cargo build --release --offline --locked -j 2 -p ricemath-machdesign-capi
