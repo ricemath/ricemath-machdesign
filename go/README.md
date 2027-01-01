@@ -4,7 +4,7 @@
 **Languages:** [Rust](https://github.com/ricemath/ricemath-machdesign/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-machdesign/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-machdesign/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-machdesign/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-machdesign/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-machdesign/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-machdesign/blob/main/perl/README.md) | [Java](https://github.com/ricemath/ricemath-machdesign/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-machdesign/blob/main/ada/README.md) | [Kotlin](https://github.com/ricemath/ricemath-machdesign/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-machdesign/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-machdesign/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-machdesign/blob/main/matlab/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-machdesign/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-machdesign/blob/main/excel/README.md) | [PHP](https://github.com/ricemath/ricemath-machdesign/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-machdesign/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-machdesign/blob/main/vb/README.md)
 
 Machine design formulas for Go: contact pressure of curved bodies, helical springs, bolted joints, curved beams, press fits, welds, power screws, clutches, plane and 3D stress with the static failure criteria, shafts, gears, rolling bearings, notch factors, crack growth, multiaxial fatigue, and fatigue life and safety factors.
-Each function gives a value and an error. This version has the modules `spring`, `contact`, `bolt`, `stress`, `fatigue`, `drive`, `fracture` and `joint`. Settings from a text, a file or the environment, YAML output and `describe` are not in the Go library yet (see "What is open").
+Each function gives a value and an error. This version has the modules `spring`, `contact`, `bolt`, `stress`, `fatigue`, `drive`, `fracture` and `joint`. Settings accept YAML text and expose metadata, numeric access and reproducible fingerprints; see Settings.
 
 The library uses the Go standard library only. It has no cgo code. All units are SI: m, kg, s, N, Pa, rad, K.
 
@@ -86,7 +86,21 @@ The `U` and `Propagate` forms exist for `HelicalSpringDirectShearFactor`, `Helic
 
 ## Settings
 
-A function that uses a constant of a paper takes settings. `DefaultSettings()` gives the `Settings` record with the defaults of the library (`ConeHalfAngle`, `BearingExponentBall`, `BearingExponentRoller` as `Measured` numbers, and the names of the calibration sets). `Validate()` checks it. The forms `ClampedMemberStiffnessWith`, `BearingL10LifeWith`, `BearingL10LifeWithU` and `BearingL10HoursWith` take the settings; `BearingExponent(settings, kind)` gives the load-life exponent of a bearing kind. Settings from a text, from a file, from the variables `RICEMATH_MACHDESIGN_*`, a default that you set, YAML output and `describe` are not in the Go library yet.
+`DefaultSettings()` gives a value of type `Settings` with the library defaults. Numeric fields are `Measured` values; set fields hold their calibration names. Copies of settings are independent.
+
+- `s.Get(key)` returns `(Measured, error)` for a numeric key; `key_sd` reads its standard deviation.
+- `s.Set(key, value)` sets a `Measured` value. Use `Exact(value)` for zero uncertainty.
+- `s.SetFraction(key, numerator, denominator)` sets an exact fraction. The denominator must be positive; both integers must be at most 2^53 in magnitude.
+- `s.SetNamed(key, setName)` selects a named set and resets its coefficients. A set name from another field is rejected.
+- `s.ApplyYaml(text)` reads the `machdesign:` section and returns `(appliedCount, error)`. It accepts nested set fields, decimal numbers and fractions. An error leaves the settings unchanged.
+- `s.Validate()` checks every numeric value, uncertainty and set name.
+- `s.Yaml()` writes all settings with citations. Applying this text to defaults reproduces the same settings.
+- `s.Fingerprint()` returns the same 64-bit FNV-1a identifier as the Rust core for the same settings text. It is an identifier for reproducibility.
+- `DescribeSettings()` returns a fresh slice of `SettingInfo` records: `Key`, `Unit`, `Citation`, `Locator`, `Exact` and `Text`. `len(DescribeSettings())` is the number of records.
+
+Configuration faults are `*ConfigError` values with `Kind`, `Line`, `Start` and `End`. Lines start at 1; byte spans are zero-based and end-exclusive. Direct setters use line 0. File and environment access belong to the caller.
+
+Pass settings explicitly to `ClampedMemberStiffnessWith`, `EnduranceLimitEstimateWith` and the bearing `With` calls. Changed endurance coefficients are used by `EnduranceLimitEstimateWith`. The package keeps no implicit default settings.
 
 ## Functions
 

@@ -8,8 +8,8 @@ Output:
   matlab/generated/table.inc                   the table of the MEX gateway (C wrappers, enums, error kinds)
   matlab/generated/functions.tsv               name, c name, inputs, outputs, uncertain form, leading arguments
 
-The functions are found with the rules of tools/gen_python.py (scalar `double` inputs and outputs). The forms with
-arrays, a callback or a struct are listed in matlab/generated/open_forms.tsv.
+The functions are found with the rules of tools/gen_python.py (scalar `double` inputs and outputs). Aggregate forms use generated marshalling for vectors, records and optional values.
+Forms requiring a function-handle callback bridge are listed in matlab/generated/open_forms.tsv.
 """
 
 from __future__ import annotations
@@ -219,7 +219,11 @@ The example prints:
 
 ## Arrays
 
-Each argument of a function is a number or an array. Arrays must have the same size; a single number is used for each
+The vector and record calls below perform one calculation. Optional scalar inputs use `[]` for absence.
+Weld groups take an N-by-5 matrix (`x1_m`, `y1_m`, `x2_m`, `y2_m`, `leg_m`); the returned weld index is zero-based.
+`settings_set_fraction` requires `int64` numerator and denominator; `settings_fingerprint` returns `uint64`.
+
+Each argument of an elementwise function is a number or an array. Arrays must have the same size; a single number is used for each
 element. The result has the size of the arrays. A function with several results gives them in several outputs, in the
 order of the list below.
 
@@ -307,10 +311,16 @@ def readme_text(funcs, table) -> str:
                 units.insert(0, "set_key: key of a calibration set")
         results = [o[4:] for o in outs] or [a.split("* ")[1][4:] for a in table[cname][1] if a.startswith("int32_t* out_")]
         extra = (" Uncertain form." if has_u else "") + (" Optional argument `'settings'`." if gp.SETTINGS in lead else "")
-        lines.append(f"- `{pyname}({', '.join(a for _k, a in lead if _k != 'settings')}{', ' if lead and ins else ''}{', '.join(ins)})`: "
+        lines.append(f"- `{pyname}({', '.join(a for _k, a in lead if _k != 'settings')}{', ' if any(k != 'settings' for k, _ in lead) and ins else ''}{', '.join(ins)})`: "
                      f"{clean(comment or pyname).rstrip('.')}. Units: {'; '.join(units)}. Result: {', '.join(results)}.{extra}")
-    open_text = ("## Not in the package\n\nThese functions of the C library take arrays, a callback or a record. The package does not wrap them yet: "
-                 + ", ".join(f"`{n}`" for n in gp.OPEN_FORMS) + ".")
+    for name in sorted(SPECIAL):
+        comment, args = table[name]
+        ins, outs = special_form(args)
+        lines.append(f"- `{name}({', '.join(a.split()[-1] for a in ins)})`: {clean(comment)} "
+                     f"Results: {', '.join(a.split()[-1].removeprefix('out_') for a in outs) or 'settings block'}.")
+    open_text = ("## Callback boundary\n\n`paris_cycles_with_geometry` requires a C geometry callback. "
+                 "The MEX gateway has no function-handle callback bridge, and the C callback has no user context "
+                 "parameter to carry a MATLAB handle. Use `paris_cycles` for a constant geometry factor.")
     enums = "; ".join(f"`{arg}`: " + ", ".join(f"`'{n.lower()}'`" for n, _v in gp.enum_values(prefix))
                       for arg, (_c, prefix, _t) in gp.ENUMS.items())
     text = README_HEAD.replace("@@ENUMS@@", enums).replace("@@KINDS@@", kinds_text).replace("@@FUNCTIONS@@", "\n".join(lines)).replace("@@OPEN@@", open_text)
@@ -318,12 +328,164 @@ def readme_text(funcs, table) -> str:
     return text.replace("@@OUTPUT@@", out)
 
 
+# These forms need vectors, optional scalars, records or integers at the MEX boundary.
+SPECIAL = {
+    "bolted_joint", "clamped_member_stiffness", "clamped_member_stiffness_with",
+    "fillet_weld_group_stress", "hertz_cylinder_contact", "hertz_sphere_contact",
+    "marin_endurance_limit", "palmgren_miner_damage", "settings_fingerprint",
+    "settings_set_fraction",
+}
+LENGTHS = {
+    "applied_len": "applied", "to_failure_len": "to_failure",
+    "n_layers": "layer_thickness_m", "n_welds": "welds",
+}
+VECTORS = {"applied", "to_failure", "layer_thickness_m", "layer_modulus_pa"}
+
+
+def special_form(args):
+    """Inputs and outputs of a non-elementwise C call, preserving header order."""
+    ins = [a for a in args if "detail" not in a and "* out" not in a
+           and not a.startswith("size_t ")]
+    outs = [a for a in args if "* out" in a]
+    return ins, outs
+
+
+def special_m(name, comment, args):
+    """A MATLAB entry point for a call whose inputs are not all scalar doubles."""
+    ins, outs = special_form(args)
+    params = [a.split()[-1] for a in ins]
+    result = [a.split()[-1].removeprefix("out_") for a in outs]
+    if name == "settings_set_fraction":
+        result = ["settings"]
+    lines = [f"% {NOTICE}", f"function varargout = {name}({', '.join(params)})",
+             f"  % {name.upper()}  {clean(comment)}",
+             f"  %   ricemath.machdesign.{name}({', '.join(params)})",
+             f"  %   Results: {', '.join(result)}.",
+             f"  [varargout{{1:max(nargout, 1)}}] = ricemath_machdesign_mex('special', '{name}', {', '.join(params)});",
+             "end"]
+    notes = []
+    for arg in ins:
+        n = arg.split()[-1]
+        if arg.startswith("const double* ") and n not in VECTORS:
+            notes.append(f"  %   {n}: scalar or [] when absent.")
+        elif arg.startswith("double ") or n in VECTORS:
+            notes.append(f"  %   {n}: {gp.unit_of(n)}.")
+    if "clamped_member" in name or name == "palmgren_miner_damage":
+        notes.append("  %   Paired vectors must have equal lengths.")
+    if name == "fillet_weld_group_stress":
+        notes.append("  %   Welds: N-by-5 [x1_m y1_m x2_m y2_m leg_m]; weld index is zero-based.")
+    if name == "settings_set_fraction":
+        notes.append("  %   Numerator and denominator are scalar int64 integers.")
+    if name == "settings_fingerprint":
+        notes.append("  %   The result is a scalar uint64.")
+    lines[-2:-2] = notes
+    return "\n".join(lines) + "\n"
+
+
+def special_input(arg, i):
+    """Marshal one MATLAB input according to its header type."""
+    lines = []
+    n = arg.split()[-1]
+    val = f"prhs[{i}]"
+    if n == "settings":
+        lines.append(f"        uint8_t* {n} = block_of({val});")
+    elif n == "key":
+        lines.append(f'        char* {n} = text_of({val}, "key");')
+    elif arg.startswith("int64_t "):
+        lines.append(f"        int64_t {n} = integer_of({val});")
+    elif arg.startswith("uint32_t "):
+        lines.append(f"        uint32_t {n} = count_of({val});")
+    elif n == "welds":
+        lines.append(f"        size_t n_welds = mxGetM({val}), i;")
+        lines.append(f"        const double* rows = vector_of({val});")
+        lines += ["        rm_machdesign_weld* welds = (rm_machdesign_weld*)mxMalloc(n_welds * sizeof *welds);",
+                  f'        if (mxGetN({val}) != 5) mexErrMsgIdAndTxt("ricemath:machdesign:bad_argument", "welds must have five columns");',
+                  "        for (i = 0; i < n_welds; i++) {",
+                  "            welds[i].x1_m = rows[i]; welds[i].y1_m = rows[n_welds + i];",
+                  "            welds[i].x2_m = rows[2 * n_welds + i]; welds[i].y2_m = rows[3 * n_welds + i];",
+                  "            welds[i].leg_m = rows[4 * n_welds + i];", "        }"]
+    elif arg.startswith("const double* "):
+        lines.append(f"        const double* {n} = {'vector_of' if n in VECTORS else 'optional_of'}({val});")
+        if n in VECTORS:
+            lines.append(f"        size_t len_{n} = mxGetNumberOfElements({val});")
+    else:
+        lines.append(f"        double {n} = real_scalar_of({val});")
+    return lines
+
+
+def special_argument(arg):
+    """The C argument, including lengths derived from MATLAB arrays."""
+    n = arg.split()[-1]
+    if n == "detail":
+        return "&d"
+    if n == "key":
+        return "(const uint8_t*)key"
+    if n == "key_len":
+        return "strlen(key)"
+    if n in LENGTHS:
+        return "n_welds" if n == "n_welds" else "len_" + LENGTHS[n]
+    if n.startswith("out"):
+        return n if n == "out_used" else "&" + n
+    return n
+
+
+def special_output(arg, i):
+    """Write one typed C result to a MATLAB output."""
+    lines = []
+    ctype, n = arg.split("* ")
+    if n == "out_used":
+        lines += [f"        plhs[{i}] = mxCreateDoubleMatrix(1, 6, mxREAL);",
+                  f"        {{ size_t j; for (j = 0; j < 6; j++) mxGetPr(plhs[{i}])[j] = out_used[j]; }}"]
+    elif ctype == "uint64_t":
+        lines += [f"        plhs[{i}] = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);",
+                  f"        memcpy(mxGetData(plhs[{i}]), &{n}, sizeof {n});"]
+    else:
+        lines.append(f"        plhs[{i}] = mxCreateDoubleScalar((double){n});")
+    return lines
+
+
+def special_inc(table):
+    """Generate marshalling, with lengths derived from the caller's arrays."""
+    lines = [f"/* {NOTICE} */",
+             "static void op_special(int nlhs, mxArray* plhs[], int nrhs, const mxArray* prhs[]) {",
+             '    char* name = text_of(prhs[1], "name");',
+             "    rm_machdesign_detail d;", "    int32_t status;", "    memset(&d, 0, sizeof d);"]
+    for name in sorted(SPECIAL):
+        _comment, args = table[name]
+        ins, outs = special_form(args)
+        lines += [f'    if (strcmp(name, "{name}") == 0) {{',
+                  f"        if (nrhs != {len(ins) + 2} || nlhs > {max(len(outs), 1)})",
+                  '            mexErrMsgIdAndTxt("ricemath:machdesign:bad_argument", "%s: wrong number of arguments or outputs", name);']
+        for i, arg in enumerate(ins, 2):
+            lines += special_input(arg, i)
+        if "clamped_member" in name:
+            lines += ["        if (len_layer_thickness_m != len_layer_modulus_pa)",
+                      '            mexErrMsgIdAndTxt("ricemath:machdesign:length_mismatch", "layer arrays must have equal lengths");']
+        for arg in outs:
+            ctype, n = arg.split("* ")
+            lines.append(f"        {ctype} {n}{'[6]' if n == 'out_used' else ''};")
+        parts = [special_argument(arg) for arg in args]
+        lines += [f"        status = rm_machdesign_{name}({', '.join(parts)});",
+                  "        if (status) fail(name, status, &d, 0, 0);"]
+        for i, arg in enumerate(outs):
+            lines += special_output(arg, i)
+        if name == "settings_set_fraction":
+            lines.append("        plhs[0] = block_out(settings);")
+        lines += ["        return;", "    }"]
+    lines += ['    mexErrMsgIdAndTxt("ricemath:machdesign:bad_argument", "unknown special function: %s", name);', "}"]
+    return "\n".join(lines) + "\n"
+
+
 def generate() -> dict[Path, str]:
     table = gp.parse()
     funcs = gp.collect(table)
-    files = {GEN / "table.inc": table_inc(funcs, table), GEN / "functions.tsv": functions_tsv(funcs),
+    gp.OPEN_FORMS[:] = [n for n in gp.OPEN_FORMS if n not in SPECIAL]
+    files = {GEN / "special.inc": special_inc(table), GEN / "table.inc": table_inc(funcs, table), GEN / "functions.tsv": functions_tsv(funcs),
              GEN / "open_forms.tsv": "name\n" + "\n".join(gp.OPEN_FORMS) + "\n",
              PKG / "calibrations.m": calibrations_m(), ROOT / "matlab" / "README.md": readme_text(funcs, table)}
+    for name in sorted(SPECIAL):
+        comment, args = table[name]
+        files[PKG / (name + ".m")] = special_m(name, comment, args)
     for f in funcs:
         files[PKG / (f[0] + ".m")] = function_m(f)
     return files

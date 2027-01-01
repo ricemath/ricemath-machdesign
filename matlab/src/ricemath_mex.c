@@ -4,6 +4,7 @@
  * The table of functions is matlab/generated/table.inc (written by tools/gen_matlab.py).
  */
 #include <stdint.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -122,6 +123,43 @@ static double scalar_of(const mxArray* a) {
     if (!mxIsNumeric(a) || mxGetNumberOfElements(a) != 1) mexErrMsgIdAndTxt("ricemath:machdesign:bad_argument", "number expected");
     return mxGetScalar(a);
 }
+
+/* The aggregate forms keep arrays intact rather than broadcasting each element. */
+static const double* vector_of(const mxArray* a) {
+    if (!mxIsDouble(a) || mxIsComplex(a) || mxIsSparse(a))
+        mexErrMsgIdAndTxt("ricemath:machdesign:bad_argument", "input must be a full real double array");
+    return mxGetPr(a);
+}
+
+static double real_scalar_of(const mxArray* a) {
+    vector_of(a);
+    return scalar_of(a);
+}
+
+static const double* optional_of(const mxArray* a) {
+    const double* p = vector_of(a);
+    if (mxIsEmpty(a)) return NULL;
+    if (mxGetNumberOfElements(a) != 1)
+        mexErrMsgIdAndTxt("ricemath:machdesign:bad_argument", "optional input must be scalar or empty");
+    return p;
+}
+
+static uint32_t count_of(const mxArray* a) {
+    double v = real_scalar_of(a);
+    if (!isfinite(v) || v < 0 || v > UINT32_MAX || floor(v) != v)
+        mexErrMsgIdAndTxt("ricemath:machdesign:bad_argument", "count must be an integer in uint32 range");
+    return (uint32_t)v;
+}
+
+static int64_t integer_of(const mxArray* a) {
+    int64_t v;
+    if (!mxIsInt64(a) || mxIsComplex(a) || mxGetNumberOfElements(a) != 1)
+        mexErrMsgIdAndTxt("ricemath:machdesign:bad_argument", "fraction requires scalar int64 integers");
+    memcpy(&v, mxGetData(a), sizeof v);
+    return v;
+}
+
+#include "../generated/special.inc"
 
 static void op_call(int nlhs, mxArray* plhs[], int nrhs, const mxArray* prhs[]) {
     const entry* e;
@@ -379,9 +417,12 @@ void mexFunction(int nlhs, mxArray* plhs[], int nrhs, const mxArray* prhs[]) {
     mxArray** real_plhs = plhs;
     if (nrhs < 1) mexErrMsgIdAndTxt("ricemath:machdesign:bad_argument", "operation expected");
     op = text_of(prhs[0], "operation");
+    if (strcmp(op, "special") == 0 && nrhs < 2)
+        mexErrMsgIdAndTxt("ricemath:machdesign:bad_argument", "function name expected");
     for (i = 0; i < 16; i++) local[i] = NULL;
     plhs = local;
     if (strcmp(op, "call") == 0) op_call(nlhs, plhs, nrhs, prhs);
+    else if (strcmp(op, "special") == 0) op_special(nlhs, plhs, nrhs, prhs);
     else if (strcmp(op, "unc") == 0) op_unc(nlhs, plhs, prhs);
     else if (strcmp(op, "info") == 0) op_info(nlhs, plhs, nrhs, prhs);
     else if (strcmp(op, "enum") == 0) op_enum(plhs, prhs);
