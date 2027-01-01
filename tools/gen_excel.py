@@ -1,7 +1,8 @@
 """Write the generated files of excel/ from capi/include/ricemath_machdesign.h, in the way of gen_js.py.
 
 Usage: gen_excel.py [--check]   (--check fails when a committed file differs)
-Files: excel/src/functions.generated.ts (the table of the functions), excel/generated/functions.json,
+Files: excel/src/functions.generated.ts (the table of the functions), excel/src/settings.generated.ts
+(the setting metadata), excel/generated/functions.json,
 excel/generated/manifest.xml and excel/README.md (the user page). The header is the only list of
 functions: a header with no function stops the run. The settings functions are fixed (SETTINGS).
 """

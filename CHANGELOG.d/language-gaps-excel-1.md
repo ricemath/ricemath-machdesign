@@ -1,1 +1,1 @@
-- Excel (Office.js): the 16 functions of the C header that the folder has under another name, or cannot have, are rows in docs/language-coverage.md and leave the gap list.
+- Excel (Office.js): close sixteen language gaps with existing range and TypeScript Settings names, generated setting metadata functions, and a documented C callback limit; replay the range calls and metadata against oracle data and the C wasm exports.
