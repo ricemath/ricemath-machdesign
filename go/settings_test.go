@@ -157,3 +157,61 @@ func TestSettingsYamlFingerprint(t *testing.T) {
 		t.Fatalf("fraction round trip: %v", err)
 	}
 }
+
+// Given the existing endurance oracle, changing a coefficient affects calculation and named selection resets it.
+func TestSettingsCoefficientReplay(t *testing.T) {
+	lines, err := fixture.Lines("spec", "constants.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defaults := DefaultSettings()
+	for _, line := range lines[1:] {
+		c := strings.Split(line, "\t")
+		value, _ := strconv.ParseFloat(c[2], 64)
+		sd, _ := strconv.ParseFloat(c[3], 64)
+		s := defaults
+		key := "constants." + c[1]
+		got, err := s.Get(key)
+		if err != nil || got != (Measured{value, sd}) {
+			t.Fatalf("constant %s: %v %v", key, got, err)
+		}
+		if err := s.Set(key, Exact(value*2)); err != nil {
+			t.Fatal(err)
+		}
+		if err := s.SetNamed("constants", c[0]); err != nil || s != defaults {
+			t.Fatalf("reset %s: %v", key, err)
+		}
+	}
+	for _, row := range fatigueRows(t, "fatigue.tsv", "endurance") {
+		s := defaults
+		original, err := s.Get("endurance_limit.ratio")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := s.Set("endurance_limit.ratio", Exact(original.value*2)); err != nil {
+			t.Fatal(err)
+		}
+		before, err := EnduranceLimitEstimateWith(defaults, row.X[0])
+		if err != nil {
+			t.Fatal(err)
+		}
+		after, err := EnduranceLimitEstimateWith(s, row.X[0])
+		if err != nil {
+			t.Fatal(err)
+		}
+		limit, _ := s.Get("endurance_limit.sut_limit")
+		if row.X[0] <= limit.value {
+			close(t, row.Name, after, before*2, tolRel)
+		} else {
+			close(t, row.Name, after, before, tolRel)
+		}
+		if err := s.SetNamed("endurance_limit", defaults.EnduranceLimit); err != nil || s != defaults {
+			t.Fatalf("endurance reset: %v", err)
+		}
+	}
+	invalid := defaults
+	invalid.SizeFactor = "unknown"
+	if invalid.Validate() == nil {
+		t.Fatal("unknown set accepted")
+	}
+}
