@@ -58,7 +58,7 @@ The vector and record calls below perform one calculation. Optional scalar input
 Weld groups take an N-by-5 matrix (`x1_m`, `y1_m`, `x2_m`, `y2_m`, `leg_m`); the returned weld index is zero-based.
 `settings_set_fraction` requires `int64` numerator and denominator; `settings_fingerprint` returns `uint64`.
 
-Each argument of a function is a number or an array. Arrays must have the same size; a single number is used for each
+Each argument of an elementwise function is a number or an array. Arrays must have the same size; a single number is used for each
 element. The result has the size of the arrays. A function with several results gives them in several outputs, in the
 order of the list below.
 
