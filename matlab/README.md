@@ -54,6 +54,10 @@ ricemath:machdesign:out_of_range
 
 ## Arrays
 
+The vector and record calls below perform one calculation. Optional scalar inputs use `[]` for absence.
+Weld groups take an N-by-5 matrix (`x1_m`, `y1_m`, `x2_m`, `y2_m`, `leg_m`); the returned weld index is zero-based.
+`settings_set_fraction` requires `int64` numerator and denominator; `settings_fingerprint` returns `uint64`.
+
 Each argument of a function is a number or an array. Arrays must have the same size; a single number is used for each
 element. The result has the size of the arrays. A function with several results gives them in several outputs, in the
 order of the list below.
@@ -144,7 +148,7 @@ that give a kind or a calibration set come first: a kind is a number or a name. 
 - `curved_beam_stress(moment_n_m, force_n, area_m2, r_c_m, e_m, r_i_m, r_o_m)`: Stresses at the inner and outer fibre of a curved beam in Pa (plain call). Units: moment_n_m: N m; force_n: N; area_m2: m^2; r_c_m: m; e_m: m; r_i_m: m; r_o_m: m. Result: inner_pa, outer_pa.
 - `elastic_coefficient(e1_pa, nu1, e2_pa, nu2)`: Elastic coefficient of a gear pair in sqrt(Pa) (plain call). Units: e1_pa: Pa; nu1: 1; e2_pa: Pa; nu2: 1. Result: ze_sqrt_pa. Uncertain form.
 - `elliptic(sa_pa, sm_pa, se_pa, sy_pa)`: Safety factor of the elliptic line; `out_no_load` is 1 when the stress is 0. Units: sa_pa: Pa; sm_pa: Pa; se_pa: Pa; sy_pa: Pa. Result: safety_factor. Uncertain form.
-- `endurance_limit_estimate(, sut_pa)`: Estimate of the endurance limit of a test bar (plain call). Units: sut_pa: Pa. Result: se_prime_pa. Optional argument `'settings'`.
+- `endurance_limit_estimate(sut_pa)`: Estimate of the endurance limit of a test bar (plain call). Units: sut_pa: Pa. Result: se_prime_pa. Optional argument `'settings'`.
 - `fatigue_notch_factor(kt, q)`: Fatigue notch factor (plain call). Units: kt: 1; q: 1. Result: kf. Uncertain form.
 - `gear_tooth_bending_stress(wt_n, b_m, m_m, y, k)`: Bending stress of a gear tooth in Pa (plain call). Units: wt_n: N; b_m: m; m_m: m; y: 1; k: 1. Result: sigma_pa. Uncertain form.
 - `gear_tooth_contact_stress(wt_n, b_m, d1_m, d2_m, pressure_angle_rad, ze_sqrt_pa, k)`: Contact stress of a gear tooth in Pa; an internal gear has a negative `d2_m` (plain call). Units: wt_n: N; b_m: m; d1_m: m; d2_m: m; pressure_angle_rad: rad; ze_sqrt_pa: Pa^0.5; k: 1. Result: sigma_pa. Uncertain form.
@@ -194,10 +198,20 @@ that give a kind or a calibration set come first: a kind is a number or a name. 
 - `tresca_stress(s1_pa, s2_pa, s3_pa)`: Tresca stress (plain call). Units: s1_pa: Pa; s2_pa: Pa; s3_pa: Pa. Result: sigma_pa. Uncertain form.
 - `von_mises_safety_factor(sigma_xx_pa, sigma_yy_pa, sigma_zz_pa, sigma_xy_pa, sigma_yz_pa, sigma_zx_pa, sy_pa)`: Von Mises safety factor; `out_no_load` is 1 when the stress is 0 (the factor is then infinity). Units: sigma_xx_pa: Pa; sigma_yy_pa: Pa; sigma_zz_pa: Pa; sigma_xy_pa: Pa; sigma_yz_pa: Pa; sigma_zx_pa: Pa; sy_pa: Pa. Result: safety_factor. Uncertain form.
 - `von_mises_stress(sigma_xx_pa, sigma_yy_pa, sigma_zz_pa, sigma_xy_pa, sigma_yz_pa, sigma_zx_pa)`: Von Mises stress (plain call). Units: sigma_xx_pa: Pa; sigma_yy_pa: Pa; sigma_zz_pa: Pa; sigma_xy_pa: Pa; sigma_yz_pa: Pa; sigma_zx_pa: Pa. Result: sigma_pa. Uncertain form.
+- `bolted_joint(kb_n_per_m, km_n_per_m, fi_n, p_n, at_m2, sp_pa, n_bolts)`: Factors of a preloaded bolted joint (plain call). Results: c, separation_factor, bolt_stress_pa, proof_factor, load_factor.
+- `clamped_member_stiffness(d_m, d_w_m, layer_thickness_m, layer_modulus_pa)`: Stiffness of the clamped members in N/m (plain call). Layers: 1 to 8, as thickness and modulus arrays. Results: km_n_per_m.
+- `clamped_member_stiffness_with(settings, d_m, d_w_m, layer_thickness_m, layer_modulus_pa)`: Stiffness of the clamped members in N/m, with a settings block (cone half angle). Results: km_n_per_m.
+- `fillet_weld_group_stress(welds, fx_n, fy_n, fz_n, mx_n_m, my_n_m, torsion_n_m)`: Largest stress of a group of fillet welds; `out_weld` is the index of the weld that holds the point. Results: centroid_x_m, centroid_y_m, area_m2, i_xx_m4, i_yy_m4, i_xy_m4, max_stress_pa, point_x_m, point_y_m, weld.
+- `hertz_cylinder_contact(force_n, e1_pa, nu1, d1_m, e2_pa, nu2, d2_m, length_m)`: Hertz contact of two parallel cylinders; a null diameter is a flat plane. Results: b_m, p_max_pa.
+- `hertz_sphere_contact(force_n, e1_pa, nu1, d1_m, e2_pa, nu2, d2_m)`: Hertz contact of two spheres; a null diameter is a flat plane. Results: a_m, p_max_pa, approach_m.
+- `marin_endurance_limit(se_prime_pa, surface, size, load, temperature, reliability, miscellaneous)`: Endurance limit with the Marin factors; a null factor is not used. `out_used` has 6 entries. Results: se_pa, used.
+- `palmgren_miner_damage(applied, to_failure)`: Palmgren-Miner damage sum of the cycles `applied` and `to_failure` (plain call). Results: damage.
+- `settings_fingerprint(settings)`: The fingerprint (FNV-1a, 64 bit) of the settings text. Results: out.
+- `settings_set_fraction(settings, key, num, den)`: Set a setting to the exact fraction `num / den`. Results: settings block.
 
 ## Not in the package
 
-These functions of the C library take arrays, a callback or a record. The package does not wrap them yet: `bolted_joint`, `clamped_member_stiffness`, `clamped_member_stiffness_with`, `fillet_weld_group_stress`, `hertz_cylinder_contact`, `hertz_sphere_contact`, `marin_endurance_limit`, `palmgren_miner_damage`, `paris_cycles_with_geometry`.
+These functions of the C library take arrays, a callback or a record. The package does not wrap them yet: `paris_cycles_with_geometry`.
 
 ## Release notes
 

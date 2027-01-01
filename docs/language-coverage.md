@@ -7,3 +7,12 @@ in the table below. When the table is empty, no language has such a limit.
 
 | language | function | reason |
 |---|---|---|
+| matlab | bolt_torque_batch | the name is ricemath.machdesign.bolt_torque (array inputs) |
+| matlab | endurance_limit_estimate_batch | the name is ricemath.machdesign.endurance_limit_estimate (array inputs) |
+| matlab | endurance_limit_estimate_with | the name is ricemath.machdesign.endurance_limit_estimate (the settings name-value argument) |
+| matlab | gear_tooth_bending_stress_batch | the name is ricemath.machdesign.gear_tooth_bending_stress (array inputs) |
+| matlab | helical_spring_rate_batch | the name is ricemath.machdesign.helical_spring_rate (array inputs) |
+| matlab | helical_spring_stress_batch | the name is ricemath.machdesign.helical_spring_stress (array inputs) |
+| matlab | octahedral_shear_stress_batch | the name is ricemath.machdesign.octahedral_shear_stress (array inputs) |
+| matlab | paris_cycles_with_geometry | The MEX gateway has no function-handle callback bridge; the C geometry callback has no user context parameter to carry a MATLAB handle. |
+| matlab | tresca_stress_batch | the name is ricemath.machdesign.tresca_stress (array inputs) |
