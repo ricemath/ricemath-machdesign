@@ -195,6 +195,9 @@ The Fortran package has the same calls as the Python package: `settings_init` (t
 
 ## In MATLAB and GNU Octave
 
+`settings_set_fraction(block, key, num, den)` sets an exact fraction using scalar `int64` integers.
+`settings_fingerprint(block)` returns the settings identifier as a scalar `uint64`.
+
 The calls `settings`, `settings_from_file`, `settings_from_env`, `settings_apply_yaml`, `settings_set`, `settings_get`, `settings_yaml`, `describe`, `default_settings` and `set_default_settings` of the package `ricemath.machdesign` use the same config text, the same keys and the same order of the sources as the Python package. A call takes `'settings', block`. See `matlab/README.md`.
 
 ## R

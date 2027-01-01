@@ -39,4 +39,13 @@ in the table below. When the table is empty, no language has such a limit.
 | excel-xll | settings_validate | the call has no output value, only a status; each function of the add-in checks its settings text and shows #VALUE! when it is not valid |
 | excel-xll | size_factor | the calibration set is a text key that the add-in does not pass, and a name list of the set is not a worksheet type |
 | excel-xll | tresca_stress_batch | Excel fills a range with one call for each cell, and a worksheet function cannot take a list of calls |
+| matlab | bolt_torque_batch | the name is ricemath.machdesign.bolt_torque (array inputs) |
+| matlab | endurance_limit_estimate_batch | the name is ricemath.machdesign.endurance_limit_estimate (array inputs) |
+| matlab | endurance_limit_estimate_with | the name is ricemath.machdesign.endurance_limit_estimate (the settings name-value argument) |
+| matlab | gear_tooth_bending_stress_batch | the name is ricemath.machdesign.gear_tooth_bending_stress (array inputs) |
+| matlab | helical_spring_rate_batch | the name is ricemath.machdesign.helical_spring_rate (array inputs) |
+| matlab | helical_spring_stress_batch | the name is ricemath.machdesign.helical_spring_stress (array inputs) |
+| matlab | octahedral_shear_stress_batch | the name is ricemath.machdesign.octahedral_shear_stress (array inputs) |
+| matlab | paris_cycles_with_geometry | The MEX gateway has no function-handle callback bridge; the C geometry callback has no user context parameter to carry a MATLAB handle. |
+| matlab | tresca_stress_batch | the name is ricemath.machdesign.tresca_stress (array inputs) |
 

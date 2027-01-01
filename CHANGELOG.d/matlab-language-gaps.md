@@ -1,0 +1,1 @@
+- Add MATLAB calls for joint, contact, weld, fatigue and exact settings operations, with oracle replays; document array-call names and the geometry callback boundary.
