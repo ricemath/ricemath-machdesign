@@ -2,7 +2,7 @@
 # Gate of the Kotlin package: generator check, build, tests and the example of the page.
 set -euo pipefail
 cd "${BASH_SOURCE[0]%/*}/.."
-command -v kotlinc >/dev/null 2>&1 || { echo "command -v kotlinc >/dev/null 2>&1 || { echo "MISSING TOOL: kotlinc" >&2; exit 1; }"; exit 0; }
+command -v kotlinc >/dev/null 2>&1 || { echo "MISSING TOOL: kotlinc" >&2; exit 1; }
 for tool in javac java python3 cargo; do
     command -v "$tool" >/dev/null 2>&1 || { echo "gate: missing tool: $tool" >&2; exit 1; }
 done
