@@ -53,6 +53,7 @@ func (s Settings) Validate() error {
 	return s.validateCoefficients()
 }
 
+// DescribeSettings describes every setting in specification order.
 func DescribeSettings() []SettingInfo {
 	return []SettingInfo{
 		{"constants", "", "spec/constants.tsv", "", false, "The physical constants. Each constant is finite and above 0."},

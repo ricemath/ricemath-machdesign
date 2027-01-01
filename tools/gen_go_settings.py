@@ -49,7 +49,7 @@ def render() -> str:
 def metadata(rows: list[dict[str, str]]) -> list[str]:
     """Generate config accessors and data from the existing settings specifications."""
     q = json.dumps
-    out = ["func DescribeSettings() []SettingInfo { return []SettingInfo{"]
+    out = ["// DescribeSettings describes every setting in specification order.", "func DescribeSettings() []SettingInfo { return []SettingInfo{"]
     for row in rows:
         unit = "" if row["unit"] == "-" else row["unit"]
         locator = "" if row["locator"] == "-" else row["locator"]
@@ -60,22 +60,9 @@ def metadata(rows: list[dict[str, str]]) -> list[str]:
     for row in rows:
         if row["kind"] == "numeric":
             out.append(f'case {q(row["key"])}: return &s.{camel(row["key"])}')
-    with (ROOT / "spec/constants.tsv").open(newline="") as stream:
-        constants = list(csv.DictReader(stream, delimiter="\t"))
-    with (ROOT / "spec/calibrations/shipped.tsv").open(newline="") as stream:
-        calibrations = list(csv.DictReader(stream, delimiter="\t"))
-    coefficients = []
-    for row in constants:
-        coefficients.append(("constants." + row["field"], row["value"], row["sd"],
-                             "codata2022", False))
-    for row in calibrations:
-        if row["coefficient"] in {"scatter"} or "." in row["coefficient"]:
-            continue
-        field = next(r["key"] for r in rows if r["default"] == row["key"])
-        coefficients.append((field + "." + row["coefficient"], row["value"], row["sd"],
-                             "spec/calibrations/shipped.tsv", "exponent" in row["coefficient"]))
+    coefficients = coefficient_data(rows)
     for index, (key, *_rest) in enumerate(coefficients):
-        out.append(f'case {q(key)}: return &s.coefficients[{index}]')
+        out.append(f"case {q(key)}: return &s.coefficients[{index}]")
     out += ["}; return nil }", "func defaultCoefficients() [14]Measured { return [14]Measured{"]
     out += [f"{{value: {value}, stdDev: {sd}}}," for _, value, sd, _, _ in coefficients]
     out += ["} }", "var settingCoefficients = []settingCoefficient{"]
@@ -83,7 +70,7 @@ def metadata(rows: list[dict[str, str]]) -> list[str]:
         out.append("{" + f"{q(key)}, {q(cite)}, {str(negative).lower()}" + "},")
     citations = ["choice of the textbook method of the clamped members",
                  "NASA TP-2013-215305 REV1 eq. 8", "NASA TP-2013-215305 REV1 p. 10"]
-    for row, cite in zip((r for r in rows if r["kind"] == "numeric"), citations):
+    for row, cite in zip((r for r in rows if r["kind"] == "numeric"), citations, strict=True):
         out.append("{" + f'{q(row["key"])}, {q(cite)}, false' + "},")
     out += ["}", "func (s *Settings) named(key string) *string { switch key {"]
     for row in rows:
@@ -91,6 +78,23 @@ def metadata(rows: list[dict[str, str]]) -> list[str]:
             out.append(f'case {q(row["key"])}: return &s.{camel(row["key"])}')
     out += ["}; return nil }", ""]
     return out
+
+
+def coefficient_data(rows: list[dict[str, str]]) -> list[tuple[str, str, str, str, bool]]:
+    """Read the numeric coefficients supported by the core settings API."""
+    with (ROOT / "spec/constants.tsv").open(newline="") as stream:
+        constants = list(csv.DictReader(stream, delimiter="\t"))
+    with (ROOT / "spec/calibrations/shipped.tsv").open(newline="") as stream:
+        calibrations = list(csv.DictReader(stream, delimiter="\t"))
+    coefficients = [("constants." + row["field"], row["value"], row["sd"],
+                     "codata2022", False) for row in constants]
+    for row in calibrations:
+        if row["coefficient"] == "scatter" or "." in row["coefficient"]:
+            continue
+        field = next(r["key"] for r in rows if r["default"] == row["key"])
+        coefficients.append((field + "." + row["coefficient"], row["value"], row["sd"],
+                             "spec/calibrations/shipped.tsv", "exponent" in row["coefficient"]))
+    return coefficients
 
 
 def stale() -> bool:

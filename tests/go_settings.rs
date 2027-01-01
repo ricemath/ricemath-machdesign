@@ -23,14 +23,32 @@ fn go_settings_replay_and_language_names() {
         ("settings_validate", "Settings.Validate"),
         ("settings_yaml", "Settings.Yaml"),
     ] {
-        assert!(table.contains(&format!("| go | {name} | the name is {go} |")), "{name}");
+        assert!(
+            table.contains(&format!("| go | {name} | the name is {go} |")),
+            "{name}"
+        );
     }
     let out = Command::new("go")
         .args(["test", "-race", "-count=1", "./..."])
+        .env(
+            "RM_GO_SETTINGS_YAML",
+            ricemath_machdesign::Settings::DEFAULT.yaml().to_string(),
+        )
+        .env(
+            "RM_GO_SETTINGS_FINGERPRINT",
+            ricemath_machdesign::Settings::DEFAULT
+                .fingerprint()
+                .to_string(),
+        )
         .env("GOPROXY", "off")
         .env("GOTOOLCHAIN", "local")
         .current_dir(root.join("go"))
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}\n{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}\n{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
 }

@@ -2,6 +2,7 @@ package machdesign
 
 import (
 	"errors"
+	"os"
 	"reflect"
 	"strconv"
 	"strings"
@@ -34,6 +35,10 @@ func TestSettingsConfigReplay(t *testing.T) {
 				count, _ := strconv.Atoi(want[1])
 				if err != nil || n != count {
 					t.Fatalf("count %d, error %v; want %s", n, err, c[3])
+				}
+				restored := DefaultSettings()
+				if _, err := restored.ApplyYaml(s.Yaml()); err != nil || restored != s {
+					t.Fatalf("case round trip: %v", err)
 				}
 			} else {
 				var e *ConfigError
@@ -131,6 +136,12 @@ func TestSettingsYamlFingerprint(t *testing.T) {
 	restored := DefaultSettings()
 	if _, err := restored.ApplyYaml(text); err != nil || restored != s {
 		t.Fatalf("round trip: %v", err)
+	}
+	if want, ok := os.LookupEnv("RM_GO_SETTINGS_YAML"); ok && text != want {
+		t.Fatalf("YAML differs from Rust:\n%s", text)
+	}
+	if want, ok := os.LookupEnv("RM_GO_SETTINGS_FINGERPRINT"); ok && strconv.FormatUint(s.Fingerprint(), 10) != want {
+		t.Fatal("fingerprint differs from Rust")
 	}
 	if restored.Fingerprint() != s.Fingerprint() {
 		t.Fatal("fingerprint changed")
