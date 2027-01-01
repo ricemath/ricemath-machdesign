@@ -6,6 +6,7 @@ Usage: gen_go_settings.py [--check]   (--check fails when the committed file dif
 from __future__ import annotations
 
 import csv
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -28,20 +29,72 @@ def render() -> str:
            "type Settings struct {"]
     out += [f"\t// {camel(r['key'])} names the set of {r['key']}.\n\t{camel(r['key'])} string" for r in sets]
     out += [f"\t// {camel(r['key'])} is in {r['unit']}: range {r['min']} to {r['max']}.\n\t{camel(r['key'])} Measured" for r in nums]
-    out += ["}", "", "// DefaultSettings gives the defaults of spec/settings.tsv.", "func DefaultSettings() Settings {",
+    out += ["\tcoefficients [14]Measured", "}", "", "// DefaultSettings gives the defaults of spec/settings.tsv.", "func DefaultSettings() Settings {",
             "\treturn Settings{"]
     out += [f"\t\t{camel(r['key'])}: \"{r['default']}\"," for r in sets]
     out += [f"\t\t{camel(r['key'])}: Measured{{value: {float(r['default'])!r}, stdDev: {float(r['sd'])!r}}}," for r in nums]
-    out += ["\t}", "}", "", "// Validate checks each numeric setting: finite, in its range, with a valid standard deviation.",
+    out += ["\t\tcoefficients: defaultCoefficients(),", "\t}", "}", "", "// Validate checks each numeric setting: finite, in its range, with a valid standard deviation.",
             "func (s Settings) Validate() error {", "\tfor _, c := range []struct {",
             "\t\tkey      string", "\t\tm        Measured", "\t\tmin, max float64", "\t}{"]
     out += [f"\t\t{{\"{r['key']}\", s.{camel(r['key'])}, {float(r['min'])!r}, {float(r['max'])!r}}}," for r in nums]
     out += ["\t} {", "\t\tif !(c.m.value >= c.min && c.m.value <= c.max) {",
             "\t\t\treturn &Error{Kind: KindBadSetting, Argument: c.key}", "\t\t}",
             "\t\tif _, err := NewMeasured(c.m.value, c.m.stdDev); err != nil {",
-            "\t\t\treturn &Error{Kind: KindBadSetting, Argument: c.key}", "\t\t}", "\t}", "\treturn nil", "}", ""]
+            "\t\t\treturn &Error{Kind: KindBadSetting, Argument: c.key}", "\t\t}", "\t}", "\treturn s.validateCoefficients()", "}", ""]
+    out += metadata(rows)
     text = "\n".join(out)
     return subprocess.run(["gofmt"], input=text, capture_output=True, text=True, check=True).stdout
+
+
+def metadata(rows: list[dict[str, str]]) -> list[str]:
+    """Generate config accessors and data from the existing settings specifications."""
+    q = json.dumps
+    out = ["// DescribeSettings describes every setting in specification order.", "func DescribeSettings() []SettingInfo { return []SettingInfo{"]
+    for row in rows:
+        unit = "" if row["unit"] == "-" else row["unit"]
+        locator = "" if row["locator"] == "-" else row["locator"]
+        exact = str(row["kind"] == "numeric" and float(row["sd"]) == 0).lower()
+        out.append("{" + ",".join([q(row["key"]), q(unit), q(row["citation"]),
+                                    q(locator), exact, q(row["text"])]) + "},")
+    out += ["} }", "func (s *Settings) numeric(key string) *Measured { switch key {"]
+    for row in rows:
+        if row["kind"] == "numeric":
+            out.append(f'case {q(row["key"])}: return &s.{camel(row["key"])}')
+    coefficients = coefficient_data(rows)
+    for index, (key, *_rest) in enumerate(coefficients):
+        out.append(f"case {q(key)}: return &s.coefficients[{index}]")
+    out += ["}; return nil }", "func defaultCoefficients() [14]Measured { return [14]Measured{"]
+    out += [f"{{value: {value}, stdDev: {sd}}}," for _, value, sd, _, _ in coefficients]
+    out += ["} }", "var settingCoefficients = []settingCoefficient{"]
+    for key, _, _, cite, negative in coefficients:
+        out.append("{" + f"{q(key)}, {q(cite)}, {str(negative).lower()}" + "},")
+    citations = ["choice of the textbook method of the clamped members",
+                 "NASA TP-2013-215305 REV1 eq. 8", "NASA TP-2013-215305 REV1 p. 10"]
+    for row, cite in zip((r for r in rows if r["kind"] == "numeric"), citations, strict=True):
+        out.append("{" + f'{q(row["key"])}, {q(cite)}, false' + "},")
+    out += ["}", "func (s *Settings) named(key string) *string { switch key {"]
+    for row in rows:
+        if row["kind"] == "set":
+            out.append(f'case {q(row["key"])}: return &s.{camel(row["key"])}')
+    out += ["}; return nil }", ""]
+    return out
+
+
+def coefficient_data(rows: list[dict[str, str]]) -> list[tuple[str, str, str, str, bool]]:
+    """Read the numeric coefficients supported by the core settings API."""
+    with (ROOT / "spec/constants.tsv").open(newline="") as stream:
+        constants = list(csv.DictReader(stream, delimiter="\t"))
+    with (ROOT / "spec/calibrations/shipped.tsv").open(newline="") as stream:
+        calibrations = list(csv.DictReader(stream, delimiter="\t"))
+    coefficients = [("constants." + row["field"], row["value"], row["sd"],
+                     "codata2022", False) for row in constants]
+    for row in calibrations:
+        if row["coefficient"] == "scatter" or "." in row["coefficient"]:
+            continue
+        field = next(r["key"] for r in rows if r["default"] == row["key"])
+        coefficients.append((field + "." + row["coefficient"], row["value"], row["sd"],
+                             "spec/calibrations/shipped.tsv", "exponent" in row["coefficient"]))
+    return coefficients
 
 
 def stale() -> bool:

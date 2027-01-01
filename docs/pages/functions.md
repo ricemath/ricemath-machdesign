@@ -192,6 +192,8 @@ The same functions are in C#: `csharp/README.md` lists each one with its inputs 
 
 - `Error`: the plain error of a function. `OutOfRange { argument }`, `NotFinite { argument }`, `BadSetting { key }`.
 - `Measured<f64>`: a value and a standard deviation (`new`, `exact`, `value`, `std_dev`). A standard deviation of 0 is an exact number.
+
+See the guide [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 - `Uncertain<f64>`: a result with `value`, `std_dev` and an optional `Warning`.
 - `Warning`, `WarningKind` (`NearLimit`, `OutsideCalibration`).
 - `Unavailable` and `Field<T>`: one output of a function that cannot be given at this point.
@@ -784,11 +786,13 @@ The COBOL package in `cobol/` calls each function of this page as `CALL "rm_mach
 
 The package `ricemath.machdesign` (folder `matlab/`) has each function of this page that takes numbers, with the same name and argument names. Arrays work element by element. With two outputs, or with a `measured` input, a function that has the `_u` form gives the uncertain result. See `matlab/README.md`.
 
-Ada: the spring, contact, bolt, joint, stress, drive, fracture and fatigue functions (plain forms, and the `_with` forms of the bearing exponent) are in `ada/` (see `ada/README.md`). Calibrations and uncertain numbers are not in the Ada library yet.
+Ada: the spring, contact, bolt, joint, stress, drive, fracture and fatigue functions (plain forms, and the `_with` forms of the bearing exponent) are in `ada/` (see `ada/README.md`). Settings and the `_u` and `_propagate` forms are described on the Ada page.
 
 ## Go
 
 The Go library in `go/` has the functions of the modules `spring`, `contact`, `bolt`, `stress`, `fatigue`, `drive`, `fracture` and `joint` as PascalCase functions with the same SI units (for example `HelicalSpringStress`, `BoltTorque`, `VonMisesStress`, `ShaftDiameterDeGoodman`, `ParisCycles`). Each gives a value and an error. The forms with a standard deviation are the `U` and `Propagate` functions. The `_with` form of a function with settings is the `With` function. A diameter that is `nil` means a flat surface. The array calls (`_batch`) are not in Go: use a loop. See `go/README.md`.
+
+Settings: `DefaultSettings()`, `Settings.Get`, `Settings.Set`, `Settings.SetFraction`, `Settings.SetNamed`, `Settings.ApplyYaml`, `Settings.Validate`, `Settings.Yaml`, `Settings.Fingerprint`, `DescribeSettings()` and `len(DescribeSettings())`; see [settings](settings.md#in-go).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
@@ -796,3 +800,9 @@ The Go library in `go/` has the functions of the modules `spring`, `contact`, `b
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-machdesign/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-machdesign/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+Ada array calls are in `Ricemath_Machdesign.Batch`: `Octahedral_Shear_Stress_Batch`,
+`Tresca_Stress_Batch`, `Helical_Spring_Stress_Batch`, `Helical_Spring_Rate_Batch`,
+`Bolt_Torque_Batch`, `Gear_Tooth_Bending_Stress_Batch` and
+`Endurance_Limit_Estimate_Batch`. Each writes scalar result records into a caller
+array; see [the Ada page](../../ada/README.md#batch-calls) for length and error handling.

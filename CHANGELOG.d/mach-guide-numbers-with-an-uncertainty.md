@@ -1,0 +1,1 @@
+- Add a guide page, numbers with an uncertainty, with checked Rust and Python examples, linked from the README, the guide index and the function page.

@@ -195,6 +195,9 @@ The Fortran package has the same calls as the Python package: `settings_init` (t
 
 ## In MATLAB and GNU Octave
 
+`settings_set_fraction(block, key, num, den)` sets an exact fraction using scalar `int64` integers.
+`settings_fingerprint(block)` returns the settings identifier as a scalar `uint64`.
+
 The calls `settings`, `settings_from_file`, `settings_from_env`, `settings_apply_yaml`, `settings_set`, `settings_get`, `settings_yaml`, `describe`, `default_settings` and `set_default_settings` of the package `ricemath.machdesign` use the same config text, the same keys and the same order of the sources as the Python package. A call takes `'settings', block`. See `matlab/README.md`.
 
 ## R
@@ -205,7 +208,9 @@ Ada: the spring, contact, bolt, joint, stress, drive, fracture and fatigue funct
 
 ## In Go
 
-The Go library has the record `Settings` with the defaults of the library (`DefaultSettings()`) and `Validate()`. The functions `ClampedMemberStiffnessWith`, `EnduranceLimitEstimateWith`, `BearingL10LifeWith`, `BearingL10LifeWithU` and `BearingL10HoursWith` take it. Settings from a text or a file, from the variables `RICEMATH_MACHDESIGN_*`, a default that you set, `describe` and YAML output are open. See `go/README.md`.
+`DefaultSettings()` gives a `Settings` value. Its methods are `Get`, `Set`, `SetFraction`, `SetNamed`, `ApplyYaml`, `Validate`, `Yaml` and `Fingerprint`. `DescribeSettings()` returns all metadata records, and `len(DescribeSettings())` gives their count. Numeric access includes coefficients such as `endurance_limit.ratio` and standard deviations with the suffix `_sd`. YAML application is transactional; configuration errors include a line and byte span. The YAML text and fingerprint follow the Rust core.
+
+The functions `ClampedMemberStiffnessWith`, `EnduranceLimitEstimateWith` and the bearing `With` forms take settings explicitly. The program supplies text; it handles files and environment variables itself. See [the Go page](../../go/README.md#settings).
 
 ## In COBOL
 
