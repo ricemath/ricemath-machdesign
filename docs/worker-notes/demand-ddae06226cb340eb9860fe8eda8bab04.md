@@ -1,0 +1,1 @@
+- excel-xll: none of the 21 can be a worksheet function (lists, records, fn pointer, in-place buffer, u64); wrote table rows, ran --write.

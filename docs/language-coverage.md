@@ -7,3 +7,24 @@ in the table below. When the table is empty, no language has such a limit.
 
 | language | function | reason |
 |---|---|---|
+| excel-xll | bolt_torque_batch | Excel fills a range with one call for each cell, and a worksheet function cannot take a list of calls |
+| excel-xll | clamped_member_stiffness | the layer thicknesses and moduli are two lists of different length, and a worksheet function cannot take them as a typed list |
+| excel-xll | clamped_member_stiffness_with | the layer thicknesses and moduli are two lists of different length, and a worksheet function cannot take them as a typed list |
+| excel-xll | endurance_limit_estimate_batch | Excel fills a range with one call for each cell, and a worksheet function cannot take a list of calls |
+| excel-xll | fillet_weld_group_stress | the input is a list of weld records, and a cell cannot hold a record |
+| excel-xll | gear_tooth_bending_stress_batch | Excel fills a range with one call for each cell, and a worksheet function cannot take a list of calls |
+| excel-xll | helical_spring_rate_batch | Excel fills a range with one call for each cell, and a worksheet function cannot take a list of calls |
+| excel-xll | helical_spring_stress_batch | Excel fills a range with one call for each cell, and a worksheet function cannot take a list of calls |
+| excel-xll | hertz_cylinder_contact | the diameters of each body are an optional list, and the result has several values of different kind |
+| excel-xll | hertz_sphere_contact | the diameters of each body are an optional list, and the result has several values of different kind |
+| excel-xll | marin_endurance_limit | each Marin factor is an optional list of coefficients, and the result has a value and a list of used flags |
+| excel-xll | octahedral_shear_stress_batch | Excel fills a range with one call for each cell, and a worksheet function cannot take a list of calls |
+| excel-xll | palmgren_miner_damage | the inputs are two lists of different length (applied and to failure cycles) that need a typed list |
+| excel-xll | paris_cycles_with_geometry | the geometry factor is a function pointer, and a cell cannot hold a function |
+| excel-xll | settings_fingerprint | the result is a 64-bit unsigned integer, and a cell holds a double that is exact only to 2^53 |
+| excel-xll | settings_set | the call changes the settings buffer of the caller in place, and a worksheet function cannot change a cell that it reads |
+| excel-xll | settings_set_fraction | the call changes the settings buffer of the caller in place, and a worksheet function cannot change a cell that it reads |
+| excel-xll | settings_set_named | the call changes the settings buffer of the caller in place, and a worksheet function cannot change a cell that it reads |
+| excel-xll | settings_validate | the call has no output value, only a status; each function of the add-in checks its settings text and shows #VALUE! when it is not valid |
+| excel-xll | size_factor | the calibration set is a text key that the add-in does not pass, and a name list of the set is not a worksheet type |
+| excel-xll | tresca_stress_batch | Excel fills a range with one call for each cell, and a worksheet function cannot take a list of calls |
