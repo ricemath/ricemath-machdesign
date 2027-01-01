@@ -1,1 +1,2 @@
 - Complete the remaining settings coverage for COBOL, Fortran, Java, Python and WebAssembly: document existing calls and names, add Fortran metadata access and Python validation, and replay settings metadata and config cases.
+- Preserve the Java YAML settings documentation in its generator input and retain all merged language coverage rows in alphabetical order.
