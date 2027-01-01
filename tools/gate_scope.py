@@ -54,7 +54,20 @@ CORE = re.compile(
 )
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
-NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+# Pages and text files that no language step reads; the checks that read them still run.
+NEUTRAL = (
+    "CHANGELOG.d/",
+    "PROVENANCE.d/",
+    "CHANGELOG.md",
+    "AGENTS.md",
+    "README.md",
+    "docs/",
+)
+# A change only in these folders runs the Rust steps (the CORE marker) and the repository checks.
+RUST_ONLY = ("tests/",)
+CORE_MARK = "@rust"
+# Folders whose files name their language in the file name (for example 50-java-jar.sh).
+PARTS = re.compile(r"(tools/gate\.d/|tools/language_gaps/|tools/lint/baseline\.d/)([^/]+)")
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
@@ -62,8 +75,6 @@ END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGAT
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL):
-        return ""
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -71,13 +82,23 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
+    part = PARTS.fullmatch(name) or PARTS.match(name)
+    if part:
+        words = set(re.split(r"[-_.]", part[2]))
+        found = [lang for lang, (_, _, stems) in LANGUAGES.items() if words & set(stems)]
+        # A gate part with no language name, or with two, sends the change to the whole gate.
+        return found[0] if len(found) == 1 else None
+    if name.startswith(RUST_ONLY):
+        return CORE_MARK
+    if name.startswith(NEUTRAL):
+        return ""
     return None
 
 
 def kept(changed: list[str]) -> set[str] | None:
     """Return the languages whose steps run, or None for the whole gate."""
     owners = [owner(name) for name in changed]
-    if None in owners or not any(owners):
+    if not owners or None in owners:
         return None
     langs = {str(x) for x in owners if x}
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
@@ -160,7 +181,11 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and CORE_MARK not in langs)
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -207,8 +232,22 @@ def self_test() -> int:
         f"{files}: wrong languages"
         for files, want in (
             (["perl/a.pm", "src/lib.rs"], None),
-            (["CHANGELOG.md"], None),
+            (["CHANGELOG.md"], set()),
+            (["AGENTS.md", "README.md", "docs/pages/x.md"], set()),
+            (["docs/python/a.md"], {"python"}),
             ([], None),
+            (["tests/a.rs"], {"@rust"}),
+            (["tests/a.rs", "src/lib.rs"], None),
+            (["capi/a.rs"], None),
+            (["src/lib.rs"], None),
+            (["unknown.txt"], None),
+            (["tools/gate.d/50-java-jar.sh"], {"java", "kotlin"}),
+            (["tools/gate.d/65-perl-cpan.sh"], {"perl"}),
+            (["tools/gate.d/80-npm-package.sh"], None),
+            (["tools/language_gaps/r.txt"], {"r"}),
+            (["tools/lint/baseline.d/wasm.txt"], {"wasm", "excel", "sheets"}),
+            (["tools/lint/check_lints.py"], None),
+            (["excel/a.bas"], {"excel", "wasm", "xll"}),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
         )
