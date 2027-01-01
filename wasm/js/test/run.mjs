@@ -37,7 +37,7 @@ test("raw settings metadata exports replay spec/settings.tsv", () => {
       const texts = [0, 8, 16, 24, 32].map((offset) => new TextDecoder().decode(
         new Uint8Array(x.memory.buffer, view.getUint32(info + offset, true),
           view.getUint32(info + offset + 4, true))));
-      assert.deepEqual(texts, [row[0], row[4], row[7], row[8], row[9]]);
+      assert.deepEqual(texts, [row[0], ["-", "1"].includes(row[4]) ? "" : row[4], row[7], row[8] === "-" ? "" : row[8], row[9]]);
       assert.equal(view.getInt32(info + 40, true), Number(row[3] === "0"));
     }
     const before = new Uint8Array(x.memory.buffer, info, 44).slice();

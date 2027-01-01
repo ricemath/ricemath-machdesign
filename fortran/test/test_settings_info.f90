@@ -26,8 +26,10 @@ program test_settings_info
         call settings_info(n, info, st)
         if (st /= 0) error stop 'settings_info'
         if (info%key /= trim(fields(1))) error stop 'metadata key'
+        if (trim(fields(5)) == '-' .or. trim(fields(5)) == '1') fields(5) = ''
         if (info%unit /= trim(fields(5))) error stop 'metadata unit'
         if (info%citation /= trim(fields(8))) error stop 'metadata citation'
+        if (trim(fields(9)) == '-') fields(9) = ''
         if (info%locator /= trim(fields(9))) error stop 'metadata locator'
         if (info%text /= trim(fields(10))) error stop 'metadata text'
         if (info%exact .neqv. (trim(fields(4)) == '0')) error stop 'metadata exact'

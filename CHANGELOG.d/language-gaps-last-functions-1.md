@@ -1,0 +1,1 @@
+- Complete the remaining settings coverage for COBOL, Fortran, Java, Python and WebAssembly: document existing calls and names, add Fortran metadata access and Python validation, and replay settings metadata and config cases.
