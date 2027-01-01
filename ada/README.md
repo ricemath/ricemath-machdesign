@@ -100,7 +100,7 @@ Read settings from a text with `Apply_Yaml` and `From_Yaml`, from a file with `L
 `Apply_Env_Text`, and from the variables `RICEMATH_MACHDESIGN_*` with `Apply_Env_Var` and `Apply_Environment`.
 Each of these gives a `Config_Result` with the error kind, the line and the byte range; the settings stay as they were
 after an error. `Yaml` writes the settings as config text and `Fingerprint` gives a 64-bit FNV-1a code of that text.
-`Info` and `Describe` describe each setting. The format is the one of the other languages.
+`Info_Count` counts the settings; `Info` and `Describe` describe each setting. The format is the one of the other languages.
 
 The forms with settings are `Clamped_Member_Stiffness_With` (Bolt), `Bearing_L10_Life_With` and
 `Bearing_L10_Hours_With` (Drive) and `Endurance_Limit_Estimate_With` (Fatigue): each takes a `Settings_Record`.
@@ -114,7 +114,35 @@ A negative standard deviation gives `Bad_Std_Dev`, a matrix that is not symmetri
 positive semidefinite gives `Bad_Correlation`, and a result with no finite derivative (no load) gives `Unavailable`.
 `Warning` is `Near_Limit` when a place where the formula changes is within two standard deviations. For the tensor
 functions (`Von_Mises_Stress_U`, `Von_Mises_Safety_Factor_U`) the tensor is a `Measured_Tensor`. The fatigue functions use the default sets `nasa_rp1123` (size factor) and
-`nasa_rp1123_endurance`. The array calls (`_batch`): Not in Ada: use a loop.
+`nasa_rp1123_endurance`. The array calls are in `Ricemath_Machdesign.Batch`; see below.
+
+## Batch calls
+
+`Ricemath_Machdesign.Batch` provides these procedures:
+
+| Procedure | Input arrays, in order |
+| --- | --- |
+| `Octahedral_Shear_Stress_Batch` | `S1, S2, S3` in Pa |
+| `Tresca_Stress_Batch` | `S1, S2, S3` in Pa |
+| `Helical_Spring_Stress_Batch` | `Force, D_Mean, D` in N, m, m |
+| `Helical_Spring_Rate_Batch` | `G, D, D_Mean, Na` in Pa, m, m, coils |
+| `Bolt_Torque_Batch` | `K, D, Force` in 1, m, N |
+| `Gear_Tooth_Bending_Stress_Batch` | `Wt, B, M, Y, K` in N, m, m, 1, 1 |
+| `Endurance_Limit_Estimate_Batch` | `S : Settings_Record`, then `Sut` in Pa |
+
+Each call ends with `Output : in out Result_Array`, `Status : out Result` and
+`First_Bad : out Natural`. Inputs have type `Batch.Values`. All arrays must have
+the same length; their lower bounds may differ. Empty arrays are accepted.
+On a length mismatch, `Output` stays unchanged, `Status` is `Out_Of_Range` with
+the input name, and `First_Bad` is 0.
+
+Otherwise each output element is the corresponding scalar `Result`, with the
+same value and error fields. An invalid element has its scalar error and value
+0.0; subsequent elements are still evaluated. `Status` holds the first element
+error and `First_Bad` its index in `Output`. With no error, `Status` is `Ok` and
+`First_Bad` is 0. These Ada result records carry the element errors that the C
+batch interface reports through NaN values and a separate first-error status.
+The caller supplies all array storage.
 
 ## Functions
 
@@ -201,7 +229,7 @@ functions (`Von_Mises_Stress_U`, `Von_Mises_Safety_Factor_U`) the tensor is a `M
 | `Langer_First_Cycle (Sa, Sm, Sy)` | alternating and mean stress and yield strength in Pa | `Safety_Result`: `Sy / (Sa + abs Sm)` |
 | `Palmgren_Miner_Damage (Applied, To_Failure)` | two arrays of the same length: applied cycles (not below 0) and cycles to failure (above 0) | damage sum `n / N` |
 
-The `Safety_Result` record has `Status`, `Argument`, `Reason`, `No_Load` and `Factor`. The array calls (`_batch`): Not in Ada: use a loop.
+The `Safety_Result` record has `Status`, `Argument`, `Reason`, `No_Load` and `Factor`. The array calls are in `Ricemath_Machdesign.Batch`; see below.
 
 ## Release notes
 

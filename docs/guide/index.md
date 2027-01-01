@@ -4,6 +4,7 @@
 - [Check fatigue safety](check-fatigue-safety.md): use alternating stress and mean stress.
 - [Find a spring rate](find-a-spring-rate.md): use the wire size and coil size.
 - [Find a bolt torque](find-a-bolt-torque.md): turn a target preload into a torque.
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): carry a standard deviation through a call.
 
 ## Which function do I need?
 
