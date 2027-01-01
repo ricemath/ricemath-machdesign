@@ -3,6 +3,7 @@
 #include <Rinternals.h>
 #include <R_ext/Rdynload.h>
 #include <string.h>
+#include <stdio.h>
 #include "shim.h"
 
 #define MAX_INPUTS 32
@@ -207,6 +208,61 @@ SEXP rm_r_settings_set(SEXP st, SEXP key, SEXP value, SEXP sd)
     return r;
 }
 
+/* rm_r_settings_check(settings) -> TRUE when valid. */
+SEXP rm_r_settings_check(SEXP st)
+{
+    rm_machdesign_detail d;
+    memset(&d, 0, sizeof d);
+    int status = rm_machdesign_settings_validate(bytes(check_settings(st)), &d);
+    SEXP t = PROTECT(ScalarLogical(1));
+    SEXP r = result(status, &d, t);
+    UNPROTECT(1);
+    return r;
+}
+
+/* rm_r_settings_fingerprint(settings) -> the 64 bit fingerprint as 16 hex digits (a double holds 53 bits only). */
+SEXP rm_r_settings_fingerprint(SEXP st)
+{
+    rm_machdesign_detail d;
+    char hex[17];
+    uint64_t v = 0;
+    memset(&d, 0, sizeof d);
+    int status = rm_machdesign_settings_fingerprint(bytes(check_settings(st)), &v, &d);
+    snprintf(hex, sizeof hex, "%016llx", (unsigned long long)v);
+    SEXP s = PROTECT(ScalarString(mkChar(hex)));
+    SEXP r = result(status, &d, s);
+    UNPROTECT(1);
+    return r;
+}
+
+/* rm_r_settings_set_fraction(settings, key, num, den) -> copy; num and den are whole numbers below 2^53. */
+SEXP rm_r_settings_set_fraction(SEXP st, SEXP key, SEXP num, SEXP den)
+{
+    rm_machdesign_detail d;
+    memset(&d, 0, sizeof d);
+    SEXP copy = PROTECT(duplicate(check_settings(st)));
+    const char* k = CHAR(STRING_ELT(key, 0));
+    int status = rm_machdesign_settings_set_fraction(RAW(copy), (const uint8_t*)k, strlen(k), (int64_t)asReal(num),
+                                                     (int64_t)asReal(den), &d);
+    SEXP r = result(status, &d, copy);
+    UNPROTECT(1);
+    return r;
+}
+
+/* rm_r_settings_set_named(settings, key, set_key) -> copy */
+SEXP rm_r_settings_set_named(SEXP st, SEXP key, SEXP set_key)
+{
+    rm_machdesign_detail d;
+    memset(&d, 0, sizeof d);
+    SEXP copy = PROTECT(duplicate(check_settings(st)));
+    const char* k = CHAR(STRING_ELT(key, 0));
+    const char* n = CHAR(STRING_ELT(set_key, 0));
+    int status = rm_machdesign_settings_set_named(RAW(copy), (const uint8_t*)k, strlen(k), (const uint8_t*)n, strlen(n), &d);
+    SEXP r = result(status, &d, copy);
+    UNPROTECT(1);
+    return r;
+}
+
 /* rm_r_settings_info(index or NULL): the count, or c(key, unit, citation) of one setting. */
 SEXP rm_r_settings_info(SEXP index)
 {
@@ -236,6 +292,10 @@ static const R_CallMethodDef methods[] = {
     {"rm_r_settings_get", (DL_FUNC)&rm_r_settings_get, 2},
     {"rm_r_settings_set", (DL_FUNC)&rm_r_settings_set, 4},
     {"rm_r_settings_info", (DL_FUNC)&rm_r_settings_info, 1},
+    {"rm_r_settings_check", (DL_FUNC)&rm_r_settings_check, 1},
+    {"rm_r_settings_fingerprint", (DL_FUNC)&rm_r_settings_fingerprint, 1},
+    {"rm_r_settings_set_fraction", (DL_FUNC)&rm_r_settings_set_fraction, 4},
+    {"rm_r_settings_set_named", (DL_FUNC)&rm_r_settings_set_named, 3},
     {NULL, NULL, 0}};
 
 void R_init_ricemathmachdesign(DllInfo* dll)

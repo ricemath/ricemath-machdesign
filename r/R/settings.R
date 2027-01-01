@@ -92,3 +92,23 @@ print.ricemath_machdesign_settings <- function(x, ...) {
   if (nzchar(path)) result <- settings_from_file(path, result)
   .rm_state$settings <- settings_from_env(base = result)
 }
+
+#' Check that all settings are finite and in range; TRUE, or an error.
+settings_validate <- function(settings = .rm_state$settings) {
+  .rm_check(.Call(.C_rm_r_settings_check, unclass(settings)))
+}
+
+#' The 64 bit FNV-1a fingerprint of the settings text, as 16 hex digits.
+settings_fingerprint <- function(settings = .rm_state$settings) {
+  .rm_check(.Call(.C_rm_r_settings_fingerprint, unclass(settings)))
+}
+
+#' A copy of the settings with `key` set to the exact fraction num / den.
+settings_set_fraction <- function(key, num, den, settings = .rm_state$settings) {
+  .rm_settings(.rm_check(.Call(.C_rm_r_settings_set_fraction, unclass(settings), key, num, den)))
+}
+
+#' A copy of the settings with the set field `key` set to the named set `set_key`.
+settings_set_named <- function(key, set_key, settings = .rm_state$settings) {
+  .rm_settings(.rm_check(.Call(.C_rm_r_settings_set_named, unclass(settings), key, set_key)))
+}
