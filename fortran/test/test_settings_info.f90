@@ -26,7 +26,7 @@ program test_settings_info
         call settings_info(n, info, st)
         if (st /= 0) error stop 'settings_info'
         if (info%key /= trim(fields(1))) error stop 'metadata key'
-        if (trim(fields(5)) == '-' .or. trim(fields(5)) == '1') fields(5) = ''
+        if (trim(fields(5)) == '-') fields(5) = ''
         if (info%unit /= trim(fields(5))) error stop 'metadata unit'
         if (info%citation /= trim(fields(8))) error stop 'metadata citation'
         if (trim(fields(9)) == '-') fields(9) = ''

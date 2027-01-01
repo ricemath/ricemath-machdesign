@@ -5,3 +5,4 @@ Inspection found existing Java and raw WebAssembly exports; adding name mappings
 All ten names now leave the generated lists; the regression went from red to green. mw-test failed while passing pytest collection flags to cargo, so focused native commands are used.
 Focused Rust regression passes and native library builds. Python, Fortran, COBOL, Java and WebAssembly focused checks are running; generated files still match their generators.
 Python 14 tests, COBOL settings replay and Java 41 config cases pass. Metadata tests identified TSV empty-field notation; comparisons now map it to the API empty string.
+Fortran replays all six metadata rows and WebAssembly passes 11 tests. Final focused language suites, generator consistency and unchanged-gap checks are underway.
