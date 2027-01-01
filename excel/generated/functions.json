@@ -5631,6 +5631,30 @@
       }
     },
     {
+      "id": "SETTINGS_INFO",
+      "name": "SETTINGS_INFO",
+      "description": "Metadata of a setting: key, unit, citation, locator, exact and text.",
+      "parameters": [
+        {
+          "name": "index",
+          "description": "Zero-based index of the setting.",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SETTINGS_INFO_COUNT",
+      "name": "SETTINGS_INFO_COUNT",
+      "description": "Number of setting metadata records.",
+      "parameters": [],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "SETTINGS_DEFAULT",
       "name": "SETTINGS_DEFAULT",
       "description": "The default settings as config text.",

@@ -74,13 +74,16 @@ e$reason
 
 ## Open
 
-The functions that take arrays, a callback or a struct (`bolted_joint`, `clamped_member_stiffness`,
+The functions that take arrays, a callback, a struct or optional pointers (`bolted_joint`, `clamped_member_stiffness`,
 `hertz_*_contact`, `marin_endurance_limit`, `palmgren_miner_damage`, `paris_cycles_with_geometry`,
-`fillet_weld_group_stress`), a correlation matrix, and the batch calls are not in this package yet.
+`fillet_weld_group_stress`) and the correlation-matrix calls are not in this package: the table of
+docs/language-coverage.md gives the reason of each. The batch calls are the plain functions, which take vectors.
+The functions `settings_validate(settings)`, `settings_fingerprint(settings)` (16 hex digits),
+`settings_set_fraction(key, num, den, settings)` and `settings_set_named(key, set_key, settings)` work on a copy.
 
 ## Release notes
 
-- Unreleased: the first version of the R package. No version is published yet.
+- Unreleased: vector calls, uncertain results, settings validation, exact-fraction and named-set updates, and settings fingerprints.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

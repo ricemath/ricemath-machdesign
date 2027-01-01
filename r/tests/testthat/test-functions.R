@@ -72,7 +72,8 @@ test_that("each function refuses an input that is not finite, with kind, argumen
   for (name in getNamespaceExports(ns)) {
     fn <- get(name, ns)
     if (!is.function(fn) || name %in% c("calibrations", "settings", "settings_from_file", "settings_from_env",
-        "set_default_settings", "settings_yaml", "describe_settings")) next
+        "set_default_settings", "settings_yaml", "describe_settings", "settings_validate",
+        "settings_fingerprint", "settings_set_fraction", "settings_set_named")) next
     args <- as.list(formals(fn))
     args <- args[!names(args) %in% c("settings", "std_dev")]
     values <- lapply(names(args), function(a) {

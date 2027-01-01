@@ -75,6 +75,15 @@ Excel has no file and no environment, so you give text:
 In TypeScript, `settingsFromEnv(process.env)` reads the variables `RICEMATH_MACHDESIGN_*` of an environment object.
 The settings are checked by the same parser as the C library: a bad line gives `#VALUE!` with its reason.
 
+
+### Setting metadata and TypeScript methods
+
+`SETTINGS_INFO_COUNT()` counts the C setting records. `SETTINGS_INFO(index)` returns one row: key, unit, citation, locator, exact, text. The index starts at zero. These records describe top-level fields; `SETTINGS_DESCRIBE` expands their coefficients.
+
+The exported TypeScript `Settings` class provides `set(key, value, stdDev)`, `setFraction(key, numerator, denominator)`, `setNamed(key, setKey)`, `fingerprint()` and `validate()`. Setters change that object and return it. Call `yaml()` to pass its config text to a worksheet function. The fingerprint is a bigint; validation throws on invalid settings. These methods do not change the worksheet default.
+
+`SETTINGS_FROM_YAML(text)` applies YAML to the library defaults. It does not patch an existing settings object. A worksheet cannot provide the C function pointer required by `paris_cycles_with_geometry`.
+
 ## Functions
 
 Each function name starts with `RICEMATH.MACHDESIGN.`. A name with the ending `_U` is the form with
