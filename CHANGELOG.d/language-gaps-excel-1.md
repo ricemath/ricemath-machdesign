@@ -1,0 +1,1 @@
+- Excel (Office.js): the 16 functions of the C header that the folder has under another name, or cannot have, are rows in docs/language-coverage.md and leave the gap list.
