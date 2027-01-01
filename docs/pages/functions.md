@@ -786,7 +786,7 @@ The COBOL package in `cobol/` calls each function of this page as `CALL "rm_mach
 
 The package `ricemath.machdesign` (folder `matlab/`) has each function of this page that takes numbers, with the same name and argument names. Arrays work element by element. With two outputs, or with a `measured` input, a function that has the `_u` form gives the uncertain result. See `matlab/README.md`.
 
-Ada: the spring, contact, bolt, joint, stress, drive, fracture and fatigue functions (plain forms, and the `_with` forms of the bearing exponent) are in `ada/` (see `ada/README.md`). Calibrations and uncertain numbers are not in the Ada library yet.
+Ada: the spring, contact, bolt, joint, stress, drive, fracture and fatigue functions (plain forms, and the `_with` forms of the bearing exponent) are in `ada/` (see `ada/README.md`). Settings and the `_u` and `_propagate` forms are described on the Ada page.
 
 ## Go
 
@@ -798,3 +798,9 @@ The Go library in `go/` has the functions of the modules `spring`, `contact`, `b
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-machdesign/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-machdesign/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+Ada array calls are in `Ricemath_Machdesign.Batch`: `Octahedral_Shear_Stress_Batch`,
+`Tresca_Stress_Batch`, `Helical_Spring_Stress_Batch`, `Helical_Spring_Rate_Batch`,
+`Bolt_Torque_Batch`, `Gear_Tooth_Bending_Stress_Batch` and
+`Endurance_Limit_Estimate_Batch`. Each writes scalar result records into a caller
+array; see [the Ada page](../../ada/README.md#batch-calls) for length and error handling.

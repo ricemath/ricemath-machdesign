@@ -1,0 +1,1 @@
+- Ada: add seven batch procedures with caller-owned result arrays and oracle replay tests; record the eleven existing settings operation names in language coverage.
