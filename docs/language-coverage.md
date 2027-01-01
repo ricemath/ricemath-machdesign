@@ -7,7 +7,17 @@ in the table below. When the table is empty, no language has such a limit.
 
 | language | function | reason |
 |---|---|---|
-<<<<<<< HEAD
+| ada | settings_apply_yaml | the name is Ricemath_Machdesign.Settings.Apply_Yaml |
+| ada | settings_default | the name is Ricemath_Machdesign.Settings.Default |
+| ada | settings_fingerprint | the name is Ricemath_Machdesign.Settings.Fingerprint |
+| ada | settings_get | the name is Ricemath_Machdesign.Settings.Get |
+| ada | settings_info | the name is Ricemath_Machdesign.Settings.Info |
+| ada | settings_info_count | the name is Ricemath_Machdesign.Settings.Info_Count |
+| ada | settings_set | the name is Ricemath_Machdesign.Settings.Set |
+| ada | settings_set_fraction | the name is Ricemath_Machdesign.Settings.Set_Fraction |
+| ada | settings_set_named | the name is Ricemath_Machdesign.Settings.Set_Named |
+| ada | settings_validate | the name is Ricemath_Machdesign.Settings.Validate |
+| ada | settings_yaml | the name is Ricemath_Machdesign.Settings.Yaml |
 | excel | bolt_torque_batch | the name is BOLT_TORQUE: a range in place of a number gives an array |
 | excel | endurance_limit_estimate_batch | the name is ENDURANCE_LIMIT_ESTIMATE: a range in place of a number gives an array |
 | excel | gear_tooth_bending_stress_batch | the name is GEAR_TOOTH_BENDING_STRESS: a range in place of a number gives an array |
@@ -24,18 +34,6 @@ in the table below. When the table is empty, no language has such a limit.
 | excel | settings_set_named | the settings are config text in a cell and a function cannot change a value in place; the text is the input of each call |
 | excel | settings_validate | the name is SETTINGS_YAML: the parser checks the text and a bad line gives #VALUE! with its reason |
 | excel | tresca_stress_batch | the name is TRESCA_STRESS: a range in place of a number gives an array |
-=======
-| ada | settings_apply_yaml | the name is Ricemath_Machdesign.Settings.Apply_Yaml |
-| ada | settings_default | the name is Ricemath_Machdesign.Settings.Default |
-| ada | settings_fingerprint | the name is Ricemath_Machdesign.Settings.Fingerprint |
-| ada | settings_get | the name is Ricemath_Machdesign.Settings.Get |
-| ada | settings_info | the name is Ricemath_Machdesign.Settings.Info |
-| ada | settings_info_count | the name is Ricemath_Machdesign.Settings.Info_Count |
-| ada | settings_set | the name is Ricemath_Machdesign.Settings.Set |
-| ada | settings_set_fraction | the name is Ricemath_Machdesign.Settings.Set_Fraction |
-| ada | settings_set_named | the name is Ricemath_Machdesign.Settings.Set_Named |
-| ada | settings_validate | the name is Ricemath_Machdesign.Settings.Validate |
-| ada | settings_yaml | the name is Ricemath_Machdesign.Settings.Yaml |
 | excel-xll | bolt_torque_batch | Excel fills a range with one call for each cell, and a worksheet function cannot take a list of calls |
 | excel-xll | clamped_member_stiffness | the layer thicknesses and moduli are two lists of different length, and a worksheet function cannot take them as a typed list |
 | excel-xll | clamped_member_stiffness_with | the layer thicknesses and moduli are two lists of different length, and a worksheet function cannot take them as a typed list |
@@ -57,5 +55,3 @@ in the table below. When the table is empty, no language has such a limit.
 | excel-xll | settings_validate | the call has no output value, only a status; each function of the add-in checks its settings text and shows #VALUE! when it is not valid |
 | excel-xll | size_factor | the calibration set is a text key that the add-in does not pass, and a name list of the set is not a worksheet type |
 | excel-xll | tresca_stress_batch | Excel fills a range with one call for each cell, and a worksheet function cannot take a list of calls |
-
->>>>>>> db636f243793c3ccb6dc59687304f522d2545a8d
