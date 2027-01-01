@@ -182,7 +182,7 @@ func TestSettingsCoefficientReplay(t *testing.T) {
 			t.Fatalf("reset %s: %v", key, err)
 		}
 	}
-	for _, row := range fatigueRows(t, "fatigue.tsv", "endurance") {
+	for _, row := range fatigueRows(t, "fatigue.tsv", "endurance_limit_estimate") {
 		s := defaults
 		original, err := s.Get("endurance_limit.ratio")
 		if err != nil {
