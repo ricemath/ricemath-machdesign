@@ -99,7 +99,7 @@ func (s *Settings) SetNamed(key, name string) error {
 
 func (s Settings) validateCoefficients() error {
 	defaults := DefaultSettings()
-	for _, info := range SettingsInfo() {
+	for _, info := range DescribeSettings() {
 		if field := s.named(info.Key); field != nil && *field != *defaults.named(info.Key) {
 			return &Error{Kind: KindBadSetting, Argument: info.Key}
 		}
@@ -393,7 +393,7 @@ func yamlNumber(v, sd float64) string {
 func (s Settings) Yaml() string {
 	var out strings.Builder
 	out.WriteString("machdesign:\n")
-	for _, info := range SettingsInfo() {
+	for _, info := range DescribeSettings() {
 		field := s.named(info.Key)
 		indent := "  "
 		if field != nil {

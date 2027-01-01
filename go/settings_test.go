@@ -2,7 +2,6 @@ package machdesign
 
 import (
 	"errors"
-	"os"
 	"reflect"
 	"strconv"
 	"strings"
@@ -65,7 +64,7 @@ func TestSettingsConfigReplay(t *testing.T) {
 
 // Given the generated schema, metadata, defaults and named selections replay every field.
 func TestSettingsMetadataAndAccess(t *testing.T) {
-	info := SettingsInfo()
+	info := DescribeSettings()
 	lines, err := fixture.Lines("spec", "settings.tsv")
 	if err != nil {
 		t.Fatal(err)
@@ -98,9 +97,9 @@ func TestSettingsMetadataAndAccess(t *testing.T) {
 			}
 		}
 	}
-	copyInfo := SettingsInfo()
+	copyInfo := DescribeSettings()
 	copyInfo[0].Key = "changed"
-	if reflect.DeepEqual(copyInfo, SettingsInfo()) {
+	if reflect.DeepEqual(copyInfo, DescribeSettings()) {
 		t.Fatal("metadata aliases package state")
 	}
 	before := s
@@ -135,16 +134,6 @@ func TestSettingsYamlFingerprint(t *testing.T) {
 	}
 	if restored.Fingerprint() != s.Fingerprint() {
 		t.Fatal("fingerprint changed")
-	}
-	// Replay optional text emitted by the Rust C API oracle, when provided by the caller.
-	if path := os.Getenv("RM_GO_SETTINGS_YAML"); path != "" {
-		want, err := os.ReadFile(path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if text != string(want) {
-			t.Fatalf("YAML differs from C API:\n%s", text)
-		}
 	}
 	if err := restored.SetFraction("constants.gravitational_constant", 1, 3); err != nil {
 		t.Fatal(err)

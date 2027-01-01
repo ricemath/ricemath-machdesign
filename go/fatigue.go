@@ -132,6 +132,9 @@ func enduranceSet(settings Settings) (EnduranceLimitSet, error) {
 	if !ok {
 		return EnduranceLimitSet{}, bad
 	}
+	set.Ratio, _ = settings.Get("endurance_limit.ratio")
+	set.SutLimit, _ = settings.Get("endurance_limit.sut_limit")
+	set.Cap, _ = settings.Get("endurance_limit.cap")
 	return set, nil
 }
 

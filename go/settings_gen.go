@@ -53,7 +53,7 @@ func (s Settings) Validate() error {
 	return s.validateCoefficients()
 }
 
-func SettingsInfo() []SettingInfo {
+func DescribeSettings() []SettingInfo {
 	return []SettingInfo{
 		{"constants", "", "spec/constants.tsv", "", false, "The physical constants. Each constant is finite and above 0."},
 		{"size_factor", "", "spec/calibrations/shipped.tsv", "", false, "The size factor relations of a shaft. Each number is finite; the diameters are above 0."},

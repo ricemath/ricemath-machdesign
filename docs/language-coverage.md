@@ -11,8 +11,8 @@ in the table below. When the table is empty, no language has such a limit.
 | go | settings_default | the name is DefaultSettings |
 | go | settings_fingerprint | the name is Settings.Fingerprint |
 | go | settings_get | the name is Settings.Get |
-| go | settings_info | the name is SettingsInfo |
-| go | settings_info_count | the name is len(SettingsInfo()) |
+| go | settings_info | the name is DescribeSettings |
+| go | settings_info_count | the name is len(DescribeSettings()) |
 | go | settings_set | the name is Settings.Set |
 | go | settings_set_fraction | the name is Settings.SetFraction |
 | go | settings_set_named | the name is Settings.SetNamed |

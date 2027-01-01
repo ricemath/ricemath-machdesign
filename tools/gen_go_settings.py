@@ -49,7 +49,7 @@ def render() -> str:
 def metadata(rows: list[dict[str, str]]) -> list[str]:
     """Generate config accessors and data from the existing settings specifications."""
     q = json.dumps
-    out = ["func SettingsInfo() []SettingInfo { return []SettingInfo{"]
+    out = ["func DescribeSettings() []SettingInfo { return []SettingInfo{"]
     for row in rows:
         unit = "" if row["unit"] == "-" else row["unit"]
         locator = "" if row["locator"] == "-" else row["locator"]
