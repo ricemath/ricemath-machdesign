@@ -17,7 +17,8 @@ import gen_python as gp
 ROOT = gp.ROOT
 R = ROOT / "r"
 HAND_EXPORTS = ["settings", "settings_from_file", "settings_from_env", "set_default_settings", "settings_yaml",
-                "describe_settings", "calibrations", "spring_end", "spring_hold", "bearing_kind"]
+                "describe_settings", "settings_validate", "settings_fingerprint",
+                "settings_set_fraction", "settings_set_named", "calibrations", "spring_end", "spring_hold", "bearing_kind"]
 ENUM_OBJECT = {"end_type": "spring_end", "hold": "spring_hold", "kind": "bearing_kind"}
 
 

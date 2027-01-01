@@ -7,17 +7,6 @@ in the table below. The table also records equivalent names in a language. When 
 
 | language | function | reason |
 |---|---|---|
-| go | settings_apply_yaml | the name is Settings.ApplyYaml |
-| go | settings_default | the name is DefaultSettings |
-| go | settings_fingerprint | the name is Settings.Fingerprint |
-| go | settings_get | the name is Settings.Get |
-| go | settings_info | the name is DescribeSettings |
-| go | settings_info_count | the name is len(DescribeSettings()) |
-| go | settings_set | the name is Settings.Set |
-| go | settings_set_fraction | the name is Settings.SetFraction |
-| go | settings_set_named | the name is Settings.SetNamed |
-| go | settings_validate | the name is Settings.Validate |
-| go | settings_yaml | the name is Settings.Yaml |
 | ada | settings_apply_yaml | the name is Ricemath_Machdesign.Settings.Apply_Yaml |
 | ada | settings_default | the name is Ricemath_Machdesign.Settings.Default |
 | ada | settings_fingerprint | the name is Ricemath_Machdesign.Settings.Fingerprint |
@@ -64,6 +53,17 @@ in the table below. The table also records equivalent names in a language. When 
 | excel-xll | settings_validate | the call has no output value, only a status; each function of the add-in checks its settings text and shows #VALUE! when it is not valid |
 | excel-xll | size_factor | the calibration set is a text key that the add-in does not pass, and a name list of the set is not a worksheet type |
 | excel-xll | tresca_stress_batch | Excel fills a range with one call for each cell, and a worksheet function cannot take a list of calls |
+| go | settings_apply_yaml | the name is Settings.ApplyYaml |
+| go | settings_default | the name is DefaultSettings |
+| go | settings_fingerprint | the name is Settings.Fingerprint |
+| go | settings_get | the name is Settings.Get |
+| go | settings_info | the name is DescribeSettings |
+| go | settings_info_count | the name is len(DescribeSettings()) |
+| go | settings_set | the name is Settings.Set |
+| go | settings_set_fraction | the name is Settings.SetFraction |
+| go | settings_set_named | the name is Settings.SetNamed |
+| go | settings_validate | the name is Settings.Validate |
+| go | settings_yaml | the name is Settings.Yaml |
 | matlab | bolt_torque_batch | the name is ricemath.machdesign.bolt_torque (array inputs) |
 | matlab | endurance_limit_estimate_batch | the name is ricemath.machdesign.endurance_limit_estimate (array inputs) |
 | matlab | endurance_limit_estimate_with | the name is ricemath.machdesign.endurance_limit_estimate (the settings name-value argument) |
@@ -73,4 +73,19 @@ in the table below. The table also records equivalent names in a language. When 
 | matlab | octahedral_shear_stress_batch | the name is ricemath.machdesign.octahedral_shear_stress (array inputs) |
 | matlab | paris_cycles_with_geometry | The MEX gateway has no function-handle callback bridge; the C geometry callback has no user context parameter to carry a MATLAB handle. |
 | matlab | tresca_stress_batch | the name is ricemath.machdesign.tresca_stress (array inputs) |
-
+| r | bolt_torque_batch | the name is bolt_torque (every R function takes vectors and recycles them, so the call is already a batch) |
+| r | bolted_joint | the C function has five results and an unsigned bolt count, a shape that the call table of the package (doubles in, one result column per output) does not pass |
+| r | clamped_member_stiffness | the C function takes arrays (pointer and length) that the scalar call table of the package cannot pass |
+| r | clamped_member_stiffness_with | the C function takes arrays (pointer and length) that the scalar call table of the package cannot pass |
+| r | endurance_limit_estimate_batch | the name is endurance_limit_estimate (every R function takes vectors and recycles them, so the call is already a batch) |
+| r | fillet_weld_group_stress | the C function takes an array of weld records (a C struct) that an R value cannot hold |
+| r | gear_tooth_bending_stress_batch | the name is gear_tooth_bending_stress (every R function takes vectors and recycles them, so the call is already a batch) |
+| r | helical_spring_rate_batch | the name is helical_spring_rate (every R function takes vectors and recycles them, so the call is already a batch) |
+| r | helical_spring_stress_batch | the name is helical_spring_stress (every R function takes vectors and recycles them, so the call is already a batch) |
+| r | hertz_cylinder_contact | the C function takes optional diameters as null pointers (null means a flat plane); the call table passes no pointer arguments |
+| r | hertz_sphere_contact | the C function takes optional diameters as null pointers (null means a flat plane); the call table passes no pointer arguments |
+| r | marin_endurance_limit | the C function takes six optional factors as null pointers and returns a used-factor mask; the call table passes no pointer arguments |
+| r | octahedral_shear_stress_batch | the name is octahedral_shear_stress (every R function takes vectors and recycles them, so the call is already a batch) |
+| r | palmgren_miner_damage | the C function takes arrays (pointer and length) that the scalar call table of the package cannot pass |
+| r | paris_cycles_with_geometry | the C function takes a C callback for the geometry factor, which the R package cannot pass without unsafe closure code in the C shim |
+| r | tresca_stress_batch | the name is tresca_stress (every R function takes vectors and recycles them, so the call is already a batch) |

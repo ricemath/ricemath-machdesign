@@ -91,3 +91,16 @@ test_that("each case of spec/config_cases.tsv", {
   }
   expect_gte(seen, 40L)
 })
+
+test_that("settings_validate, fingerprint, set_fraction and set_named work on a copy", {
+  s <- settings()
+  expect_true(settings_validate(s))
+  fp <- settings_fingerprint(s)
+  expect_match(fp, "^[0-9a-f]{16}$")
+  expect_identical(settings_fingerprint(settings()), fp)
+  e <- tryCatch(settings_set_fraction("no_such_key", 1, 2, s), ricemath_machdesign_error = function(e) e)
+  expect_s3_class(e, "ricemath_machdesign_error")
+  e <- tryCatch(settings_set_named("no_such_key", "x", s), ricemath_machdesign_error = function(e) e)
+  expect_s3_class(e, "ricemath_machdesign_error")
+  expect_identical(settings_fingerprint(s), fp)
+})
