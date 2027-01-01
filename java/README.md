@@ -106,7 +106,6 @@ A function that uses a constant of a paper has a form with a first argument of t
 
 - `new Settings()` has the defaults. `Settings.fromYaml(text)` and `Settings.fromFile(path)` read the section
   `machdesign` of a YAML text. `Settings.fromEnvText(text)` reads `.env` text.
-- `settings.applyYaml(text)` applies YAML to existing settings and returns the number of lines applied.
 - `Settings.fromEnvironment(System.getenv())` reads the variables `RICEMATH_MACHDESIGN_*`.
 - `get(key)`, `set(key, value, stdDev)`, `setFraction(key, num, den)` and `setNamed(key, set)` read and change a setting.
 - `Settings.setDefault(settings)` sets the settings that the calls without a settings argument use.

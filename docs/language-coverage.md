@@ -7,23 +7,6 @@ in the table below. The table also records equivalent names in a language. When 
 
 | language | function | reason |
 |---|---|---|
-<<<<<<< HEAD
-| java | settings_apply_yaml | the name is Settings.applyYaml |
-| wasm | settings_apply_yaml | the name is rm_machdesign_settings_apply_yaml, exported through the capi wildcard re-export in wasm/src/lib.rs |
-| wasm | settings_info | the name is rm_machdesign_settings_info, exported through the capi wildcard re-export in wasm/src/lib.rs |
-| wasm | settings_info_count | the name is rm_machdesign_settings_info_count, exported through the capi wildcard re-export in wasm/src/lib.rs |
-=======
-| go | settings_apply_yaml | the name is Settings.ApplyYaml |
-| go | settings_default | the name is DefaultSettings |
-| go | settings_fingerprint | the name is Settings.Fingerprint |
-| go | settings_get | the name is Settings.Get |
-| go | settings_info | the name is DescribeSettings |
-| go | settings_info_count | the name is len(DescribeSettings()) |
-| go | settings_set | the name is Settings.Set |
-| go | settings_set_fraction | the name is Settings.SetFraction |
-| go | settings_set_named | the name is Settings.SetNamed |
-| go | settings_validate | the name is Settings.Validate |
-| go | settings_yaml | the name is Settings.Yaml |
 | ada | settings_apply_yaml | the name is Ricemath_Machdesign.Settings.Apply_Yaml |
 | ada | settings_default | the name is Ricemath_Machdesign.Settings.Default |
 | ada | settings_fingerprint | the name is Ricemath_Machdesign.Settings.Fingerprint |
@@ -56,6 +39,18 @@ in the table below. The table also records equivalent names in a language. When 
 | excel-xll | settings_validate | the call has no output value, only a status; each function of the add-in checks its settings text and shows #VALUE! when it is not valid |
 | excel-xll | size_factor | the calibration set is a text key that the add-in does not pass, and a name list of the set is not a worksheet type |
 | excel-xll | tresca_stress_batch | Excel fills a range with one call for each cell, and a worksheet function cannot take a list of calls |
+| go | settings_apply_yaml | the name is Settings.ApplyYaml |
+| go | settings_default | the name is DefaultSettings |
+| go | settings_fingerprint | the name is Settings.Fingerprint |
+| go | settings_get | the name is Settings.Get |
+| go | settings_info | the name is DescribeSettings |
+| go | settings_info_count | the name is len(DescribeSettings()) |
+| go | settings_set | the name is Settings.Set |
+| go | settings_set_fraction | the name is Settings.SetFraction |
+| go | settings_set_named | the name is Settings.SetNamed |
+| go | settings_validate | the name is Settings.Validate |
+| go | settings_yaml | the name is Settings.Yaml |
+| java | settings_apply_yaml | the name is Settings.applyYaml |
 | matlab | bolt_torque_batch | the name is ricemath.machdesign.bolt_torque (array inputs) |
 | matlab | endurance_limit_estimate_batch | the name is ricemath.machdesign.endurance_limit_estimate (array inputs) |
 | matlab | endurance_limit_estimate_with | the name is ricemath.machdesign.endurance_limit_estimate (the settings name-value argument) |
@@ -65,5 +60,6 @@ in the table below. The table also records equivalent names in a language. When 
 | matlab | octahedral_shear_stress_batch | the name is ricemath.machdesign.octahedral_shear_stress (array inputs) |
 | matlab | paris_cycles_with_geometry | The MEX gateway has no function-handle callback bridge; the C geometry callback has no user context parameter to carry a MATLAB handle. |
 | matlab | tresca_stress_batch | the name is ricemath.machdesign.tresca_stress (array inputs) |
-
->>>>>>> c9c9b6244bbe348148c47f0b3df442786b281d67
+| wasm | settings_apply_yaml | the name is rm_machdesign_settings_apply_yaml, exported through the capi wildcard re-export in wasm/src/lib.rs |
+| wasm | settings_info | the name is rm_machdesign_settings_info, exported through the capi wildcard re-export in wasm/src/lib.rs |
+| wasm | settings_info_count | the name is rm_machdesign_settings_info_count, exported through the capi wildcard re-export in wasm/src/lib.rs |
