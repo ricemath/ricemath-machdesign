@@ -81,3 +81,11 @@ docs/language-coverage.md gives the reason of each. The batch calls are the plai
 The functions `settings_validate(settings)`, `settings_fingerprint(settings)` (16 hex digits),
 `settings_set_fraction(key, num, den, settings)` and `settings_set_named(key, set_key, settings)` work on a copy.
 
+## Release notes
+
+- Unreleased: vector calls, uncertain results, settings validation, exact-fraction and named-set updates, and settings fingerprints.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-machdesign/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-machdesign/blob/main/LICENSE-APACHE), at your option.
