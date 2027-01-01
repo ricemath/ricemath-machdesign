@@ -192,6 +192,8 @@ The same functions are in C#: `csharp/README.md` lists each one with its inputs 
 
 - `Error`: the plain error of a function. `OutOfRange { argument }`, `NotFinite { argument }`, `BadSetting { key }`.
 - `Measured<f64>`: a value and a standard deviation (`new`, `exact`, `value`, `std_dev`). A standard deviation of 0 is an exact number.
+
+See the guide [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 - `Uncertain<f64>`: a result with `value`, `std_dev` and an optional `Warning`.
 - `Warning`, `WarningKind` (`NearLimit`, `OutsideCalibration`).
 - `Unavailable` and `Field<T>`: one output of a function that cannot be given at this point.
