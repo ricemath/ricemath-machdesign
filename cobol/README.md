@@ -134,7 +134,17 @@ program allocates; the programs of `cobol/src/rmsettings.cob` do this for you.
   standard deviation.
 - `rm_machdesign_settings_apply_yaml` and `rm_machdesign_settings_apply_env_text`: apply config text. The parser is
   the one of the C library.
-- `rm_machdesign_settings_set`, `_set_fraction`, `_set_named` and `_get`: one key at a time.
+- `rm_machdesign_settings_set`: one numeric key at a time.
+- `CALL "rm_machdesign_settings_get" USING BY VALUE RM-SETTINGS-PTR BY REFERENCE RM-KEY
+  BY VALUE RM-KEY-LEN BY REFERENCE RM-MEASURED-TABLE RM-DETAIL RETURNING RM-STATUS`:
+  read one key into `RM-MEASURED-VALUE(1)` and `RM-MEASURED-STD-DEV(1)`.
+- `CALL "rm_machdesign_settings_set_fraction" USING BY VALUE RM-SETTINGS-PTR BY REFERENCE RM-KEY
+  BY VALUE RM-KEY-LEN RM-NUMERATOR RM-DENOMINATOR BY REFERENCE RM-DETAIL RETURNING RM-STATUS`:
+  set an exact fraction; numerator and denominator are signed `BINARY-DOUBLE` items.
+- `CALL "rm_machdesign_settings_set_named" USING BY VALUE RM-SETTINGS-PTR BY REFERENCE RM-KEY
+  BY VALUE RM-KEY-LEN BY REFERENCE RM-SET-KEY BY VALUE RM-SET-KEY-LEN
+  BY REFERENCE RM-DETAIL RETURNING RM-STATUS`: select a named set.
+  These argument items are in `RMARGS`; text lengths count bytes without trailing spaces.
 - `CALL "RMSET-SET-DEFAULT" USING pointer status` and `CALL "RMSET-DEFAULT-GET" USING pointer status`: keep the
   settings of the program and read them back.
 - `CALL "RMSET-TO-YAML" USING pointer text length status`: write the settings as config text (`text` is

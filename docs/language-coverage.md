@@ -64,6 +64,7 @@ in the table below. The table also records equivalent names in a language. When 
 | go | settings_set_named | the name is Settings.SetNamed |
 | go | settings_validate | the name is Settings.Validate |
 | go | settings_yaml | the name is Settings.Yaml |
+| java | settings_apply_yaml | the name is Settings.applyYaml |
 | matlab | bolt_torque_batch | the name is ricemath.machdesign.bolt_torque (array inputs) |
 | matlab | endurance_limit_estimate_batch | the name is ricemath.machdesign.endurance_limit_estimate (array inputs) |
 | matlab | endurance_limit_estimate_with | the name is ricemath.machdesign.endurance_limit_estimate (the settings name-value argument) |
@@ -89,3 +90,6 @@ in the table below. The table also records equivalent names in a language. When 
 | r | palmgren_miner_damage | the C function takes arrays (pointer and length) that the scalar call table of the package cannot pass |
 | r | paris_cycles_with_geometry | the C function takes a C callback for the geometry factor, which the R package cannot pass without unsafe closure code in the C shim |
 | r | tresca_stress_batch | the name is tresca_stress (every R function takes vectors and recycles them, so the call is already a batch) |
+| wasm | settings_apply_yaml | the name is rm_machdesign_settings_apply_yaml, exported through the capi wildcard re-export in wasm/src/lib.rs |
+| wasm | settings_info | the name is rm_machdesign_settings_info, exported through the capi wildcard re-export in wasm/src/lib.rs |
+| wasm | settings_info_count | the name is rm_machdesign_settings_info_count, exported through the capi wildcard re-export in wasm/src/lib.rs |

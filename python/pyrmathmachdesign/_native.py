@@ -82,6 +82,7 @@ def _sig(name: str, args: list, res: Any = _i32) -> Any:
 settings_size = _sig("settings_size", [], _sz)
 settings_align = _sig("settings_align", [], _sz)
 settings_default = _sig("settings_default", [_vp, _dp])
+settings_validate = _sig("settings_validate", [_vp, _dp])
 settings_get = _sig("settings_get", [_vp, _vp, _sz, ctypes.POINTER(Measured), _dp])
 settings_set = _sig("settings_set", [_vp, _vp, _sz, _dbl, _dbl, _dp])
 settings_set_fraction = _sig("settings_set_fraction", [_vp, _vp, _sz, ctypes.c_int64, ctypes.c_int64, _dp])

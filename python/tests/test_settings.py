@@ -42,6 +42,7 @@ class ConfigCasesTest(unittest.TestCase):
                 words = expect.split()
                 if words[0] == "ok":
                     self.assertEqual(apply(text), int(words[1]))
+                    self.assertIsNone(s.validate())
                 else:
                     with self.assertRaises(pm.SettingsError) as ctx:
                         apply(text)
@@ -58,6 +59,20 @@ class ConfigCasesTest(unittest.TestCase):
 
 
 class BehaviourTest(unittest.TestCase):
+    def test_validate_preserves_settings_and_reports_invalid_memory(self):
+        # Exercise validation independently of setters, which reject invalid values before storage.
+        import ctypes
+
+        s = Settings()
+        before = s.yaml()
+        self.assertIsNone(s.validate())
+        self.assertEqual(s.yaml(), before)
+        ctypes.memset(s._addr, 0xff, s._size)
+        raw = ctypes.string_at(s._addr, s._size)
+        with self.assertRaises(pm.SettingsError):
+            s.validate()
+        self.assertEqual(ctypes.string_at(s._addr, s._size), raw)
+
     def test_defaults_and_attributes(self):
         s = Settings()
         self.assertEqual(s.cone_half_angle.std_dev, 0.0)
