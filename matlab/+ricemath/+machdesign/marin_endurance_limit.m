@@ -3,8 +3,12 @@ function varargout = marin_endurance_limit(se_prime_pa, surface, size, load, tem
   % MARIN_ENDURANCE_LIMIT  Endurance limit with the Marin factors; a null factor is not used. `out_used` has 6 entries.
   %   ricemath.machdesign.marin_endurance_limit(se_prime_pa, surface, size, load, temperature, reliability, miscellaneous)
   %   Results: se_pa, used.
-  %   Optional scalars use [] for an absent value. Vector pairs have equal lengths.
-  %   Welds are an N-by-5 matrix: x1_m, y1_m, x2_m, y2_m, leg_m.
-  %   Fraction numerator and denominator must be int64; fingerprints are uint64.
+  %   se_prime_pa: Pa.
+  %   surface: scalar or [] when absent.
+  %   size: scalar or [] when absent.
+  %   load: scalar or [] when absent.
+  %   temperature: scalar or [] when absent.
+  %   reliability: scalar or [] when absent.
+  %   miscellaneous: scalar or [] when absent.
   [varargout{1:max(nargout, 1)}] = ricemath_machdesign_mex('special', 'marin_endurance_limit', se_prime_pa, surface, size, load, temperature, reliability, miscellaneous);
 end

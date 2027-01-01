@@ -3,8 +3,10 @@ function varargout = clamped_member_stiffness(d_m, d_w_m, layer_thickness_m, lay
   % CLAMPED_MEMBER_STIFFNESS  Stiffness of the clamped members in N/m (plain call). Layers: 1 to 8, as thickness and modulus arrays.
   %   ricemath.machdesign.clamped_member_stiffness(d_m, d_w_m, layer_thickness_m, layer_modulus_pa)
   %   Results: km_n_per_m.
-  %   Optional scalars use [] for an absent value. Vector pairs have equal lengths.
-  %   Welds are an N-by-5 matrix: x1_m, y1_m, x2_m, y2_m, leg_m.
-  %   Fraction numerator and denominator must be int64; fingerprints are uint64.
+  %   d_m: m.
+  %   d_w_m: m.
+  %   layer_thickness_m: m.
+  %   layer_modulus_pa: Pa.
+  %   Paired vectors must have equal lengths.
   [varargout{1:max(nargout, 1)}] = ricemath_machdesign_mex('special', 'clamped_member_stiffness', d_m, d_w_m, layer_thickness_m, layer_modulus_pa);
 end

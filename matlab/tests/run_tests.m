@@ -295,6 +295,36 @@ function test_task_replay(root)
   check(all(counts >= 2), 'aggregate replay: each wrapper has two oracle rows');
 end
 
+function test_task_arrays(root)
+  % Given oracle inputs, when batch aliases receive arrays, then each element matches its reference.
+  names = {'bolt_torque', 'endurance_limit_estimate', 'endurance_limit_estimate_with', ...
+    'gear_tooth_bending_stress', 'helical_spring_rate', 'helical_spring_stress', ...
+    'octahedral_shear_stress', 'tresca_stress'};
+  counts = zeros(size(names));
+  lines = read_lines(fullfile(root, 'tests', 'data', 'plain_api.tsv'));
+  for i = 1:numel(lines)
+    cols = strsplit(lines{i}, "\t");
+    if numel(cols) ~= 2, continue; end
+    token = regexp(cols{1}, '^(\w+)\(', 'tokens');
+    if isempty(token), continue; end
+    name = token{1}{1};
+    which = find(strcmp(name, names));
+    if isempty(which), continue; end
+    inputs = reference_numbers(cols{1});
+    expected = reference_numbers(cols{2});
+    args = cellfun(@(v) [v; v], num2cell(inputs), 'UniformOutput', false);
+    if strcmp(name, 'endurance_limit_estimate_with')
+      name = 'endurance_limit_estimate';
+      args = [args, {'settings', ricemath.machdesign.settings()}];
+    end
+    actual = ricemath.machdesign.(name)(args{:});
+    check(isequal(size(actual), [2 1]) && all(abs(actual - expected) <= 1e-9 * abs(expected)), ...
+      'array replay %s row %d', name, i);
+    counts(which) = counts(which) + 1;
+  end
+  check(all(counts >= 2), 'array replay: each alias has two oracle rows');
+end
+
 function test_task_edges()
   % Given optional values and malformed inputs, then marshalling preserves absence and rejects unsafe shapes.
   s = ricemath.machdesign.settings();
@@ -335,6 +365,7 @@ addpath(fullfile(root, 'matlab'));
 test_coverage(root);
 test_replay(root);
 test_task_replay(root);
+test_task_arrays(root);
 test_task_edges();
 test_invalid_inputs(root);
 test_arrays_and_uncertainty();

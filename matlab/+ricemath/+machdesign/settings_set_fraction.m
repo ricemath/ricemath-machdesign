@@ -3,8 +3,6 @@ function varargout = settings_set_fraction(settings, key, num, den)
   % SETTINGS_SET_FRACTION  Set a setting to the exact fraction `num / den`.
   %   ricemath.machdesign.settings_set_fraction(settings, key, num, den)
   %   Results: settings.
-  %   Optional scalars use [] for an absent value. Vector pairs have equal lengths.
-  %   Welds are an N-by-5 matrix: x1_m, y1_m, x2_m, y2_m, leg_m.
-  %   Fraction numerator and denominator must be int64; fingerprints are uint64.
+  %   Numerator and denominator are scalar int64 integers.
   [varargout{1:max(nargout, 1)}] = ricemath_machdesign_mex('special', 'settings_set_fraction', settings, key, num, den);
 end

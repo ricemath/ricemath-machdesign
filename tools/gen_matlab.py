@@ -8,8 +8,8 @@ Output:
   matlab/generated/table.inc                   the table of the MEX gateway (C wrappers, enums, error kinds)
   matlab/generated/functions.tsv               name, c name, inputs, outputs, uncertain form, leading arguments
 
-The functions are found with the rules of tools/gen_python.py (scalar `double` inputs and outputs). The forms with
-arrays, a callback or a struct are listed in matlab/generated/open_forms.tsv.
+The functions are found with the rules of tools/gen_python.py (scalar `double` inputs and outputs). Aggregate forms use generated marshalling for vectors, records and optional values.
+Forms requiring a function-handle callback bridge are listed in matlab/generated/open_forms.tsv.
 """
 
 from __future__ import annotations
@@ -318,8 +318,9 @@ def readme_text(funcs, table) -> str:
         ins, outs = special_form(args)
         lines.append(f"- `{name}({', '.join(a.split()[-1] for a in ins)})`: {clean(comment)} "
                      f"Results: {', '.join(a.split()[-1].removeprefix('out_') for a in outs) or 'settings block'}.")
-    open_text = ("## Not in the package\n\nThese functions of the C library take arrays, a callback or a record. The package does not wrap them yet: "
-                 + ", ".join(f"`{n}`" for n in gp.OPEN_FORMS) + ".")
+    open_text = ("## Callback boundary\n\n`paris_cycles_with_geometry` requires a C geometry callback. "
+                 "The MEX gateway has no function-handle callback bridge, and the C callback has no user context "
+                 "parameter to carry a MATLAB handle. Use `paris_cycles` for a constant geometry factor.")
     enums = "; ".join(f"`{arg}`: " + ", ".join(f"`'{n.lower()}'`" for n, _v in gp.enum_values(prefix))
                       for arg, (_c, prefix, _t) in gp.ENUMS.items())
     text = README_HEAD.replace("@@ENUMS@@", enums).replace("@@KINDS@@", kinds_text).replace("@@FUNCTIONS@@", "\n".join(lines)).replace("@@OPEN@@", open_text)
@@ -360,11 +361,24 @@ def special_m(name, comment, args):
              f"  % {name.upper()}  {clean(comment)}",
              f"  %   ricemath.machdesign.{name}({', '.join(params)})",
              f"  %   Results: {', '.join(result)}.",
-             "  %   Optional scalars use [] for an absent value. Vector pairs have equal lengths.",
-             "  %   Welds are an N-by-5 matrix: x1_m, y1_m, x2_m, y2_m, leg_m.",
-             "  %   Fraction numerator and denominator must be int64; fingerprints are uint64.",
              f"  [varargout{{1:max(nargout, 1)}}] = ricemath_machdesign_mex('special', '{name}', {', '.join(params)});",
              "end"]
+    notes = []
+    for arg in ins:
+        n = arg.split()[-1]
+        if arg.startswith("const double* ") and n not in VECTORS:
+            notes.append(f"  %   {n}: scalar or [] when absent.")
+        elif arg.startswith("double ") or n in VECTORS:
+            notes.append(f"  %   {n}: {gp.unit_of(n)}.")
+    if "clamped_member" in name or name == "palmgren_miner_damage":
+        notes.append("  %   Paired vectors must have equal lengths.")
+    if name == "fillet_weld_group_stress":
+        notes.append("  %   Welds: N-by-5 [x1_m y1_m x2_m y2_m leg_m]; weld index is zero-based.")
+    if name == "settings_set_fraction":
+        notes.append("  %   Numerator and denominator are scalar int64 integers.")
+    if name == "settings_fingerprint":
+        notes.append("  %   The result is a scalar uint64.")
+    lines[-2:-2] = notes
     return "\n".join(lines) + "\n"
 
 

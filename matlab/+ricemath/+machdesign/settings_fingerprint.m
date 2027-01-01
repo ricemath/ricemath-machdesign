@@ -3,8 +3,6 @@ function varargout = settings_fingerprint(settings)
   % SETTINGS_FINGERPRINT  The fingerprint (FNV-1a, 64 bit) of the settings text.
   %   ricemath.machdesign.settings_fingerprint(settings)
   %   Results: out.
-  %   Optional scalars use [] for an absent value. Vector pairs have equal lengths.
-  %   Welds are an N-by-5 matrix: x1_m, y1_m, x2_m, y2_m, leg_m.
-  %   Fraction numerator and denominator must be int64; fingerprints are uint64.
+  %   The result is a scalar uint64.
   [varargout{1:max(nargout, 1)}] = ricemath_machdesign_mex('special', 'settings_fingerprint', settings);
 end

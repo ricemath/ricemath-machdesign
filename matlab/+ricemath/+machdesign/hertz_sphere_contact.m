@@ -3,8 +3,12 @@ function varargout = hertz_sphere_contact(force_n, e1_pa, nu1, d1_m, e2_pa, nu2,
   % HERTZ_SPHERE_CONTACT  Hertz contact of two spheres; a null diameter is a flat plane.
   %   ricemath.machdesign.hertz_sphere_contact(force_n, e1_pa, nu1, d1_m, e2_pa, nu2, d2_m)
   %   Results: a_m, p_max_pa, approach_m.
-  %   Optional scalars use [] for an absent value. Vector pairs have equal lengths.
-  %   Welds are an N-by-5 matrix: x1_m, y1_m, x2_m, y2_m, leg_m.
-  %   Fraction numerator and denominator must be int64; fingerprints are uint64.
+  %   force_n: N.
+  %   e1_pa: Pa.
+  %   nu1: 1.
+  %   d1_m: scalar or [] when absent.
+  %   e2_pa: Pa.
+  %   nu2: 1.
+  %   d2_m: scalar or [] when absent.
   [varargout{1:max(nargout, 1)}] = ricemath_machdesign_mex('special', 'hertz_sphere_contact', force_n, e1_pa, nu1, d1_m, e2_pa, nu2, d2_m);
 end

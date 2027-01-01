@@ -3,8 +3,13 @@ function varargout = hertz_cylinder_contact(force_n, e1_pa, nu1, d1_m, e2_pa, nu
   % HERTZ_CYLINDER_CONTACT  Hertz contact of two parallel cylinders; a null diameter is a flat plane.
   %   ricemath.machdesign.hertz_cylinder_contact(force_n, e1_pa, nu1, d1_m, e2_pa, nu2, d2_m, length_m)
   %   Results: b_m, p_max_pa.
-  %   Optional scalars use [] for an absent value. Vector pairs have equal lengths.
-  %   Welds are an N-by-5 matrix: x1_m, y1_m, x2_m, y2_m, leg_m.
-  %   Fraction numerator and denominator must be int64; fingerprints are uint64.
+  %   force_n: N.
+  %   e1_pa: Pa.
+  %   nu1: 1.
+  %   d1_m: scalar or [] when absent.
+  %   e2_pa: Pa.
+  %   nu2: 1.
+  %   d2_m: scalar or [] when absent.
+  %   length_m: m.
   [varargout{1:max(nargout, 1)}] = ricemath_machdesign_mex('special', 'hertz_cylinder_contact', force_n, e1_pa, nu1, d1_m, e2_pa, nu2, d2_m, length_m);
 end

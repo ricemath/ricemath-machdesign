@@ -3,8 +3,12 @@ function varargout = fillet_weld_group_stress(welds, fx_n, fy_n, fz_n, mx_n_m, m
   % FILLET_WELD_GROUP_STRESS  Largest stress of a group of fillet welds; `out_weld` is the index of the weld that holds the point.
   %   ricemath.machdesign.fillet_weld_group_stress(welds, fx_n, fy_n, fz_n, mx_n_m, my_n_m, torsion_n_m)
   %   Results: centroid_x_m, centroid_y_m, area_m2, i_xx_m4, i_yy_m4, i_xy_m4, max_stress_pa, point_x_m, point_y_m, weld.
-  %   Optional scalars use [] for an absent value. Vector pairs have equal lengths.
-  %   Welds are an N-by-5 matrix: x1_m, y1_m, x2_m, y2_m, leg_m.
-  %   Fraction numerator and denominator must be int64; fingerprints are uint64.
+  %   fx_n: N.
+  %   fy_n: N.
+  %   fz_n: N.
+  %   mx_n_m: N m.
+  %   my_n_m: N m.
+  %   torsion_n_m: N m.
+  %   Welds: N-by-5 [x1_m y1_m x2_m y2_m leg_m]; weld index is zero-based.
   [varargout{1:max(nargout, 1)}] = ricemath_machdesign_mex('special', 'fillet_weld_group_stress', welds, fx_n, fy_n, fz_n, mx_n_m, my_n_m, torsion_n_m);
 end

@@ -209,9 +209,9 @@ that give a kind or a calibration set come first: a kind is a number or a name. 
 - `settings_fingerprint(settings)`: The fingerprint (FNV-1a, 64 bit) of the settings text. Results: out.
 - `settings_set_fraction(settings, key, num, den)`: Set a setting to the exact fraction `num / den`. Results: settings block.
 
-## Not in the package
+## Callback boundary
 
-These functions of the C library take arrays, a callback or a record. The package does not wrap them yet: `paris_cycles_with_geometry`.
+`paris_cycles_with_geometry` requires a C geometry callback. The MEX gateway has no function-handle callback bridge, and the C callback has no user context parameter to carry a MATLAB handle. Use `paris_cycles` for a constant geometry factor.
 
 ## Release notes
 
