@@ -1,0 +1,1 @@
+- Go: add numeric settings access, exact fractions, named selection, transactional YAML, metadata and Rust-compatible YAML fingerprints; document all eleven settings names and close the Go language gaps.

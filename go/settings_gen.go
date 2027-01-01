@@ -16,6 +16,7 @@ type Settings struct {
 	BearingExponentBall Measured
 	// BearingExponentRoller is in -: range 3 to 4.
 	BearingExponentRoller Measured
+	coefficients          [14]Measured
 }
 
 // DefaultSettings gives the defaults of spec/settings.tsv.
@@ -27,6 +28,7 @@ func DefaultSettings() Settings {
 		ConeHalfAngle:         Measured{value: 0.5235987755982989, stdDev: 0.0},
 		BearingExponentBall:   Measured{value: 3.0, stdDev: 0.0},
 		BearingExponentRoller: Measured{value: 3.3333333333333335, stdDev: 0.0},
+		coefficients:          defaultCoefficients(),
 	}
 }
 
@@ -47,6 +49,107 @@ func (s Settings) Validate() error {
 		if _, err := NewMeasured(c.m.value, c.m.stdDev); err != nil {
 			return &Error{Kind: KindBadSetting, Argument: c.key}
 		}
+	}
+	return s.validateCoefficients()
+}
+
+// DescribeSettings describes every setting in specification order.
+func DescribeSettings() []SettingInfo {
+	return []SettingInfo{
+		{"constants", "", "spec/constants.tsv", "", false, "The physical constants. Each constant is finite and above 0."},
+		{"size_factor", "", "spec/calibrations/shipped.tsv", "", false, "The size factor relations of a shaft. Each number is finite; the diameters are above 0."},
+		{"endurance_limit", "", "spec/calibrations/shipped.tsv", "", false, "The rule of thumb for the endurance limit of steel. Each number is finite and above 0."},
+		{"cone_half_angle", "rad", "choice of the textbook method of the clamped members (30 degrees); range 20 to 45 degrees", "", true, "The half angle of the pressure cones of the clamped members of a bolted joint, in radians. A choice, not a measurement."},
+		{"bearing_exponent_ball", "", "NASA TP-2013-215305 REV1 (Zaretsky) eq. 8 (p. 4): L10 = (C/P)^3 for a ball bearing; range 3 to 4", "", true, "The load-life exponent of a ball bearing. A choice of the load-life relation, not a measurement."},
+		{"bearing_exponent_roller", "", "NASA TP-2013-215305 REV1 (Zaretsky) p. 10: Lundberg and Palmgren use 10/3 for a roller bearing; range 3 to 4", "", true, "The load-life exponent of a roller bearing. A choice of the load-life relation, not a measurement."},
+	}
+}
+func (s *Settings) numeric(key string) *Measured {
+	switch key {
+	case "cone_half_angle":
+		return &s.ConeHalfAngle
+	case "bearing_exponent_ball":
+		return &s.BearingExponentBall
+	case "bearing_exponent_roller":
+		return &s.BearingExponentRoller
+	case "constants.gravitational_constant":
+		return &s.coefficients[0]
+	case "constants.speed_of_light":
+		return &s.coefficients[1]
+	case "constants.planck_constant":
+		return &s.coefficients[2]
+	case "constants.boltzmann_constant":
+		return &s.coefficients[3]
+	case "constants.elementary_charge":
+		return &s.coefficients[4]
+	case "constants.stefan_boltzmann_constant":
+		return &s.coefficients[5]
+	case "size_factor.reference_diameter":
+		return &s.coefficients[6]
+	case "size_factor.exponent":
+		return &s.coefficients[7]
+	case "size_factor.boundary":
+		return &s.coefficients[8]
+	case "size_factor.large_coefficient":
+		return &s.coefficients[9]
+	case "size_factor.large_exponent":
+		return &s.coefficients[10]
+	case "endurance_limit.ratio":
+		return &s.coefficients[11]
+	case "endurance_limit.sut_limit":
+		return &s.coefficients[12]
+	case "endurance_limit.cap":
+		return &s.coefficients[13]
+	}
+	return nil
+}
+func defaultCoefficients() [14]Measured {
+	return [14]Measured{
+		{value: 6.67430e-11, stdDev: 0.00015e-11},
+		{value: 299792458, stdDev: 0},
+		{value: 6.62607015e-34, stdDev: 0},
+		{value: 1.380649e-23, stdDev: 0},
+		{value: 1.602176634e-19, stdDev: 0},
+		{value: 5.6703744191844294e-08, stdDev: 0},
+		{value: 0.0076, stdDev: 0},
+		{value: -0.068, stdDev: 0},
+		{value: 0.05, stdDev: 0},
+		{value: 1.85, stdDev: 0},
+		{value: -0.19, stdDev: 0},
+		{value: 0.5, stdDev: 0},
+		{value: 1400000000, stdDev: 0},
+		{value: 700000000, stdDev: 0},
+	}
+}
+
+var settingCoefficients = []settingCoefficient{
+	{"constants.gravitational_constant", "codata2022", false},
+	{"constants.speed_of_light", "codata2022", false},
+	{"constants.planck_constant", "codata2022", false},
+	{"constants.boltzmann_constant", "codata2022", false},
+	{"constants.elementary_charge", "codata2022", false},
+	{"constants.stefan_boltzmann_constant", "codata2022", false},
+	{"size_factor.reference_diameter", "spec/calibrations/shipped.tsv", false},
+	{"size_factor.exponent", "spec/calibrations/shipped.tsv", true},
+	{"size_factor.boundary", "spec/calibrations/shipped.tsv", false},
+	{"size_factor.large_coefficient", "spec/calibrations/shipped.tsv", false},
+	{"size_factor.large_exponent", "spec/calibrations/shipped.tsv", true},
+	{"endurance_limit.ratio", "spec/calibrations/shipped.tsv", false},
+	{"endurance_limit.sut_limit", "spec/calibrations/shipped.tsv", false},
+	{"endurance_limit.cap", "spec/calibrations/shipped.tsv", false},
+	{"cone_half_angle", "choice of the textbook method of the clamped members", false},
+	{"bearing_exponent_ball", "NASA TP-2013-215305 REV1 eq. 8", false},
+	{"bearing_exponent_roller", "NASA TP-2013-215305 REV1 p. 10", false},
+}
+
+func (s *Settings) named(key string) *string {
+	switch key {
+	case "constants":
+		return &s.Constants
+	case "size_factor":
+		return &s.SizeFactor
+	case "endurance_limit":
+		return &s.EnduranceLimit
 	}
 	return nil
 }

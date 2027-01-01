@@ -208,7 +208,9 @@ Ada: the spring, contact, bolt, joint, stress, drive, fracture and fatigue funct
 
 ## In Go
 
-The Go library has the record `Settings` with the defaults of the library (`DefaultSettings()`) and `Validate()`. The functions `ClampedMemberStiffnessWith`, `EnduranceLimitEstimateWith`, `BearingL10LifeWith`, `BearingL10LifeWithU` and `BearingL10HoursWith` take it. Settings from a text or a file, from the variables `RICEMATH_MACHDESIGN_*`, a default that you set, `describe` and YAML output are open. See `go/README.md`.
+`DefaultSettings()` gives a `Settings` value. Its methods are `Get`, `Set`, `SetFraction`, `SetNamed`, `ApplyYaml`, `Validate`, `Yaml` and `Fingerprint`. `DescribeSettings()` returns all metadata records, and `len(DescribeSettings())` gives their count. Numeric access includes coefficients such as `endurance_limit.ratio` and standard deviations with the suffix `_sd`. YAML application is transactional; configuration errors include a line and byte span. The YAML text and fingerprint follow the Rust core.
+
+The functions `ClampedMemberStiffnessWith`, `EnduranceLimitEstimateWith` and the bearing `With` forms take settings explicitly. The program supplies text; it handles files and environment variables itself. See [the Go page](../../go/README.md#settings).
 
 ## In COBOL
 
