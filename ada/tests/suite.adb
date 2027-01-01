@@ -1,3 +1,4 @@
+with Batch_Tests;
 with Spring_Tests;
 with Coverage_Tests;
 with Port_Tests;
@@ -9,6 +10,7 @@ with Settings_Tests;
 with Uncertain_Tests;
 
 package body Suite is
+   Batch_Case : aliased Batch_Tests.Test_Case;
    Spring_Case   : aliased Spring_Tests.Test_Case;
    Coverage_Case : aliased Coverage_Tests.Test_Case;
    Port_Case     : aliased Port_Tests.Test_Case;
@@ -23,6 +25,7 @@ package body Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
+      S.Add_Test (Batch_Case'Access);
       S.Add_Test (Spring_Case'Access);
       S.Add_Test (Port_Case'Access);
       S.Add_Test (Drive_Case'Access);

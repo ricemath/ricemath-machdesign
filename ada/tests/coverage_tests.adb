@@ -23,7 +23,7 @@ package body Coverage_Tests is
 
    --  The same for the names that end in _u and _propagate (the forms with a
    --  standard deviation). The modules spring, bolt, stress, fatigue and fracture are complete.
-   --  The names that end in _batch are not checked.
+   --  Batch names are checked along with the plain functions.
    Open_Form_Modules : constant String := " ";
 
    function Ends_With (S, Suffix : String) return Boolean is
@@ -152,7 +152,6 @@ package body Coverage_Tests is
                     (if Is_Form then Open_Form_Modules else Open_Modules);
                begin
                   if Name /= "settings_size" and then Name /= "settings_align"
-                    and then not Ends_With (Name, "_batch")
                   then
                      Total := Total + 1;
                      --  The C names settings_<op> are the operations of
@@ -185,6 +184,8 @@ package body Coverage_Tests is
                      for I in 1 .. N_Ada loop
                         if Has_Word (To_String (Ada_Src (I).Text),
                                      "function " & Name)
+                          or else Has_Word (To_String (Ada_Src (I).Text),
+                                            "procedure " & Name)
                           or else
                             (Starts_With (Name, "settings_")
                              and then

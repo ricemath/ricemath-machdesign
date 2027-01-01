@@ -62,6 +62,8 @@ Worked examples from daily design work, with the Rust and Python programs and th
 
 Find a calculation by task in the [how-to guides](docs/guide/index.md).
 
+To carry a standard deviation through a call, read [numbers with an uncertainty](docs/guide/numbers-with-an-uncertainty.md).
+
 ## Why
 
 Reports and student projects write these formulas again, with the constants typed by hand. Then two results from
