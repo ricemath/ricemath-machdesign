@@ -792,6 +792,8 @@ Ada: the spring, contact, bolt, joint, stress, drive, fracture and fatigue funct
 
 The Go library in `go/` has the functions of the modules `spring`, `contact`, `bolt`, `stress`, `fatigue`, `drive`, `fracture` and `joint` as PascalCase functions with the same SI units (for example `HelicalSpringStress`, `BoltTorque`, `VonMisesStress`, `ShaftDiameterDeGoodman`, `ParisCycles`). Each gives a value and an error. The forms with a standard deviation are the `U` and `Propagate` functions. The `_with` form of a function with settings is the `With` function. A diameter that is `nil` means a flat surface. The array calls (`_batch`) are not in Go: use a loop. See `go/README.md`.
 
+Settings: `DefaultSettings()`, `Settings.Get`, `Settings.Set`, `Settings.SetFraction`, `Settings.SetNamed`, `Settings.ApplyYaml`, `Settings.Validate`, `Settings.Yaml`, `Settings.Fingerprint`, `DescribeSettings()` and `len(DescribeSettings())`; see [settings](settings.md#in-go).
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
