@@ -66,6 +66,8 @@ print(list(tresca_stress_batch([3.0e8, 2.0e8], [1.0e8, 0.0], [0.0, 0.0])))
 
 ## Settings
 
+`Settings.validate()` checks all current values and raises a settings error for an invalid value.
+
 At import the package reads the file that `RICEMATH_CONFIG` names, then the variables `RICEMATH_MACHDESIGN_*`; it never
 searches a folder for a file. Order: defaults, file, environment, values that the program sets on `settings`, the
 argument `settings=` of one call. A settings file (the section `machdesign`):

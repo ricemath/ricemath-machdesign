@@ -22,6 +22,33 @@ assert.throws(() => md.vonMisesStress(1, 2, 3, 4, 5, 6), /init/);
 await md.init(wasm);
 const T = [80e6, -20e6, 30e6, 25e6, -10e6, 15e6];
 
+const { instance: rawSettings } = await WebAssembly.instantiate(wasm, {});
+test("raw settings metadata exports replay spec/settings.tsv", () => {
+  const x = rawSettings.exports;
+  const rows = readFileSync(here("../../../spec/settings.tsv"), "utf8").trim().split("\n")
+    .slice(1).filter((line) => line && !line.startsWith("#")).map((line) => line.split("\t"));
+  assert.ok(rows.length > 0);
+  assert.equal(x.rm_machdesign_settings_info_count(), rows.length);
+  const info = x.rm_wasm_alloc(44), detail = x.rm_wasm_alloc(32);
+  try {
+    for (const [index, row] of rows.entries()) {
+      assert.equal(x.rm_machdesign_settings_info(index, info, detail), 0);
+      const view = new DataView(x.memory.buffer);
+      const texts = [0, 8, 16, 24, 32].map((offset) => new TextDecoder().decode(
+        new Uint8Array(x.memory.buffer, view.getUint32(info + offset, true),
+          view.getUint32(info + offset + 4, true))));
+      assert.deepEqual(texts, [row[0], row[4], row[7], row[8], row[9]]);
+      assert.equal(view.getInt32(info + 40, true), Number(row[3] === "0"));
+    }
+    const before = new Uint8Array(x.memory.buffer, info, 44).slice();
+    assert.notEqual(x.rm_machdesign_settings_info(rows.length, info, detail), 0);
+    assert.deepEqual(new Uint8Array(x.memory.buffer, info, 44), before);
+  } finally {
+    assert.equal(x.rm_wasm_free(info, 44), 0);
+    assert.equal(x.rm_wasm_free(detail, 32), 0);
+  }
+});
+
 test("reference rows have the bits of the Rust call", () => {
   if (!bitsPath) return;
   const rust = new Map(readFileSync(bitsPath, "utf8").split("\n").filter(Boolean).map((l) => l.split("\t")));

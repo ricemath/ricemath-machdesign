@@ -39,3 +39,9 @@ its included wasm file. `bash wasm/build.sh` prepares the package from a checkou
 
 - `_budget` calls: the Rust crate has no such function yet, so `capi/` and `wasm/` export none.
 - The Node replay covers the settings cases and one reference function; the other reference files are not replayed.
+
+The raw exports `rm_machdesign_settings_apply_yaml`, `rm_machdesign_settings_info_count` and
+`rm_machdesign_settings_info` are re-exported from the C library. The YAML call applies text to a settings
+block. The metadata calls return the number of entries and one entry at a zero-based index;
+text fields are pointer/byte-length pairs in linear memory, with the layout in the C header.
+The JavaScript package provides YAML construction as `Settings.fromYaml(text)`.
