@@ -7,3 +7,14 @@ in the table below. When the table is empty, no language has such a limit.
 
 | language | function | reason |
 |---|---|---|
+| go | settings_apply_yaml | the name is Settings.ApplyYaml |
+| go | settings_default | the name is DefaultSettings |
+| go | settings_fingerprint | the name is Settings.Fingerprint |
+| go | settings_get | the name is Settings.Get |
+| go | settings_info | the name is SettingsInfo |
+| go | settings_info_count | the name is len(SettingsInfo()) |
+| go | settings_set | the name is Settings.Set |
+| go | settings_set_fraction | the name is Settings.SetFraction |
+| go | settings_set_named | the name is Settings.SetNamed |
+| go | settings_validate | the name is Settings.Validate |
+| go | settings_yaml | the name is Settings.Yaml |
