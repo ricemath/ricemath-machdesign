@@ -29,6 +29,20 @@ in the table below. The table also records equivalent names in a language. When 
 | ada | settings_set_named | the name is Ricemath_Machdesign.Settings.Set_Named |
 | ada | settings_validate | the name is Ricemath_Machdesign.Settings.Validate |
 | ada | settings_yaml | the name is Ricemath_Machdesign.Settings.Yaml |
+| excel | bolt_torque_batch | the name is BOLT_TORQUE: a range in place of a number gives an array |
+| excel | endurance_limit_estimate_batch | the name is ENDURANCE_LIMIT_ESTIMATE: a range in place of a number gives an array |
+| excel | gear_tooth_bending_stress_batch | the name is GEAR_TOOTH_BENDING_STRESS: a range in place of a number gives an array |
+| excel | helical_spring_rate_batch | the name is HELICAL_SPRING_RATE: a range in place of a number gives an array |
+| excel | helical_spring_stress_batch | the name is HELICAL_SPRING_STRESS: a range in place of a number gives an array |
+| excel | octahedral_shear_stress_batch | the name is OCTAHEDRAL_SHEAR_STRESS: a range in place of a number gives an array |
+| excel | paris_cycles_with_geometry | the function takes a C callback for the geometry factor y(a); a cell cannot hold a function pointer |
+| excel | settings_apply_yaml | the name is SETTINGS_FROM_YAML |
+| excel | settings_fingerprint | the name is Settings.fingerprint (the TypeScript class exported by excel/src/index.ts) |
+| excel | settings_set | the name is Settings.set (the TypeScript class exported by excel/src/index.ts) |
+| excel | settings_set_fraction | the name is Settings.setFraction (the TypeScript class exported by excel/src/index.ts) |
+| excel | settings_set_named | the name is Settings.setNamed (the TypeScript class exported by excel/src/index.ts) |
+| excel | settings_validate | the name is Settings.validate (the TypeScript class exported by excel/src/index.ts) |
+| excel | tresca_stress_batch | the name is TRESCA_STRESS: a range in place of a number gives an array |
 | excel-xll | bolt_torque_batch | Excel fills a range with one call for each cell, and a worksheet function cannot take a list of calls |
 | excel-xll | clamped_member_stiffness | the layer thicknesses and moduli are two lists of different length, and a worksheet function cannot take them as a typed list |
 | excel-xll | clamped_member_stiffness_with | the layer thicknesses and moduli are two lists of different length, and a worksheet function cannot take them as a typed list |
