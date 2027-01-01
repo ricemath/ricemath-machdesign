@@ -240,6 +240,87 @@ function test_default_and_environment()
   check(numel(rows) > 3 && rows(idx).value == 3.5 && ~isempty(rows(idx).citation), 'describe');
 end
 
+function values = reference_numbers(text)
+  % Read numbers from the oracle's Rust debug expressions, ignoring field names.
+  tokens = regexp(text, '(?<![A-Za-z_0-9])[-+]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][-+]?[0-9]+)?', 'match');
+  values = str2double(tokens);
+end
+
+function test_task_replay(root)
+  % Given generated oracle rows, when aggregate calls run, then every output agrees.
+  names = {'bolted_joint', 'clamped_member_stiffness', 'clamped_member_stiffness_with', ...
+    'fillet_weld_group_stress', 'hertz_sphere_contact', 'hertz_cylinder_contact', ...
+    'marin_endurance_limit', 'palmgren_miner_damage'};
+  counts = zeros(size(names));
+  lines = read_lines(fullfile(root, 'tests', 'data', 'plain_api.tsv'));
+  for i = 1:numel(lines)
+    cols = strsplit(lines{i}, "\t");
+    if numel(cols) ~= 2, continue; end
+    token = regexp(cols{1}, '^(\w+)\(', 'tokens');
+    if isempty(token), continue; end
+    name = token{1}{1};
+    which = find(strcmp(name, names));
+    if isempty(which), continue; end
+    v = reference_numbers(cols{1});
+    expected = reference_numbers(cols{2});
+    args = num2cell(v);
+    nout = numel(expected);
+    if ~isempty(strfind(name, 'clamped_member'))
+      args = {v(1), v(2), v(3:2:end), v(4:2:end)};
+      if strcmp(name, 'clamped_member_stiffness_with')
+        args = [{ricemath.machdesign.settings()}, args];
+      end
+    elseif strcmp(name, 'palmgren_miner_damage')
+      half = numel(v) / 2;
+      args = {v(1:half), v(half + 1:end)};
+    elseif strcmp(name, 'fillet_weld_group_stress')
+      nw = (numel(v) - 6) / 5;
+      args = [{reshape(v(1:5 * nw), 5, nw)'}, num2cell(v(5 * nw + 1:end))];
+    elseif strcmp(name, 'marin_endurance_limit')
+      nout = 2;
+    end
+    results = cell(1, nout);
+    [results{:}] = ricemath.machdesign.(name)(args{:});
+    if strcmp(name, 'marin_endurance_limit')
+      check(isequal(results{2}, ones(1, 6)), 'Marin used flags');
+      results = results(1);
+    end
+    actual = cell2mat(results);
+    check(numel(actual) == numel(expected) && all(abs(actual - expected) <= 1e-9 * max(abs(expected), realmin)), ...
+      'aggregate replay %s row %d', name, i);
+    counts(which) = counts(which) + 1;
+  end
+  check(all(counts >= 2), 'aggregate replay: each wrapper has two oracle rows');
+end
+
+function test_task_edges()
+  % Given optional values and malformed inputs, then marshalling preserves absence and rejects unsafe shapes.
+  s = ricemath.machdesign.settings();
+  exponent = ricemath.machdesign.settings_get(s, 'bearing_exponent_ball');
+  changed = ricemath.machdesign.settings_set_fraction(s, 'bearing_exponent_ball', int64(exponent + 1), int64(1));
+  check(ricemath.machdesign.settings_get(changed, 'bearing_exponent_ball') == exponent + 1, 'fraction setting');
+  check(ricemath.machdesign.settings_get(s, 'bearing_exponent_ball') == exponent, 'fraction leaves input unchanged');
+  fingerprint = ricemath.machdesign.settings_fingerprint(s);
+  check(isa(fingerprint, 'uint64') && isscalar(fingerprint), 'fingerprint is uint64');
+  copy = ricemath.machdesign.settings_apply_yaml(s, ricemath.machdesign.settings_yaml(s));
+  check(isequal(fingerprint, ricemath.machdesign.settings_fingerprint(copy)), 'fingerprint round trip');
+  check(fingerprint ~= ricemath.machdesign.settings_fingerprint(changed), 'fingerprint changes with settings');
+  text = ricemath.machdesign.settings_yaml(s);
+  check(~isempty(strfind(caught(@() ricemath.machdesign.settings_set_fraction(s, 'bearing_exponent_ball', int64(1), int64(0))), 'ricemath:machdesign:')), 'zero denominator');
+  check(strcmp(text, ricemath.machdesign.settings_yaml(s)), 'failed fraction leaves input unchanged');
+  check(~isempty(strfind(caught(@() ricemath.machdesign.settings_set_fraction(s, 'bearing_exponent_ball', 1, 1)), 'bad_argument')), 'fraction requires int64');
+  [v, used] = ricemath.machdesign.marin_endurance_limit(exponent, [], [], [], [], [], []);
+  check(v == exponent && ~any(used), 'absent Marin factors');
+  check(~isempty(strfind(caught(@() ricemath.machdesign.clamped_member_stiffness(1, 1, [1 1], 1)), 'length_mismatch')), 'layer length mismatch');
+  check(~isempty(strfind(caught(@() ricemath.machdesign.palmgren_miner_damage([1 1], 1)), 'ricemath:machdesign:')), 'cycle length mismatch');
+  check(~isempty(strfind(caught(@() ricemath.machdesign.hertz_sphere_contact(1, 1, 0, [], 1, 0, [])), 'ricemath:machdesign:')), 'both bodies flat');
+  check(~isempty(strfind(caught(@() ricemath.machdesign.hertz_sphere_contact(1, 1, 0, [1 1], 1, 0, [])), 'bad_argument')), 'optional input must be scalar');
+  check(~isempty(strfind(caught(@() ricemath.machdesign.bolted_joint(1, 1, 1, 1, 1, 1, NaN)), 'bad_argument')), 'invalid bolt count');
+  check(~isempty(strfind(caught(@() ricemath.machdesign.bolted_joint(1, 1, 1, 1, 1, 1, 1 / 2)), 'bad_argument')), 'fractional bolt count');
+  check(~isempty(strfind(caught(@() ricemath.machdesign.fillet_weld_group_stress(ones(2, 4), 1, 1, 1, 1, 1, 1)), 'bad_argument')), 'weld columns');
+  check(~isempty(strfind(caught(@() ricemath.machdesign.palmgren_miner_damage(sparse(1), 1)), 'bad_argument')), 'sparse input');
+end
+
 global FAILS CHECKS
 FAILS = 0; CHECKS = 0;
 mex_dir = getenv('RICEMATH_MEX_DIR');
@@ -251,6 +332,8 @@ addpath(mex_dir);
 addpath(fullfile(root, 'matlab'));
 test_coverage(root);
 test_replay(root);
+test_task_replay(root);
+test_task_edges();
 test_invalid_inputs(root);
 test_arrays_and_uncertainty();
 test_settings(root);
