@@ -93,6 +93,8 @@ test("all seven batch aliases replay generated oracle rows as ranges", () => {
     ["stress", "octahedral_shear_stress", "OCTAHEDRAL_SHEAR_STRESS"],
     ["stress", "tresca_stress", "TRESCA_STRESS"],
   ];
+  let maxRelativeError = 0;
+  let replayed = 0;
   for (const [file, prefix, id] of groups) {
     const rows = readFileSync(root(`tests/data/${file}.tsv`), "utf8").split("\n")
       .map((line) => line.split("\t")).filter(([name]) => new RegExp(`^${prefix}\\d+$`).test(name));
@@ -105,7 +107,10 @@ test("all seven batch aliases replay generated oracle rows as ranges", () => {
     assert.equal(result.length, rows.length, id);
     for (let i = 0; i < rows.length; i++) {
       assert.equal(result[i].length, 1, id);
-      assert.ok(Math.abs(result[i][0] - expected[i]) <= Math.abs(expected[i]) * 1e-12, rows[i][0]);
+      const relativeError = Math.abs((result[i][0] - expected[i]) / expected[i]);
+      maxRelativeError = Math.max(maxRelativeError, relativeError);
+      replayed++;
+      assert.ok(relativeError <= 1e-12, rows[i][0]);
       assert.equal(result[i][0], x.invoke(id, inputs[i]), rows[i][0]);
     }
     const rowArgs = inputs[0].map((v) => [[v, v]]);
@@ -115,6 +120,7 @@ test("all seven batch aliases replay generated oracle rows as ranges", () => {
     assert.deepEqual(x.invoke(id, [[], ...inputs[0].slice(1)]), [], id);
     fails(() => x.invoke(id, [[[NaN]], ...inputs[0].slice(1)]), "#NUM!");
   }
+  console.log(`Excel batch replay: ${replayed} values; max relative error ${maxRelativeError}`);
 });
 
 // ---- One invalid input for each function ----

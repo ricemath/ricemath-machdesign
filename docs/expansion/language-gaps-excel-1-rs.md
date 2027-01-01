@@ -11,7 +11,8 @@ fractions and named sets, validation, and the bigint fingerprint.
 `SETTINGS_FROM_YAML` applies YAML to the library defaults.
 
 The replay suite checks every generated oracle row for the seven batch aliases to
-relative tolerance 1e-12, and checks exact equality with the scalar calls. Metadata
+relative tolerance 1e-12, and checks exact equality with the scalar calls. The
+measured maximum relative error over 24 replayed values was 2.2029825193670169e-16. Metadata
 is compared field for field with the C wasm exports. No Rust formula changed.
 
 `paris_cycles_with_geometry` is excluded because a worksheet cell cannot supply
